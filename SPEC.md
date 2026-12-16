@@ -1,0 +1,44 @@
+# Calculation specification
+
+All rules live in `engine.js`. Numbers in [brackets] refer to rows in SOURCES.md. Months are indexed as year × 12 + (month − 1). Money is kept to two decimals.
+
+## 1. Salary path
+- Start state today: basic from the payslip, grade, optional KUP KGT, and whether this year's increment has already been given (increment month on or before the current month).
+- Each month, in this order:
+  1. Assumed pay revision (January, every N years). Projection only.
+  2. Promotion, if dated this month. If the month is on or before the increment month and this year's increment has not been given, the old-grade increment is given first [6]. New salary = max(new grade minimum, salary + max(new KGT, previous KGT or KUP)) [7]. Above-maximum cases are flagged [9]. The increment month is kept [10].
+  3. Annual increment on the increment month, once per year, under para 54 [3]:
+     - at or above maximum: KGM
+     - gap to maximum ≥ KGT: KGT (or KUP)
+     - gap < KGM: KGM
+     - KGM ≤ gap < KGT: the gap, to the maximum
+- Final year: if compulsory retirement falls before that year's increment date, the increment is brought forward [11].
+
+## 2. Backdated, pending promotion
+A promotion dated on or before today is treated as approved but not yet paid. The salary on the promotion date is rebuilt by undoing old-grade increments since then. Both paths (old grade, new grade) are run month by month to today. Arrears = sum of the monthly differences in gross gaji (basic, fixed allowances, doctor allowances). Today's basic for the projection is the new path's value.
+
+## 3. Allowances
+- Fixed allowances (imbuhan tetap) by grade [12], plus any user-entered extra. Count for GCR and KWSP wages.
+- Career status at each month: gazetted from the gazettement date, SWE from the SWE start date, otherwise the status chosen. Status is independent of allowance tick boxes.
+- BIP for gazetted specialists [13]; BIPPW in SWE for UD10–UD14 [14]; hospital admin allowance replaces either if higher [16]; BIPP [17]; BIPK [18]; BISH [19]; PKD [23]; houseman flexi [22].
+- On-call: nights × ETAP rate for the month's status and date [20][21], until the chosen end age. Paid separately, not part of gaji.
+
+## 4. KWSP
+- Wage = basic + fixed allowances, plus doctor allowances if the user switches that on [35].
+- Contribution by band [34]; employee 11%, employer 13% / 12% [33]. Pension scheme: no contributions except voluntary.
+- Dividend: monthly accrual at rate ÷ 12 on the running balance, credited each December. Simplified.
+
+## 5. Retirement benefits
+- Reckonable months = retirement month − service start − non-reckonable months.
+- Pension scheme, compulsory, optional or medical retirement, months ≥ 120: pension = final basic × min(months, 360) / 600; gratuity = 0.075 × months × final basic [24][25]. Under 120 months: not calculated [26]. Resignation: none.
+- Optional retirement: pension from age 55 [27].
+- GCR days = min(days entered, 180 − early encashment, capped at 90) [28][29]; none on resignation [32]. GCR = days / 30 × (final basic + fixed allowances) [30], both schemes [31].
+
+## 6. Comparison and inflation
+- Pension stream: monthly from the start age to the plan-to age, growing by the user's rate each year.
+- Present value in today's money: each payment × (1 + inflation)^(−months from today ÷ 12). Lump sums discounted from the retirement month.
+- KWSP drawdown shown separately as a level monthly amount that runs the balance to zero by the plan-to age. It isn't added to the balance, so nothing is counted twice.
+- The scheme the user doesn't hold is labelled hypothetical.
+
+## 7. Validation
+Errors block or are flagged: negative money, missing dates, retirement in the past, plan-to age at or below retirement age, promotions out of order or after retirement, UD15 without gazettement by that date, more than 31 on-call nights, early GCR over 90 days.

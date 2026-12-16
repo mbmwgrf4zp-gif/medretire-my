@@ -2,7 +2,7 @@
 
 ## 2.6.0 (branch v2.6-logo)
 - New MR logo replaces the salary steps everywhere: header, home-screen and app icons, and the ring share image
-- App teal letters with an orange arrow; logo-mr.svg holds the full-size wordmark
+- White MR on an amber square for the app icon; amber MR on its own elsewhere (logo-mr.svg); the arrow is the cut-out, as drawn
 
 ## 2.5.0 (branch v2.4-share): third audit fixes, plus share card
 - Fixed: a new appointee no longer gets an annual increment in the appointment year; the first one comes on the TPG of the following year (reg. 27). Tested for all 12 appointment months

@@ -903,7 +903,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -943,6 +943,8 @@ function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}
   if(s&&Object.keys(s).length&&s.kwV!==2){s.kw_inc=true;s.kw_bish=true;s.kw_bipk=false;s.kwV=2}
   if(s&&!Array.isArray(s.ex))s.ex=[];
   if(s&&s.scheme==='kwsp'&&s.appt===undefined)s.appt='tetap';
+  // A saved profile never inherits the sample doctor's promotion dates.
+  if(s&&Object.keys(s).length)for(const k of Object.keys(DEF))if(k.startsWith('p_')&&!(k in s))s[k]='';
   return{...DEF,...s}}
 function renderEx(list){
   $('exList').innerHTML=list.map((e,k)=>`<div class="exr" data-k="${k}">
@@ -1091,10 +1093,12 @@ function careerLine(el,mine){
   for(let y=ya;y<=yb;y+=sp){if(yb-y<sp/2&&y!==ya)continue;g+=`<text x="${X(y*12).toFixed(1)}" y="${H+16}" text-anchor="middle">${y}</text>`}
   if((yb-ya)%sp)g+=`<text x="${X(yb*12).toFixed(1)}" y="${H+16}" text-anchor="middle">${yb}</text>`;
   let d=`M${X(pts[0].i).toFixed(1)},${Y(pts[0].s).toFixed(1)}`;for(const q of pts.slice(1))d+=` H${X(q.i).toFixed(1)} V${Y(q.s).toFixed(1)}`;
-  const pr=pts.filter(q=>q.p).map(q=>`<text x="${X(q.i).toFixed(1)}" y="${(Y(q.s)-10).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);font-weight:500">${q.p}</text>`).join('');
+  // Promotion labels: skip any that would sit on top of the previous one; the last (highest) grade always shows.
+  const pq=pts.filter(q=>q.p);let lastX=-1e9;const keep=pq.filter((q,k)=>{const x=X(q.i);if(x-lastX>=38||k===pq.length-1&&x-lastX>=20){lastX=x;return true}return false});
+  const pr=keep.map(q=>`<text x="${X(q.i).toFixed(1)}" y="${(Y(q.s)-10).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);font-weight:500">${q.p}</text>`).join('');
   const f=pts[0],l=pts[pts.length-1],fx=X(f.i),fy=Y(f.s);
   el.setAttribute('viewBox',`0 -4 ${W} ${H+26}`);
-  el.innerHTML=g+`<path class="ar" d="${d} V${H} H${fx.toFixed(1)} Z"/><path class="ln" d="${d}"/>${pr}<circle class="you" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5"/><text class="yl" x="${(fx+10).toFixed(1)}" y="${(fy+18).toFixed(1)}">You</text><circle class="end" cx="${X(l.i).toFixed(1)}" cy="${Y(l.s).toFixed(1)}" r="5"/>`;
+  el.innerHTML=g+`<path class="ar" d="${d} V${H} H${fx.toFixed(1)} Z"/><path class="ln" d="${d}"/>${pr}<circle class="you" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5"/><text class="yl" x="${(fx+8).toFixed(1)}" y="${(fy+16).toFixed(1)}">Today</text><circle class="end" cx="${X(l.i).toFixed(1)}" cy="${Y(l.s).toFixed(1)}" r="5"/>`;
 }
 const TW={};const RED=matchMedia('(prefers-reduced-motion: reduce)');
 function tw(k,v,f){return `<span class="tw" data-k="${k}" data-v="${v}" data-f="${f||'rm'}">${FMT[f||'rm'](TW[k]??v)}</span>`}
@@ -1141,7 +1145,13 @@ function ringsFor(v,mine,cur,ys){
   return ringCfg(v,mine,cur).map(c=>{const T=RING_TYPES[c.t]||RING_TYPES.grade,o={type:c.t,t:T.t,col:c.col||'blue',goal:!!T.goal,g:+c.g||0,cd:!!T.cd};
     if(c.t==='money'){const m=(mine.lumpNom||0)+(mine.paid||0),g=o.g||+v.retGoal||0;o.g=g;o.p=g?m/g:0;o.s=g?`${RMc(m)} of your ${RMc(g)} goal`:'Tap to set a goal';o.need=!g}
     else if(c.t==='grade'){const G0=MR.G[L.grade];o.p=G0?(L.basic-G0.min)/(G0.max-G0.min):0;o.s=`${L.grade} · ${RM(L.basic)} of ${RM(G0?G0.max:0)}`}
-    else if(c.t==='year'){o.p=frac;o.s=`About ${RMc(avg*12*frac)} of ${RMc(avg*12)} take-home`;o.days=Math.round((1-frac)*365)}
+    else if(c.t==='year'){
+      // This calendar year only, from January or from your first day if later. Months still to come use the projection; months already worked use your current take-home.
+      const yr=Math.floor(cur/12),sI=MR.idxOf(String(v.start).slice(0,7)),from=Math.max(yr*12,sI===null?yr*12:sI),rate=y1?y1.tax.payable/Math.max(1,y1.gaji+y1.separate+(y1.arrears||0)):0;
+      const thx=x=>(x.gross+x.oncall)*(1-rate)-x.ee-(x.vol||0),now1=mine.ledger[0]?thx(mine.ledger[0]):avg;
+      const rest=mine.ledger.filter(x=>x.i>cur&&Math.floor(x.i/12)===yr).reduce((t,x)=>t+thx(x),0),dayF=d.getDate()/dim;
+      if(from>cur){o.p=0;o.s=`Starts ${MON[from%12]} ${Math.floor(from/12)}`;o.days=0}
+      else{const done=(cur-from+dayF)*now1,tot=(cur-from+1)*now1+rest;o.p=tot?done/tot:0;o.s=`About ${RMc(done)} of ${RMc(tot)} take-home in ${yr}${from>yr*12?`, from ${MON[from%12]}`:''}`;o.days=Math.round((1-frac)*365)}}
     else if(c.t==='month'){const x=L,th=x.gross?x.gross+x.oncall-x.ee-(x.tax||0):0;o.p=o.g?th/o.g:0;o.s=o.g?`${RM(th)} of your ${RM(o.g)} target`:'Tap to set a target';o.need=!o.g}
     else if(c.t==='pension'){const st=MR.idxOf(String(v.start).slice(0,7)),m=Math.max(0,cur-st-(+v.nonrec||0));o.p=m/360;o.s=`${Math.floor(m/12)} years ${m%12} months of 30 years`}
     else if(c.t==='kwsp'){const b=+v.epf||0;o.p=o.g?b/o.g:0;o.s=o.g?`${RMc(b)} of your ${RMc(o.g)} target`:'Tap to set a target';o.need=!o.g}
@@ -1171,7 +1181,7 @@ function renderDash(v,mine,P,K,cur,ys){
   <div class="stats">${statInc}<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',y1?y1.takeHome/12:0)}</span><span class="s">${y1&&y1.arrears?'Average, includes '+RM(y1.arrears)+' arrears':'Monthly average'}</span></a></div>
   ${pro?`<a class="alert" href="#income"><span><b>${esc(pro.g)} promotion pending</b><small>Arrears about ${RM(mine.arrears)} once approved, from ${MONL[mine.arrFrom%12]} ${Math.floor(mine.arrFrom/12)}</small></span>${n(RM(mine.arrears))}</a>`:''}
   <a class="go" href="#career" data-path="1"><span class="ic" style="background:var(--amberT);color:light-dark(#9A5E00,var(--amber))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6"/></svg></span><span><b>Your career path</b><small>${esc($('pathTitle').textContent||'Every stop from housemanship to retirement')}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-  <section class="card cl"><div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)">Projected final basic salary</span><span class="big2" style="display:block">${tw('fin',mine.fin)}</span></span></div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span>Promotions are assumptions</span></div></section>
+  <section class="card cl"><div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)">Your basic salary when you retire, ${ym(mine.ret)}</span><span class="big2" style="display:block">${tw('fin',mine.fin)}</span><span style="display:block;font-size:13px;line-height:18px;font-weight:400;color:var(--sec);margin-top:4px">From ${RM(mine.pts[0].s)} today${mine.grade!==v.grade?`, after promotions from ${v.grade} to ${mine.grade}`:''} and a yearly increment. Your ${v.scheme==='pencen'?'pension and gratuity are':'GCR is'} worked out from this.</span></span></div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span>${mine.ev.some(e=>e.k==='pro'&&e.auto)?'Promotions: KKM time-based to UD14':'Promotions as you entered them'}</span></div></section>
   <a class="go" href="#compare"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg></span><span><b>Stay or leave</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div></div>`;
   LM=mine;careerLine($('cline'),mine);requestAnimationFrame(()=>{if($('cline'))careerLine($('cline'),mine)});
@@ -1613,8 +1623,9 @@ function wzVals(){const v=read(),a=WZ.a,o={...v};
   o.gaz='';o.swe='';if(o.status==='SWE'){const c=nowIdx();o.swe=`${Math.floor(c/12)}-${String(c%12+1).padStart(2,'0')}`}
   if(o.status==='HO'){const s=MR.idxOf(o.start);o.hoEnd=s===null?'':`${Math.floor((s+24)/12)}-${String((s+24)%12+1).padStart(2,'0')}`}else o.hoEnd='';
   // Keep dates the user entered for this grade path; blank ones become KKM time-based projections.
-  if(a.grade&&a.grade!==v.grade)ORDER.forEach(g=>o['p_'+g]='');
-  if(a.gradeFrom!==undefined)o.gradeFrom=a.gradeFrom;else if(a.grade&&a.grade!==v.grade)o.gradeFrom='';
+  // Keep promotion dates only from your own saved profile and only if the grade is unchanged; never the sample doctor's.
+  if(!hasProfile()||(a.grade&&a.grade!==v.grade))ORDER.forEach(g=>o['p_'+g]='');
+  if(a.gradeFrom!==undefined)o.gradeFrom=a.gradeFrom;else if(!hasProfile()||(a.grade&&a.grade!==v.grade))o.gradeFrom='';
   o.autoPromo=true;
   return o}
 function wzMeter(){const o=wzVals(),cur=nowIdx();let txt='–',lab=o.scheme==='pencen'?'Pension at 60, so far':'KWSP at 60, so far';
@@ -1651,7 +1662,7 @@ $('f').addEventListener('input',e=>{if(['grade','autoPromo','gradeFrom','nqM','s
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.10.1',date:'17 Dec 2026',rules:'17 Dec 2026',tests:134},UPD={asked:false};
+const APP={ver:'2.10.2',date:'17 Dec 2026',rules:'17 Dec 2026',tests:135},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

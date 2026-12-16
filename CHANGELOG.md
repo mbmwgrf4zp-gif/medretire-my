@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.10.2 (branch v2.10.2-yearring, includes 2.10.1)
+- Fixed: "This year's pay" ring now counts only this calendar year, from your first day if you joined this year. A house officer starting in December saw about RM57,000; it now shows about one month's take-home
+- Fixed: tax for a doctor who joined this year no longer assumes income from January
+- Fixed: a saved profile, or the setup wizard, no longer picks up the sample doctor's promotion dates (this caused a "UD13 must come after UD12" error for new users)
+- Home salary card says what it means: "Your basic salary when you retire, Mmm YYYY", from today's salary through promotions and yearly increments; promotion labels no longer overlap
+
 ## 2.10.1 (branch v2.10.1-brand)
 - Deeper brand orange #F28C00 for the logo, MY badge and orange accents (title bar, tab underline, tab dot); white letters on the icon now have better contrast
 - Ring and chart colours keep the brighter amber

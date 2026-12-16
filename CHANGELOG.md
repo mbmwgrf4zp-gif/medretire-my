@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.11.0 (branch v2.11-steth)
+- The stethoscope is now Steth: its tips are signed "Steth" and use a light Manglish touch ("Steady lah", "Careful ah")
+- Steth levels up with your career: a coloured ring for your stage, a name tag with your grade, and an outfit: house officer lanyard, medical officer white coat collar, gazetting purple ring, specialist scrub cap, consultant gold badge
+- A "Steth levelled up" celebration the first time you see a new stage
+- On the career path Steth wears the look for each stop as it walks: what you were then, or what you could be later
+- Fixed: with reduce motion on, career path stops and labels were invisible
+
 ## 2.10.2 (branch v2.10.2-yearring, includes 2.10.1)
 - Fixed: "This year's pay" ring now counts only this calendar year, from your first day if you joined this year. A house officer starting in December saw about RM57,000; it now shows about one month's take-home
 - Fixed: tax for a doctor who joined this year no longer assumes income from January

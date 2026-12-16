@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.0 (branch v2.3-alive)
+- Ring buttons: Share and Customise are now two small icon buttons side by side in the rings header
+- Mascot comes alive: blinks, breathes, earpieces sway; reduce-motion keeps it still
+- Reactions: hops when a ring closes, waves when tapped, nods at tips, cheers on celebration screens
+- Six faces: happy, thinking, surprised, cheer, worried (bond damages), sad (tax and drops)
+- Home: the mascot sits on the tip of a ring and climbs to whichever ring you tap
+- Career path: the mascot walks from stop to stop as you scroll, with a face for each stop
+- Heads-up messages peek in from the screen edge; the guide panel closes when you change tabs
+
 ## 2.2.0 (review branch, not deployed)
 The mascot gets a job.
 

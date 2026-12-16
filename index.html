@@ -154,9 +154,13 @@ input::placeholder{color:var(--mute)}
 
   <fieldset id="docfs"><legend>Doctor allowances <span class="tagq">Tick what applies</span></legend>
     <p class="note">These add to your monthly pay. They don't count towards pension, gratuity or GCR.</p>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_bip"><span><b>Specialist incentive, BIP</b><span class="help">Gazetted specialists, by grade (E4-U23)</span></span></label>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bipk"><span><b>Critical service incentive, BIPK</b><span class="help">Payslip code 1500. Fixed RM750 for Pegawai Perubatan (E4-U43).</span></span></label>
+      <div class="more"><label>Amount on your payslip, RM<input type="number" id="bipkAmt" inputmode="decimal"></label></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bish"><span><b>Cost of living, BISH</b><span class="help">Payslip code 1362. By local council area (E4-U4).</span></span></label>
+      <div class="more"><label>Workplace area<select id="bishA"><option value="A">Kawasan A, RM300: KL, Putrajaya, Penang, JB, Seremban, Klang Valley councils</option><option value="B">Kawasan B, RM250: e.g. Ipoh, Kota Bharu, Kuantan, Melaka, Alor Star</option><option value="L">Kawasan lain, RM150</option></select><span class="help">Half rate if you live in government quarters within 25 km of work</span></label></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bip"><span><b>Specialist incentive, BIP</b><span class="help">Payslip code 1275. Gazetted specialists, by grade (E4-U23).</span></span></label>
       <div class="more"><label>Gazetted as specialist from<input type="month" id="gaz"><span class="help">Past or expected date</span></label></div></div>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_oc"><span><b>On-call allowance</b><span class="help">Nights a month. Specialist or MO rate is picked automatically (E4-U77).</span></span></label>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_oc"><span><b>On-call allowance</b><span class="help">Paid separately and varies month to month, so it isn't part of your gaji. Enter a typical month (E4-U77).</span></span></label>
       <div class="more"><div class="ocg"><span></span><span>Weekday</span><span>Weekend, PH</span>
         <span>Active, 15h+</span><input type="number" id="oc_aw" min="0" inputmode="numeric" aria-label="Active weekday nights"><input type="number" id="oc_ae" min="0" inputmode="numeric" aria-label="Active weekend nights">
         <span>Passive, called 4h+</span><input type="number" id="oc_p4w" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekday"><input type="number" id="oc_p4e" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekend">
@@ -315,7 +319,7 @@ tbody tr:last-child td{border-bottom:0}
   </div></details>
   <details><summary>Fixed allowances<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <p>Set by grade from Lampiran E and updated on promotion. ITP is 25% in government quarters. They count towards GCR and KWSP, not pension or gratuity.</p>
-    <p>Doctor allowances you tick are added to monthly pay only. Specialist incentive (BIP, E4-U23) starts from your gazettement date: UD9 RM1,600, UD10 RM1,900, UD12 RM2,200, UD13 RM2,500, UD14 RM2,800, UD15 RM3,000. Hospital administration allowance is paid instead of BIP when higher. BIPP (E4-U32) is for gazetted specialists in Sabah, Sarawak and Labuan, UD12 and above. On-call (E4-U77) uses specialist rates once gazetted and medical officer rates before. The on-call figure is an estimate from the nights you enter.</p>
+    <p>Doctor allowances you tick are added to monthly pay only. BIPK (E4-U43) is a fixed RM750 for Pegawai Perubatan. BISH (E4-U4) is RM300, RM250 or RM150 by council area, half in quarters within 25 km. On-call is paid separately and shown apart from gaji. Specialist incentive (BIP, E4-U23) starts from your gazettement date: UD9 RM1,600, UD10 RM1,900, UD12 RM2,200, UD13 RM2,500, UD14 RM2,800, UD15 RM3,000. Hospital administration allowance is paid instead of BIP when higher. BIPP (E4-U32) is for gazetted specialists in Sabah, Sarawak and Labuan, UD12 and above. On-call (E4-U77) uses specialist rates once gazetted and medical officer rates before. The on-call figure is an estimate from the nights you enter.</p>
     <div class="scroll"><table id="itTab"></table></div>
   </div></details>
   <details><summary>Pension, gratuity and GCR<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
@@ -358,6 +362,7 @@ const BIP={UD9:1600,UD10:1900,UD12:2200,UD13:2500,UD14:2800,UD15:3000};
 const ADM={UD9:1280,UD10:1520,UD12:1760,UD13:2000,UD14:2240,UD15:2240};
 const BIPP={UD12:[500,1000],UD13:[800,1300],UD14:[1100,1600],UD15:[1100,1600]};
 const OCR={P:{aw:230,ae:250,p4w:150,p4e:160,pw:100,pe:105},M:{aw:200,ae:220,p4w:130,p4e:140,pw:80,pe:85}};
+const BISH={A:300,B:250,L:150};
 const OCK=['aw','ae','p4w','p4e','pw','pe'];
 function docOf(g,i,v){
   const gz=idxOf(v.gaz),spec=v.c_bip&&gz!==null&&i>=gz;
@@ -366,10 +371,11 @@ function docOf(g,i,v){
   const bipp=v.c_bipp&&spec&&BIPP[g]?BIPP[g][v.area==='r'?1:0]:0;
   const R=OCR[spec?'P':'M'];const oc=v.c_oc?OCK.reduce((t,k)=>t+(+v['oc_'+k]||0)*R[k],0):0;
   const pkd=v.c_pkd&&!spec?250:0,hs=v.c_hs&&g==='UD9'?600:0;
-  return{spec,inc,incL,bipp,oc,other:pkd+hs,sum:inc+bipp+oc+pkd+hs}
+  const bipk=v.c_bipk?(+v.bipkAmt||0):0,bish=v.c_bish?BISH[v.bishA||'A']*(v.house==='q'?.5:1):0;
+  return{spec,inc,incL,bipp,oc,bipk,bish,other:pkd+hs,sum:inc+bipp+bipk+bish+pkd+hs}
 }
 const itOf=(g,v)=>{const t=IT[g],itp=t.itp*(v.house==='q'?.25:1);return{itka:t.itka,itk:t.itk,itp,sum:t.itka+t.itk+itp+(+v.allow||0)}};
-const DEF={c_bip:true,gaz:'2030-07',c_oc:true,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,c_hs:false,kwspInc:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:150,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,lastPgt:true,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_bip:true,gaz:'2030-07',c_oc:true,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,c_hs:false,kwspInc:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:150,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,lastPgt:true,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>'RM'+Math.round(v).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -495,15 +501,23 @@ function run(){
   $('tl').innerHTML=`<li><span class="d">${ym(mine.cur)}</span><span class="e">Today ${tag(v.grade)}</span>${n(RM2(+v.sal))}</li>`+li+`<li class="end"><span class="d">${ym(mine.ret)}</span><span class="e">Retirement ${tag(mine.grade)}<small>${mine.months} reckonable months</small></span>${n(RM2(mine.fin))}</li>`;
   {const A=mine.nowDoc,B=mine.finDoc,sb=+v.sal,fb=mine.fin;
    const pr=(l,s,x,y,k)=>(x||y||k)?`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div><div class="val"><i>Today</i>${n(x?RM(x):'–')}</div><div class="val"><i>At retirement</i>${n(y?RM(y):'–')}</div></div>`:'';
-   const ocS=v.c_oc?`${OCK.reduce((t,k)=>t+(+v['oc_'+k]||0),0)} nights a month, estimate`:'';
+   const ocS=v.c_oc?`Typical month, ${OCK.reduce((t,k)=>t+(+v['oc_'+k]||0),0)} nights. Varies, not part of gaji.`:'';
    $('pay').innerHTML=`<div class="row hd"><span></span><span>Today, ${v.grade}</span><span>Retirement, ${mine.grade}</span></div>`+
-    pr('Basic salary','Counts for pension and gratuity',sb,fb,0)+pr('Fixed allowances','ITKA, Keraian and ITP. Count for GCR.',mine.nowFix,mine.finAllow,0)+
-    pr(A.inc&&B.inc?(A.incL===B.incL?A.incL:'Specialist incentive or admin allowance'):(B.inc?B.incL:A.incL),'',A.inc,B.inc,0)+pr('BIPP','',A.bipp,B.bipp,0)+pr('On-call allowance',ocS,A.oc,B.oc,0)+pr('PKD or houseman allowance','',A.other,B.other,0)+
-    pr('Gross monthly pay','Before tax and deductions',sb+mine.nowFix+A.sum,fb+mine.finAllow+B.sum,1);
+    pr('0001 Gaji Pokok','Basic. Counts for pension and gratuity.',sb,fb,0)+
+    pr('1052 Im Ttp Perumahan','ITP. Counts for GCR.',itOf(v.grade,v).itp,itOf(mine.grade,v).itp,0)+
+    pr('1054 Im Ttp Keraian','Counts for GCR',itOf(v.grade,v).itk,itOf(mine.grade,v).itk,0)+
+    pr('ITKA','Counts for GCR',itOf(v.grade,v).itka,itOf(mine.grade,v).itka,0)+
+    pr('Other fixed allowances','',+v.allow||0,+v.allow||0,0)+
+    pr(A.incL==='Specialist incentive'&&B.incL==='Specialist incentive'?'1275 BI Pakar Perubatan':'BI Pakar or Elaun Pentadbiran Hospital','',A.inc,B.inc,0)+
+    pr('1362 B.Imb Sara Hidup','BISH',A.bish,B.bish,0)+
+    pr('1500 BI Perkhidmatan Kritikal','BIPK',A.bipk,B.bipk,0)+
+    pr('BIPP','Sabah, Sarawak, Labuan',A.bipp,B.bipp,0)+pr('PKD or houseman allowance','',A.other,B.other,0)+
+    pr('Gross monthly gaji','Before deductions. Compare with your payslip total.',sb+mine.nowFix+A.sum,fb+mine.finAllow+B.sum,1)+
+    (v.c_oc?pr('On-call, paid separately',ocS,A.oc,B.oc,0):'');
    const fg=fb+mine.finAllow+B.sum;
    $('payNote').textContent=isP?`At retirement your pension would replace ${Math.round(P.pension/fg*100)}% of your final gross pay of ${RM(fg)}.`:`Final gross pay ${RM(fg)} a month. KWSP-scheme officers receive no monthly pension.`;
    const R=OCR[A.spec?'P':'M'];$('ocNote').textContent=`${A.spec?'Specialist':'Medical officer'} rates today: active RM${R.aw}/${R.ae}, passive RM${R.p4w}/${R.p4e} or RM${R.pw}/${R.pe} a night`;
-   for(const id of ['c_bip','c_oc','c_bipp'])$(id).closest('.opt').classList.toggle('on',$(id).checked)}
+   for(const id of ['c_bip','c_oc','c_bipp','c_bipk','c_bish'])$(id).closest('.opt').classList.toggle('on',$(id).checked)}
   {const a=itOf(v.grade,v),b=itOf(mine.grade,v);const f=x=>[x.itka?`ITKA ${RM(x.itka)}`:'',x.itk?`Keraian ${RM(x.itk)}`:'',`ITP ${RM(x.itp)}`].filter(Boolean).join(' + ');
   $('itNote').innerHTML=`Fixed allowances at ${v.grade}: ${f(a)} = ${n(RM(a.sum))} a month<br>At retirement, ${mine.grade}: ${n(RM(b.sum))} a month`}
 }

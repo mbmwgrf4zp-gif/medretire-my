@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 (branch v2.6-logo)
+- New MR logo replaces the salary steps everywhere: header, home-screen and app icons, and the ring share image
+- App teal letters with an orange arrow; logo-mr.svg holds the full-size wordmark
+
 ## 2.5.0 (branch v2.4-share): third audit fixes, plus share card
 - Fixed: a new appointee no longer gets an annual increment in the appointment year; the first one comes on the TPG of the following year (reg. 27). Tested for all 12 appointment months
 - Fixed: an agreed bond settlement of RM0 now counts (blank still means no agreement)

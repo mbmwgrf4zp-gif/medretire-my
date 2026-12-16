@@ -318,7 +318,28 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .cele .ft{padding:0 24px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;width:100%;box-sizing:border-box}
 .cele .chr2{width:110px;animation:popin .8s cubic-bezier(.22,1,.36,1) both}.cele .chr2 .arm{transform-origin:50px 62px;animation:wave .9s .8s 3}
 .vh h1{font-size:28px;line-height:34px;letter-spacing:-.015em}
-.story{padding:20px}.story h2{font-size:18px;line-height:24px;margin:0 0 6px}.story p{margin:0 0 12px;font-size:15px;line-height:22px;color:var(--sec)}.story p b{color:var(--ink,inherit);font-weight:600}
+.story{padding:20px;position:relative}.story p.note{font-size:13px;line-height:18px;color:var(--mute);padding-right:0}
+.story .st{opacity:0;transform:translateY(14px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}.story .st.on{opacity:1;transform:none}.story .st+.st{margin-top:16px}
+.story .st>p,.story .st>h2,.story .st>h3{padding-right:44px}.story h3{font-size:15px;line-height:20px;margin:0 0 8px;font-weight:600}
+.story .narr{position:absolute;right:12px;top:16px;width:38px;transition:top .7s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
+.tl{display:grid;gap:10px;margin:4px 0 0}.tl b{display:block;font:600 12px/16px var(--sans);margin-bottom:4px}
+.tl .tr{position:relative;height:26px}.tl .hm{padding-bottom:16px}.tl .hm+div:not(.ax){margin-top:-2px}.tl .hm+.ax{margin-top:0}
+.tl .bar{position:absolute;top:0;height:26px;border-radius:6px;transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.22,1,.36,1) var(--d,0s),left .6s cubic-bezier(.22,1,.36,1),width .6s cubic-bezier(.22,1,.36,1);color:#fff;font:600 10.5px/26px var(--sans);padding:0 6px;white-space:nowrap;overflow:hidden;box-sizing:border-box}
+.tl .bar.r{text-align:right}.st.on .tl .bar{transform:none}
+.tl .bar.hatch{background:repeating-linear-gradient(135deg,var(--raised) 0 6px,transparent 6px 12px)!important;color:var(--sec);box-shadow:inset 0 0 0 1px var(--hair)}
+.tl .mk{position:absolute;top:-5px;height:36px;width:0;border-left:2px dashed var(--c,#FF5C8A);opacity:0;transition:opacity .4s calc(var(--d,0s) + .4s),left .6s cubic-bezier(.22,1,.36,1)}.st.on .tl .mk{opacity:1}
+.tl .mk span{position:absolute;top:38px;left:-1px;font:600 10.5px var(--sans);color:var(--c,#FF5C8A);white-space:nowrap}.tl .mk.e span{left:auto;right:3px}
+.tl .ax{position:relative;height:16px;font:500 11px/16px var(--sans);color:var(--sec);margin-top:14px}.tl .ax span{position:absolute;transform:translateX(-50%)}.tl .ax span:first-child{transform:none}.tl .ax span:last-child{transform:translateX(-100%)}
+.mf{display:flex;align-items:flex-end;gap:20px;height:190px;padding:28px 8px 0}
+.mf .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.mf .bk{position:relative;width:100%;max-width:110px;border-radius:12px 12px 4px 4px;transform:scaleY(0);transform-origin:bottom;transition:transform 1s cubic-bezier(.22,1,.36,1) var(--d,0s),height .6s cubic-bezier(.22,1,.36,1);overflow:hidden}
+.st.on .mf .bk{transform:none}
+.mf .bk::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 3px,transparent 3px 16px);animation:flow 1s linear 3 var(--d,0s)}
+@keyframes flow{from{background-position:0 0}to{background-position:0 -16px}}
+.mf .amt{font:700 15px/20px var(--sans);font-variant-numeric:tabular-nums}.mf .who{font:500 12px/16px var(--sans);color:var(--sec);text-align:center}
+.mf .gap{font:700 13px/18px var(--sans);color:var(--acc,#00A88F);opacity:0;transition:opacity .4s 1s}.st.on .mf .gap{opacity:1}
+@media(prefers-reduced-motion:reduce){.story .st,.tl .bar,.mf .bk,.tl .mk,.mf .gap{transition:none!important;transform:none!important;opacity:1!important}.mf .bk::after{animation:none}.story .narr{transition:none}}
+.story h2{font-size:18px;line-height:24px;margin:0 0 6px}.story p{margin:0 0 12px;font-size:15px;line-height:22px;color:var(--sec)}.story p b{color:var(--ink,inherit);font-weight:600}
 .story svg{width:100%;height:auto;display:block;margin-top:4px}.story svg text{font:500 11px var(--sans);fill:var(--sec)}.story svg .lane{font:600 12px var(--sans);fill:var(--ink,currentColor)}.story svg .seg{font:600 10.5px var(--sans);fill:#fff}
 .story .key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--sec)}.story .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:20px;color:#fff;background:linear-gradient(140deg,var(--h1),var(--h2));box-shadow:0 8px 24px -12px rgba(8,60,54,.45)}
@@ -638,6 +659,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <p class="samp needs" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
 <div class="seg" role="tablist" aria-label="Income sections" id="incSeg"><button type="button" role="tab" aria-selected="true" data-p="ov">Overview</button><button type="button" role="tab" aria-selected="false" data-p="tx">Tax</button><button type="button" role="tab" aria-selected="false" data-p="lg">Ledger</button></div>
 <div class="pnl needs" id="p-ov">
+  <section class="card story" id="incStory"></section>
   <div class="hero" id="incHero"></div>
   <div class="cols"><div style="display:grid;gap:16px">
     <div class="sh"><h2>Government payslip</h2><a href="#profile">Edit</a></div>
@@ -657,6 +679,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   </section>
 </div>
 <div class="pnl needs" id="p-tx" hidden>
+  <section class="card story" id="taxStory"></section>
   <div class="hero" id="taxHero"></div>
   <div class="stats" id="taxStats"></div>
   <div class="sh"><h2 id="taxTitle">Reliefs and rebates</h2><a href="#profile">Edit</a></div>
@@ -714,6 +737,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="pnl needs" id="p-mp" hidden>
 <p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#setup">Add your details</a></p>
 <div class="vh" style="margin-top:4px"><p id="pathSub"></p><h1 id="pathTitle" style="font-size:24px;line-height:30px"></h1></div>
+<section class="card story" id="pathStory" style="margin-bottom:8px"></section>
 <div class="pathw" id="path"></div>
 <details class="grp" style="border:0"><summary><span><b>Salary chart and timeline</b><small>Every increment and promotion, month by month</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <div class="cols"><section class="card cl">
@@ -779,6 +803,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="pnl needs" id="p-sl">
 <p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
 
+  <section class="card story" id="slStory"></section>
   <div class="hero" id="slHero"></div>
   <section class="card sec">
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Stay, retire early or resign</h2><p class="sub">Government money only. Income you earn after leaving isn't included.</p></div><label style="width:140px">Leave at age<input type="number" id="leaveAge" min="25" max="59" inputmode="numeric"></label></div>
@@ -788,6 +813,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="pnl needs" id="p-pk" hidden>
 <p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
 
+<section class="card story" id="pkStory"></section>
 <section class="card sec">
   <h2>Pension scheme vs KWSP scheme</h2>
   <p class="sub">The same career under each scheme. Only the one you hold applies to you.</p>
@@ -986,6 +1012,13 @@ function run(save){
      <div class="sh"><h2>At retirement</h2></div><section class="card lst">${it('Available when you leave',K.drawFrom>+v.retAge?esc(K.accessNote):'Retiring at 60, all of it is available',RM(K.accessNow))}${it('GCR cash award',gd,RM(K.gcr))}${it('Final basic salary',`${K.grade}, ${ym(K.ret)}`,RM2(K.fin))}${it('Lump sums','',RM(K.lumpNom),'tot')}</section>`;
   const hp=v.appt!=='tetap'?'Pension, not available':isP?'<span class="dot"></span><span class="cur">Pension</span>':'Pension, hypothetical',hk=isP?'KWSP, hypothetical':'<span class="dot"></span><span class="cur">KWSP</span>';
   const row=(l,a,b,s='',k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div><div class="val${isP?' on':''}"><i>${hp}</i>${n(a)}</div><div class="val${isP?'':' on'}"><i>${hk}</i>${n(b)}</div></div>`;
+  {const dobI=MR.idxOf(String(v.dob).slice(0,7)),ageN=Math.floor((cur-dobI)/12),R0=+v.retAge,life=Math.max(R0+1,+v.life||80),pv=P.lumpPV+P.paidPV,kv=K.lumpPV,canP=v.appt==='tetap';
+   const lanes=[{name:`Pension scheme${isP?' (yours)':''}`,segs:[{a:ageN,b:R0,c:'#00A88F',t:'Salary'},{a:R0,b:life,c:'#A66BFF',t:'Pension every month',right:1}]},
+     {name:`KWSP scheme${isP?'':' (yours)'}`,segs:[{a:ageN,b:R0,c:'#00A88F',t:'Salary, 11% saved'},{a:R0,b:life,c:'#4C7DFF',t:'Your KWSP savings',right:1}]}];
+   const mk=[{lane:0,at:R0,t:'gratuity + GCR',c:'#A66BFF',end:1},{lane:1,at:R0,t:'lump sum',c:'#4C7DFF',end:1}];
+   setStory($('pkStory'),`<div class="st" data-mood="thinking"><h2>Pension or KWSP: what's the difference?</h2><p class="tx" data-k="p1">Government doctors are on one of two retirement schemes. <b>Pension</b>: nothing is taken from your pay, and from retirement the government pays you every month for life, plus a gratuity. <b>KWSP</b>: 11% of your pay goes into KWSP and the government adds 12 to 13%; you get the savings as a lump sum and no pension.</p><p class="tx" data-k="p2">You are on the <b>${isP?'pension':'KWSP'}</b> scheme. The other one is shown so you can see the difference${canP?'':'; pension needs a permanent post'}.</p></div>
+    <div class="st" data-mood="thinking"><h3>The same career on each scheme</h3>${tlHTML('pk',ageN,life,lanes,mk,[ageN,R0,life].filter((x,i,a)=>a.indexOf(x)===i))}</div>
+    <div class="st" data-mood="${(isP?pv>=kv:kv>=pv)?'cheer':'thinking'}"><h3>Everything each pays out to ${life}, in today's money</h3>${mfHTML('pkm',[{who:'Pension scheme',v:pv,c:'#A66BFF'},{who:'KWSP scheme',v:kv,c:'#4C7DFF'}],`${pv>=kv?'Pension':'KWSP'} +${RMc(Math.abs(pv-kv))}`)}<p class="note" style="margin-top:10px">Lump sums plus any pension, each discounted to today at ${esc(v.inf)}% inflation. On KWSP, part of it is your own 11%.</p></div>`)}
   $('cmp').innerHTML=`<div class="row hd"><span></span><span>${hp}</span><span>${hk}</span></div>`+
    row('Monthly pension',P.pensionOk?RM(P.pension):'–','–',`From age ${P.payFrom}, for life`,1)+
    row('Service gratuity',RM(P.grat),'–')+
@@ -1124,7 +1157,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   lastRings=R;
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
-  <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your rings</b><small>Tap a ring for details</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask the guide about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
+  <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your rings</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask the guide about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
   ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:${RC[x.col]}"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:${RC[x.col]}">${x.need&&x.goal?'Set':pct(x)}</span></button>`).join('')}
   <div class="nudge" style="background:color-mix(in srgb, ${RC[nc]} 14%, transparent)"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="color-mix(in srgb, ${RC[nc]} 25%, transparent)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="${RC[nc]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
   <div style="display:grid;gap:16px;align-content:start">
@@ -1168,6 +1201,37 @@ function ringEditor(focusK){
     if(a==='reset'){$('ringsCfg').value='';bk.remove();run(true)}if(a==='save'){bk.remove();saveRings(cfg)}});
   document.body.appendChild(bk);const f=bk.querySelector(focusK!=null?`[data-k="${focusK}"][data-f="g"]`:'select');if(f)f.focus();
 }
+// ---------- Story engine: explain first, then show (v2.8) ----------
+const REDM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmtN=(x,f)=>f==='n'?Math.round(x).toLocaleString('en-MY'):f==='rmc'?(x<0?'−':'')+RMc(Math.abs(x)):RM(x);
+function cuOne(el,inst){const to=+el.dataset.v,from=inst||el.dataset.f==null?(inst?to:0):+el.dataset.f,f=el.dataset.fmt||'rm';el.dataset.f=to;
+  if(inst||from===to){el.textContent=(el.dataset.p||'')+fmtN(to,f);return}const t0=performance.now(),D=900;
+  const step=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,3);el.textContent=(el.dataset.p||'')+fmtN(from+(to-from)*e,f);if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function narrate(root,s){const n=root.querySelector('.narr');if(!n)return;n.style.top=Math.max(8,s.offsetTop-4)+'px';const m=s.dataset.mood||'happy';mood(n,m);react(n,m==='cheer'?'hop':m==='worried'||m==='sad'?'shake':'nod',1000)}
+function storyInit(root){
+  if(root._io)root._io.disconnect();const steps=[...root.querySelectorAll('.st')];
+  if(REDM()){steps.forEach(s=>s.classList.add('on'));root.querySelectorAll('.cu').forEach(c=>cuOne(c,true));const last=steps[steps.length-1];if(last)narrate(root,last);return}
+  let q=[],busy=false;
+  const run=()=>{if(busy||!q.length)return;busy=true;const s=q.shift();s.classList.add('on');s.querySelectorAll('.cu').forEach(c=>setTimeout(()=>cuOne(c),350));narrate(root,s);setTimeout(()=>{busy=false;run()},700)};
+  const io=new IntersectionObserver(es=>{es.filter(e=>e.isIntersecting).sort((a,b)=>a.target.offsetTop-b.target.offsetTop).forEach(e=>{io.unobserve(e.target);q.push(e.target)});run()},{threshold:.35});
+  steps.forEach(s=>io.observe(s));root._io=io;
+}
+// Re-render a story: first time it plays on scroll; afterwards it morphs (bars slide, numbers roll) when the keys match.
+function setStory(el,html){
+  if(!el)return;const played=el.querySelector('.st.on');
+  if(played){const t=document.createElement('div');t.innerHTML=html;const keys=x=>[...x.querySelectorAll('[data-k]')].map(y=>y.dataset.k).join('|');
+    if(keys(t)===keys(el)){t.querySelectorAll('[data-k]').forEach(n=>{const o=el.querySelector(`[data-k="${CSS.escape(n.dataset.k)}"]`);if(!o)return;
+        if((n.getAttribute('style')||'')!==(o.getAttribute('style')||''))o.setAttribute('style',n.getAttribute('style')||'');
+        if(n.classList.contains('cu')){o.dataset.v=n.dataset.v;o.dataset.p=n.dataset.p||'';o.dataset.fmt=n.dataset.fmt||'';cuOne(o,REDM())}
+        else if(n.classList.contains('tx')&&n.innerHTML!==o.innerHTML)o.innerHTML=n.innerHTML;
+        if(n.dataset.mood)o.dataset.mood=n.dataset.mood});return}
+    el.innerHTML=html;el.querySelectorAll('.st').forEach(s=>s.classList.add('on'));el.querySelectorAll('.cu').forEach(c=>cuOne(c,true));return}
+  el.innerHTML=html+'<div class="narr" aria-hidden="true">'+CHR('','happy')+'</div>';storyInit(el)}
+// Building blocks. Timeline: lanes of segments on an age axis; keys stay stable so changes morph.
+function tlHTML(id,a0,a1,lanes,marks,ticks){const P=x=>((Math.min(a1,Math.max(a0,x))-a0)/(a1-a0)*100).toFixed(2)+'%',W=(x,y)=>((Math.min(a1,y)-Math.max(a0,x))/(a1-a0)*100).toFixed(2)+'%';
+  return `<div class="tl">${lanes.map((L,i)=>`<div${(marks||[]).some(m=>m.lane===i)?' class="hm"':''}><b class="tx" data-k="${id}n${i}">${L.name}</b><div class="tr">${L.segs.map((g,j)=>`<span class="bar${g.hatch?' hatch':''}${g.right?' r':''} tx" data-k="${id}b${i}-${j}" style="left:${P(g.a)};width:${W(g.a,g.b)};background:${g.c};--d:${(i*.25+j*.18).toFixed(2)}s">${(Math.min(a1,g.b)-Math.max(a0,g.a))/(a1-a0)*300>=(g.t||'').length*6.4+12?g.t:''}</span>`).join('')}${(marks||[]).filter(m=>m.lane===i).map((m,k)=>`<span class="mk${m.end?' e':''}" data-k="${id}m${i}-${k}" style="left:${P(m.at)};--c:${m.c||'#FF5C8A'};--d:${(i*.25+.5).toFixed(2)}s"><span>${m.t}</span></span>`).join('')}</div></div>`).join('')}${ticks.length?`<div class="ax">${ticks.map(t=>`<span style="left:${P(t)}">${t}</span>`).join('')}</div>`:''}</div>`}
+function mfHTML(id,cols,gap){const mx=Math.max(1,...cols.map(c=>Math.abs(c.v)));
+  return `<div class="mf">${cols.map((c,i)=>`<div class="col">${i===cols.length-1&&gap?`<span class="gap tx" data-k="${id}g">${gap}</span>`:''}<span class="amt cu" data-k="${id}v${i}" data-v="${Math.round(c.v)}" data-fmt="rmc">RM0</span><span class="bk" data-k="${id}h${i}" style="height:${Math.max(4,Math.abs(c.v)/mx*120).toFixed(1)}px;background:${c.c};--d:${(i*.3).toFixed(1)}s"></span><span class="who tx" data-k="${id}w${i}">${c.who}</span></div>`).join('')}</div>`}
 const MRD='M1254,130 L1243,106 L1235,93 L1224,78 L1205,58 L1188,44 L1165,29 L1143,18 L1115,8 L1093,3 L1068,0 L773,0 L757,2 L737,7 L721,13 L700,24 L676,42 L637,82 L472,259 L466,262 L457,263 L446,258 L302,104 L238,39 L229,32 L205,18 L185,11 L160,7 L139,8 L120,12 L105,17 L88,25 L72,35 L57,47 L44,60 L27,83 L17,101 L9,121 L4,141 L2,157 L0,576 L3,580 L143,580 L146,576 L146,194 L148,188 L155,180 L162,177 L169,177 L180,182 L327,345 L389,410 L407,425 L423,434 L437,438 L447,438 L458,435 L469,429 L477,423 L497,403 L663,211 L689,185 L720,162 L755,145 L783,137 L804,134 L1003,134 L1004,133 L1004,70 L1007,66 L1011,65 L1157,184 L1159,189 L1157,197 L1047,291 L1011,320 L1007,319 L1004,315 L1004,251 L1003,250 L817,250 L816,251 L802,251 L770,259 L743,272 L712,295 L689,318 L653,363 L636,388 L605,440 L528,579 L529,580 L699,580 L701,579 L705,574 L720,544 L801,395 L810,386 L818,381 L831,377 L845,377 L857,380 L870,387 L981,500 L1055,578 L1059,580 L1260,580 L1261,579 L1218,534 L1069,387 L1070,385 L1094,385 L1131,379 L1161,368 L1178,359 L1203,341 L1224,320 L1234,307 L1245,289 L1255,267 L1263,238 L1266,216 L1265,175 L1260,149Z';
 function ringShare(){
   const R=lastRings,c=document.createElement('canvas'),S=1080,x=c.getContext('2d');c.width=S;c.height=1350;
@@ -1202,6 +1266,7 @@ function pathStops(v,mine,cur){
   return S;
 }
 function renderPath(v,mine,cur){
+  setStory($('pathStory'),`<div class="st" data-mood="happy"><h2>Your career as a road</h2><p>Each stop is a change in your pay: a promotion, gazettement or a new allowance. <b>Filled stops</b> are done, the <b>orange one</b> is where you are now, and <b>dotted ones</b> are possible but not certain. Tap a stop for what changes. Scroll, and the stethoscope walks with you.</p></div>`);
   const S=PS=pathStops(v,mine,cur),el=$('path'),W=el.clientWidth||358,gap=104,top=50,X=[.5,.8,.5,.2];
   const yrsIn=Math.max(0,Math.floor((cur-MR.idxOf(String(v.start).slice(0,7)))/12)),toGo=Math.max(0,Math.ceil((mine.ret-cur)/12));
   $('pathTitle').textContent=`${yrsIn} years in, ${toGo} to go`;$('pathSub').textContent='Your career path';
@@ -1333,6 +1398,11 @@ function renderIncome(v,mine,ys,cur){
   const sep=[v.c_oc?it('On-call',`Typical month, ${nights} nights, varies`,RM(oc)):'',...ex.rows.filter(e=>e.sep).map(e=>it(esc(e.name),'',RM(e.amt)))].filter(Boolean);
   $('sepL').innerHTML=sep.length?sep.join(''):it('Nothing paid separately','Add on-call or other payments in Your details','–');
   const fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ee=v.scheme==='kwsp'?MR.kwspContrib(+v.sal+fa.sum+A.kw+ex.kw).ee:0;
+  {const parts=[{t:'Basic',v:+v.sal,c:'#00A88F'},{t:'Fixed allowances',v:fa.sum,c:'#4C7DFF'},{t:'Doctor allowances',v:A.sum+ex.gaji,c:'#A66BFF'},{t:'On-call',v:(v.c_oc?oc:0)+ex.sep,c:'#FFAA1F'}].filter(x=>x.v>0);
+   const tot=parts.reduce((t,x)=>t+x.v,0)||1,txM=Math.min(tx,tot-ee),thM=tot-ee-txM;let x0=0;const seg1=parts.map(x=>{const o={a:x0,b:x0+x.v,c:x.c,t:x.t};x0+=x.v;return o});
+   const out=[{t:'Take-home',v:thM,c:'#1ED6A6'},{t:'KWSP',v:ee,c:'#8FA39F'},{t:'Tax',v:txM,c:'#FF5C8A'}].filter(x=>x.v>0);x0=0;const seg2=out.map(x=>{const o={a:x0,b:x0+x.v,c:x.c,t:x.t};x0+=x.v;return o});
+   setStory($('incStory'),`<div class="st" data-mood="happy"><h2>How your pay works</h2><p>Your payslip adds up three parts: <b>basic salary</b>, <b>fixed allowances</b> such as housing and entertainment, and <b>doctor allowances</b> such as BIP, BISH and BIPK. On-call is paid separately. ${v.scheme==='kwsp'?'KWSP and income tax':'Income tax'} then come off, and the rest reaches your bank.</p></div>
+    <div class="st" data-mood="thinking"><h3>This month, roughly</h3>${tlHTML('inc',0,tot,[{name:'What you earn',segs:seg1},{name:'Where it goes',segs:seg2}],[],[])}<div class="key" style="margin-top:4px">${parts.concat(out).map(x=>`<span class="tx" data-k="ik${x.t}"><i style="background:${x.c}"></i>${x.t} ${RM(x.v)}</span>`).join('')}</div><p class="note" style="margin-top:8px">Tax is this year's estimate spread over 12 months. The average below also counts arrears and changes later in the year.</p></div>`)}
   $('dedL').innerHTML=it('Estimated income tax',`${y1.year} average`,RM(tx))+it('Employee KWSP',v.scheme==='kwsp'?'This month, 11%':'Pension scheme, none',RM(ee))+(+v.vol?it('Voluntary KWSP','',RM(+v.vol)):'');
 }
 function renderSlip(v,mine,cur){
@@ -1363,6 +1433,9 @@ function renderTax(v,ys,cur){
   const t=y.tax,rl=t.reliefs,it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
   $('taxHero').innerHTML=`<div class="top2"><span class="lab">Estimated tax for the year</span><span class="chip">YA ${y.year}</span></div><span class="big">${tw('tax',t.payable)}</span><p class="sub">${(t.effective*100).toFixed(1)}% of income · top rate ${t.marginal}% · about ${RM(t.monthly)} a month</p>`;
   $('taxStats').innerHTML=`<div class="stat"><small>Total income</small><span class="v">${RM(t.income)}</span><span class="s">Gaji and on-call${y.arrears?`, ${RM(y.arrears)} promotion arrears`:''}${t.priorEstimate?`, ${RM(t.priorEstimate)} earned earlier this year (${y.priorActual?'from your payslips':'estimate'})`:''}</span></div><div class="stat"><small>Chargeable</small><span class="v">${RM(t.chargeable)}</span><span class="s">After reliefs</span></div>`;
+  {const inc=t.income||1,rel=Math.min(inc,rl.total),ch=Math.max(0,t.chargeable),pay=t.payable;
+   setStory($('taxStory'),`<div class="st" data-mood="thinking"><h2>How your income tax is worked out</h2><p>LHDN adds up <b>all your income for the year</b>, takes off <b>reliefs</b> such as KWSP, insurance and children, and taxes what's left in bands: each higher band pays a higher rate. Rebates and zakat come off at the end.</p></div>
+    <div class="st" data-mood="sad"><h3>Your ${y.year} in three bars</h3>${tlHTML('tx',0,inc,[{name:`All income <span class="cu" data-k="txi" data-v="${Math.round(t.income)}">RM0</span>`,segs:[{a:0,b:inc,c:'#00A88F',t:'Income'}]},{name:`After reliefs, taxable <span class="cu" data-k="txc" data-v="${Math.round(ch)}">RM0</span>`,segs:[{a:0,b:rel,c:'#8FA39F',t:'Reliefs',hatch:1},{a:rel,b:rel+ch,c:'#4C7DFF',t:'Taxable'}]},{name:`Tax <span class="cu" data-k="txp" data-v="${Math.round(pay)}">RM0</span>, ${(t.effective*100).toFixed(1)}% of income`,segs:[{a:0,b:Math.max(pay,inc*.004),c:'#FF5C8A',t:'Tax'}]}],[],[])}</div>`)}
   const L=[['self','Individual relief'],['epf','KWSP and voluntary KWSP'],['lifeVol','Life insurance'],['medEduIns','Medical and education insurance'],['spouse','Spouse'],['children','Children'],['lifestyle','Lifestyle'],['sports','Sports'],['prs','PRS'],['sspn','SSPN'],['socso','SOCSO'],['edu','Education fees'],['other','Other reliefs']].filter(([k])=>rl[k]>0);
   $('tax').innerHTML=L.map(([k,l])=>it(l,'',RM(rl[k]))).join('')+(t.rebates?it('Rebates','Including zakat','−'+RM(t.rebates)):'')+it('Total reliefs','',RM(rl.total),'tot');
   $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='published proposal'?'LHDN rates published for Budget 2027, pending final law':'current LHDN rates'}. All income for the year is taxed together, once.${y.arrears?' Promotion arrears are assumed paid early in the year and taxed then; LHDN may assess arrears in the year they relate to.':''} This is an estimate of the year's tax, not your PCB.`;
@@ -1393,6 +1466,16 @@ function renderLeave(v,cur){
    (res.some(z=>z.na)?`<p class="note" style="padding-top:12px">${res.filter(z=>z.na).map(z=>`${z.x.t}: ${esc(z.na)}`).join('<br>')}</p>`:'')+
    (stayW&&res[0].r&&bonds.some(b=>MR.idxOf(b.start)+Math.round(12*+b.years)>res[0].r.ret)?`<p class="note" style="padding-top:12px">A service bond runs past your compulsory retirement date. Damages are not counted for compulsory retirement; check your agreement with HR.</p>`:'');
   const st=res[0],rs=res[2];
+  // Explain first: two versions of you, their timelines, the government money each gets, then any bond
+  if(st.r&&rs.r){const R0=+v.retAge,life=Math.max(R0+1,+v.life||80),sv=GV(st.r),rv=GV(rs.r),gap=sv-rv,pen=isP&&perm;
+    const lanes=[{name:`You stay until ${R0}`,segs:[{a:age,b:R0,c:'#00A88F',t:'Government salary'},{a:R0,b:life,c:pen?'#A66BFF':'#4C7DFF',t:pen?'Pension':'KWSP',right:1}]},
+      {name:`You resign at ${A}`,segs:[{a:age,b:A,c:'#00A88F',t:'Salary'},{a:A,b:Math.max(A+.1,55),c:'#8FA39F',t:'Next job, not counted',hatch:1},{a:Math.max(A,55),b:life,c:'#4C7DFF',t:'KWSP',right:1}]}];
+    const mk=[{lane:1,at:55,t:'KWSP opens at 55',c:'#4C7DFF'}];bonds.forEach(b=>{const e=MR.idxOf(b.start)+Math.round(12*+b.years),ea=Math.round((e-dob)/12*10)/10;if(ea>A&&ea<life)mk.push({lane:1,at:ea,t:'bond ends '+Math.floor(ea),c:'#FF5C8A',end:ea>life-6})});
+    setStory($('slStory'),`<div class="st" data-mood="thinking"><h2>What would you give up by leaving?</h2><p class="tx" data-k="l1">Picture two versions of you. <b>One stays</b> in government until ${R0}. <b>The other resigns at ${A}</b>${A-age>0?`, ${A-age} years from now`:''}. Here we count only money from the government: your salary until you leave, then ${pen?'your pension, gratuity,':''} GCR and KWSP. Pay from your next job is left out on purpose: that's what it would need to make up.</p></div>
+    <div class="st" data-mood="thinking"><h3>Your two paths, by age</h3>${tlHTML('sl',age,life,lanes,mk,[age,Math.round((age+life)/2),life].filter((x,i,a)=>a.indexOf(x)===i))}<p class="note" style="margin-top:10px">Striped: your next job. It isn't counted here.</p></div>
+    <div class="st" data-mood="${gap>0?'worried':'happy'}"><h3>Government money each version gets, in today's money</h3>${mfHTML('slm',[{who:`Stay to ${R0}`,v:sv,c:'#00A88F'},{who:`Resign at ${A}`,v:rv,c:'#8FA39F'}],`${gap>0?RMc(gap)+' to make up':'Nothing to make up'}`)}</div>
+    ${rs.r.dmg?`<div class="st" data-mood="worried"><h3>And a bond to settle</h3><p class="tx" data-k="l4">Resigning at ${A} breaks a service bond: about ${RM(rs.r.dmg)} in damages, already taken off above.</p></div>`:''}
+    <p class="note" style="margin-top:12px">Change the leaving age below and both paths update.</p>`)}
   $('slHero').innerHTML=st.r&&rs.r?`<div class="top2"><span class="lab">Work after resigning at ${A} would need to make up</span><span class="chip">Today's money</span></div><span class="big">${tw('sl',Math.max(0,GV(st.r)-GV(rs.r)),'rmc')}</span><p class="sub">Government money from staying to ${esc(v.retAge)}: ${RM(GV(st.r))}. From resigning at ${A}: ${RM(GV(rs.r))}. Take-home after tax, lump sums, KWSP and pension, discounted at ${esc(v.inf)}% inflation.</p>`:`<div class="top2"><span class="lab">Stay or leave</span></div><p class="sub">Choose a leaving age below your retirement age.</p>`;
   requestAnimationFrame(tween);
 }
@@ -1448,16 +1531,15 @@ function renderSz(){
   const be=R.breakEven,ahead=R.worstGap>=0;
   const A0=25,ag=k=>A0+Math.round(k*10)/10,yrs=k=>(k%1?k.toFixed(1):k)+(k===1?' year':' years');
   const tA=+o.trainAt,tB=tA+ +o.trainYears,bondEnd=tB+7,hlp=SZ.route==='hlp';
-  // 1. Explain: the two doctors, then a picture of their careers
-  {const Wd=Math.max(300,($('szStory').clientWidth||340)-40),L=35,X=k=>Math.min(Wd,k/L*Wd),y1=34,y2=86,h=26;
-   const seg=(x0,x1,y,c,t,end)=>`<rect x="${X(x0)}" y="${y}" width="${Math.max(0,X(x1)-X(x0)-2)}" height="${h}" rx="6" fill="${c}"/>`+(t&&X(x1)-X(x0)>t.length*6.4+14?`<text class="seg" x="${end?X(x1)-8:X(x0)+6}" y="${y+17}" text-anchor="${end?'end':'start'}">${t}</text>`:'');
-   let g=`<text class="lane" x="0" y="${y1-8}">Doctor A stays an MO</text><text class="lane" x="0" y="${y2-8}">Doctor B specialises</text>`;
-   g+=seg(0,2,y1,'#8FA39F','HO')+seg(2,L,y1,'#4C7DFF','Medical officer');
-   g+=seg(0,2,y2,'#8FA39F','HO')+seg(2,tA,y2,'#4C7DFF','MO')+seg(tA,tB,y2,'#FFAA1F','Training')+(+o.gazettingYears?seg(tB,gz,y2,'#A66BFF','Gazetting'):'')+seg(gz,L,y2,'#00A88F','Specialist',1);
-   if(hlp)g+=`<line x1="${X(bondEnd)}" x2="${X(bondEnd)}" y1="${y2-4}" y2="${y2+h+8}" stroke="#FF5C8A" stroke-width="2" stroke-dasharray="3 3"/><text x="${Math.min(X(bondEnd)+4,Wd-70)}" y="${y2+h+20}" fill="#FF5C8A" style="fill:#FF5C8A">bond ends</text>`;
-   for(const k of [0,5,10,15,20,25,30,35])g+=`<text x="${X(k)}" y="${y2+h+(hlp?36:20)}" text-anchor="${k===0?'start':k===35?'end':'middle'}">${ag(k)}</text>`;
-   const HT=y2+h+(hlp?42:26);
-   $('szStory').innerHTML=`<h2>Is specialising worth it, in money?</h2><p>Picture two doctors who start as house officers on the same day, at age ${A0}. <b>Doctor A</b> stays a medical officer until 60. <b>Doctor B</b> does the same for ${yrs(tA)}, then ${hlp?'trains on a KKM-funded Master\'s':'trains on the parallel pathway'} for ${yrs(+o.trainYears)}${+o.gazettingYears?`, works ${yrs(+o.gazettingYears)} as a gazetting specialist`:''}, and is gazetted at about ${ag(gz)}.</p><p>We add up what each one takes home after tax, year by year, and see who is ahead.</p><svg viewBox="0 0 ${Wd} ${HT}" role="img" aria-label="Career timelines of the two doctors, age ${A0} to 60">${g}</svg><div class="key"><span><i style="background:#8FA39F"></i>House officer</span><span><i style="background:#4C7DFF"></i>Medical officer</span><span><i style="background:#FFAA1F"></i>Training</span>${+o.gazettingYears?'<span><i style="background:#A66BFF"></i>Gazetting</span>':''}<span><i style="background:#00A88F"></i>Specialist</span>${hlp?'<span><i style="background:none;border:2px dashed #FF5C8A;width:6px;height:6px"></i>Bond ends</span>':''}<span>Ages along the bottom</span></div>`;}
+  // 1. Explain, step by step: two doctors, their careers, the money, the catch
+  {const g=+o.gazettingYears,lane=[{name:'Doctor A stays an MO',segs:[{a:25,b:27,c:'#8FA39F',t:'HO'},{a:27,b:60,c:'#4C7DFF',t:'Medical officer'}]},
+     {name:'Doctor B specialises',segs:[{a:25,b:27,c:'#8FA39F',t:'HO'},{a:27,b:ag(tA),c:'#4C7DFF',t:'MO'},{a:ag(tA),b:ag(tB),c:'#FFAA1F',t:'Training'},{a:ag(tB),b:ag(gz),c:'#A66BFF',t:'Gazetting'},{a:ag(gz),b:60,c:'#00A88F',t:'Specialist',right:1}]}];
+   const mk=hlp?[{lane:1,at:ag(bondEnd),t:'bond ends '+ag(bondEnd)}]:[];
+   const last=R.rows[R.rows.length-1],A=last.mo.cum,Bv=last.sp.cum,more=Bv-A;
+   setStory($('szStory'),`<div class="st" data-mood="happy"><h2>Is specialising worth it, in money?</h2><p class="tx" data-k="s1">Picture two doctors who start as house officers on the same day, at age ${A0}. <b>Doctor A</b> stays a medical officer until 60. <b>Doctor B</b> does the same for ${yrs(tA)}, then ${hlp?'trains on a KKM-funded Master\'s':'trains on the parallel pathway'} for ${yrs(+o.trainYears)}${g?`, works ${yrs(g)} as a gazetting specialist`:''}, and is gazetted at about ${ag(gz)}.</p></div>
+    <div class="st" data-mood="thinking"><h3>Their careers, by age</h3>${tlHTML('sz',25,60,lane,mk,[25,30,35,40,45,50,55,60])}</div>
+    <div class="st" data-mood="${more<0?'sad':'cheer'}"><h3>Add up what each takes home, after tax, to 60</h3>${mfHTML('szm',[{who:'Doctor A',v:A,c:'#4C7DFF'},{who:'Doctor B',v:Bv,c:'#00A88F'}],`${more<0?'−':'+'}${RMc(Math.abs(more))} for B`)}</div>
+    ${hlp?`<div class="st" data-mood="worried"><h3>The catch: the bond</h3><p>KKM pays for the Master's, so Doctor B must stay in government until about ${ag(bondEnd)}. Leaving earlier can cost up to RM350,000.</p></div>`:''}`);}
   // 2. Show: the answer in plain words
   const tiny=R.worstGap>-1000;
   const dip=ahead||tiny?(hlp?`Training doesn't set Doctor B back: on KKM study leave you keep full pay, so the two stay roughly level until the specialist pay starts.`:`Doctor B is never meaningfully behind.`)
@@ -1559,7 +1641,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.7.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
+const APP={ver:'2.8.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

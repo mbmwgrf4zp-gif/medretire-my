@@ -96,6 +96,14 @@ input::placeholder{color:var(--mute)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 .chk{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;font-weight:400;color:var(--sec)}
 .chk input{width:20px;height:20px;padding:0;margin:2px 0 0;accent-color:var(--acc);-webkit-appearance:checkbox;appearance:auto;box-shadow:none}
+.opt{display:grid;gap:12px}
+.opt .more{display:none;padding:0 0 0 32px;gap:12px}
+.opt.on .more{display:grid}
+.chk b{display:block;font-weight:500;color:var(--ink)}
+.chk .help{display:block;margin-top:2px}
+.ocg{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:8px;align-items:center;font-size:12px;line-height:16px;color:var(--mute)}
+.ocg>span:nth-child(-n+3){text-align:center}.ocg>span:first-child{text-align:left}
+.ocg input{text-align:center;padding:0 4px}
 .tagq{font:500 11px/16px var(--mono);color:var(--mute);border:1px dashed var(--hair2);border-radius:4px;padding:0 6px;white-space:nowrap}
 .note{font-size:12px;line-height:16px;color:var(--mute)}
 .itbox{padding:12px;border-radius:8px;background:var(--raised);font-size:13px;line-height:20px;color:var(--sec)}
@@ -142,6 +150,24 @@ input::placeholder{color:var(--mute)}
     <div class="itbox" id="itNote"></div>
     <label>Other fixed allowances, RM/month<input type="number" id="allow" value="0" inputmode="decimal"><span class="help">Only a higher KUP ITKA rate shown on your payslip. On-call and BIPP don't count.</span></label>
     <p class="note">Enter today's salary, after SSPA Phase 1 and Phase 2. They aren't added again.</p>
+  </fieldset>
+
+  <fieldset id="docfs"><legend>Doctor allowances <span class="tagq">Tick what applies</span></legend>
+    <p class="note">These add to your monthly pay. They don't count towards pension, gratuity or GCR.</p>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bip"><span><b>Specialist incentive, BIP</b><span class="help">Gazetted specialists, by grade (E4-U23)</span></span></label>
+      <div class="more"><label>Gazetted as specialist from<input type="month" id="gaz"><span class="help">Past or expected date</span></label></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_oc"><span><b>On-call allowance</b><span class="help">Nights a month. Specialist or MO rate is picked automatically (E4-U77).</span></span></label>
+      <div class="more"><div class="ocg"><span></span><span>Weekday</span><span>Weekend, PH</span>
+        <span>Active, 15h+</span><input type="number" id="oc_aw" min="0" inputmode="numeric" aria-label="Active weekday nights"><input type="number" id="oc_ae" min="0" inputmode="numeric" aria-label="Active weekend nights">
+        <span>Passive, called 4h+</span><input type="number" id="oc_p4w" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekday"><input type="number" id="oc_p4e" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekend">
+        <span>Passive, under 4h</span><input type="number" id="oc_pw" min="0" inputmode="numeric" aria-label="Passive under 4 hours weekday"><input type="number" id="oc_pe" min="0" inputmode="numeric" aria-label="Passive under 4 hours weekend">
+      </div><p class="help" id="ocNote"></p></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bipp"><span><b>BIPP, Sabah, Sarawak or Labuan</b><span class="help">Specialists UD12 and above (E4-U32)</span></span></label>
+      <div class="more"><label>Facility area<select id="area"><option value="u">Bandar, city or municipal council</option><option value="r">Luar bandar, district council</option></select></label></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_adm"><span><b>Hospital administration allowance</b><span class="help">Paid instead of BIP if higher, not both</span></span></label></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_pkd"><span><b>PKD incentive, non-specialist</b><span class="help">RM250 a month (E4-U27)</span></span></label></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_hs"><span><b>Houseman flexi allowance</b><span class="help">RM600 a month while UD9 in housemanship</span></span></label></div>
+    <label class="chk"><input type="checkbox" id="kwspInc"><span>Count these payments as KWSP wages in the KWSP-scheme comparison<span class="help">Off by default: government KWSP is on salary plus fixed allowances</span></span></label>
   </fieldset>
 
   <fieldset><legend>Expected promotions <span class="tagq">Assumption</span></legend>
@@ -222,6 +248,14 @@ tbody tr:last-child td{border-bottom:0}
 @media(min-width:600px){.cmp .row{grid-template-columns:minmax(0,1fr) 168px 168px;align-items:baseline}.cmp .lab{grid-column:auto}.cmp .val{text-align:right}.cmp .val i{display:none}.cmp .hd{display:grid;padding-top:0;font-size:12px;line-height:16px;color:var(--mute)}.cmp .hd span{text-align:right}}
 .dot{display:inline-block;width:6px;height:6px;border-radius:3px;background:var(--acc);margin-right:6px;vertical-align:2px}
 .cur{color:var(--ink)}
+.pay{margin-top:16px;font-size:14px;line-height:20px}
+.pay .row{display:grid;grid-template-columns:minmax(0,1fr) 112px 112px;gap:16px;padding:12px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+.pay .row:last-child{border-bottom:0;padding-bottom:0}
+.pay .row>.num,.pay .hd span{text-align:right}
+.pay .hd{padding-top:0;font-size:12px;line-height:16px;color:var(--mute)}
+.pay small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.pay .row.k{font-weight:600}
+.pay .row.k .num{font-weight:600}
 .tl{list-style:none;margin:16px 0 0;padding:0}
 .tl li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);align-items:baseline;font-size:14px;line-height:20px}
 .tl li:last-child{border-bottom:0;padding-bottom:0}
@@ -232,6 +266,12 @@ tbody tr:last-child td{border-bottom:0}
 .tl li.end .num{font-weight:600}
 </style>
 <div class="out">
+<section class="card sec">
+  <h2>Monthly pay</h2>
+  <p class="sub" id="payNote"></p>
+  <div class="cmp" id="pay"></div>
+</section>
+
 <section class="card sec">
   <h2 id="chartTitle">Basic salary to retirement</h2>
   <p class="sub" id="chartNote"></p>
@@ -275,6 +315,7 @@ tbody tr:last-child td{border-bottom:0}
   </div></details>
   <details><summary>Fixed allowances<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <p>Set by grade from Lampiran E and updated on promotion. ITP is 25% in government quarters. They count towards GCR and KWSP, not pension or gratuity.</p>
+    <p>Doctor allowances you tick are added to monthly pay only. Specialist incentive (BIP, E4-U23) starts from your gazettement date: UD9 RM1,600, UD10 RM1,900, UD12 RM2,200, UD13 RM2,500, UD14 RM2,800, UD15 RM3,000. Hospital administration allowance is paid instead of BIP when higher. BIPP (E4-U32) is for gazetted specialists in Sabah, Sarawak and Labuan, UD12 and above. On-call (E4-U77) uses specialist rates once gazetted and medical officer rates before. The on-call figure is an estimate from the nights you enter.</p>
     <div class="scroll"><table id="itTab"></table></div>
   </div></details>
   <details><summary>Pension, gratuity and GCR<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
@@ -313,8 +354,22 @@ tbody tr:last-child td{border-bottom:0}
 const G={UD9:{min:2250,max:11110,kgt:225,kgm:262.68,n:'UD9'},UD10:{min:3840,max:12150,kgt:250,kgm:286.80,n:'UD10'},UD12:{min:5530,max:13540,kgt:270,kgm:320.25,n:'UD12'},UD13:{min:6210,max:14370,kgt:290,kgm:339.96,n:'UD13'},UD14:{min:6560,max:15360,kgt:320,kgm:362.13,n:'UD14'},UD15:{min:7030,max:16350,kgt:400,kgm:374.25,n:'UD15 Pakar'}};
 const ORDER=Object.keys(G);
 const IT={UD9:{itka:300,itk:0,itp:300},UD10:{itka:0,itk:400,itp:400},UD12:{itka:0,itk:550,itp:700},UD13:{itka:0,itk:600,itp:700},UD14:{itka:0,itk:800,itp:900},UD15:{itka:0,itk:2100,itp:1100}};
+const BIP={UD9:1600,UD10:1900,UD12:2200,UD13:2500,UD14:2800,UD15:3000};
+const ADM={UD9:1280,UD10:1520,UD12:1760,UD13:2000,UD14:2240,UD15:2240};
+const BIPP={UD12:[500,1000],UD13:[800,1300],UD14:[1100,1600],UD15:[1100,1600]};
+const OCR={P:{aw:230,ae:250,p4w:150,p4e:160,pw:100,pe:105},M:{aw:200,ae:220,p4w:130,p4e:140,pw:80,pe:85}};
+const OCK=['aw','ae','p4w','p4e','pw','pe'];
+function docOf(g,i,v){
+  const gz=idxOf(v.gaz),spec=v.c_bip&&gz!==null&&i>=gz;
+  const bip=spec?BIP[g]:0,adm=v.c_adm?ADM[g]:0;
+  const inc=Math.max(bip,adm),incL=adm>bip?'Hospital admin allowance':'Specialist incentive';
+  const bipp=v.c_bipp&&spec&&BIPP[g]?BIPP[g][v.area==='r'?1:0]:0;
+  const R=OCR[spec?'P':'M'];const oc=v.c_oc?OCK.reduce((t,k)=>t+(+v['oc_'+k]||0)*R[k],0):0;
+  const pkd=v.c_pkd&&!spec?250:0,hs=v.c_hs&&g==='UD9'?600:0;
+  return{spec,inc,incL,bipp,oc,other:pkd+hs,sum:inc+bipp+oc+pkd+hs}
+}
 const itOf=(g,v)=>{const t=IT[g],itp=t.itp*(v.house==='q'?.25:1);return{itka:t.itka,itk:t.itk,itp,sum:t.itka+t.itk+itp+(+v.allow||0)}};
-const DEF={house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:150,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,lastPgt:true,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={c_bip:true,gaz:'2030-07',c_oc:true,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,c_hs:false,kwspInc:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:150,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,lastPgt:true,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>'RM'+Math.round(v).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -349,7 +404,7 @@ function project(v,scheme,div){
     if(+v.rev>0&&m===0&&(Math.floor(i/12)-Math.floor(cur/12))%(+v.revN||8)===0){sal*=1+v.rev/100;ev.push({i,k:'rev',t:`Assumed pay revision +${v.rev}%`,s:sal,g:grade});pts.push({i,s:sal})}
     if(m===tpg)inc(i);
     for(const p of promos)if(p.i===i){const ng=G[p.g];const ns=Math.max(ng.min,sal+ng.kgt);ev.push({i,k:'pro',t:`Promotion to ${p.g}`,d:`${RM2(sal)} + one ${p.g} KGT of ${RM(ng.kgt)}`,s:ns,g:p.g,from:grade});sal=ns;grade=p.g;useKup=false;pts.push({i,s:sal,p:p.g})}
-    const allow=itOf(grade,v).sum,wage=sal+allow;earn+=wage;
+    const allow=itOf(grade,v).sum,doc=docOf(grade,i,v),wage=sal+allow+(v.kwspInc?doc.sum:0);earn+=sal+allow+doc.sum;
     const ee=scheme==='kwsp'?wage*.11:0,erc=scheme==='kwsp'?wage*(wage<=5000?.13:.12):0;
     emp+=ee;er+=erc;bal+=ee+erc+(+v.vol||0);acc+=bal*r/12;
     if(m===11){bal+=acc;acc=0}
@@ -361,13 +416,13 @@ function project(v,scheme,div){
   const fin=sal;
   const pension=scheme==='pencen'?fin*Math.min(months,360)/600:0;
   const grat=scheme==='pencen'?.075*months*fin:0;
-  const finAllow=itOf(grade,v).sum;const gcr=Math.min(+v.gcr||0,150)/30*(fin+finAllow);
+  const finAllow=itOf(grade,v).sum,finDoc=docOf(grade,ret-1,v),nowDoc=docOf(v.grade,cur,v),nowFix=itOf(v.grade,v).sum;const gcr=Math.min(+v.gcr||0,150)/30*(fin+finAllow);
   const payFrom=v.retType==='pilihan'?Math.max(55,+v.retAge):+v.retAge;
   let paid=0,pm=pension;for(let a=payFrom;a<+v.life;a++){paid+=pm*12;pm*=1+v.pg/100}
   const nn=Math.max(1,(+v.life-(+v.retAge))*12),mr=r/12;
   const draw=mr>0?bal*mr/(1-Math.pow(1+mr,-nn)):bal/nn;
   const yrs=(ret-cur)/12,defl=Math.pow(1+v.inf/100,yrs);
-  return{finAllow,cur,ret,fin,grade,months,pension,grat,gcr,bal,emp,er,earn,paid,payFrom,draw,defl,ev,pts,start:+v.sal}
+  return{finDoc,nowDoc,nowFix,finAllow,cur,ret,fin,grade,months,pension,grat,gcr,bal,emp,er,earn,paid,payFrom,draw,defl,ev,pts,start:+v.sal}
 }
 
 const WI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
@@ -379,6 +434,8 @@ function warnings(v,a){
   if(v.scheme==='pencen'&&a.months<120)w.push(`Only ${a.months} reckonable months. Pension eligibility under Act 227 must be confirmed with JPA.`);
   if(v.retType==='pilihan'&&(+v.retAge<40||a.months<120))w.push('Optional retirement needs age 40+ and at least 10 years of reckonable service.');
   if(+v.retAge>60)w.push('Compulsory retirement age is 60 for officers appointed from 2012.');
+  if(v['p_UD15']&&!(v.c_bip&&v.gaz))w.push('UD15 requires gazettement as a specialist. Tick the specialist incentive and add your gazettement date.');
+  if(v.c_bipp&&!(v.c_bip&&v.gaz))w.push('BIPP is only for gazetted specialists. Add your gazettement date under the specialist incentive.');
   if(+v.gcr>150)w.push('GCR is capped at 150 days. Only 150 are counted.');
   $('warns').innerHTML=w.map(x=>`<p class="warn">${WI}<span>${x}</span></p>`).join('');
 }
@@ -386,7 +443,7 @@ function warnings(v,a){
 function chart(a){
   const svg=$('chart'),W=svg.clientWidth||600,H=svg.clientHeight||240,p={l:40,r:16,t:28,b:24};
   const pts=a.pts.slice().sort((x,y)=>x.i-y.i),x0=pts[0].i,x1=pts[pts.length-1].i;
-  const ymax=Math.ceil(Math.max(...pts.map(q=>q.s))*1.12/2000)*2000;
+  const step0=Math.ceil(Math.max(...pts.map(q=>q.s))*1.1/4/1000)*1000,ymax=step0*4;
   const X=i=>p.l+(i-x0)/(x1-x0||1)*(W-p.l-p.r),Y=s=>H-p.b-s/ymax*(H-p.t-p.b);
   let g='';const step=ymax/4;
   for(let k=0;k<=4;k++){const s=k*step;g+=`<line class="gl" x1="${p.l}" x2="${W-p.r}" y1="${Y(s)}" y2="${Y(s)}"/><text x="${p.l-8}" y="${Y(s)+4}" text-anchor="end">${s?Math.round(s/1000)+'k':'0'}</text>`}
@@ -436,6 +493,17 @@ function run(){
   const keep=ev.filter((e,k)=>{if(k===0||e.k==='pro'||e.k==='rev'||e.t.startsWith('Final'))return true;if(e.k==='kgm'&&!seenKgm){seenKgm=true;return true}return false});
   const li=keep.map(e=>{const sub=e.k==='pro'?e.d:e.k==='kgm'?`+${RM2(e.a)}, close to the ${e.g} maximum`:e.a?`+${RM2(e.a)}`:'';return`<li class="${e.k==='pro'?'pr':''}"><span class="d">${ym(e.i)}</span><span class="e">${e.t} ${e.k==='pro'?'':tag(e.g)}${sub?`<small>${sub}</small>`:''}</span>${n(RM2(e.s))}</li>`}).join('');
   $('tl').innerHTML=`<li><span class="d">${ym(mine.cur)}</span><span class="e">Today ${tag(v.grade)}</span>${n(RM2(+v.sal))}</li>`+li+`<li class="end"><span class="d">${ym(mine.ret)}</span><span class="e">Retirement ${tag(mine.grade)}<small>${mine.months} reckonable months</small></span>${n(RM2(mine.fin))}</li>`;
+  {const A=mine.nowDoc,B=mine.finDoc,sb=+v.sal,fb=mine.fin;
+   const pr=(l,s,x,y,k)=>(x||y||k)?`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div><div class="val"><i>Today</i>${n(x?RM(x):'–')}</div><div class="val"><i>At retirement</i>${n(y?RM(y):'–')}</div></div>`:'';
+   const ocS=v.c_oc?`${OCK.reduce((t,k)=>t+(+v['oc_'+k]||0),0)} nights a month, estimate`:'';
+   $('pay').innerHTML=`<div class="row hd"><span></span><span>Today, ${v.grade}</span><span>Retirement, ${mine.grade}</span></div>`+
+    pr('Basic salary','Counts for pension and gratuity',sb,fb,0)+pr('Fixed allowances','ITKA, Keraian and ITP. Count for GCR.',mine.nowFix,mine.finAllow,0)+
+    pr(A.inc&&B.inc?(A.incL===B.incL?A.incL:'Specialist incentive or admin allowance'):(B.inc?B.incL:A.incL),'',A.inc,B.inc,0)+pr('BIPP','',A.bipp,B.bipp,0)+pr('On-call allowance',ocS,A.oc,B.oc,0)+pr('PKD or houseman allowance','',A.other,B.other,0)+
+    pr('Gross monthly pay','Before tax and deductions',sb+mine.nowFix+A.sum,fb+mine.finAllow+B.sum,1);
+   const fg=fb+mine.finAllow+B.sum;
+   $('payNote').textContent=isP?`At retirement your pension would replace ${Math.round(P.pension/fg*100)}% of your final gross pay of ${RM(fg)}.`:`Final gross pay ${RM(fg)} a month. KWSP-scheme officers receive no monthly pension.`;
+   const R=OCR[A.spec?'P':'M'];$('ocNote').textContent=`${A.spec?'Specialist':'Medical officer'} rates today: active RM${R.aw}/${R.ae}, passive RM${R.p4w}/${R.p4e} or RM${R.pw}/${R.pe} a night`;
+   for(const id of ['c_bip','c_oc','c_bipp'])$(id).closest('.opt').classList.toggle('on',$(id).checked)}
   {const a=itOf(v.grade,v),b=itOf(mine.grade,v);const f=x=>[x.itka?`ITKA ${RM(x.itka)}`:'',x.itk?`Keraian ${RM(x.itk)}`:'',`ITP ${RM(x.itp)}`].filter(Boolean).join(' + ');
   $('itNote').innerHTML=`Fixed allowances at ${v.grade}: ${f(a)} = ${n(RM(a.sum))} a month<br>At retirement, ${mine.grade}: ${n(RM(b.sum))} a month`}
 }

@@ -9,9 +9,9 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13120F" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" sizes="180x180" href="mr-180.png">
-<link rel="icon" type="image/png" sizes="32x32" href="mr-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="mr-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="mrb-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="mrb-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="mrb-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/plex-sans-118b75.woff2) format('woff2')}
@@ -22,7 +22,7 @@
 --ink:light-dark(#1B2422,#EDE8E1);--sec:light-dark(#5B5F58,#B3ADA3);--mute:light-dark(#6B6E66,#98928A);
 --hair:light-dark(#ECE5DA,rgba(240,232,220,.09));--hair2:light-dark(#DDD3C4,rgba(240,232,220,.16));
 --acc:light-dark(#087c70,#45c0ae);--accSoft:light-dark(#e7f4ef,rgba(69,192,174,.13));
---pink:#FF5C8A;--blue:#4C7DFF;--amber:#FFAA1F;--green:#1ED6A6;--purple:#A66BFF;--teal:#00B39B;--bright:#00A88F;--pinkT:light-dark(#FFE3EA,#2B1820);--blueT:light-dark(#E2EAFF,#17213A);--amberT:light-dark(#FFF0D4,#2E2410);
+--brand:#F28C00;--pink:#FF5C8A;--blue:#4C7DFF;--amber:#FFAA1F;--green:#1ED6A6;--purple:#A66BFF;--teal:#00B39B;--bright:#00A88F;--pinkT:light-dark(#FFE3EA,#2B1820);--blueT:light-dark(#E2EAFF,#17213A);--amberT:light-dark(#FFF0D4,#2E2410);
 --h1:light-dark(#103e38,#0d2c28);--h2:light-dark(#075f56,#0d4a42);--mint:#b4e4cf;--sand:#ddb47c;--warn:light-dark(#a15c07,#e0a43a);
 --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 --ease:cubic-bezier(.22,1,.36,1)}
@@ -43,17 +43,17 @@ h1,h2,h3,p{margin:0}
 .top .in{max-width:1240px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{font-weight:600;font-size:17px;line-height:1;white-space:nowrap}
 @media(max-width:599px){.meta .x{display:none}}
-.brand .wm{position:relative;font-weight:600}.brand .wm span{position:absolute;right:-2px;top:-11px;padding:2px 4px;border-radius:4px;background:var(--amber);color:#2B1A00;font:700 8px/1 var(--sans);letter-spacing:.04em}
+.brand .wm{position:relative;font-weight:600}.brand .wm span{position:absolute;right:-2px;top:-11px;padding:2px 4px;border-radius:4px;background:var(--brand);color:#2B1A00;font:700 8px/1 var(--sans);letter-spacing:.04em}
 .meta{font:500 12px/16px var(--mono);color:var(--mute);text-align:right}
 </style>
 <header class="top"><div class="in">
-  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#FFAA1F"/><g transform="translate(7.04,20.55) scale(0.03940)"><path d="M1254,130 L1243,106 L1235,93 L1224,78 L1205,58 L1188,44 L1165,29 L1143,18 L1115,8 L1093,3 L1068,0 L773,0 L757,2 L737,7 L721,13 L700,24 L676,42 L637,82 L472,259 L466,262 L457,263 L446,258 L302,104 L238,39 L229,32 L205,18 L185,11 L160,7 L139,8 L120,12 L105,17 L88,25 L72,35 L57,47 L44,60 L27,83 L17,101 L9,121 L4,141 L2,157 L0,576 L3,580 L143,580 L146,576 L146,194 L148,188 L155,180 L162,177 L169,177 L180,182 L327,345 L389,410 L407,425 L423,434 L437,438 L447,438 L458,435 L469,429 L477,423 L497,403 L663,211 L689,185 L720,162 L755,145 L783,137 L804,134 L1003,134 L1004,133 L1004,70 L1007,66 L1011,65 L1157,184 L1159,189 L1157,197 L1047,291 L1011,320 L1007,319 L1004,315 L1004,251 L1003,250 L817,250 L816,251 L802,251 L770,259 L743,272 L712,295 L689,318 L653,363 L636,388 L605,440 L528,579 L529,580 L699,580 L701,579 L705,574 L720,544 L801,395 L810,386 L818,381 L831,377 L845,377 L857,380 L870,387 L981,500 L1055,578 L1059,580 L1260,580 L1261,579 L1218,534 L1069,387 L1070,385 L1094,385 L1131,379 L1161,368 L1178,359 L1203,341 L1224,320 L1234,307 L1245,289 L1255,267 L1263,238 L1266,216 L1265,175 L1260,149Z" fill="#fff"/></g></svg></i><b class="wm">MedRetire<span>MY</span></b></a>
+  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#F28C00"/><g transform="translate(7.04,20.55) scale(0.03940)"><path d="M1254,130 L1243,106 L1235,93 L1224,78 L1205,58 L1188,44 L1165,29 L1143,18 L1115,8 L1093,3 L1068,0 L773,0 L757,2 L737,7 L721,13 L700,24 L676,42 L637,82 L472,259 L466,262 L457,263 L446,258 L302,104 L238,39 L229,32 L205,18 L185,11 L160,7 L139,8 L120,12 L105,17 L88,25 L72,35 L57,47 L44,60 L27,83 L17,101 L9,121 L4,141 L2,157 L0,576 L3,580 L143,580 L146,576 L146,194 L148,188 L155,180 L162,177 L169,177 L180,182 L327,345 L389,410 L407,425 L423,434 L437,438 L447,438 L458,435 L469,429 L477,423 L497,403 L663,211 L689,185 L720,162 L755,145 L783,137 L804,134 L1003,134 L1004,133 L1004,70 L1007,66 L1011,65 L1157,184 L1159,189 L1157,197 L1047,291 L1011,320 L1007,319 L1004,315 L1004,251 L1003,250 L817,250 L816,251 L802,251 L770,259 L743,272 L712,295 L689,318 L653,363 L636,388 L605,440 L528,579 L529,580 L699,580 L701,579 L705,574 L720,544 L801,395 L810,386 L818,381 L831,377 L845,377 L857,380 L870,387 L981,500 L1055,578 L1059,580 L1260,580 L1261,579 L1218,534 L1069,387 L1070,385 L1094,385 L1131,379 L1161,368 L1178,359 L1203,341 L1224,320 L1234,307 L1245,289 L1255,267 L1263,238 L1266,216 L1265,175 L1260,149Z" fill="#fff"/></g></svg></i><b class="wm">MedRetire<span>MY</span></b></a>
   <a href="#profile" class="pbtn" id="pbtn" aria-label="Your details" title="Your details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></a>
 </div></header>
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--hair);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;font-size:11px;line-height:14px;color:var(--sec);text-decoration:none}
-.tabs a[aria-current=page]{color:var(--acc);font-weight:500;position:relative}.tabs a[aria-current=page]::after{content:'';position:absolute;top:2px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:var(--amber)}
+.tabs a[aria-current=page]{color:var(--acc);font-weight:500;position:relative}.tabs a[aria-current=page]::after{content:'';position:absolute;top:2px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:var(--brand)}
 .tabs svg{width:20px;height:20px}
 @media(min-width:960px){.tabs{position:sticky;top:56px;bottom:auto;display:flex;justify-content:center;gap:8px;padding:0;border-top:0;border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.tabs a{flex-direction:row;height:44px;padding:0 14px;font-size:14px;gap:8px}.tabs svg{width:16px;height:16px}}
 .pbtn{width:40px;height:40px;border-radius:20px;color:var(--acc);background:var(--accSoft);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.pbtn svg{width:20px;height:20px}.pbtn.new{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
@@ -317,7 +317,7 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .cele .tl2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:24px}.cele .tl2 div{padding:16px;border-radius:20px;background:#15211F;border:1px solid #22302E;animation:rise .6s .4s both}.cele .tl2 small{display:block;font-size:12px;color:#8FA39F}.cele .tl2 b{font:700 24px/1.2 var(--sans);font-variant-numeric:tabular-nums}
 .cele .ft{padding:0 24px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;width:100%;box-sizing:border-box}
 .cele .chr2{width:110px;animation:popin .8s cubic-bezier(.22,1,.36,1) both}.cele .chr2 .arm{transform-origin:50px 62px;animation:wave .9s .8s 3}
-.vh h1{font-size:28px;line-height:34px;letter-spacing:-.015em;position:relative;padding-bottom:10px}.vh h1::after{content:'';position:absolute;left:0;bottom:0;width:36px;height:4px;border-radius:2px;background:var(--amber)}
+.vh h1{font-size:28px;line-height:34px;letter-spacing:-.015em;position:relative;padding-bottom:10px}.vh h1::after{content:'';position:absolute;left:0;bottom:0;width:36px;height:4px;border-radius:2px;background:var(--brand)}
 .story{padding:20px;position:relative}.story p.note{font-size:13px;line-height:18px;color:var(--mute);padding-right:0}
 .story .st{opacity:0;transform:translateY(14px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}.story .st.on{opacity:1;transform:none}.story .st+.st{margin-top:16px}
 .story .st>p,.story .st>h2,.story .st>h3{padding-right:44px}.story h3{font-size:15px;line-height:20px;margin:0 0 8px;font-weight:600}
@@ -365,7 +365,7 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .go b{display:block;font-size:15px;line-height:20px;font-weight:600}.go small{display:block;font-size:13px;line-height:18px;color:var(--sec);margin-top:2px}.go>svg{flex:none;margin-left:auto;width:18px;height:18px;color:var(--mute)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--accSoft)}
 .seg button{height:40px;border:0;border-radius:10px;background:transparent;color:var(--sec);font:500 14px/20px var(--sans);cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
-.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 var(--amber),0 1px 3px rgba(0,0,0,.08)}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 var(--brand),0 1px 3px rgba(0,0,0,.08)}
 .alert{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--accSoft);color:var(--ink);text-decoration:none}.alert b{display:block;font-size:14px;font-weight:600}.alert small{display:block;font-size:12px;line-height:16px;color:var(--sec)}
 .cl .big2{font:600 26px/32px var(--sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-bottom:12px}
 .cl .hd{align-items:flex-start}
@@ -903,7 +903,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -943,6 +943,8 @@ function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}
   if(s&&Object.keys(s).length&&s.kwV!==2){s.kw_inc=true;s.kw_bish=true;s.kw_bipk=false;s.kwV=2}
   if(s&&!Array.isArray(s.ex))s.ex=[];
   if(s&&s.scheme==='kwsp'&&s.appt===undefined)s.appt='tetap';
+  // A saved profile never inherits the sample doctor's promotion dates.
+  if(s&&Object.keys(s).length)for(const k of Object.keys(DEF))if(k.startsWith('p_')&&!(k in s))s[k]='';
   return{...DEF,...s}}
 function renderEx(list){
   $('exList').innerHTML=list.map((e,k)=>`<div class="exr" data-k="${k}">
@@ -1091,10 +1093,12 @@ function careerLine(el,mine){
   for(let y=ya;y<=yb;y+=sp){if(yb-y<sp/2&&y!==ya)continue;g+=`<text x="${X(y*12).toFixed(1)}" y="${H+16}" text-anchor="middle">${y}</text>`}
   if((yb-ya)%sp)g+=`<text x="${X(yb*12).toFixed(1)}" y="${H+16}" text-anchor="middle">${yb}</text>`;
   let d=`M${X(pts[0].i).toFixed(1)},${Y(pts[0].s).toFixed(1)}`;for(const q of pts.slice(1))d+=` H${X(q.i).toFixed(1)} V${Y(q.s).toFixed(1)}`;
-  const pr=pts.filter(q=>q.p).map(q=>`<text x="${X(q.i).toFixed(1)}" y="${(Y(q.s)-10).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);font-weight:500">${q.p}</text>`).join('');
+  // Promotion labels: skip any that would sit on top of the previous one; the last (highest) grade always shows.
+  const pq=pts.filter(q=>q.p);let lastX=-1e9;const keep=pq.filter((q,k)=>{const x=X(q.i);if(x-lastX>=38||k===pq.length-1&&x-lastX>=20){lastX=x;return true}return false});
+  const pr=keep.map(q=>`<text x="${X(q.i).toFixed(1)}" y="${(Y(q.s)-10).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);font-weight:500">${q.p}</text>`).join('');
   const f=pts[0],l=pts[pts.length-1],fx=X(f.i),fy=Y(f.s);
   el.setAttribute('viewBox',`0 -4 ${W} ${H+26}`);
-  el.innerHTML=g+`<path class="ar" d="${d} V${H} H${fx.toFixed(1)} Z"/><path class="ln" d="${d}"/>${pr}<circle class="you" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5"/><text class="yl" x="${(fx+10).toFixed(1)}" y="${(fy+18).toFixed(1)}">You</text><circle class="end" cx="${X(l.i).toFixed(1)}" cy="${Y(l.s).toFixed(1)}" r="5"/>`;
+  el.innerHTML=g+`<path class="ar" d="${d} V${H} H${fx.toFixed(1)} Z"/><path class="ln" d="${d}"/>${pr}<circle class="you" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5"/><text class="yl" x="${(fx+8).toFixed(1)}" y="${(fy+16).toFixed(1)}">Today</text><circle class="end" cx="${X(l.i).toFixed(1)}" cy="${Y(l.s).toFixed(1)}" r="5"/>`;
 }
 const TW={};const RED=matchMedia('(prefers-reduced-motion: reduce)');
 function tw(k,v,f){return `<span class="tw" data-k="${k}" data-v="${v}" data-f="${f||'rm'}">${FMT[f||'rm'](TW[k]??v)}</span>`}
@@ -1141,7 +1145,13 @@ function ringsFor(v,mine,cur,ys){
   return ringCfg(v,mine,cur).map(c=>{const T=RING_TYPES[c.t]||RING_TYPES.grade,o={type:c.t,t:T.t,col:c.col||'blue',goal:!!T.goal,g:+c.g||0,cd:!!T.cd};
     if(c.t==='money'){const m=(mine.lumpNom||0)+(mine.paid||0),g=o.g||+v.retGoal||0;o.g=g;o.p=g?m/g:0;o.s=g?`${RMc(m)} of your ${RMc(g)} goal`:'Tap to set a goal';o.need=!g}
     else if(c.t==='grade'){const G0=MR.G[L.grade];o.p=G0?(L.basic-G0.min)/(G0.max-G0.min):0;o.s=`${L.grade} · ${RM(L.basic)} of ${RM(G0?G0.max:0)}`}
-    else if(c.t==='year'){o.p=frac;o.s=`About ${RMc(avg*12*frac)} of ${RMc(avg*12)} take-home`;o.days=Math.round((1-frac)*365)}
+    else if(c.t==='year'){
+      // This calendar year only, from January or from your first day if later. Months still to come use the projection; months already worked use your current take-home.
+      const yr=Math.floor(cur/12),sI=MR.idxOf(String(v.start).slice(0,7)),from=Math.max(yr*12,sI===null?yr*12:sI),rate=y1?y1.tax.payable/Math.max(1,y1.gaji+y1.separate+(y1.arrears||0)):0;
+      const thx=x=>(x.gross+x.oncall)*(1-rate)-x.ee-(x.vol||0),now1=mine.ledger[0]?thx(mine.ledger[0]):avg;
+      const rest=mine.ledger.filter(x=>x.i>cur&&Math.floor(x.i/12)===yr).reduce((t,x)=>t+thx(x),0),dayF=d.getDate()/dim;
+      if(from>cur){o.p=0;o.s=`Starts ${MON[from%12]} ${Math.floor(from/12)}`;o.days=0}
+      else{const done=(cur-from+dayF)*now1,tot=(cur-from+1)*now1+rest;o.p=tot?done/tot:0;o.s=`About ${RMc(done)} of ${RMc(tot)} take-home in ${yr}${from>yr*12?`, from ${MON[from%12]}`:''}`;o.days=Math.round((1-frac)*365)}}
     else if(c.t==='month'){const x=L,th=x.gross?x.gross+x.oncall-x.ee-(x.tax||0):0;o.p=o.g?th/o.g:0;o.s=o.g?`${RM(th)} of your ${RM(o.g)} target`:'Tap to set a target';o.need=!o.g}
     else if(c.t==='pension'){const st=MR.idxOf(String(v.start).slice(0,7)),m=Math.max(0,cur-st-(+v.nonrec||0));o.p=m/360;o.s=`${Math.floor(m/12)} years ${m%12} months of 30 years`}
     else if(c.t==='kwsp'){const b=+v.epf||0;o.p=o.g?b/o.g:0;o.s=o.g?`${RMc(b)} of your ${RMc(o.g)} target`:'Tap to set a target';o.need=!o.g}
@@ -1171,7 +1181,7 @@ function renderDash(v,mine,P,K,cur,ys){
   <div class="stats">${statInc}<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',y1?y1.takeHome/12:0)}</span><span class="s">${y1&&y1.arrears?'Average, includes '+RM(y1.arrears)+' arrears':'Monthly average'}</span></a></div>
   ${pro?`<a class="alert" href="#income"><span><b>${esc(pro.g)} promotion pending</b><small>Arrears about ${RM(mine.arrears)} once approved, from ${MONL[mine.arrFrom%12]} ${Math.floor(mine.arrFrom/12)}</small></span>${n(RM(mine.arrears))}</a>`:''}
   <a class="go" href="#career" data-path="1"><span class="ic" style="background:var(--amberT);color:light-dark(#9A5E00,var(--amber))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6"/></svg></span><span><b>Your career path</b><small>${esc($('pathTitle').textContent||'Every stop from housemanship to retirement')}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-  <section class="card cl"><div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)">Projected final basic salary</span><span class="big2" style="display:block">${tw('fin',mine.fin)}</span></span></div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span>Promotions are assumptions</span></div></section>
+  <section class="card cl"><div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)">Your basic salary when you retire, ${ym(mine.ret)}</span><span class="big2" style="display:block">${tw('fin',mine.fin)}</span><span style="display:block;font-size:13px;line-height:18px;font-weight:400;color:var(--sec);margin-top:4px">From ${RM(mine.pts[0].s)} today${mine.grade!==v.grade?`, after promotions from ${v.grade} to ${mine.grade}`:''} and a yearly increment. Your ${v.scheme==='pencen'?'pension and gratuity are':'GCR is'} worked out from this.</span></span></div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span>${mine.ev.some(e=>e.k==='pro'&&e.auto)?'Promotions: KKM time-based to UD14':'Promotions as you entered them'}</span></div></section>
   <a class="go" href="#compare"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg></span><span><b>Stay or leave</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div></div>`;
   LM=mine;careerLine($('cline'),mine);requestAnimationFrame(()=>{if($('cline'))careerLine($('cline'),mine)});
@@ -1246,7 +1256,7 @@ function ringShare(){
   const n=R.length,W=n>3?62:76,gp=20;R.forEach((r,k)=>{const rad=400-W/2-k*(W+gp),cx=S/2,cy=520;x.lineCap='round';x.lineWidth=W;x.strokeStyle=RC[r.col]+'33';x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.stroke();x.strokeStyle=RC[r.col];x.beginPath();x.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,r.p));x.stroke()});
   x.fillStyle='#E9F2EF';x.font='700 56px "IBM Plex Sans", sans-serif';x.textAlign='left';
   R.forEach((r,k)=>{const y=1010+k*72;x.fillStyle=RC[r.col];x.beginPath();x.arc(110,y-16,14,0,Math.PI*2);x.fill();x.fillStyle='#E9F2EF';x.font='600 40px "IBM Plex Sans", sans-serif';x.fillText(r.t,145,y);x.textAlign='right';x.fillStyle=RC[r.col];x.font='700 44px "IBM Plex Sans", sans-serif';x.fillText(Math.round(r.p*100)+'%',S-100,y);x.textAlign='left'});
-  x.save();x.translate(100,62);x.scale(76/1267,76/1267);x.fillStyle='#FFAA1F';x.fill(new Path2D(MRD));x.restore();x.fillStyle='#8FA39F';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('MedRetire MY · my career rings',196,94);
+  x.save();x.translate(100,62);x.scale(76/1267,76/1267);x.fillStyle='#F28C00';x.fill(new Path2D(MRD));x.restore();x.fillStyle='#8FA39F';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('MedRetire MY · my career rings',196,94);
   c.toBlob(async b=>{const f=new File([b],'medretire-rings.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My career rings'});return}}catch(e){if(e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='medretire-rings.png';document.body.appendChild(a);a.click();a.remove()},'image/png');
@@ -1613,8 +1623,9 @@ function wzVals(){const v=read(),a=WZ.a,o={...v};
   o.gaz='';o.swe='';if(o.status==='SWE'){const c=nowIdx();o.swe=`${Math.floor(c/12)}-${String(c%12+1).padStart(2,'0')}`}
   if(o.status==='HO'){const s=MR.idxOf(o.start);o.hoEnd=s===null?'':`${Math.floor((s+24)/12)}-${String((s+24)%12+1).padStart(2,'0')}`}else o.hoEnd='';
   // Keep dates the user entered for this grade path; blank ones become KKM time-based projections.
-  if(a.grade&&a.grade!==v.grade)ORDER.forEach(g=>o['p_'+g]='');
-  if(a.gradeFrom!==undefined)o.gradeFrom=a.gradeFrom;else if(a.grade&&a.grade!==v.grade)o.gradeFrom='';
+  // Keep promotion dates only from your own saved profile and only if the grade is unchanged; never the sample doctor's.
+  if(!hasProfile()||(a.grade&&a.grade!==v.grade))ORDER.forEach(g=>o['p_'+g]='');
+  if(a.gradeFrom!==undefined)o.gradeFrom=a.gradeFrom;else if(!hasProfile()||(a.grade&&a.grade!==v.grade))o.gradeFrom='';
   o.autoPromo=true;
   return o}
 function wzMeter(){const o=wzVals(),cur=nowIdx();let txt='–',lab=o.scheme==='pencen'?'Pension at 60, so far':'KWSP at 60, so far';
@@ -1651,7 +1662,7 @@ $('f').addEventListener('input',e=>{if(['grade','autoPromo','gradeFrom','nqM','s
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.10.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:134},UPD={asked:false};
+const APP={ver:'2.10.2',date:'17 Dec 2026',rules:'17 Dec 2026',tests:135},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

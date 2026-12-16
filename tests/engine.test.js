@@ -608,3 +608,11 @@ test('time-based: flows into salary, KWSP, pension, gratuity and GCR', () => {
   assert.ok(k.bal > k0.bal);
   assert.ok(on.ev.some(e => e.k === 'pro' && e.auto && /projected eligibility/.test(e.t)));
 });
+
+test('tax: a doctor who started this year is not assumed to have earned from January', () => {
+  const T = require('../tax.js');
+  const v = { gcr: 180, dob: '2001-03-01', start: '2026-06-01', grade: 'UD9', sal: 3130, tpg: '3', status: 'HO', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'pencen', epf: 0, inf: 3, house: 'full' };
+  const cur = M.idxOf('2026-06'), r = M.project(v, 'pencen', 5.75, cur), y = T.byYear(r.ledger, v)[0];
+  assert.equal(y.year, 2026);
+  assert.equal(y.tax.priorEstimate, r.ledger[0].gross + r.ledger[0].oncall, 'only June before the projection starts in July');
+});

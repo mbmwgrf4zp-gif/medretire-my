@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.15.0 (branch v2.15-service): My service
+- New Service tab replaces Reference in the tab bar; Reference, Your details, backup and CSV export move under the profile button
+- On-call log: + Call or tap a day; six ETAP types (weekend days preselect the weekend rate). Shows calls this month, the claim estimate and when it is paid: separately, not in your slip gaji, by about the 10th of the next month
+- Logged calls feed your numbers: next month's on-call pay and this year's tax use your actual calls; months without a log use your usual number
+- Leave log: annual, MC, emergency, study, unpaid, other; entitlement and carried forward; balance; unpaid leave becomes non-reckonable months for pension and gratuity; days banked for GCR (capped at 180) used when more than the days in Your details
+- Postings and a service record (first day, housemanship, past promotions, gazettement, days in service)
+- CPD log with a yearly target
+- The leave, on-call and CPD rings use your logs when you have them
+- Backup and restore of everything in one file, and CSV export of logs; all data stays on this phone
+
 ## 2.14.0 (branch v2.14-contract): contract gratuity
 - Contract gratuity (ganjaran tamat kontrak) for contract and interim officers, on the official SSPA formula: (17.5% − employer KWSP rate) × final basic × completed months, less dividends on the employer's KWSP share; never below zero
 - Eligibility by how the contract ends: completion or the government ending it early: yes; resigning to take a public sector post: yes; resigning for private practice or any other reason, misconduct or poor performance: no; not sure: requires HR confirmation

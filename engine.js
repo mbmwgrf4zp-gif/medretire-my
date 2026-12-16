@@ -172,6 +172,10 @@
   }
   function etapRates(st, i) { return ETAP[i >= ETAP_CHANGE ? 'now' : 'old'][st === 'SP' ? 'SP' : 'MO']; }
   function onCall(i, v, ageAt) {
+    // Logged calls (My service): ETAP is paid separately, the month after the calls, so pay in month i comes from calls in month i-1,
+    // at the rate and status of that month. Months with no log use your usual numbers.
+    const lg = v.ocLog && v.ocLog[i - 1];
+    if (lg) { const st0 = statusAt(v, i - 1); if (st0 === 'HO') return 0; const R0 = etapRates(st0, i - 1); return OCK.reduce((t, k) => t + pos(lg[k]) * R0[k], 0); }
     if (!v.c_oc) return 0;
     const st = statusAt(v, i);
     if (st === 'HO') return 0; // ordinary ETAP not projected during housemanship
@@ -453,7 +457,7 @@
 
     // ---- Benefits ----
     const start = idxOf(String(v.start).slice(0, 7));
-    const months = Math.max(0, ret - start - pos(v.nonrec));
+    const months = Math.max(0, ret - start - pos(v.nonrec) - pos(v.nonrecLog)); // nonrecLog: unpaid leave from My service
     const fin = st.sal, fx = fixedAllow(st.grade, v, ret);
     const notes = [];
     let pension = 0, grat = 0, pensionOk = false, minApplied = false;
@@ -475,7 +479,7 @@
     let gcrDays = 0;
     if (appt !== 'tetap') notes.push('GCR for contract officers depends on the contract terms: requires HR confirmation, not included.');
     else if (type === 'letak') notes.push('GCR is not paid on resignation.');
-    else gcrDays = Math.max(0, Math.min(pos(v.gcr), GCR_MAX - Math.min(GCR_EARLY_MAX, pos(v.gcrEarly))));
+    else gcrDays = Math.max(0, Math.min(Math.max(pos(v.gcr), pos(v.gcrBank)), GCR_MAX - Math.min(GCR_EARLY_MAX, pos(v.gcrEarly)))); // gcrBank: days banked, from My service
     const gcr = r2(gcrDays / 30 * (fin + fx.sum));
     // Current contract: one-off gratuity at the end, never at a later retirement and never monthly.
     let cg = null;
@@ -538,6 +542,6 @@
   return {
     G, ORDER, IT, BIP, BIPPW_GRADES, ADM, BIPP, BISH, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
-    kwspContrib, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
+    kwspContrib, onCall, etapRates, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };
 });

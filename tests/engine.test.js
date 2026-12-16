@@ -663,3 +663,15 @@ test('earlier contracts: each assessed on its own salary; received ones never co
   assert.equal(h.rows[2].amount, 0);
   assert.equal(h.outstanding, h.rows[1].amount); assert.equal(h.received, 5000);
 });
+
+test('logged calls: paid the month after, at that month\'s rate; months without a log use the usual number', () => {
+  const v = { gcr: 0, dob: '1990-01-15', start: '2016-01-01', grade: 'UD12', sal: 7000, tpg: '0', status: 'MO', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'kwsp', epf: 0, inf: 3, house: 'full', c_oc: true, oc_aw: 4 };
+  const i = M.idxOf('2027-03'), R = M.etapRates('MO', i - 1);
+  assert.equal(M.onCall(i, v), 4 * R.aw);
+  const w = { ...v, ocLog: { [i - 1]: { aw: 6, ae: 2 } } };
+  assert.equal(M.onCall(i, w), 6 * R.aw + 2 * R.ae);
+  assert.equal(M.onCall(i + 1, w), 4 * R.aw, 'next month has no log');
+  const T = require('../tax.js'), cur = M.idxOf('2027-03');
+  const a = T.byYear(M.project(v, 'kwsp', 5.75, cur).ledger, v)[0], b = T.byYear(M.project(v, 'kwsp', 5.75, cur).ledger, { ...v, ytdOc: 0 })[0];
+  assert.ok(a.tax.priorEstimate > b.tax.priorEstimate, 'year-to-date on-call from the log replaces the estimate');
+});

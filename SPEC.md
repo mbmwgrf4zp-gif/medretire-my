@@ -47,7 +47,11 @@ Any error hides all results. Errors: negative money, missing dates, retirement i
 ## 8. Ledger
 One row per month from next month to the retirement month: grade, status, increment month, basic, increment, promotion adjustment, each allowance, other payslip lines, gross, on-call, KWSP wage, employee and employer KWSP, voluntary, dividend credited, closing balance. Exported as CSV.
 
-## 9. App structure (0.7)
-- Views by hash: #home, #profile, #income, #career, #compare, #reference. One profile object in localStorage key `medretire`, migrated from earlier versions on load.
+## 9. App structure (0.9)
+- Views by hash: #home, #setup, #profile, #income, #career, #compare, #reference. One profile object in localStorage key `medretire`, migrated from earlier versions on load.
 - Without a saved profile every view shows the sample profile with a banner; the profile is saved only after the user changes an input.
-- Stay or leave: for a chosen age A, the engine runs three variants of the profile: as entered; retType optional at A (permanent pension-scheme officers only); resignation at A. A variant with validation errors shows the first error instead of figures. Government money today = present value of take-home before tax to leaving, plus lump sums and KWSP at leaving, plus pension to the plan-to age.
+- Stay or leave: for a chosen age A, the engine runs three variants of the profile: as entered; retType optional at A (permanent pension-scheme officers only); resignation at A. A variant with validation errors shows the first error instead of figures. Government money today = present value of take-home after tax to leaving, plus lump sums and KWSP at leaving, plus pension to the plan-to age.
+
+- Setup (#setup): five questions, one per screen: role and grade, date of birth, service start, scheme, basic salary (or the grade starting salary, RM3,130 for UD9). The retirement figure at the top is recomputed after each answer. On finish the answers fill the full profile: compulsory retirement at 60, permanent appointment, no assumed promotions, housemanship end 24 months after start for housemen, other fields at their defaults. Everything can be refined in Your details.
+- Home with a profile: retirement figure first (KWSP balance, or monthly pension for pension-scheme officers), then basic salary as a step line from today to retirement, then next increment, pending promotion arrears, take-home and drawdown.
+- Income: this month's pay laid out like a payslip (codes, items, amounts, Jumlah gaji, EPF under Potongan for KWSP-scheme officers). An EPF check asks whether the payslip matches; if not, the user enters the payslip figure and the app finds the set of doctor allowances counted for KWSP that reproduces it, closest to current settings, and offers to apply it.

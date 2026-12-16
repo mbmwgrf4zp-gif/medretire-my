@@ -239,14 +239,64 @@ tbody tr:last-child td{border-bottom:0}
 .tile b{display:block;font-size:14px;font-weight:500}.tile small{display:block;margin-top:4px;font-size:12px;line-height:16px;color:var(--mute)}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--hair)}
 .mini small{display:block;font-size:12px;color:var(--mute)}.mini .num{font-size:15px}
+/* v0.9 redesign */
+.stamp{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1.5px solid var(--acc);border-radius:4px;font:500 11px/1 var(--mono);color:var(--acc);white-space:nowrap}
+.stamp.pend{border-style:dashed}
+body.insetup .tabs{display:none}
+.hero2 .l{font-size:14px;line-height:20px;color:var(--sec)}
+.hero2 .v{display:block;margin-top:4px;font:500 clamp(40px,12vw,52px)/1.1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+.hero2 .s{font-size:14px;line-height:20px;color:var(--sec)}.hero2 .s b{font-weight:500;color:var(--ink)}
+.cl{padding:16px 16px 12px}.cl .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:14px;font-weight:500}
+.cl svg{display:block;width:100%;height:172px;overflow:visible}
+.cl svg text{font:400 10px var(--mono);fill:var(--mute)}.cl svg .gl{stroke:var(--hair)}
+.cl svg .ar{fill:var(--acc);fill-opacity:.07}.cl svg .ln{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
+.cl svg .you{fill:var(--card);stroke:var(--acc);stroke-width:2}.cl svg .end{fill:var(--acc)}.cl svg .yl{font:400 11px var(--sans);fill:var(--sec)}
+.cl .ft{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:12px;line-height:16px;color:var(--mute)}
+.rows2{padding:4px 16px}.rows2 a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none}.rows2 a:last-child{border-bottom:0}
+.rows2 a>span:first-child span{display:block;font-size:14px}.rows2 a>span:first-child small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.slip{--paper:light-dark(#fffefa,#1d1d1b);filter:drop-shadow(0 1px 2px rgba(0,0,0,.08))}
+.slip .zz{display:block;width:100%;height:8px}.slip .zz path{fill:var(--paper)}
+.slip .pp{background:var(--paper);padding:12px 16px 16px;font:400 12.5px/18px var(--mono);color:var(--ink);border-radius:0 0 8px 8px}
+.slip .h{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;padding-bottom:8px;border-bottom:1px dashed var(--hair2);margin-bottom:8px}
+.slip .ln{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:3px 0}.slip .ln span:first-child{color:var(--mute)}.slip .ln span:last-child{font-variant-numeric:tabular-nums;text-align:right}
+.slip .tot{display:flex;justify-content:space-between;border-top:1px dashed var(--hair2);margin-top:8px;padding-top:8px;font-weight:500}
+.slip .h2{margin-top:12px;color:var(--mute);font-size:11px}
+.slip .nt{margin-top:10px;font:400 11px/16px var(--sans);color:var(--mute)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btnk{font:500 14px/20px var(--sans);height:40px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);cursor:pointer;transition:opacity .15s var(--ease),transform .12s var(--ease)}
+.btnk:active,.btn2:active{transform:scale(.98)}.btnk:disabled{opacity:.35;cursor:default}
+.btn2{font:500 14px/20px var(--sans);height:40px;border:0;border-radius:10px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair2);cursor:pointer}
+.wz{max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;min-height:calc(100dvh - 200px)}
+.wz .meter{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--sec)}.wz .meter .num{font-size:20px;color:var(--ink)}
+.wz .bar{display:flex;gap:4px;margin-top:12px}.wz .bar i{flex:1;height:4px;border-radius:2px;background:var(--hair2)}.wz .bar i.on{background:var(--acc)}
+.wz .stp{margin-top:28px;font-size:13px;color:var(--mute)}
+.wz h1{margin-top:6px;font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.01em}
+.wz .q p.sub{margin-top:8px;font-size:14px;line-height:20px;color:var(--sec)}
+.wz .q label{margin-top:20px}.wz .q input,.wz .q select{height:52px;font-size:18px}
+.wz .why{margin-top:20px;padding:12px 14px;border-radius:12px;background:var(--raised);font-size:13px;line-height:19px;color:var(--sec)}.wz .why b{display:block;font-weight:500;color:var(--ink)}
+.wz .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.wz .chips span{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:8px;background:var(--raised);font-size:13px;color:var(--sec)}
+.wz .pick{display:grid;gap:8px;margin-top:20px}.wz .pick button{text-align:left;padding:14px 16px;border:0;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair2);color:var(--ink);font:500 15px/20px var(--sans);cursor:pointer}
+.wz .pick button small{display:block;margin-top:2px;font-weight:400;font-size:13px;line-height:18px;color:var(--mute)}.wz .pick button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
+.wz .act{margin-top:auto;padding-top:24px;display:grid;gap:4px}.wz .act .btnk{height:48px;font-size:15px}
+.wz .lnk{border:0;background:none;font:400 14px/20px var(--sans);color:var(--sec);height:44px;cursor:pointer}
+.wz .alt{margin-top:12px;border:0;background:none;padding:0;font:500 14px/20px var(--sans);color:var(--acc);cursor:pointer;text-align:left}
 </style>
+<section class="view" id="v-setup" hidden>
+<div class="wz">
+  <div class="meter"><span id="wzMl">KWSP at 60, so far</span><span class="num" id="wzMv">–</span></div>
+  <div class="bar" id="wzBar"></div>
+  <div class="q" id="wzQ"></div>
+  <div class="chips" id="wzChips"></div>
+  <div class="act"><button type="button" class="btnk" id="wzNext">Continue</button><button type="button" class="lnk" id="wzBack">Back</button></div>
+</div>
+</section>
 <section class="view" id="v-home" hidden>
 <div class="welcome" id="welcome">
   <h1>Money and career for Malaysian government doctors</h1>
   <p>From housemanship to retirement. No sign-up, and nothing leaves your phone.</p>
   <div class="entries">
     <a class="entry pri" href="#career"><span><b>I'm starting my medical career</b><small>Housemanship, MO pay, specialist grades</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-    <a class="entry" href="#profile"><span><b>I'm already a government doctor</b><small>Salary, allowances, promotions, retirement</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="entry" href="#setup"><span><b>I'm already a government doctor</b><small>Salary, allowances, promotions, retirement</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="entry" href="#compare"><span><b>I'm thinking of leaving</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div>
 </div>
@@ -263,6 +313,7 @@ tbody tr:last-child td{border-bottom:0}
 <div class="vh"><h1>Your details</h1><p>Saved only on this device. Everything else in the app uses them.</p></div>
 <div class="card formcol" style="max-width:760px;width:100%">
 <form id="f" autocomplete="off">
+  <input type="hidden" id="kwOk">
   <fieldset><legend>About you</legend>
     <div class="two">
       <label>Date of birth<input type="date" id="dob" value="1990-06-15"></label>
@@ -423,12 +474,14 @@ tbody tr:last-child td{border-bottom:0}
 <a href="#home" class="btn" style="justify-self:start;height:44px;background:var(--acc);color:light-dark(#fff,#0b1f1d);box-shadow:none;text-decoration:none">See my figures</a>
 </section>
 <section class="view" id="v-income" hidden>
-<div class="vh"><h1>Income</h1><p>Your pay as it appears on the payslip, plus what is paid separately.</p></div>
+<div class="vh"><h1>Income</h1><p id="incSub">Your pay as it appears on the payslip, plus what is paid separately.</p></div>
 <p class="samp needs" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
 <div class="cols needs">
 <div style="display:grid;gap:16px">
+<div id="slip"></div>
+<section class="card sec" id="epfChk" hidden></section>
 <section class="card sec">
-  <h2>Monthly pay</h2>
+  <h2>Today and at retirement</h2>
   <p class="sub" id="payNote"></p>
   <div class="cmp" id="pay"></div>
 </section>
@@ -541,7 +594,7 @@ tbody tr:last-child td{border-bottom:0}
       <li>KKM, BIPPW during SWE, 14 Jul 2025</li>
       <li>Full register with verification status: SOURCES.md in the GitHub repo</li>
     </ul>
-    <p class="note">Version 0.8.1 · rules checked 16 Dec 2026 · 77 automated tests</p>
+    <p class="note">Version 0.9 · rules checked 16 Dec 2026 · 77 automated tests</p>
   </div></details>
 </section>
 <p class="disc">Independent estimation tool, not a JPA, KKM, KWAP or KWSP service. Promotions, pay revisions and dividends are assumptions. Your inputs stay on this device.</p>
@@ -558,7 +611,7 @@ tbody tr:last-child td{border-bottom:0}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>'RM'+Math.round(v).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -642,7 +695,7 @@ function run(save){
   renderTax(v,TM.ys,cur);
   warnings([...val.map(w=>w.msg),...mine.notes,...flags]);
   lastLedger=mine.ledger;if($('ledgD').open)renderLedger();
-  renderDash(v,mine,P,K,cur,TM.ys);renderLeave(v,cur);
+  renderDash(v,mine,P,K,cur,TM.ys);renderSlip(v,mine,cur);renderLeave(v,cur);
   chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});
   const isP=v.scheme==='pencen';
   $('schemeTag').textContent=isP?'Pension scheme':'KWSP scheme';
@@ -701,26 +754,68 @@ function run(save){
 }
 let lastLedger=null;
 const SVGR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;color:var(--mute)"><path d="m9 6 6 6-6 6"/></svg>';
+const RMc=v=>v>=1e6?'RM'+(v/1e6).toFixed(2)+'m':RM(v);
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const stamp=(t,p)=>`<span class="stamp${p?' pend':''}">${esc(t)}</span>`;
+function careerLine(el,mine){
+  const W=el.clientWidth||326,H=150,pts=mine.pts.slice().sort((a,b)=>a.i-b.i);
+  const x0=pts[0].i-3,x1=pts[pts.length-1].i+2,smax=Math.max(...pts.map(q=>q.s)),smin=Math.min(...pts.map(q=>q.s));
+  const st=smax>15000?5000:smax>6000?2500:1000,ylo=Math.max(0,Math.floor(smin*0.85/st)*st),yhi=Math.ceil(smax*1.08/st)*st;
+  const X=i=>(i-x0)/(x1-x0)*W,Y=v=>H-(v-ylo)/(yhi-ylo)*H;
+  let g='';for(let y=ylo+st;y<=yhi;y+=st)g+=`<line class="gl" x1="0" x2="${W}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}"/><text x="${W}" y="${(Y(y)-4).toFixed(1)}" text-anchor="end">${y>=1000?(y/1000)+'k':y}</text>`;
+  const ya=Math.ceil(pts[0].i/12),yb=Math.floor(pts[pts.length-1].i/12),span=yb-ya,sp=span>24?10:span>12?5:span>5?2:1;
+  for(let y=ya;y<=yb;y+=sp){if(yb-y<sp/2&&y!==ya)continue;g+=`<text x="${X(y*12).toFixed(1)}" y="${H+16}" text-anchor="middle">${y}</text>`}
+  if((yb-ya)%sp)g+=`<text x="${X(yb*12).toFixed(1)}" y="${H+16}" text-anchor="middle">${yb}</text>`;
+  let d=`M${X(pts[0].i).toFixed(1)},${Y(pts[0].s).toFixed(1)}`;for(const q of pts.slice(1))d+=` H${X(q.i).toFixed(1)} V${Y(q.s).toFixed(1)}`;
+  const pr=pts.filter(q=>q.p).map(q=>`<text x="${X(q.i).toFixed(1)}" y="${(Y(q.s)-10).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);font-weight:500">${q.p}</text>`).join('');
+  const f=pts[0],l=pts[pts.length-1],fx=X(f.i),fy=Y(f.s);
+  el.setAttribute('viewBox',`0 -4 ${W} ${H+26}`);
+  el.innerHTML=g+`<path class="ar" d="${d} V${H} H${fx.toFixed(1)} Z"/><path class="ln" d="${d}"/>${pr}<circle class="you" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5"/><text class="yl" x="${(fx+10).toFixed(1)}" y="${(fy+18).toFixed(1)}">You</text><circle class="end" cx="${X(l.i).toFixed(1)}" cy="${Y(l.s).toFixed(1)}" r="5"/>`;
+}
 function renderDash(v,mine,P,K,cur,ys){
   const y1=ys.find(y=>y.months===12)||ys[0];
-  const fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),gross=+v.sal+fa.sum+A.sum;
-  const wage=+v.sal+fa.sum+(A.kw||0),ee=v.scheme==='kwsp'?MR.kwspContrib(wage).ee:0,oc=MR.onCall(cur,v,i=>(i-mine.dob)/12);
   const nx=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k));
   const pro=mine.ev.find(e=>e.k==='pro'&&e.t.includes('backdated'));
-  const isP=v.scheme==='pencen';
-  const row=(href,l,s,val)=>`<a href="${href}" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none"><span><span style="display:block;font-size:14px">${l}</span><span style="font-size:12px;line-height:16px;color:var(--mute)">${s}</span></span>${n(val)}</a>`;
-  const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  $('dash').innerHTML=`<div class="vh" style="margin-bottom:16px"><h1>${MONL[cur%12]} ${Math.floor(cur/12)}</h1></div>
-  <div class="cols"><div style="display:grid;gap:16px">
-  <section class="card sum"><div class="big" style="margin-top:0"><div class="l">Gross gaji this month</div><span class="v">${RM(gross)}</span><p class="s">Before tax${oc?` · on-call about ${RM(oc)} paid separately`:''}</p></div>
-  <div class="mini" style="border-top:0;margin-top:0"><div><small>Your KWSP</small>${n(ee?'−'+RM(ee):'–')}</div><div><small>Tax, ${y1.year} avg</small>${n('−'+RM(y1.tax.payable/12))}</div><div><small>Take-home, ${y1.year} avg</small>${n(RM(y1.takeHome/12))}</div></div><p class="note" style="margin-top:8px">Average month in ${y1.year}, on-call included, before other deductions.</p></section>
-  <section class="card sec" style="padding-top:8px;padding-bottom:8px">
-  ${pro?row('#income',`${esc(pro.t.replace(', backdated',''))}, pending`,`Arrears about ${RM(mine.arrears)} once approved`,'+'+RM(mine.startSal-+v.sal)+' basic'):''}
-  ${nx?row('#career','Next increment',`${ym(nx.i)} · ${nx.g}`,'+'+RM2(nx.a)):''}
-  ${isP&&P.pensionOk?row('#career','Pension at retirement',`From age ${P.payFrom}, ${ym(P.ret)}`,RM(P.pension)+'/mo'):row('#career','KWSP at retirement',`Estimate, ${ym(K.ret)}, ${esc(v.dMid)}% dividend`,RM(K.bal))}
-  ${row('#career','GCR at retirement',`${mine.gcrDays} days`,RM(mine.gcr))}
-  </section></div>
-  <div class="tiles" style="align-content:start"><a class="tile" href="#compare"><b>Stay or leave</b><small>What resigning or retiring early costs you</small></a><a class="tile" href="#income"><b>Check a payslip</b><small>Every line against the rules, month by month</small></a><a class="tile" href="#career"><b>Career timeline</b><small>Promotions and increments to retirement</small></a><a class="tile" href="#reference"><b>Where figures come from</b><small>Official circulars and dates checked</small></a></div></div>`;
+  const nextPro=mine.ev.find(e=>e.k==='pro'&&e.i>cur);
+  const isP=v.scheme==='pencen',retL=`At ${esc(v.retAge)}, ${MONL[mine.ret%12]} ${Math.floor(mine.ret/12)}`;
+  const hero=isP&&P.pensionOk?`<span class="l">${retL}</span><span class="v">${RM(P.pension)}<span style="font-size:.4em;font-weight:400;color:var(--sec);letter-spacing:0"> a month</span></span><p class="s">Pension for life from age ${P.payFrom}, plus <b class="num">${RM(P.grat)}</b> gratuity and <b class="num">${RM(P.gcr)}</b> GCR</p>`
+   :`<span class="l">${retL}</span><span class="v">${RMc(mine.bal)}</span><p class="s">${isP?'KWSP balance at retirement':'KWSP at retirement'}, plus <b class="num">${RM(mine.gcr)}</b> GCR</p>`;
+  const badge=pro?stamp(pro.g+' · pending',1):nextPro?stamp(nextPro.g+' · '+Math.floor(nextPro.i/12),1):stamp(mine.grade);
+  const row=(href,l,s,val)=>`<a href="${href}"><span><span>${l}</span><small>${s}</small></span>${n(val)}</a>`;
+  $('dash').innerHTML=`<div class="cols"><div style="display:grid;gap:16px">
+  <div class="hero2" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div>${hero}</div>${stamp(v.grade)}</div>
+  <section class="card cl"><div class="hd"><span>Basic salary to retirement</span>${badge}</div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span class="num">Final ${RM(mine.fin)}</span></div></section></div>
+  <section class="card rows2">
+  ${nx?row('#career','Next increment',`${MONL[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}`,'+'+RM(nx.a)):''}
+  ${pro?row('#income',`${esc(pro.g)} promotion arrears`,`Once approved, ${MONL[mine.arrFrom%12]} ${Math.floor(mine.arrFrom/12)} onwards`,RM(mine.arrears)):''}
+  ${y1?row('#income',`Take-home, ${y1.year} average`,`After tax and ${isP?'deductions':'KWSP'}${v.c_oc?', on-call included':''}`,RM(y1.takeHome/12)):''}
+  ${isP&&P.pensionOk?row('#compare','KWSP balance at retirement',`${esc(v.dMid)}% dividend`,RM(P.bal)):row('#compare',`If drawn evenly from ${K.drawFrom} to ${esc(v.life)}`,`${esc(v.dMid)}% dividend, balance runs out at ${esc(v.life)}`,RM(K.draw)+'/mo')}
+  </section></div>`;
+  careerLine($('cline'),mine);
+}
+function renderSlip(v,mine,cur){
+  const fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ex=MR.extrasAt(v,cur);
+  const f2=x=>x.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const L=[['0001','Gaji Pokok',+v.sal],['1052','Im Ttp Perumahan',fa.itp],['1054','Im Ttp Keraian',fa.itk],['','ITKA',fa.itka],['','Imbuhan tetap lain',fa.other]];
+  if(A.inc){const m=/^(\d{4}) (.*)$/.exec(A.incL||'');L.push(m?[m[1],m[2],A.inc]:['',A.incL,A.inc])}
+  L.push(['1362','B.Imb Sara Hidup',A.bish],['1500','BI Perkhidmatan Kritikal',A.bipk],['','BIPP',A.bipp],['','PKD / elaun HO',A.other]);
+  ex.rows.filter(e=>!e.sep).forEach(e=>L.push(['',e.name,e.amt]));
+  const lines=L.filter(x=>x[2]>0),gross=lines.reduce((t,x)=>t+x[2],0);
+  const wage=+v.sal+fa.sum+A.kw+ex.kw,ee=v.scheme==='kwsp'?MR.kwspContrib(wage).ee:0;
+  const zz=`<svg class="zz" viewBox="0 0 320 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0,8 ${Array.from({length:40},(_,k)=>`L${k*8+4},0 L${k*8+8},8`).join(' ')} Z"/></svg>`;
+  const ln=(c,t,a)=>`<div class="ln"><span>${esc(c)}</span><span>${esc(t)}</span><span>${f2(a)}</span></div>`;
+  $('incSub').textContent=`${MONL[cur%12]} ${Math.floor(cur/12)}, worked out from your details. Compare it line by line with your payslip.`;
+  $('slip').innerHTML=`<div class="slip">${zz}<div class="pp"><div class="h"><span>PENDAPATAN</span><span>AMAUN (RM)</span></div>${lines.map(x=>ln(...x)).join('')}<div class="tot"><span>Jumlah gaji</span><span class="num">${f2(gross)}</span></div>${ee?`<div class="h2">POTONGAN</div>${ln('','EPF EE Contr.',ee)}`:''}<div class="nt">Estimate. Tax and personal deductions such as loans and savings are left out.${ex.sep?` ${RM(ex.sep)} of your lines is paid separately.`:''}</div></div></div>`;
+  const box=$('epfChk');box.hidden=!ee;if(!ee)return;
+  if(String(v.kwOk)===String(ee)){box.innerHTML=`<p style="font-size:14px;display:flex;justify-content:space-between;gap:12px"><span>EPF matches your payslip</span>${n(RM2(ee))}</p><button type="button" class="alt" style="margin-top:4px;border:0;background:none;padding:0;font:500 13px var(--sans);color:var(--acc);cursor:pointer" data-k="ask">Check again</button>`;return}
+  box.innerHTML=`<h2 style="font-size:14px;line-height:20px">Does your payslip show EPF ${RM2(ee)}?</h2><p class="sub" style="margin-top:2px">It confirms which allowances count for KWSP</p><div class="yn"><button type="button" class="btnk" data-k="yes">Yes, it matches</button><button type="button" class="btn2" data-k="no">No, it's different</button></div><div id="epfNo" hidden style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--sec)">EPF on your payslip, RM<input type="number" id="epfIn" step="0.01" inputmode="decimal" style="margin-top:6px"></label><p class="note" id="epfMsg" style="margin-top:8px"></p></div>`;
+}
+function epfFix(v,target){
+  const cur=nowIdx(),fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ex=MR.extrasAt(v,cur);
+  const keys=MR.KW_KEYS.filter(k=>A[k]>0),base=+v.sal+fa.sum+ex.kw;let best=null;
+  for(let m=0;m<(1<<keys.length);m++){const on=keys.filter((k,j)=>m>>j&1),w=base+on.reduce((t,k)=>t+A[k],0);
+    if(Math.abs(MR.kwspContrib(w).ee-target)<0.005){const ch=keys.filter(k=>on.includes(k)!==!!v['kw_'+k]).length;if(!best||ch<best.ch)best={on,ch}}}
+  return best&&{on:best.on,keys};
 }
 function renderTax(v,ys,cur){
   const y=ys.find(z=>z.months===12)||ys[0];if(!y){$('tax').innerHTML='';return}
@@ -757,9 +852,60 @@ function renderExplore(){
   $('explore').innerHTML=ROWS.map(([g,t,st])=>{const vv={...base,status:st},G=MR.G[g],gross=G.min+MR.fixedAllow(g,vv).sum+MR.doctorAllow(g,0,vv).sum;
     return `<div style="display:grid;grid-template-columns:48px minmax(0,1fr) 84px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)">${tag(g)}<div><div style="font-size:14px;line-height:20px">${t}</div><div style="font-size:12px;color:var(--mute)">${RM(G.min)} to ${RM(G.max)} basic</div><div style="position:relative;height:6px;border-radius:3px;background:var(--raised);margin-top:6px"><div style="position:absolute;left:${(G.min/M*100).toFixed(1)}%;width:${((G.max-G.min)/M*100).toFixed(1)}%;top:0;bottom:0;border-radius:3px;background:var(--acc);opacity:.75"></div></div></div><div style="text-align:right">${n(RM(gross))}<div style="font-size:11px;color:var(--mute)">gross from</div></div></div>`}).join('')+'<p class="note" style="padding-top:12px">Houseman entry salary is RM3,130 (Lampiran B11-163), above the UD9 minimum.</p>';
 }
-const VIEWS=['home','profile','income','career','compare','reference'];
-function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
+const VIEWS=['home','setup','profile','income','career','compare','reference'];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
+$('epfChk').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const v=read(),cur=nowIdx(),fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ex=MR.extrasAt(v,cur),ee=MR.kwspContrib(+v.sal+fa.sum+A.kw+ex.kw).ee;
+  if(b.dataset.k==='yes'){$('kwOk').value=ee;run(true)}else if(b.dataset.k==='ask'){$('kwOk').value='';run(true)}else if(b.dataset.k==='no'){$('epfNo').hidden=false;$('epfIn').focus()}
+  else if(b.dataset.k==='apply'){const fx=epfFix(v,+$('epfIn').value);if(fx){fx.keys.forEach(k=>$('kw_'+k).checked=fx.on.includes(k));$('kwOk').value=+$('epfIn').value;run(true)}}});
+const KWN={inc:'specialist allowance',bipk:'BIPK',bish:'BISH',bipp:'BIPP',pkd:'PKD',hs:'houseman allowance'};
+$('epfChk').addEventListener('input',e=>{if(e.target.id!=='epfIn')return;const t=+e.target.value,msg=$('epfMsg');if(!t){msg.textContent='';return}
+  const fx=epfFix(read(),t);if(!fx){msg.textContent='No mix of allowances gives that figure. Check your basic salary and allowances in Your details.';return}
+  const inn=fx.on.map(k=>KWN[k]),out=fx.keys.filter(k=>!fx.on.includes(k)).map(k=>KWN[k]);
+  msg.innerHTML=`That matches if KWSP ${inn.length?`counts ${esc(inn.join(', '))}${out.length?` but not ${esc(out.join(', '))}`:''}`:`counts basic and fixed allowances only, not ${esc(out.join(', '))}`}. <button type="button" class="alt" data-k="apply" style="border:0;background:none;padding:0;font:500 12px var(--sans);color:var(--acc);cursor:pointer">Use this</button>`});
+
+// ---------- Setup interview ----------
+const WZ={k:0,a:{}};
+const ROLE=[['HO','Houseman','UD9'],['MO','Medical officer','UD10'],['TR','Specialist trainee','UD12'],['SP','Gazetted specialist','UD14']];
+const STEPS=[
+ {t:'What is your role and grade?',s:'Grade is on your payslip and appointment letter',ok:a=>a.status&&a.grade,why:'Grade sets your salary scale, allowances and the promotions ahead of you.',
+  h:a=>`<div class="pick">${ROLE.map(([k,l,g])=>`<button type="button" data-role="${k}" aria-pressed="${a.status===k}">${l}<small>Usually ${g}</small></button>`).join('')}</div><label>Grade<select id="wzGrade">${ORDER.map(g=>`<option${a.grade===g?' selected':''}>${g}</option>`).join('')}</select></label>`},
+ {t:'When were you born?',s:'Compulsory retirement is at 60',ok:a=>MR.idxOf(String(a.dob||'').slice(0,7))!==null,why:'Your date of birth fixes your retirement month and when KWSP can be withdrawn.',
+  h:a=>`<label>Date of birth<input type="date" id="wzDob" value="${esc(a.dob||'')}"></label>`},
+ {t:'When did you join government service?',s:'Your first appointment, housemanship included',ok:a=>MR.idxOf(a.start)!==null,why:'Years of service set your pension, or how long KWSP grows. Housemanship counts.',
+  h:a=>`<label>Month and year<input type="month" id="wzStart" value="${esc(a.start||'')}"></label>`},
+ {t:'Which retirement scheme do you hold?',s:'Check your Buku Perkhidmatan or ask HR if unsure',ok:a=>a.scheme,why:'Pension-scheme officers get a monthly pension and gratuity. KWSP-scheme officers get KWSP contributions from the government instead.',
+  h:a=>`<div class="pick"><button type="button" data-sch="pencen" aria-pressed="${a.scheme==='pencen'}">Pension<small>Taraf berpencen granted</small></button><button type="button" data-sch="kwsp" aria-pressed="${a.scheme==='kwsp'}">KWSP<small>Contribution scheme, no monthly pension</small></button></div>`},
+ {t:'What is your basic salary?',s:'Line 0001 Gaji Pokok on your payslip',ok:a=>+a.sal>0,why:'Everything grows from your basic: increments, pension, gratuity and KWSP.',
+  h:a=>`<label>Basic salary, RM<input type="number" id="wzSal" step="0.01" inputmode="decimal" value="${esc(a.sal||'')}"></label><button type="button" class="alt" id="wzMin">Not sure? Use the ${esc(a.grade||'grade')} starting salary</button>`}];
+function wzVals(){const v=read(),a=WZ.a,o={...v};
+  if(a.status)o.status=a.status;if(a.grade)o.grade=a.grade;if(a.dob)o.dob=a.dob;if(a.start)o.start=a.start+'-01';if(a.scheme)o.scheme=a.scheme;if(+a.sal>0)o.sal=+a.sal;
+  else if(a.grade)o.sal=a.grade==='UD9'?3130:MR.G[a.grade].min;
+  const cur=nowIdx();o.retAge=60;o.retType='wajib';o.appt='tetap';o.lastInc='';o.kup='';o.kwOk='';
+  if(o.status==='SP'){o.gaz='';o.swe=''}else if(o.status==='TR'){}else{o.gaz='';o.swe=''}
+  if(o.status==='HO'){const s=MR.idxOf(o.start);o.hoEnd=s===null?'':`${Math.floor((s+24)/12)}-${String((s+24)%12+1).padStart(2,'0')}`}else o.hoEnd='';
+  ORDER.forEach(g=>o['p_'+g]='');
+  return o}
+function wzMeter(){const o=wzVals(),cur=nowIdx();let txt='–',lab=o.scheme==='pencen'?'Pension at 60, so far':'KWSP at 60, so far';
+  try{if(!MR.validate(o,cur).some(w=>w.lvl==='error')){const r=MR.project(o,o.scheme,+o.dMid,cur);txt=o.scheme==='pencen'?(r.pensionOk?RM(r.pension)+'/mo':'–'):RMc(r.bal)}}catch(e){}
+  $('wzMl').textContent=lab;$('wzMv').textContent=txt}
+function wzRender(){const k=WZ.k,S=STEPS[k],a=WZ.a;
+  $('wzBar').innerHTML=STEPS.map((_,j)=>`<i class="${j<=k?'on':''}"></i>`).join('');
+  $('wzQ').innerHTML=`<p class="stp">Step ${k+1} of ${STEPS.length}</p><h1>${S.t}</h1><p class="sub">${S.s}</p>${S.h(a)}<div class="why"><b>Why we ask</b>${S.why}</div>`;
+  const ch=[];if(a.grade)ch.push(`${a.grade} ${(ROLE.find(x=>x[0]===a.status)||[,''])[1].toLowerCase()}`);if(a.dob)ch.push('Born '+MON[+a.dob.slice(5,7)-1]+' '+a.dob.slice(0,4));if(a.start)ch.push('Joined '+MON[+a.start.slice(5,7)-1]+' '+a.start.slice(0,4));if(a.scheme)ch.push(a.scheme==='pencen'?'Pension scheme':'KWSP scheme');
+  $('wzChips').innerHTML=ch.map(c=>`<span>${esc(c)}</span>`).join('');
+  $('wzNext').textContent=k===STEPS.length-1?'See my retirement':'Continue';$('wzNext').disabled=!S.ok(a);$('wzBack').textContent=k?'Back':'Use the full form instead';wzMeter()}
+$('v-setup').addEventListener('click',e=>{const a=WZ.a,b=e.target.closest('button');if(!b)return;
+  if(b.dataset.role){a.status=b.dataset.role;a.grade=ROLE.find(x=>x[0]===a.status)[2];wzRender()}
+  else if(b.dataset.sch){a.scheme=b.dataset.sch;wzRender()}
+  else if(b.id==='wzMin'){a.sal=a.grade==='UD9'?3130:MR.G[a.grade||'UD10'].min;wzRender()}});
+$('v-setup').addEventListener('input',e=>{const a=WZ.a,t=e.target;
+  if(t.id==='wzGrade')a.grade=t.value;else if(t.id==='wzDob')a.dob=t.value;else if(t.id==='wzStart')a.start=t.value;else if(t.id==='wzSal')a.sal=t.value;else return;
+  $('wzNext').disabled=!STEPS[WZ.k].ok(a);wzMeter()});
+$('wzNext').addEventListener('click',()=>{if(WZ.k<STEPS.length-1){WZ.k++;wzRender();return}
+  const o=wzVals();fill(o);renderPromos(o);run(true);location.hash='#home'});
+$('wzBack').addEventListener('click',()=>{if(WZ.k){WZ.k--;wzRender()}else location.hash='#profile'});
+
 const LC=[['Month',x=>ym(x.i)],['Grade',x=>x.grade],['Status',x=>x.status],['TPG',x=>MON[x.tpg]],['Basic',x=>x.basic],['Increment',x=>x.inc],['Promotion',x=>x.promo],['Fixed',x=>x.itp+x.itk+x.itka+x.otherFixed],['Doctor',x=>x.bip+x.bipk+x.bish+x.bipp+x.pkdHs],['Other lines',x=>x.extras],['Gross gaji',x=>x.gross],['On-call',x=>x.oncall],['KWSP wage',x=>x.wage],['Employee',x=>x.ee],['Employer',x=>x.er],['Voluntary',x=>x.vol],['Tax (avg)',x=>x.tax||0],['Dividend',x=>x.div],['Balance',x=>x.bal]];
 function renderLedger(){if(!lastLedger)return;const f=v=>typeof v==='number'?v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
   $('ledT').innerHTML='<thead><tr>'+LC.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+lastLedger.map(x=>'<tr>'+LC.map(c=>`<td>${f(c[1](x))}</td>`).join('')+'</tr>').join('')+'</tbody>'}

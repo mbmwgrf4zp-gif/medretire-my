@@ -21,7 +21,7 @@
 --ink:light-dark(#152623,#e6eeec);--sec:light-dark(#4f625e,#a3b4b0);--mute:light-dark(#61736f,#8a9b97);
 --hair:light-dark(#e4ebe8,rgba(230,238,236,.09));--hair2:light-dark(#d3ddd9,rgba(230,238,236,.16));
 --acc:light-dark(#087c70,#45c0ae);--accSoft:light-dark(#e7f4ef,rgba(69,192,174,.13));
---pink:#FF5C8A;--blue:#4C7DFF;--amber:#FFAA1F;--green:#1ED6A6;--bright:#00A88F;--pinkT:light-dark(#FFE3EA,#2B1820);--blueT:light-dark(#E2EAFF,#17213A);--amberT:light-dark(#FFF0D4,#2E2410);
+--pink:#FF5C8A;--blue:#4C7DFF;--amber:#FFAA1F;--green:#1ED6A6;--purple:#A66BFF;--teal:#00B39B;--bright:#00A88F;--pinkT:light-dark(#FFE3EA,#2B1820);--blueT:light-dark(#E2EAFF,#17213A);--amberT:light-dark(#FFF0D4,#2E2410);
 --h1:light-dark(#103e38,#0d2c28);--h2:light-dark(#075f56,#0d4a42);--mint:#b4e4cf;--sand:#ddb47c;--warn:light-dark(#a15c07,#e0a43a);
 --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 --ease:cubic-bezier(.22,1,.36,1)}
@@ -264,7 +264,7 @@ body.insetup .tabs{display:none}
 .rl{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;animation:rise .6s both}
 .rl .dot{flex:none;width:12px;height:12px;border-radius:6px}.rl b{display:block;font-size:15px;font-weight:600}.rl small{display:block;font-size:12px;line-height:16px;color:var(--mute)}.rl .pc{font:700 20px/1 var(--sans);font-variant-numeric:tabular-nums}
 .nudge{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px;border-radius:18px;background:var(--amberT);font-size:14px;line-height:19px;animation:rise .6s 1s both}
-.nudge b{color:light-dark(#9A5E00,var(--amber))}
+.nudge b{color:var(--ink)}
 .goalf{display:flex;gap:8px;margin-top:8px}.goalf input{height:40px}
 .pathw{position:relative}.pathw svg.pl{position:absolute;left:0;top:0;width:100%;overflow:visible;pointer-events:none}
 .stop{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 16px/1 var(--sans);border:0;cursor:pointer;opacity:0;transform:scale(.5);transition:none}
@@ -406,6 +406,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="card formcol" style="max-width:760px;width:100%">
 <form id="f" autocomplete="off">
   <input type="hidden" id="kwOk">
+  <input type="hidden" id="ringsCfg">
 <details class="grp" data-first><summary><span><b>About you</b><small id="gs0"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>About you</legend>
     <div class="two">
@@ -827,7 +828,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={ringsCfg:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1018,29 +1019,60 @@ function tween(){document.querySelectorAll('.tw').forEach(el=>{const k=el.datase
   const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=f(from+(to-from)*e);if(p<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 function cashYear(ys){return ys.find(y=>y.months===12)||ys[0]}
 const CHR=(cls)=>`<svg class="${cls}" viewBox="0 0 80 100" aria-hidden="true"><path d="M22 8 v14 q0 18 18 22 q18 -4 18 -22 v-14" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="22" cy="7" r="5" fill="#FFAA1F"/><circle cx="58" cy="7" r="5" fill="#FFAA1F"/><path d="M40 44 v6" stroke="#0E7A6B" stroke-width="5"/><circle cx="40" cy="70" r="22" fill="#00A88F"/><circle cx="40" cy="70" r="16" fill="#E9FFF9"/><circle cx="34" cy="64" r="2.8" fill="#10201D"/><circle cx="46" cy="64" r="2.8" fill="#10201D"/><circle cx="29" cy="70" r="3" fill="#FF5C8A" opacity=".45"/><circle cx="51" cy="70" r="3" fill="#FF5C8A" opacity=".45"/><path d="M33 66 q7 7 14 0" stroke="#10201D" stroke-width="3" fill="none" stroke-linecap="round"/><g class="arm"><path d="M50 62 q10 -6 14 -16" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="65" cy="44" r="4.5" fill="#0E7A6B"/></g></svg>`;
-const arcs=(list)=>{const R=[108,80,52],W=22;return `<svg class="rg" viewBox="0 0 260 260" role="img" aria-label="${list.map(x=>x.t+' '+Math.round(x.p*100)+'%').join(', ')}">`+list.map((x,k)=>{const r=R[k],C=2*Math.PI*r,o=C*(1-Math.max(0,Math.min(1,x.p)));return `<circle cx="130" cy="130" r="${r}" fill="none" stroke="var(${x.tr})" stroke-width="${W}"/><circle class="arc" cx="130" cy="130" r="${r}" fill="none" stroke="var(${x.c})" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 130 130)" style="--c:${C.toFixed(1)};--o:${o.toFixed(1)};animation-delay:${.1+k*.15}s"/>`}).join('')+'</svg>'};
-function ringData(v,mine,cur,ys){
-  const isP=v.scheme==='pencen',P=mine,money=(P.lumpNom||0)+(P.paid||0),goal=+v.retGoal||0;
-  const L=mine.ledger[0]||{grade:v.grade,basic:+v.sal},G0=MR.G[L.grade],gp=G0?Math.max(0,Math.min(1,(L.basic-G0.min)/(G0.max-G0.min))):0;
+const RC={pink:'#FF5C8A',blue:'#4C7DFF',amber:'#FFAA1F',green:'#1ED6A6',purple:'#A66BFF',teal:'#00B39B'};
+const arcs=(list)=>{const n=list.length,W=n>3?18:22,g=n>3?6:6,R=list.map((_,k)=>118-W/2-k*(W+g));return `<svg class="rg" viewBox="0 0 260 260" role="img" aria-label="${list.map(x=>x.t+' '+Math.round(x.p*100)+'%').join(', ')}">`+list.map((x,k)=>{const r=R[k],C=2*Math.PI*r,o=C*(1-Math.max(0,Math.min(1,x.p)));return `<circle cx="130" cy="130" r="${r}" fill="none" stroke="color-mix(in srgb, ${RC[x.col]} 18%, transparent)" stroke-width="${W}"/><circle class="arc" cx="130" cy="130" r="${r}" fill="none" stroke="${RC[x.col]}" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 130 130)" style="--c:${C.toFixed(1)};--o:${o.toFixed(1)};animation-delay:${.1+k*.15}s"/>`}).join('')+'</svg>'};
+const RING_TYPES={
+  money:{t:'Retirement money',goal:true,unit:'RM',d:'Lump sums, KWSP and pension to your plan-to age, against your goal'},
+  grade:{t:'Grade progress',d:'How far through your grade\'s salary range'},
+  year:{t:"This year's pay",d:'Take-home so far this year, against the year\'s estimate'},
+  month:{t:'Monthly take-home',goal:true,unit:'RM',d:'Estimated take-home next month, against a target you set'},
+  pension:{t:'Pension service',d:'Months of service toward the 360-month maximum'},
+  kwsp:{t:'KWSP balance',goal:true,unit:'RM',d:'KWSP today, against a target you set'},
+  vol:{t:'Voluntary KWSP',goal:true,unit:'RM',d:'Voluntary top-ups this year, against a target you set'},
+  promo:{t:'Next promotion',cd:true,d:'Fills as your next entered promotion date approaches'},
+  consult:{t:'Consultant eligibility',cd:true,d:'Fills over the 10 years from gazettement to MDAC eligibility'},
+  bond:{t:'Bond ends',cd:true,d:'Fills as your service bond runs out'}};
+const RCOL=['pink','blue','amber','green','purple','teal'];
+function ringDefaults(v,mine,cur){
+  const st=MR.statusAt(v,cur),senior=st==='SP'||(cur-mine.dob)/12>=45,hasPro=mine.ev.some(e=>e.k==='pro'&&e.i>cur),gz=MR.idxOf(v.gaz);
+  const L=senior?['money','pension',gz!==null&&!v.consRoute&&MR.consEligibleFrom(v)>cur?'consult':'grade']:['year','grade',hasPro?'promo':'pension'];
+  return L.map((t,k)=>({t,col:RCOL[k],g:t==='money'?(+v.retGoal||''):''}));
+}
+function ringCfg(v,mine,cur){let c=null;try{c=JSON.parse(v.ringsCfg||'null')}catch(e){}return Array.isArray(c)&&c.length?c.slice(0,4):ringDefaults(v,mine,cur)}
+const span=(a,b)=>{const m=Math.max(0,b-a),y=Math.floor(m/12),mm=m%12;return (y?`${y} year${y>1?'s':''}`:'')+(y&&mm?' ':'')+(mm?`${mm} month${mm>1?'s':''}`:'')||'now'};
+function ringsFor(v,mine,cur,ys){
   const y1=cashYear(ys),avg=y1?(y1.takeHome-(y1.arrears||0)*(1-y1.tax.marginal/100))/y1.months:0,d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),frac=(d.getMonth()+d.getDate()/dim)/12;
-  return [{t:'Retirement money',c:'--pink',tr:'--pinkT',p:goal?money/goal:0,s:goal?`${RMc(money)} of your ${RMc(goal)} goal`:'Set a goal to fill this ring',goal:!goal,money},
-          {t:'Grade progress',c:'--blue',tr:'--blueT',p:gp,s:`${L.grade} · ${RM(L.basic)} of ${RM(G0?G0.max:0)}`},
-          {t:"This year's pay",c:'--amber',tr:'--amberT',p:frac,s:`About ${RMc(avg*12*frac)} of ${RMc(avg*12)} take-home`,days:Math.round((1-frac)*365)}];
+  const L=mine.ledger[0]||{grade:v.grade,basic:+v.sal},S=pathStops(v,mine,cur),prevStop=i=>(S.filter(x=>x.i<=cur).pop()||{i:MR.idxOf(String(v.start).slice(0,7))||cur}).i;
+  return ringCfg(v,mine,cur).map(c=>{const T=RING_TYPES[c.t]||RING_TYPES.grade,o={type:c.t,t:T.t,col:c.col||'blue',goal:!!T.goal,g:+c.g||0,cd:!!T.cd};
+    if(c.t==='money'){const m=(mine.lumpNom||0)+(mine.paid||0),g=o.g||+v.retGoal||0;o.g=g;o.p=g?m/g:0;o.s=g?`${RMc(m)} of your ${RMc(g)} goal`:'Tap to set a goal';o.need=!g}
+    else if(c.t==='grade'){const G0=MR.G[L.grade];o.p=G0?(L.basic-G0.min)/(G0.max-G0.min):0;o.s=`${L.grade} · ${RM(L.basic)} of ${RM(G0?G0.max:0)}`}
+    else if(c.t==='year'){o.p=frac;o.s=`About ${RMc(avg*12*frac)} of ${RMc(avg*12)} take-home`;o.days=Math.round((1-frac)*365)}
+    else if(c.t==='month'){const x=L,th=x.gross?x.gross+x.oncall-x.ee-(x.tax||0):0;o.p=o.g?th/o.g:0;o.s=o.g?`${RM(th)} of your ${RM(o.g)} target`:'Tap to set a target';o.need=!o.g}
+    else if(c.t==='pension'){const st=MR.idxOf(String(v.start).slice(0,7)),m=Math.max(0,cur-st-(+v.nonrec||0));o.p=m/360;o.s=`${Math.floor(m/12)} years ${m%12} months of 30 years`}
+    else if(c.t==='kwsp'){const b=+v.epf||0;o.p=o.g?b/o.g:0;o.s=o.g?`${RMc(b)} of your ${RMc(o.g)} target`:'Tap to set a target';o.need=!o.g}
+    else if(c.t==='vol'){const y=(+v.vol||0)*12;o.p=o.g?y*frac/o.g:0;o.s=o.g?`About ${RM(y*frac)} of ${RM(o.g)} this year`:'Tap to set a target';o.need=!o.g}
+    else if(c.t==='promo'){const e=mine.ev.find(e=>e.k==='pro'&&e.i>cur);if(e){const a=prevStop();o.p=(cur-a)/Math.max(1,e.i-a);o.s=`${e.g} in ${span(cur,e.i)} · ${MON[e.i%12]} ${Math.floor(e.i/12)}`;o.end=e.i}else{o.p=0;o.s='No future promotion entered';o.need=true}}
+    else if(c.t==='consult'){const gz=MR.idxOf(v.gaz),el=MR.consEligibleFrom(v);if(v.consRoute){o.p=1;o.s='Recognised as consultant'}else if(gz!==null){o.p=(cur-gz)/120;o.s=el>cur?`Eligible ${MON[el%12]} ${Math.floor(el/12)} · ${span(cur,el)} to go`:'Eligible for MDAC assessment now';o.end=el}else{o.p=0;o.s='Needs a gazettement date';o.need=true}}
+    else if(c.t==='bond'){const bs=[1,2].map(k=>({s:MR.idxOf(v['b'+k+'s']),n:Math.round(12*(+v['b'+k+'y']||0))})).filter(b=>b.s!==null&&b.n>0).map(b=>({s:b.s,e:b.s+b.n})).sort((a,b)=>a.e-b.e),b=bs.find(b=>b.e>cur)||bs[bs.length-1];if(b){o.p=(cur-b.s)/(b.e-b.s);o.s=b.e>cur?`Ends ${MON[b.e%12]} ${Math.floor(b.e/12)} · ${span(cur,b.e)} to go`:'Bond completed';o.end=b.e}else{o.p=0;o.s='No bond entered';o.need=true}}
+    o.p=Math.max(0,o.p||0);return o});
 }
 function renderDash(v,mine,P,K,cur,ys){
   const y1=cashYear(ys),isP=v.scheme==='pencen',st=MR.statusAt(v,cur);
   const nx=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k));
   const pro=mine.ev.find(e=>e.k==='pro'&&e.t.includes('backdated'));
-  const R=ringData(v,mine,cur,ys),d=new Date();
+  const R=ringsFor(v,mine,cur,ys),d=new Date();
   const pct=x=>Math.round(x.p*100)+'%';
   const near=R.filter(x=>x.p<1&&x.p>=.75).sort((a,b)=>b.p-a.p)[0];
-  const nudge=R[0].goal?`Set a retirement goal to start filling your <b>pink ring</b>`:near===R[2]?`Your amber ring closes in <b>${R[2].days} day${R[2].days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near===R[0]?'pink':'blue'} ring is at <b>${pct(near)}</b>`:R[0].p>=1?`You've reached your retirement goal`:`Each ring fills as your career moves forward`;
+  const needR=R.find(x=>x.need&&x.goal),done1=R.find(x=>x.p>=1);
+  const nc=((needR||near||done1||R[0]||{}).col)||'amber';
+  const nudge=needR?`Set a target to start filling your <b>${needR.col} ring</b>`:near&&near.type==='year'?`Your ${near.col} ring closes in <b>${near.days} day${near.days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near.col} ring is at <b>${pct(near)}</b>${near.end?`, closing ${MON[near.end%12]} ${Math.floor(near.end/12)}`:''}`:done1?`Your ${done1.col} ring is closed`:`Each ring fills as your career moves forward`;
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
+  lastRings=R;
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
   <div class="cols"><section class="ringc"><div class="ringw">${arcs(R)}${CHR('chr')}</div>
-  ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:var(${x.c})"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:var(${x.c})">${x.goal?'Set':pct(x)}</span></button>`).join('')}
-  <div class="goalf" id="goalF" hidden><input type="number" id="goalIn" placeholder="Goal, RM" min="0" step="10000" inputmode="decimal" aria-label="Retirement money goal"><button type="button" class="btn" id="goalOk">Save</button></div>
-  <div class="nudge"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="var(--amberT)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="var(--amber)" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
+  ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:${RC[x.col]}"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:${RC[x.col]}">${x.need&&x.goal?'Set':pct(x)}</span></button>`).join('')}
+  <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn" id="ringEdit" style="flex:1;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg>Edit rings</button><button type="button" class="btn" id="ringShare" style="flex:1;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg>Share</button></div>
+  <div class="nudge" style="background:color-mix(in srgb, ${RC[nc]} 14%, transparent)"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="color-mix(in srgb, ${RC[nc]} 25%, transparent)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="${RC[nc]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
   <div style="display:grid;gap:16px;align-content:start">
   <div class="stats">${statInc}<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',y1?y1.takeHome/12:0)}</span><span class="s">${y1&&y1.arrears?'Average, includes '+RM(y1.arrears)+' arrears':'Monthly average'}</span></a></div>
   ${pro?`<a class="alert" href="#income"><span><b>${esc(pro.g)} promotion pending</b><small>Arrears about ${RM(mine.arrears)} once approved, from ${MONL[mine.arrFrom%12]} ${Math.floor(mine.arrFrom/12)}</small></span>${n(RM(mine.arrears))}</a>`:''}
@@ -1050,11 +1082,46 @@ function renderDash(v,mine,P,K,cur,ys){
   </div></div>`;
   LM=mine;careerLine($('cline'),mine);requestAnimationFrame(()=>{if($('cline'))careerLine($('cline'),mine)});
 }
-$('dash').addEventListener('click',e=>{const b=e.target.closest('[data-ring]');if(b&&b.dataset.ring==='0'){$('goalF').hidden=false;$('goalIn').value=$('retGoal').value;$('goalIn').focus();return}
-  if(b&&b.dataset.ring==='1')location.hash='#career';if(b&&b.dataset.ring==='2')location.hash='#income';
-  if(e.target.id==='goalOk'){$('retGoal').value=$('goalIn').value;run(true)}
+$('dash').addEventListener('click',e=>{
+  if(e.target.closest('#ringEdit')){ringEditor();return}if(e.target.closest('#ringShare')){ringShare();return}
+  const b=e.target.closest('[data-ring]');if(b){const R=lastRings[+b.dataset.ring];if(!R)return;
+    if(R.goal||R.need){ringEditor(+b.dataset.ring);return}
+    if(['grade','promo','consult','pension'].includes(R.type)){location.hash='#career';setTimeout(()=>segSel('carSeg','mp'))}else if(R.type==='year')location.hash='#income';else ringEditor(+b.dataset.ring);return}
   if(e.target.closest('[data-path]'))setTimeout(()=>segSel('carSeg','mp'))});
-$('dash').addEventListener('keydown',e=>{if(e.target.id==='goalIn'&&e.key==='Enter'){$('retGoal').value=$('goalIn').value;run(true)}});
+let lastRings=[];
+function saveRings(cfg){$('ringsCfg').value=JSON.stringify(cfg);const m=cfg.find(c=>c.t==='money');if(m&&+m.g)$('retGoal').value=m.g;run(true)}
+function ringEditor(focusK){
+  const v=read(),cfg=ringCfg(v,lastMine,nowIdx()).map(c=>Object.assign({},c));
+  const bk=document.createElement('div');bk.className='sheetb';
+  const draw=()=>{bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Edit rings"><div class="grab"></div><h2 style="font-size:22px;font-weight:700">Your rings</h2><p class="sub" style="margin-top:4px;color:var(--sec);font-size:14px">Up to four. The first is the outside ring.</p>
+    ${cfg.map((c,k)=>{const T=RING_TYPES[c.t];return `<div style="padding:14px 0;border-bottom:1px solid var(--hair)">
+      <div style="display:flex;gap:8px;align-items:center"><select data-k="${k}" data-f="t" aria-label="Ring ${k+1} type" style="flex:1">${Object.entries(RING_TYPES).map(([id,t])=>`<option value="${id}"${id===c.t?' selected':''}>${t.t}</option>`).join('')}</select>
+      <button type="button" class="btn" data-k="${k}" data-a="up" aria-label="Move up" ${k?'':'disabled'} style="width:40px;padding:0;justify-content:center">↑</button><button type="button" class="btn" data-k="${k}" data-a="rm" aria-label="Remove" ${cfg.length>1?'':'disabled'} style="width:40px;padding:0;justify-content:center">✕</button></div>
+      <div style="display:flex;gap:8px;margin-top:10px" role="radiogroup" aria-label="Colour">${RCOL.map(col=>`<button type="button" data-k="${k}" data-col="${col}" role="radio" aria-checked="${c.col===col}" aria-label="${col}" style="width:32px;height:32px;border-radius:16px;border:0;background:${RC[col]};cursor:pointer;box-shadow:${c.col===col?`0 0 0 3px var(--card),0 0 0 5px ${RC[col]}`:'none'}"></button>`).join('')}</div>
+      ${T.goal?`<label style="margin-top:10px">${c.t==='money'?'Goal':'Target'}, RM<input type="number" data-k="${k}" data-f="g" value="${esc(c.g||'')}" min="0" step="${c.t==='month'?100:1000}" inputmode="decimal"></label>`:''}
+      <p class="help" style="margin-top:6px">${T.d}</p></div>`}).join('')}
+    ${cfg.length<4?`<button type="button" class="btn" data-a="add" style="margin-top:12px;width:100%;justify-content:center">Add a ring</button>`:''}
+    <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="reset" style="background:var(--raised);color:var(--ink)">Use defaults</button><button type="button" class="bigbtn" data-a="save" style="background:var(--bright);color:#fff;box-shadow:0 4px 0 #00806C">Save</button></div></div>`};
+  draw();
+  bk.addEventListener('input',e=>{const k=+e.target.dataset.k,f=e.target.dataset.f;if(f==='g')cfg[k].g=e.target.value;if(f==='t'){cfg[k].t=e.target.value;cfg[k].g='';draw()}});
+  bk.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target===bk){bk.remove();return}if(!t)return;const k=+t.dataset.k;
+    if(t.dataset.col){cfg[k].col=t.dataset.col;draw();return}
+    const a=t.dataset.a;if(a==='up'&&k){[cfg[k-1],cfg[k]]=[cfg[k],cfg[k-1]];draw()}if(a==='rm'){cfg.splice(k,1);draw()}
+    if(a==='add'){const used=cfg.map(c=>c.t),t2=Object.keys(RING_TYPES).find(x=>!used.includes(x))||'grade',c2=RCOL.find(c=>!cfg.some(x=>x.col===c))||'teal';cfg.push({t:t2,col:c2,g:''});draw()}
+    if(a==='reset'){$('ringsCfg').value='';bk.remove();run(true)}if(a==='save'){bk.remove();saveRings(cfg)}});
+  document.body.appendChild(bk);const f=bk.querySelector(focusK!=null?`[data-k="${focusK}"][data-f="g"]`:'select');if(f)f.focus();
+}
+function ringShare(){
+  const R=lastRings,c=document.createElement('canvas'),S=1080,x=c.getContext('2d');c.width=S;c.height=1350;
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches;x.fillStyle='#070D0C';x.fillRect(0,0,S,1350);
+  const n=R.length,W=n>3?62:76,gp=20;R.forEach((r,k)=>{const rad=400-W/2-k*(W+gp),cx=S/2,cy=520;x.lineCap='round';x.lineWidth=W;x.strokeStyle=RC[r.col]+'33';x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.stroke();x.strokeStyle=RC[r.col];x.beginPath();x.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,r.p));x.stroke()});
+  x.fillStyle='#E9F2EF';x.font='700 56px "IBM Plex Sans", sans-serif';x.textAlign='left';
+  R.forEach((r,k)=>{const y=1010+k*72;x.fillStyle=RC[r.col];x.beginPath();x.arc(110,y-16,14,0,Math.PI*2);x.fill();x.fillStyle='#E9F2EF';x.font='600 40px "IBM Plex Sans", sans-serif';x.fillText(r.t,145,y);x.textAlign='right';x.fillStyle=RC[r.col];x.font='700 44px "IBM Plex Sans", sans-serif';x.fillText(Math.round(r.p*100)+'%',S-100,y);x.textAlign='left'});
+  x.fillStyle='#8FA39F';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('MedRetire MY · my career rings',100,90);
+  c.toBlob(async b=>{const f=new File([b],'medretire-rings.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My career rings'});return}}catch(e){if(e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='medretire-rings.png';document.body.appendChild(a);a.click();a.remove()},'image/png');
+}
 let LM=null;addEventListener('resize',()=>{if(LM&&$('cline'))careerLine($('cline'),LM)});
 addEventListener('hashchange',()=>requestAnimationFrame(()=>{if(LM&&$('cline'))careerLine($('cline'),LM)}));
 
@@ -1126,6 +1193,7 @@ function celeCheck(v,mine,cur){
   const first=!Object.keys(done).length,add=[];
   for(const e of mine.ev.filter(e=>e.k==='pro'&&e.i<=cur+1)){const key=`pro:${e.g}:${e.i}`;if(!done[key]){done[key]=1;add.push({kicker:e.t.includes('backdated')?'Promotion entered':'Promotion',title:`You're ${GN[e.g]?GN[e.g].replace(/ \(.*/,''):e.g}`,sub:e.t.includes('backdated')?`Backdated to ${MONL[e.i%12]} ${Math.floor(e.i/12)}. ${e.tpg!=null?`Your increment date becomes 1 ${MONL[e.tpg]}.`:''}`:'Congratulations on the new grade.',tiles:[{l:'Basic',v:'+'+RM(e.a),c:'#1ED6A6'},...(mine.arrears&&e.t.includes('backdated')?[{l:'Arrears on the way',v:RM(mine.arrears),c:'#FFAA1F'}]:[])]})}}
   const seen=+done.seen||cur,gz=MR.idxOf(v.gaz);if(gz!==null&&gz>seen&&gz<=cur&&!done['gaz:'+gz]){done['gaz:'+gz]=1;add.push({kicker:'Milestone',title:'Gazetted specialist',sub:'Specialist allowance and specialist on-call rates now apply.'})}
+  for(const x of (lastRings||[]))if(x.cd&&x.end!=null&&x.end>seen&&x.end<=cur&&!done['ring:'+x.type+':'+x.end]){done['ring:'+x.type+':'+x.end]=1;add.push({kicker:'Ring closed',title:x.t,sub:x.s})}
   done.seen=cur;
   const g=+v.retGoal,m=(mine.lumpNom||0)+(mine.paid||0);if(g&&m>=g&&!done['goal:'+g]){done['goal:'+g]=1;add.push({kicker:'Ring closed',title:'Retirement goal reached',sub:`Your projected ${RMc(m)} meets your ${RMc(g)} goal.`})}
   try{localStorage.setItem('medretire-cel',JSON.stringify(done))}catch(e){}
@@ -1348,7 +1416,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.0.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
+const APP={ver:'2.1.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

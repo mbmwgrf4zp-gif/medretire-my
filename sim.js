@@ -15,22 +15,30 @@
 
   function profile(o, cur) {
     const start = cur, promo = Object.assign({}, PROMO, o.promo || {});
-    const sp = o.path === 'SP', gaz = sp ? start + Math.round(12 * o.gazAfter) : null;
+    const sp = o.path === 'SP';
+    // Specialist pathway: training from trainAt for trainYears, then gazetting for gazettingYears, then gazetted.
+    // Without trainAt, gazettement is at gazAfter with gazetting 6 months before (v1.2 behaviour).
+    const tr = sp && o.trainAt != null && o.trainAt !== '' ? { a: start + Math.round(12 * o.trainAt), b: start + Math.round(12 * (+o.trainAt + +(o.trainYears || 4))) } : null;
+    const gaz = sp ? (tr ? tr.b + Math.round(12 * (o.gazettingYears == null ? 1 : +o.gazettingYears)) : start + Math.round(12 * o.gazAfter)) : null;
+    const swe = sp ? (tr ? tr.b : gaz - 6) : null;
     const v = {
       dob: ym(start - 12 * (o.ageAtStart || 25)) + '-01', retAge: 60, retType: 'wajib', scheme: o.scheme || 'pencen', appt: 'tetap',
       start: ym(start) + '-01', nonrec: 0, grade: 'UD9', sal: 3130, tpg: String(MR.quarterStart(start % 12)), kup: '', lastInc: '', allow: 0,
-      house: o.house || 'full', status: 'HO', hoEnd: ym(start + 24), swe: sp ? ym(gaz - 6) : '', gaz: sp ? ym(gaz) : '', consRoute: '', consDate: '',
+      house: o.house || 'full', status: 'HO', hoEnd: ym(start + 24), swe: sp ? ym(swe) : '', gaz: sp ? ym(gaz) : '', consRoute: '', consDate: '',
       c_bipk: true, bipkAmt: 750, c_bish: true, bishA: o.bishA || 'A', c_oc: true, ocEnd: 60, oc_aw: Math.max(0, +o.oc || 0), oc_ae: 0, oc_p4w: 0, oc_p4e: 0, oc_pw: 0, oc_pe: 0,
       c_bipp: false, area: 'u', c_adm: false, c_pkd: false, gcr: 180, gcrEarly: 0, epf: 0, epfEmas: '', vol: 0, dLo: 5, dMid: 5.75, dHi: 6.3, inf: 3, rev: 0, revN: 8, pg: 0, life: 80,
       kw_inc: true, kw_bish: true, kw_bipk: false, kw_bipp: false, kw_pkd: false, kw_hs: false, ex: []
     };
+    // On-call by stage: MO years use oc; training years use ocTrain; from gazetting on use ocSP (each defaults to oc).
+    const ocM = Math.max(0, +o.oc || 0), ocT = o.ocTrain == null || o.ocTrain === '' ? ocM : Math.max(0, +o.ocTrain), ocS = o.ocSP == null || o.ocSP === '' ? ocM : Math.max(0, +o.ocSP);
+    if (sp) { v.ocSched = [{ from: start, aw: ocM }]; if (tr) v.ocSched.push({ from: tr.a, aw: ocT }); v.ocSched.push({ from: swe, aw: ocS }); }
     for (const g of ['UD10', 'UD12', 'UD13', 'UD14']) v['p_' + g] = promo[g] == null || promo[g] === '' ? '' : ym(start + Math.round(12 * promo[g]));
     v.p_UD15 = sp && o.ud15After ? ym(start + Math.round(12 * o.ud15After)) : '';
-    return { v, start };
+    return { v, start, tr };
   }
 
   function simulate(o, cur) {
-    const { v, start } = profile(o, cur);
+    const { v, start, tr } = profile(o, cur);
     const errs = MR.validate(v, cur).filter(w => w.lvl === 'error');
     if (errs.length) return { errors: errs.map(w => w.msg) };
     const r = MR.project(v, v.scheme, 5.75, cur), years = [];
@@ -47,10 +55,27 @@
       // Each service year is assessed as one year of assessment (2026 rules for 2026, published 2027 rules after).
       const t = MRTax.assess(v, Math.max(2026, y.cal), y.gross + y.oncall, y.ee, 0);
       y.tax = t.payable; y.takeHome = r2(y.gross + y.oncall - y.ee - t.payable);
-      cum += y.takeHome; y.cum = r2(cum);
-      for (const f of ['basic', 'fixed', 'bip', 'bipk', 'bish', 'other', 'gross', 'oncall', 'ee', 'er', 'tax', 'takeHome']) y['m_' + f] = r2(y[f] / y.months);
+      y.cost = 0;
+      if (tr && +o.fees > 0) { const yrs = Math.max(1, Math.round((tr.b - tr.a) / 12)), k0 = Math.floor((tr.a - start) / 12); if (y.k >= k0 && y.k < k0 + yrs) y.cost = r2(+o.fees / yrs); }
+      y.net = r2(y.takeHome - y.cost);
+      cum += y.net; y.cum = r2(cum);
+      for (const f of ['basic', 'fixed', 'bip', 'bipk', 'bish', 'other', 'gross', 'oncall', 'ee', 'er', 'tax', 'takeHome', 'cost', 'net']) y['m_' + f] = r2(y[f] / y.months);
     }
     return { v, start, years: years.filter(Boolean), ret: { pension: r.pensionOk ? r.pension : 0, grat: r.grat, gcr: r.gcr, bal: r.bal, fin: r.fin, grade: r.grade } };
   }
-  return { PROMO, profile, simulate };
+  // Should I specialise? Same doctor on both paths; MO years use the same on-call input on both.
+  function specialise(o, cur) {
+    const mo = simulate(Object.assign({}, o, { path: 'MO' }), cur), sp = simulate(Object.assign({}, o, { path: 'SP' }), cur);
+    if (mo.errors || sp.errors) return { errors: mo.errors || sp.errors };
+    const n = Math.min(mo.years.length, sp.years.length), rows = [];
+    let be = null, minGap = 0;
+    for (let k = 0; k < n; k++) {
+      const gap = r2(sp.years[k].cum - mo.years[k].cum);
+      rows.push({ k, mo: mo.years[k], sp: sp.years[k], gap });
+      if (gap < minGap) minGap = gap;
+      if (be === null && minGap < 0 && gap >= 0) be = k; // first year the specialist's running total is back level
+    }
+    return { mo, sp, rows, breakEven: be, worstGap: minGap, endGap: rows.length ? rows[rows.length - 1].gap : 0 };
+  }
+  return { PROMO, profile, simulate, specialise };
 });

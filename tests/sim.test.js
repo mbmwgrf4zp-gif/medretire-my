@@ -48,3 +48,28 @@ test('UD15 only on the specialist pathway, and only when a year is given', () =>
   assert.ok(S.simulate(base({ path: 'SP', ud15After: 16 }), CUR).years[16].grade === 'UD15');
   assert.equal(S.profile(base({ ud15After: 16 }), CUR).v.p_UD15, '');
 });
+
+// ---------- Should I specialise? ----------
+const sz = o => S.specialise(Object.assign({ scheme: 'pencen', oc: 4, ocTrain: 6, ocSP: 4, trainAt: 5, trainYears: 4, gazettingYears: 1, fees: 0 }, o), CUR);
+test('training window: gazetting at end of training, gazetted one year later (year 10)', () => {
+  const p = S.profile({ path: 'SP', trainAt: 5, trainYears: 4, gazettingYears: 1, oc: 4 }, CUR);
+  assert.equal(p.v.swe, `${Math.floor((CUR + 108) / 12)}-${String((CUR + 108) % 12 + 1).padStart(2, '0')}`);
+  assert.equal(M.idxOf(p.v.gaz), CUR + 120);
+});
+test('on-call by stage: training calls at MO rate, specialist calls at specialist rate', () => {
+  const r = sz();
+  assert.equal(r.rows[6].sp.m_oncall, 6 * 280);
+  assert.equal(r.rows[6].mo.m_oncall, 4 * 280);
+  assert.equal(r.rows[12].sp.m_oncall, 4 * 325);
+});
+test('fees spread over training years and taken from take-home; break-even found', () => {
+  const r = sz({ ocTrain: 4, fees: 60000 });
+  assert.equal(r.rows[5].sp.cost, 15000);
+  assert.equal(r.rows[9].sp.cost, 0);
+  assert.ok(Math.abs(r.rows[5].sp.net - (r.rows[5].sp.takeHome - 15000)) < 0.01);
+  assert.ok(r.worstGap < 0 && r.breakEven !== null && r.rows[r.breakEven].gap >= 0 && r.rows[r.breakEven - 1].gap < 0);
+});
+test('MO years identical on both paths before training', () => {
+  const r = sz();
+  for (const k of [0, 1, 2, 3, 4]) assert.equal(r.rows[k].gap, 0);
+});

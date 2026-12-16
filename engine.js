@@ -144,7 +144,10 @@
     if (st === 'HO') return 0; // ordinary ETAP not projected during housemanship
     if (ageAt && ageAt(i) >= num(v.ocEnd, 60)) return 0;
     const R = etapRates(st, i);
-    return OCK.reduce((t, k) => t + pos(v['oc_' + k]) * R[k], 0);
+    // Optional schedule of active weekday calls by period (earnings explorer): [{from: monthIndex, aw: n}], latest entry that has started wins.
+    let src = v;
+    if (Array.isArray(v.ocSched)) { const s = v.ocSched.filter(x => x.from <= i).sort((a, b) => b.from - a.from)[0]; if (s) src = Object.assign({}, v, { oc_aw: s.aw }); }
+    return OCK.reduce((t, k) => t + pos(src['oc_' + k]) * R[k], 0);
   }
 
   // ---------- KWSP Third Schedule, Part A, under 60 [34] ----------

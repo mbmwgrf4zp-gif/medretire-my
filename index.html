@@ -861,8 +861,10 @@ function renderDash(v,mine,P,K,cur,ys){
   <div class="sh"><h2>Plan your next move</h2></div>
   <a class="go" href="#compare"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg></span><span><b>Stay or leave</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div></div>`;
-  careerLine($('cline'),mine);
+  LM=mine;careerLine($('cline'),mine);requestAnimationFrame(()=>{if($('cline'))careerLine($('cline'),mine)});
 }
+let LM=null;addEventListener('resize',()=>{if(LM&&$('cline'))careerLine($('cline'),LM)});
+addEventListener('hashchange',()=>requestAnimationFrame(()=>{if(LM&&$('cline'))careerLine($('cline'),LM)}));
 function renderIncome(v,mine,ys,cur){
   const y1=cashYear(ys);if(!y1)return;const g=(y1.gaji+y1.separate)/12,tx=y1.tax.payable/12,kw=(y1.ee+y1.vol)/12,th=y1.takeHome/12;
   $('incSub').textContent=`${MONL[cur%12]} ${Math.floor(cur/12)} · ${v.grade} · ${STN[MR.statusAt(v,cur)]}`;

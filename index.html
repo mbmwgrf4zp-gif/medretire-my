@@ -281,6 +281,9 @@ body.insetup .tabs{display:none}
 .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .priv{display:flex;gap:8px;align-items:center;font-size:12px;line-height:16px;color:var(--mute);padding:0 4px}.priv svg{width:14px;height:14px}
 .pnl{display:grid;gap:16px}
+.ocg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.ocg3 label{font-size:13px}
+.sz3 .row{grid-template-columns:repeat(3,minmax(0,1fr))}@media(min-width:600px){.sz3 .row{grid-template-columns:minmax(0,1fr) 120px 120px 120px}}
+#szC .ar{fill:var(--acc);fill-opacity:.08}#szC .ln{fill:none;stroke:var(--acc);stroke-width:2}#szC .z{stroke:var(--hair2)}
 .simh{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.simh b{display:block;font:600 clamp(26px,8vw,36px)/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.simh small{display:block;margin-top:4px;font-size:13px;line-height:18px;color:rgba(255,255,255,.82)}.simh>div>span{font-size:13px;color:rgba(255,255,255,.82)}
 .rngl{display:grid;gap:8px}.rngl>span{display:flex;justify-content:space-between;align-items:baseline}.rngl b{font-size:15px;font-weight:600}.rngl output{font:600 20px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--acc)}
 input[type=range]{height:32px;padding:0;background:transparent;box-shadow:none;accent-color:var(--acc);-webkit-appearance:auto;appearance:auto}
@@ -351,6 +354,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <div class="sh"><h2>Choose your journey</h2></div>
   <div style="display:grid;gap:10px">
     <a class="go" href="#earn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.5V15c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg></span><span><b>How much will I earn?</b><small>Take-home after 5, 10 or 20 years, MO or specialist</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="go" href="#specialise"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span><span><b>Should I specialise?</b><small>Training years, fees and when it pays off</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="go" href="#setup"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span><b>Already in government</b><small>Your pay, tax and retirement in five questions</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="go" href="#compare"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg></span><span><b>Thinking of leaving</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div>
@@ -637,8 +641,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 </div>
 </section>
 <section class="view" id="v-compare" hidden>
-<div class="vh"><h1>Stay or go?</h1><p>What staying, retiring early or resigning is worth to you</p></div>
-<p class="samp needs" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
+<div class="vh"><h1>Compare your options</h1><p>Specialise or not, stay or leave, pension or KWSP</p></div>
 <style>
 .cmp3{margin-top:16px;font-size:14px;line-height:20px}
 .cmp3 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--hair)}
@@ -648,8 +651,37 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 .cmp3 .hd{display:none}.cmp3 .k .num{font-weight:600}
 @media(min-width:600px){.cmp3 .row{grid-template-columns:minmax(0,1fr) 132px 132px 132px;align-items:baseline}.cmp3 .lab{grid-column:auto}.cmp3 .val{text-align:right}.cmp3 .val i{display:none}.cmp3 .hd{display:grid;font-size:12px;line-height:16px;color:var(--mute);padding-top:0}.cmp3 .hd span{text-align:right}}
 </style>
-<div class="seg" role="tablist" aria-label="Compare sections" id="cmpSeg"><button type="button" role="tab" aria-selected="true" data-p="sl">Stay or leave</button><button type="button" role="tab" aria-selected="false" data-p="pk">Pension or KWSP</button></div>
+<div class="seg" role="tablist" aria-label="Compare sections" id="cmpSeg"><button type="button" role="tab" aria-selected="false" data-p="sz">Specialise</button><button type="button" role="tab" aria-selected="true" data-p="sl">Stay or leave</button><button type="button" role="tab" aria-selected="false" data-p="pk">Pension or KWSP</button></div>
+<div class="pnl" id="p-sz" hidden>
+  <div class="hero" id="szHero" aria-live="polite"></div>
+  <div class="stats" id="szStats"></div>
+  <section class="card sec szc">
+    <h2>Your training</h2>
+    <div class="seg" role="radiogroup" aria-label="Training route" id="szRoute" style="margin-top:12px"><button type="button" role="radio" aria-checked="true" aria-selected="true" data-r="hlp">KKM-funded Master's</button><button type="button" role="radio" aria-checked="false" aria-selected="false" data-r="par">Parallel pathway</button></div>
+    <p class="note" id="szRn" style="margin-top:8px"></p>
+    <div class="two" style="margin-top:12px">
+      <label>Training starts after, years<input type="number" id="szA" min="1" max="20" step="0.5" value="5" inputmode="decimal"></label>
+      <label>Training lasts, years<input type="number" id="szL" min="1" max="10" step="0.5" value="4" inputmode="decimal"></label>
+    </div>
+    <div class="two">
+      <label>Gazetting lasts, years<input type="number" id="szG" min="0" max="3" step="0.5" value="1" inputmode="decimal"><span class="help">Supervised work after training, before gazettement</span></label>
+      <label id="szFl" hidden>Exam and course fees, RM total<input type="number" id="szF" min="0" step="100" placeholder="0" inputmode="decimal"><span class="help">Spread over the training years, paid from take-home</span></label>
+    </div>
+    <h3 style="margin-top:20px;font-size:15px;font-weight:600">Active weekday calls a month</h3>
+    <div class="ocg3"><label>As MO<input type="number" id="szC1" min="0" max="15" value="4" inputmode="numeric"></label><label>In training<input type="number" id="szC2" min="0" max="15" value="6" inputmode="numeric"></label><label>As specialist<input type="number" id="szC3" min="0" max="15" value="4" inputmode="numeric"></label></div>
+    <div class="two" style="margin-top:12px">
+      <label>Retirement scheme<select id="szS"><option value="pencen">Pension</option><option value="kwsp">KWSP</option></select></label>
+      <label>Council area for BISH<select id="szB"><option value="A">Kawasan A</option><option value="B">Kawasan B</option><option value="L">Other</option></select></label>
+    </div>
+  </section>
+  <section class="card cl"><div class="hd"><span>Specialist ahead of career MO, after tax, running total</span></div><svg id="szC" role="img" aria-label="Running difference in take-home by year of service"></svg><div class="ft"><span>Years of service</span><span id="szCf"></span></div></section>
+  <div class="sh"><h2>At each milestone</h2></div>
+  <section class="card sec"><div class="cmp3 sz3" id="szT"></div></section>
+  <p class="note" style="padding:0 4px" id="szNote"></p>
+</div>
 <div class="pnl needs" id="p-sl">
+<p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
+
   <div class="hero" id="slHero"></div>
   <section class="card sec">
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Stay, retire early or resign</h2><p class="sub">Government money only. Income you earn after leaving isn't included.</p></div><label style="width:140px">Leave at age<input type="number" id="leaveAge" min="25" max="59" inputmode="numeric"></label></div>
@@ -657,6 +689,8 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   </section>
 </div>
 <div class="pnl needs" id="p-pk" hidden>
+<p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
+
 <section class="card sec">
   <h2>Pension scheme vs KWSP scheme</h2>
   <p class="sub">The same career under each scheme. Only the one you hold applies to you.</p>
@@ -1066,10 +1100,40 @@ function renderSim(){
 }
 let simT0=0;$('p-ex').addEventListener('input',e=>{if(!e.target.closest('.simc'))return;clearTimeout(simT0);if(e.target.id==='simY'){renderSim()}else simT0=setTimeout(renderSim,150)});
 addEventListener('resize',()=>{if(!$('p-ex').hidden)renderSim()});
+const SZ={route:'hlp'};
+function renderSz(){
+  const par=SZ.route==='par';$('szFl').hidden=!par;
+  $('szRn').textContent=par?'Exams such as MRCP, FRCS or FRCA alongside work. Enter your own fees; the app has no built-in figures.':'Fees paid and full pay on study leave. KKM-funded training carries a service bond; leaving before it ends can mean repaying costs. The bond is not modelled yet.';
+  const o={scheme:$('szS').value,bishA:$('szB').value,oc:+$('szC1').value||0,ocTrain:$('szC2').value,ocSP:$('szC3').value,trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value,fees:par?+$('szF').value||0:0,
+    promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value}};
+  const R=MRSim.specialise(o,nowIdx());
+  if(R.errors){$('szHero').innerHTML=`<p class="sub">${esc(R.errors[0])}</p>`;$('szT').innerHTML='';$('szStats').innerHTML='';return}
+  const gz=+o.trainAt+ +o.trainYears+ +o.gazettingYears,last=R.rows.length-1,at=k=>R.rows[Math.min(k,last)];
+  const be=R.breakEven,ahead=R.worstGap>=0;
+  $('szHero').innerHTML=`<div class="top2"><span class="lab">Specialising adds, after tax, by age 60</span><span class="chip">Estimate</span></div><span class="big">${tw('szg',Math.max(0,R.endGap),'rmc')}</span><p class="sub">${ahead?`Never behind a career MO in this setting${+o.fees?'':': no fees, and more calls during training'}.`:be!==null?`Behind by up to ${RM(-R.worstGap)} during training, level again in year ${be+1} of service.`:`Behind by up to ${RM(-R.worstGap)} and never level again before 60.`}</p>`;
+  const d20=at(20);
+  $('szStats').innerHTML=`<div class="stat"><small>Gazetted</small><span class="v">Year ${gz%1?gz.toFixed(1):gz}</span><span class="s">After ${o.trainYears} years training and ${o.gazettingYears} gazetting</span></div><div class="stat"><small>Extra a month at 20 years</small><span class="v">${RM(d20.sp.m_takeHome-d20.mo.m_takeHome)}</span><span class="s">Specialist minus career MO</span></div>`;
+  const row=(k)=>{const x=at(k);return `<div class="row"><div class="lab">After ${k} years<small>${x.sp.lastGrade} ${DES[x.sp.lastStatus]||''} vs ${x.mo.lastGrade} MO</small></div><div class="val"><i>Career MO a month</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Specialist a month</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>Ahead so far</i>${n((x.gap<0?'−':'+')+RMc(Math.abs(x.gap)))}</div></div>`};
+  $('szT').innerHTML=`<div class="row hd"><span></span><span>Career MO a month</span><span>Specialist a month</span><span>Ahead so far</span></div>`+[5,10,15,20,25,30].filter(k=>k<=last).map(row).join('');
+  $('szNote').textContent=`Same doctor on both paths: appointed this month at UD9, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees. Not included: the service bond, tax relief on fees, unpaid leave, and private income after training. Becoming a specialist depends on admission to and completion of training.`;
+  // chart
+  const el=$('szC'),W=el.clientWidth||326,H=140,N=R.rows.length,g=R.rows.map(x=>x.gap),hi=Math.max(0,...g),lo=Math.min(0,...g),span=(hi-lo)||1;
+  const X=k=>k/(N-1)*(W-40),Y=v=>H-(v-lo)/span*H;
+  const d=R.rows.map((x,k)=>`${k?'L':'M'}${X(k).toFixed(1)},${Y(x.gap).toFixed(1)}`).join(' ');
+  let gr=`<line class="z" x1="0" x2="${W-40}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${W}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${W}" y="${Y(hi)+10}" text-anchor="end">${RMc(hi).replace('RM','')}</text>`;
+  for(const k of [0,10,20,30])if(k<N)gr+=`<text x="${X(k)}" y="${H+16}" text-anchor="middle">${k}</text>`;
+  el.setAttribute('viewBox',`0 -4 ${W} ${H+26}`);
+  el.innerHTML=gr+`<path class="ar" d="${d} L${X(N-1)},${Y(0)} L0,${Y(0)} Z"/><path class="ln" d="${d}"/>`+(be!==null&&!ahead?`<circle cx="${X(be)}" cy="${Y(R.rows[be].gap)}" r="4" fill="var(--acc)"/>`:'');
+  $('szCf').textContent=be!==null&&!ahead?`Level in year ${be+1}`:'';
+  requestAnimationFrame(tween);
+}
+$('szRoute').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SZ.route=b.dataset.r;$('szRoute').querySelectorAll('button').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);x.setAttribute('aria-selected',on)});renderSz()});
+let szT0=0;$('p-sz').addEventListener('input',e=>{if(!e.target.closest('.szc'))return;clearTimeout(szT0);szT0=setTimeout(renderSz,150)});
+addEventListener('resize',()=>{if(!$('p-sz').hidden)renderSz()});
 const VIEWS=['home','setup','profile','income','career','compare','reference'];
-function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
+function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0==='specialise'?'compare':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(h0==='specialise')setTimeout(()=>segSel('cmpSeg','sz'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
-function segSel(id,p){const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
+function segSel(id,p){if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
 ['incSeg','carSeg','cmpSeg'].forEach(id=>{const sg=$(id);
   sg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)segSel(id,b.dataset.p)});
   sg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...sg.querySelectorAll('button')],i=bs.findIndex(x=>x.getAttribute('aria-selected')==='true'),j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;segSel(id,bs[j].dataset.p);bs[j].focus()})});
@@ -1137,12 +1201,12 @@ $('csvDl').addEventListener('click',()=>{if(!lastLedger)return;try{const b=new B
 $('csvCp').addEventListener('click',async()=>{if(!lastLedger)return;try{await navigator.clipboard.writeText(MR.ledgerCSV(lastLedger));$('csvMsg').textContent='Copied. Paste into a spreadsheet.'}catch(e){$('csvMsg').textContent='Copy blocked here.'}});
 $('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run(true)});
 $('exList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const l=readEx();l.splice(+d.dataset.del,1);renderEx(l);run(true)});
-fill(load());renderExplore();renderSim();run();route();segSel('carSeg',hasProfile()?'mp':'ex');if(!hasProfile()){const f=document.querySelector('.grp[data-first]');if(f)f.open=true}
+fill(load());renderExplore();renderSim();run();route();segSel('carSeg',hasProfile()?'mp':'ex');segSel('cmpSeg',hasProfile()?'sl':'sz');if(!hasProfile()){const f=document.querySelector('.grp[data-first]');if(f)f.open=true}
 $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read())}run(true)});
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'1.2.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:90},UPD={asked:false};
+const APP={ver:'1.3.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:94},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

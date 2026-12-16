@@ -1,6 +1,15 @@
 # Changelog
 
-## 1.2.0 (review branch, not deployed)
+## 1.3.0 (review branch, not deployed)
+Should I specialise?
+
+- Compare opens on Specialise (no profile needed); Home links to it. Same hypothetical doctor on a career MO and a specialist path, using the earnings explorer and the verified engines.
+- Training route: KKM-funded Master's (no fees; service bond noted, not modelled) or parallel pathway (user's own exam and course fees, spread over training years, paid from take-home).
+- Inputs: training start, length, gazetting length (defaults 5, 4, 1: gazetted at year 10); active weekday calls as MO, in training and as specialist (defaults 4, 6, 4); scheme; BISH area. Promotion timings shared with Explore.
+- Results: after-tax amount specialising adds by 60, worst shortfall during training and the year it is level again, extra a month at 20 years, milestones at 5–30 years, running-difference chart.
+- Engine: optional on-call schedule by period (ocSched) used only by the explorer. 4 new tests (94).
+
+## 1.2.0
 Career earnings explorer.
 
 - Career > Explore opens on "How much will I earn?": a slider from 0 to 34 completed years of service, side by side for a career MO and a specialist pathway. No profile needed. Home links to it.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.0 (branch v2.8-stories)
+- Explain first, then show, on every main page: Specialise, Stay or leave, Pension or KWSP, Income, Tax and the career path; plus a plain line on the Home rings
+- Stories play as you scroll: each step slides in, career bars grow by age, money columns fill and count up, and the stethoscope moves to each step with a matching face (worried at a bond, sad at tax, cheering at a win)
+- Changing an input morphs the story: bars slide to new lengths and numbers roll to the new value
+- Reduce motion shows everything at once, still
+
 ## 2.7.0 (branch v2.7-explain)
 - Should I specialise: explains first, then shows. A short story of two doctors (A stays MO, B specialises), a picture of both careers by age, then the answer in plain words
 - Ages instead of "years of service" throughout the page; a tiny dip during funded training is no longer reported as "behind by RM62"

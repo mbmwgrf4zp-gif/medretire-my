@@ -450,3 +450,72 @@ test('present value of pay: each month discounted from its own date', () => {
   let e = 0; for (const x of r.ledger) e += (x.gross + x.oncall - x.ee - x.vol) * Math.pow(1.03, -(x.i - CUR) / 12);
   near(r.earnPV, e); assert.ok(r.earnPV < r.take + r.ocSum);
 });
+
+// ---------- v1.5 audit regression benchmarks (YA 2026, self relief only, pensionable, Kawasan A) ----------
+const T = require('../tax.js');
+const bm = (grade, sal, status, oc, o) => {
+  const v = base(Object.assign({ grade, sal, status, gaz: status === 'SP' ? '2010-01' : '', hoEnd: status === 'HO' ? '2028-01' : '', c_oc: oc > 0, oc_aw: oc, scheme: 'pencen' }, o));
+  const gross = sal + M.fixedAllow(grade, v).sum + M.doctorAllow(grade, CUR, v).sum, onc = M.onCall(CUR, v, () => 30);
+  const tax = T.assess({}, 2026, (gross + onc) * 12, 0, 0).payable / 12;
+  return { gross: gross + onc, tax: Math.round(tax * 100) / 100 };
+};
+test('benchmark 1: HO RM3,130, gross RM5,380, tax RM175.97 a month', () => { const b = bm('UD9', 3130, 'HO', 0); near(b.gross, 5380); near(b.tax, 175.97); });
+test('benchmark 2: UD12 MO RM5,530, 4 active calls: gross RM8,950, tax RM758', () => { const b = bm('UD12', 5530, 'MO', 4); near(b.gross, 8950); near(b.tax, 758); });
+test('benchmark 3: UD12 specialist RM5,530, 4 calls: gross RM11,330, tax RM1,345', () => { const b = bm('UD12', 5530, 'SP', 4); near(b.gross, 11330); near(b.tax, 1345); });
+test('benchmark 4: UD14 specialist RM10,000, 4 calls: gross RM16,850, tax RM2,725', () => { const b = bm('UD14', 10000, 'SP', 4); near(b.gross, 16850); near(b.tax, 2725); });
+test('benchmark 5: VK7 RM16,000, 4 calls, no unverified senior allowances: gross RM24,200, tax RM4,562.50', () => { const b = bm('VK7', 16000, 'SP', 4); near(b.gross, 24200); near(b.tax, 4562.5); });
+test('pension benchmarks: RM15,000 final basic, 360 and 420 months', () => {
+  assert.equal(15000 * Math.min(360, 360) / 600, 9000);
+  const r1 = M.project(base({ dob: '1967-02-15', start: '1997-02-01', grade: 'UD14', sal: 15000, kup: '', tpg: '0' }), 'pencen', 5.75, CUR);
+  assert.equal(r1.months, 360); near(r1.grat, 7.5 / 100 * 360 * r1.fin); assert.ok(Math.abs(r1.pension - r1.fin * 0.6) < 0.01);
+  const r2 = M.project(base({ dob: '1967-02-15', start: '1992-02-01', grade: 'UD14', sal: 15000, kup: '', tpg: '0' }), 'pencen', 5.75, CUR);
+  assert.equal(r2.months, 420); near(r2.grat, 7.5 / 100 * 420 * r2.fin); assert.ok(Math.abs(r2.pension - r2.fin * 0.6) < 0.01, 'pension capped at 360 months');
+});
+// ---------- Bonds ----------
+test('bond: full damages before the end, none after; halfway prorating only when confirmed', () => {
+  const b = { start: '2020-01', years: 7, damages: 350000 };
+  assert.equal(M.bondDamages([b], I(2023, 1)).total, 350000);
+  assert.equal(M.bondDamages([b], I(2027, 1)).total, 0);
+  assert.equal(M.bondDamages([Object.assign({}, b, { prorate: true })], I(2023, 1)).total, 350000, 'under half served: full');
+  assert.equal(M.bondDamages([Object.assign({}, b, { prorate: true })], I(2025, 1)).total, 100000, '60 of 84 months served: 24/84 of damages');
+  assert.equal(M.bondDamages([Object.assign({}, b, { settle: 80000 })], I(2023, 1)).total, 80000);
+});
+test('bond: two bonds at once are added', () => {
+  const r = M.bondDamages([{ start: '2020-01', years: 7, damages: 350000 }, { start: '2024-01', years: 3, damages: 50000 }], I(2025, 6));
+  assert.equal(r.total, 400000); assert.equal(r.rows.length, 2);
+});
+// ---------- KWSP timing ----------
+test('locked KWSP is counted in today\'s money from age 55, not from resignation', () => {
+  const v = base({ scheme: 'kwsp', retType: 'letak', retAge: 45, epf: 100000 });
+  const r = M.project(v, 'kwsp', 5.75, CUR);
+  assert.equal(r.accessNow, 0);
+  const i55 = r.dob + 55 * 12, expect = r.bal * Math.pow(1.0575, (i55 - r.ret) / 12) * Math.pow(1.03, -(i55 - CUR) / 12);
+  assert.ok(Math.abs(r.lumpPV - expect) / expect < 0.01, `${r.lumpPV} vs ${expect}`);
+});
+// ---------- Tax timing ----------
+test('promotion arrears are taxable income in the first projected year', () => {
+  const r = M.project(base({ p_UD15: '2026-06', c_oc: false }), 'pencen', 5.75, CUR);
+  assert.equal(r.ledger[0].arrears, 14700);
+  const ys = T.byYear(r.ledger, {});
+  assert.equal(ys[0].arrears, 14700);
+  const noArr = T.byYear(r.ledger.map(x => Object.assign({}, x, { arrears: 0 })), {});
+  assert.ok(ys[0].tax.payable - noArr[0].tax.payable > 14700 * 0.2);
+});
+test('partial first calendar year: income earned before the projection is estimated so the year is taxed in full', () => {
+  const r = M.project(base({ c_oc: false }), 'pencen', 5.75, I(2027, 6));
+  const ys = T.byYear(r.ledger, {});
+  assert.equal(ys[0].year, 2027); assert.equal(ys[0].months, 6);
+  assert.ok(ys[0].tax.priorEstimate > 0);
+  const full = T.assess({}, 2027, ys[0].gaji * 2, 0, 0).payable;
+  assert.ok(Math.abs(ys[0].tax.payable - full / 2) < full * 0.02, 'about half of a full-year assessment');
+});
+test('retirement at different ages: compulsory 60 vs optional 50 vs resignation 45', () => {
+  const a = M.project(base(), 'pencen', 5.75, CUR), b = M.project(base({ retType: 'pilihan', retAge: 50 }), 'pencen', 5.75, CUR), c = M.project(base({ retType: 'letak', retAge: 45 }), 'pencen', 5.75, CUR);
+  assert.ok(a.months > b.months && b.months > c.months);
+  assert.ok(a.pensionOk && b.pensionOk && !c.pensionOk);
+  assert.equal(c.gcr, 0);
+});
+test('Gred Utama is a separate pathway with the same pay table; mixing pathways is warned', () => {
+  assert.deepEqual([M.G.VU7.min, M.G.VU7.max], [M.G.VK7.min, M.G.VK7.max]);
+  assert.ok(M.validate(base({ p_VK7: '2030-01', p_VU6: '2033-01' }), CUR).some(w => w.msg.includes('separate pathways')));
+});

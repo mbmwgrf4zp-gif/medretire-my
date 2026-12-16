@@ -69,9 +69,29 @@ test('fees spread over training years and taken from take-home; break-even found
   assert.ok(Math.abs(r.rows[5].sp.net - (r.rows[5].sp.takeHome - 15000)) < 0.01);
   assert.ok(r.worstGap < 0 && r.breakEven !== null && r.rows[r.breakEven].gap >= 0 && r.rows[r.breakEven - 1].gap < 0);
 });
-test('MO years identical on both paths before training', () => {
+test('MO years identical on both paths before training (pay; tax differs only in the calendar year training starts)', () => {
   const r = sz();
-  for (const k of [0, 1, 2, 3, 4]) assert.equal(r.rows[k].gap, 0);
+  for (const k of [0, 1, 2, 3, 4]) { assert.equal(r.rows[k].sp.gross, r.rows[k].mo.gross); assert.equal(r.rows[k].sp.oncall, r.rows[k].mo.oncall); }
+  for (const k of [0, 1, 2, 3]) assert.equal(r.rows[k].gap, 0);
+});
+test('first month of service is included: year 0 has 12 months starting in the appointment month', () => {
+  const r = S.simulate(base(), CUR);
+  assert.equal(r.years[0].months, 12);
+  const led = M.project(r.v, 'pencen', 5.75, r.start - 1).ledger;
+  assert.equal(led[0].i, r.start); assert.equal(led[0].basic, 3130);
+});
+test('explorer tax is by calendar year: sum of service-year tax equals calendar-year assessments', () => {
+  const r = S.simulate(base({ scheme: 'pencen', oc: 4 }), CUR);
+  const T = require('../tax.js');
+  const led = M.project(r.v, 'pencen', 5.75, r.start - 1).ledger, cal = {};
+  for (const x of led) { const c = Math.floor(x.i / 12); cal[c] = (cal[c] || 0) + x.gross + x.oncall; }
+  const total = Object.entries(cal).reduce((t, [c, inc]) => t + T.assess(r.v, Math.max(2026, +c), inc, 0, 0).payable, 0);
+  const sum = r.years.reduce((t, y) => t + y.tax, 0);
+  assert.ok(Math.abs(total - sum) < 1, `${total} vs ${sum}`);
+});
+test('independent promotion timing for the specialist path', () => {
+  const r = S.simulate(base({ path: 'SP', promoSP: { UD14: 10 } }), CUR), m = S.simulate(base({ promoSP: { UD14: 10 } }), CUR);
+  assert.equal(r.years[10].grade, 'UD14'); assert.equal(m.years[10].grade, 'UD13');
 });
 test('explorer: Gred Khas C on the specialist path from the year given; 9% increments; MO path never', () => {
   const r = S.simulate(base({ path: 'SP', ud15After: 16, khasC: 22 }), CUR).years;

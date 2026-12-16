@@ -14,7 +14,7 @@
   const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
 
   function profile(o, cur) {
-    const start = cur, promo = Object.assign({}, PROMO, o.promo || {});
+    const start = cur, promo = Object.assign({}, PROMO, o.promo || {}, o.path === 'SP' ? (o.promoSP || {}) : {});
     const sp = o.path === 'SP';
     // Specialist pathway: training from trainAt for trainYears, then gazetting for gazettingYears, then gazetted.
     // Without trainAt, gazettement is at gazAfter with gazetting 6 months before (v1.2 behaviour).
@@ -44,7 +44,12 @@
     const { v, start, tr } = profile(o, cur);
     const errs = MR.validate(v, cur).filter(w => w.lvl === 'error');
     if (errs.length) return { errors: errs.map(w => w.msg) };
-    const r = MR.project(v, v.scheme, 5.75, cur), years = [];
+    // Project from the month before appointment so the first month of service is in the ledger.
+    const r = MR.project(v, v.scheme, 5.75, start - 1), years = [];
+    // Income tax by calendar year (each year assessed once on all its income), then shared to months by income.
+    const cal = {};
+    for (const x of r.ledger) { const c = Math.floor(x.i / 12), a = cal[c] || (cal[c] = { inc: 0, ee: 0 }); a.inc += x.gross + x.oncall; a.ee += x.ee; }
+    for (const c in cal) { const t = MRTax.assess(v, Math.max(2026, +c), cal[c].inc, cal[c].ee, 0); cal[c].tax = t.payable; }
     let cum = 0;
     for (const x of r.ledger) {
       const k = Math.floor((x.i - start) / 12);
@@ -52,12 +57,11 @@
       const y = years[k] || (years[k] = { k, grade: x.grade, status: x.status, months: 0, basic: 0, fixed: 0, bip: 0, bipk: 0, bish: 0, other: 0, gross: 0, oncall: 0, ee: 0, er: 0, cal: Math.floor(x.i / 12) });
       y.months++; y.basic += x.basic; y.fixed += x.itp + x.itk + x.itka + x.otherFixed; y.bip += x.bip; y.bipk += x.bipk; y.bish += x.bish;
       y.other += x.bipp + x.pkdHs + x.extras; y.gross += x.gross; y.oncall += x.oncall; y.ee += x.ee; y.er += x.er; y.lastGrade = x.grade; y.lastStatus = x.status; y.lastDesig = MR.designation(v, x.i, x.grade);
+      const c = cal[Math.floor(x.i / 12)]; y.tax = (y.tax || 0) + (c.inc > 0 ? c.tax * (x.gross + x.oncall) / c.inc : 0);
     }
     for (const y of years) {
       if (!y) continue;
-      // Each service year is assessed as one year of assessment (2026 rules for 2026, published 2027 rules after).
-      const t = MRTax.assess(v, Math.max(2026, y.cal), y.gross + y.oncall, y.ee, 0);
-      y.tax = t.payable; y.takeHome = r2(y.gross + y.oncall - y.ee - t.payable);
+      y.tax = r2(y.tax); y.takeHome = r2(y.gross + y.oncall - y.ee - y.tax);
       y.cost = 0;
       if (tr && +o.fees > 0) { const yrs = Math.max(1, Math.round((tr.b - tr.a) / 12)), k0 = Math.floor((tr.a - start) / 12); if (y.k >= k0 && y.k < k0 + yrs) y.cost = r2(+o.fees / yrs); }
       y.net = r2(y.takeHome - y.cost);

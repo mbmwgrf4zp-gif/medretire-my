@@ -391,7 +391,7 @@ $('itTab').innerHTML='<thead><tr><th>Grade</th><th>ITKA</th><th>Keraian</th><th>
 
 function renderPromos(vals){
   const cur=ORDER.indexOf($('grade').value);
-  $('promos').innerHTML=ORDER.slice(cur+1).map(g=>`<label>Promotion to ${g}${g==='UD15'?' <span class="help">after gazettement as specialist</span>':''}<input type="month" id="p_${g}" value="${vals['p_'+g]??''}"></label>`).join('')||'<p class="note">You are at the top medical officer grade. For JUSA grades, use a pay revision assumption.</p>';
+  $('promos').innerHTML=ORDER.slice(cur+1).map(g=>`<label>Promotion to ${g}${g==='UD15'?' <span class="help">after gazettement as specialist</span>':''}<input type="month" id="p_${g}" value="${vals['p_'+g]??''}"></label>`).join('')+(cur<ORDER.length-1?'<p class="help">A past date means approved but not yet in your payslip. The app applies it now and estimates the arrears.</p>':'')||'<p class="note">You are at the top medical officer grade. For JUSA grades, use a pay revision assumption.</p>';
 }
 function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}')}catch(e){}return{...DEF,...s}}
 function fill(v){for(const k in v){const el=$(k);if(!el||k.startsWith('p_'))continue;if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]}renderPromos(v)}
@@ -403,7 +403,14 @@ function project(v,scheme,div){
   const tpg=+v.tpg,kup=parseFloat(v.kup);
   const promos=ORDER.map(g=>({g,i:idxOf(v['p_'+g])})).filter(p=>p.i!==null&&ORDER.indexOf(p.g)>ORDER.indexOf(v.grade)).sort((a,b)=>a.i-b.i);
   let grade=v.grade,sal=+v.sal,bal=+v.epf||0,acc=0,earn=0,emp=0,er=0,useKup=!isNaN(kup)&&kup>0;
-  const ev=[],pts=[{i:cur,s:sal}];const r=div/100;let lastInc=-1;
+  const ev=[],pts=[{i:cur,s:sal}];const r=div/100;let lastInc=-1,arrears=0,arrM=0,backFrom=null;
+  for(const p of promos.filter(q=>q.i<=cur)){
+    const ng=G[p.g],ns=Math.max(ng.min,sal+ng.kgt),m=cur-p.i+1;
+    const diff=(ns-sal)+(itOf(p.g,v).sum-itOf(grade,v).sum)+(docOf(p.g,cur,v).sum-docOf(grade,cur,v).sum);
+    arrears+=diff*m;arrM=Math.max(arrM,m);backFrom=backFrom??p.i;
+    ev.push({i:p.i,k:'pro',t:`Promotion to ${p.g}, backdated`,d:`Pending. ${RM2(sal)} + one ${p.g} KGT of ${RM(ng.kgt)}. Arrears about ${RM(diff*m)} for ${m} months.`,s:ns,g:p.g});
+    sal=ns;grade=p.g;useKup=false;pts.push({i:cur,s:sal,p:p.g});
+  }
   const inc=i=>{const g=G[grade],k=useKup?kup:g.kgt;const atMax=g.max-sal<k;const add=atMax?g.kgm:k;sal+=add;lastInc=Math.floor(i/12);ev.push({i,k:atMax?'kgm':'inc',t:atMax?'KGM increment':useKup?'Increment at KUP rate':'Annual increment',a:add,s:sal,g:grade});pts.push({i,s:sal})};
   for(let i=cur+1;i<ret;i++){
     const m=((i%12)+12)%12;
@@ -428,7 +435,7 @@ function project(v,scheme,div){
   const nn=Math.max(1,(+v.life-(+v.retAge))*12),mr=r/12;
   const draw=mr>0?bal*mr/(1-Math.pow(1+mr,-nn)):bal/nn;
   const yrs=(ret-cur)/12,defl=Math.pow(1+v.inf/100,yrs);
-  return{finDoc,nowDoc,nowFix,finAllow,cur,ret,fin,grade,months,pension,grat,gcr,bal,emp,er,earn,paid,payFrom,draw,defl,ev,pts,start:+v.sal}
+  return{arrears,arrM,backFrom,finDoc,nowDoc,nowFix,finAllow,cur,ret,fin,grade,months,pension,grat,gcr,bal,emp,er,earn,paid,payFrom,draw,defl,ev,pts,start:+v.sal}
 }
 
 const WI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
@@ -496,9 +503,10 @@ function run(){
    row('Monthly pension in today\'s money',RM(P.pension/P.defl),'–')+
    row('Gross pay from now to retirement',RM(P.earn),RM(K.earn),'Basic plus fixed allowances');
   const ev=mine.ev;let seenKgm=false;
-  const keep=ev.filter((e,k)=>{if(k===0||e.k==='pro'||e.k==='rev'||e.t.startsWith('Final'))return true;if(e.k==='kgm'&&!seenKgm){seenKgm=true;return true}return false});
-  const li=keep.map(e=>{const sub=e.k==='pro'?e.d:e.k==='kgm'?`+${RM2(e.a)}, close to the ${e.g} maximum`:e.a?`+${RM2(e.a)}`:'';return`<li class="${e.k==='pro'?'pr':''}"><span class="d">${ym(e.i)}</span><span class="e">${e.t} ${e.k==='pro'?'':tag(e.g)}${sub?`<small>${sub}</small>`:''}</span>${n(RM2(e.s))}</li>`}).join('');
-  $('tl').innerHTML=`<li><span class="d">${ym(mine.cur)}</span><span class="e">Today ${tag(v.grade)}</span>${n(RM2(+v.sal))}</li>`+li+`<li class="end"><span class="d">${ym(mine.ret)}</span><span class="e">Retirement ${tag(mine.grade)}<small>${mine.months} reckonable months</small></span>${n(RM2(mine.fin))}</li>`;
+  let seenInc=false;const keep=ev.filter((e,k)=>{if(e.k==='inc'&&!seenInc){seenInc=true;return true}if(e.k==='pro'||e.k==='rev'||e.t.startsWith('Final'))return true;if(e.k==='kgm'&&!seenKgm){seenKgm=true;return true}return false});
+  const liOf=arr=>arr.map(e=>{const sub=e.k==='pro'?e.d:e.k==='kgm'?`+${RM2(e.a)}, close to the ${e.g} maximum`:e.a?`+${RM2(e.a)}`:'';return`<li class="${e.k==='pro'?'pr':''}"><span class="d">${ym(e.i)}</span><span class="e">${e.t} ${e.k==='pro'?'':tag(e.g)}${sub?`<small>${sub}</small>`:''}</span>${n(RM2(e.s))}</li>`}).join('');
+  const li=liOf(keep.filter(e=>e.i>mine.cur||e.t.indexOf('backdated')<0)),liB=liOf(keep.filter(e=>e.i<=mine.cur&&e.t.indexOf('backdated')>=0));
+  $('tl').innerHTML=liB+`<li><span class="d">${ym(mine.cur)}</span><span class="e">Today, per payslip ${tag(v.grade)}</span>${n(RM2(+v.sal))}</li>`+li+`<li class="end"><span class="d">${ym(mine.ret)}</span><span class="e">Retirement ${tag(mine.grade)}<small>${mine.months} reckonable months</small></span>${n(RM2(mine.fin))}</li>`;
   {const A=mine.nowDoc,B=mine.finDoc,sb=+v.sal,fb=mine.fin;
    const pr=(l,s,x,y,k)=>(x||y||k)?`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div><div class="val"><i>Today</i>${n(x?RM(x):'–')}</div><div class="val"><i>At retirement</i>${n(y?RM(y):'–')}</div></div>`:'';
    const ocS=v.c_oc?`Typical month, ${OCK.reduce((t,k)=>t+(+v['oc_'+k]||0),0)} nights. Varies, not part of gaji.`:'';
@@ -513,7 +521,8 @@ function run(){
     pr('1500 BI Perkhidmatan Kritikal','BIPK',A.bipk,B.bipk,0)+
     pr('BIPP','Sabah, Sarawak, Labuan',A.bipp,B.bipp,0)+pr('PKD or houseman allowance','',A.other,B.other,0)+
     pr('Gross monthly gaji','Before deductions. Compare with your payslip total.',sb+mine.nowFix+A.sum,fb+mine.finAllow+B.sum,1)+
-    (v.c_oc?pr('On-call, paid separately',ocS,A.oc,B.oc,0):'');
+    (v.c_oc?pr('On-call, paid separately',ocS,A.oc,B.oc,0):'')+
+    (mine.arrears?pr('Arrears when promotion is approved',`Estimate, ${mine.arrM} months from ${ym(mine.backFrom)}, gross`,mine.arrears,0,0):'');
    const fg=fb+mine.finAllow+B.sum;
    $('payNote').textContent=isP?`At retirement your pension would replace ${Math.round(P.pension/fg*100)}% of your final gross pay of ${RM(fg)}.`:`Final gross pay ${RM(fg)} a month. KWSP-scheme officers receive no monthly pension.`;
    const R=OCR[A.spec?'P':'M'];$('ocNote').textContent=`${A.spec?'Specialist':'Medical officer'} rates today: active RM${R.aw}/${R.ae}, passive RM${R.p4w}/${R.p4e} or RM${R.pw}/${R.pe} a night`;

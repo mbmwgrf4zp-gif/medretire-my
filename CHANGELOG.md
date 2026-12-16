@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.1 (branch v2.10.1-brand)
+- Deeper brand orange #F28C00 for the logo, MY badge and orange accents (title bar, tab underline, tab dot); white letters on the icon now have better contrast
+- Ring and chart colours keep the brighter amber
+- Icon files renamed (mrb-*) so phones fetch the new colour
+
 ## 2.10.0 (branch v2.10-timebased): KKM time-based promotion by default
 - Promotions UD9 to UD14 now follow KKM's time-based career pathway automatically: 2 + 3 + 4 + 3 years (12), or faster once gazetted (9). Shown as "projected eligibility"
 - Counts from the effective date of your current grade (new field), plus extended housemanship and months that don't count

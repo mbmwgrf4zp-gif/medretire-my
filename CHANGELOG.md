@@ -1,6 +1,15 @@
 # Changelog
 
-## 2.1.1 (review branch, not deployed)
+## 2.2.0 (review branch, not deployed)
+The mascot gets a job.
+
+- Guide on tap: tap the pocket stethoscope beside your rings for a tip about each ring, or the one on the career path for where you are and the next stop. "Next tip" cycles through.
+- What changed: on your first visit each session, a short note of what moved since last time (grade, basic, rings).
+- Heads-up: a pink dot on the mascot when something is close: increment next month, promotion within 3 months, bond ending or consultant eligibility within 12 months, retirement within a year. Shown automatically when nothing has changed.
+- Tap-to-explain: the first mention of terms like KGT, KGM, TPG, GCR, BIP, BIPPW, BIPK, BISH, ITP, ITK, ETAP, HLP, MDAC and Akaun Emas is underlined in Income, Retirement, Stay or leave, the timeline and Reference; tap for a one-line explanation.
+- The guide closes itself after 14 seconds or with ×. Figures unchanged; 116 tests.
+
+## 2.1.1
 - Ring card has a clear "Your rings" header with a Customise button at the top; Share renamed "Share my rings".
 
 ## 2.1.0

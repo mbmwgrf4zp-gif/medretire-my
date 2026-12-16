@@ -21,6 +21,7 @@
 --ink:light-dark(#152623,#e6eeec);--sec:light-dark(#4f625e,#a3b4b0);--mute:light-dark(#61736f,#8a9b97);
 --hair:light-dark(#e4ebe8,rgba(230,238,236,.09));--hair2:light-dark(#d3ddd9,rgba(230,238,236,.16));
 --acc:light-dark(#087c70,#45c0ae);--accSoft:light-dark(#e7f4ef,rgba(69,192,174,.13));
+--pink:#FF5C8A;--blue:#4C7DFF;--amber:#FFAA1F;--green:#1ED6A6;--bright:#00A88F;--pinkT:light-dark(#FFE3EA,#2B1820);--blueT:light-dark(#E2EAFF,#17213A);--amberT:light-dark(#FFF0D4,#2E2410);
 --h1:light-dark(#103e38,#0d2c28);--h2:light-dark(#075f56,#0d4a42);--mint:#b4e4cf;--sand:#ddb47c;--warn:light-dark(#a15c07,#e0a43a);
 --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 --ease:cubic-bezier(.22,1,.36,1)}
@@ -45,7 +46,7 @@ h1,h2,h3,p{margin:0}
 .meta{font:500 12px/16px var(--mono);color:var(--mute);text-align:right}
 </style>
 <header class="top"><div class="in">
-  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg></i>MedRetire <span>MY</span></a>
+  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#00A88F"/><path d="M14 46 H24 V38 H34 V30 H44 V20" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="18" r="5" fill="#FFAA1F"/></svg></i>MedRetire <span>MY</span></a>
   <a href="#profile" class="pbtn" id="pbtn" aria-label="Your details" title="Your details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></a>
 </div></header>
 <style>
@@ -55,7 +56,7 @@ h1,h2,h3,p{margin:0}
 .tabs svg{width:20px;height:20px}
 @media(min-width:960px){.tabs{position:sticky;top:56px;bottom:auto;display:flex;justify-content:center;gap:8px;padding:0;border-top:0;border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.tabs a{flex-direction:row;height:44px;padding:0 14px;font-size:14px;gap:8px}.tabs svg{width:16px;height:16px}}
 .pbtn{width:40px;height:40px;border-radius:20px;color:var(--acc);background:var(--accSoft);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.pbtn svg{width:20px;height:20px}.pbtn.new{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
-.brand{display:inline-flex;align-items:center;gap:10px}.logo{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff}.logo svg{width:18px;height:18px}
+.brand{display:inline-flex;align-items:center;gap:10px}.logo{display:inline-flex;width:32px;height:32px}.logo svg{width:32px;height:32px}
 </style>
 <nav class="tabs" aria-label="Main">
 <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
@@ -250,6 +251,41 @@ tbody tr:last-child td{border-bottom:0}
 .stamp{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1.5px solid var(--acc);border-radius:4px;font:500 11px/1 var(--mono);color:var(--acc);white-space:nowrap}
 .stamp.pend{border-style:dashed}
 body.insetup .tabs{display:none}
+@keyframes sweep{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--o)}}
+@keyframes popin{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,170,31,.6),0 5px 0 #C98200}50%{box-shadow:0 0 0 12px rgba(255,170,31,0),0 5px 0 #C98200}}
+@keyframes fall{from{transform:translateY(-120px) rotate(0)}to{transform:translateY(var(--y)) rotate(var(--r))}}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+.ringc{padding:20px;border-radius:24px;background:light-dark(#fff,#0B1312);box-shadow:0 0 0 1px var(--hair)}
+.ringw{position:relative;width:min(260px,70vw);aspect-ratio:1;margin:4px auto 8px}.ringw svg.rg{width:100%;height:100%}
+.ringw .arc{animation:sweep 1.4s cubic-bezier(.22,1,.36,1) both}
+.ringw .chr{position:absolute;right:-6px;bottom:-10px;width:52px;animation:rise .6s 1s both}.ringw .chr .arm{transform-origin:50px 62px;animation:wave 1s 1.6s 2}
+.rl{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;animation:rise .6s both}
+.rl .dot{flex:none;width:12px;height:12px;border-radius:6px}.rl b{display:block;font-size:15px;font-weight:600}.rl small{display:block;font-size:12px;line-height:16px;color:var(--mute)}.rl .pc{font:700 20px/1 var(--sans);font-variant-numeric:tabular-nums}
+.nudge{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px;border-radius:18px;background:var(--amberT);font-size:14px;line-height:19px;animation:rise .6s 1s both}
+.nudge b{color:light-dark(#9A5E00,var(--amber))}
+.goalf{display:flex;gap:8px;margin-top:8px}.goalf input{height:40px}
+.pathw{position:relative}.pathw svg.pl{position:absolute;left:0;top:0;width:100%;overflow:visible;pointer-events:none}
+.stop{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 16px/1 var(--sans);border:0;cursor:pointer;opacity:0;transform:scale(.5);transition:none}
+.stop.in{animation:popin .55s cubic-bezier(.22,1,.36,1) both}
+.stop.done{background:var(--bright);color:#fff;box-shadow:0 5px 0 #00806C}.stop.now{background:var(--amber);color:#3A2700;box-shadow:0 5px 0 #C98200}.stop.now.in{animation:popin .55s both,glow 2s .6s infinite}
+.stop.next{background:var(--card);color:var(--blue);box-shadow:inset 0 0 0 3px var(--blue),0 5px 0 light-dark(#D5DEEA,#1D2A44)}.stop.maybe{background:var(--card);color:var(--blue);box-shadow:inset 0 0 0 3px var(--blue);outline:3px dashed light-dark(#fff,#0f1514);outline-offset:-3px}
+.stop.end{background:var(--card);color:var(--pink);box-shadow:inset 0 0 0 3px var(--pink),0 5px 0 light-dark(#F3D3DD,#3A1C26)}
+.slab{position:absolute;width:42%;opacity:0}.slab.in{animation:rise .5s .1s both}.slab .y{font:600 12px/16px var(--sans);font-variant-numeric:tabular-nums}.slab .t{font-size:15px;font-weight:600;line-height:19px}.slab .s{font-size:12px;line-height:16px;color:var(--mute)}
+.sheetb{position:fixed;inset:0;z-index:30;background:rgba(7,13,12,.45);display:flex;align-items:flex-end;justify-content:center;animation:rise .25s both}
+.sheet{width:100%;max-width:560px;max-height:86dvh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:14px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:rise .35s cubic-bezier(.22,1,.36,1) both}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--hair2);margin:0 auto 14px}
+.sbar{margin-top:12px}.sbar .l{display:flex;justify-content:space-between;font-size:13px;color:var(--sec)}.sbar .l b{color:var(--ink);font-variant-numeric:tabular-nums}.sbar .tr{height:12px;border-radius:6px;background:var(--raised);margin-top:6px;overflow:hidden}.sbar .tr i{display:block;height:100%;border-radius:6px;transform-origin:left;animation:growx .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bigbtn{height:50px;border:0;border-radius:15px;font:700 16px/1 var(--sans);cursor:pointer;width:100%}
+.cele{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 70% at 50% 25%,#123B35 0%,#070D0C 70%);color:#E9F2EF;display:flex;flex-direction:column;overflow:hidden;animation:rise .3s both}
+.cele .cf{position:absolute;top:0;border-radius:3px;animation:fall 1.6s cubic-bezier(.2,.7,.3,1) both}
+.cele .bd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px;text-align:center;max-width:520px;margin:0 auto;width:100%;box-sizing:border-box}
+.cele .k{margin-top:16px;font-size:15px;font-weight:600;color:var(--amber)}.cele h2{margin-top:6px;font-size:40px;line-height:44px;font-weight:700}.cele p{margin-top:12px;font-size:16px;line-height:23px;color:#B9CCC7}
+.cele .tl2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:24px}.cele .tl2 div{padding:16px;border-radius:20px;background:#15211F;border:1px solid #22302E;animation:rise .6s .4s both}.cele .tl2 small{display:block;font-size:12px;color:#8FA39F}.cele .tl2 b{font:700 24px/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.cele .ft{padding:0 24px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;width:100%;box-sizing:border-box}
+.cele .chr2{width:110px;animation:popin .8s cubic-bezier(.22,1,.36,1) both}.cele .chr2 .arm{transform-origin:50px 62px;animation:wave .9s .8s 3}
 .vh h1{font-size:28px;line-height:34px;letter-spacing:-.015em}
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:20px;color:#fff;background:linear-gradient(140deg,var(--h1),var(--h2));box-shadow:0 8px 24px -12px rgba(8,60,54,.45)}
 .hero .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -473,6 +509,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <fieldset><legend>Leave and savings</legend>
     <div class="two">
       <label>GCR days at retirement<input type="number" id="gcr" min="0" value="180" inputmode="numeric"><span class="help">Up to 180 in total</span></label>
+      <label>Retirement money goal, RM<input type="number" id="retGoal" min="0" step="10000" placeholder="Not set" inputmode="decimal"><span class="help">Fills the pink ring on Home: lump sums, KWSP and pension to your plan-to age</span></label>
       <label>KWSP today, RM<input type="number" id="epf" value="20000" inputmode="decimal"></label>
     </div>
     <div class="kwc"><b>Service bonds</b><span class="help">From your own agreement. KKM Master's with HLP: 7 years after training, RM350,000 damages. Leave empty if none.</span>
@@ -632,6 +669,9 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 </div>
 <div class="pnl needs" id="p-mp" hidden>
 <p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#setup">Add your details</a></p>
+<div class="vh" style="margin-top:4px"><p id="pathSub"></p><h1 id="pathTitle" style="font-size:24px;line-height:30px"></h1></div>
+<div class="pathw" id="path"></div>
+<details class="grp" style="border:0"><summary><span><b>Salary chart and timeline</b><small>Every increment and promotion, month by month</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <div class="cols"><section class="card cl">
   <div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)" id="chartTitle">Basic salary to retirement</span><span class="big2" style="display:block" id="mpFin"></span></span></div>
   <svg class="chart" id="chart" role="img" aria-label="Projected basic salary by year" style="width:100%;height:220px"></svg>
@@ -641,7 +681,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <h2>Career timeline</h2>
   <p class="sub">Key salary changes. Increments are given on your increment date each year.</p>
   <ul class="tl" id="tl"></ul>
-</section></div>
+</section></div></details>
 </div>
 <div class="pnl needs" id="p-rt" hidden>
 <p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#setup">Add your details</a></p>
@@ -787,7 +827,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -878,12 +918,12 @@ function run(save){
   {const tby={};TM.ys.forEach(y=>tby[y.year]=y.tax.payable/12);mine.ledger.forEach(x=>x.tax=Math.round((tby[Math.floor(x.i/12)]||0)*100)/100)}
   renderTax(v,TM.ys,cur);
   warnings([...val.map(w=>w.msg),...mine.notes,...flags]);
-  lastLedger=mine.ledger;if($('ledgD').open)renderLedger();
+  lastLedger=mine.ledger;lastMine=mine;if($('ledgD').open)renderLedger();
   {const ymS=x=>{const i=MR.idxOf(String(x||'').slice(0,7));return i===null?'':ym(i)};const al=[v.c_bipk&&'BIPK',v.c_bish&&'BISH',v.c_bipp&&'BIPP',v.c_adm&&'admin allowance',v.c_pkd&&'PKD',v.c_oc&&`on-call ${OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0)} nights`].filter(Boolean);
    const pr=ORDER.filter(g=>v['p_'+g]).map(g=>`${g} ${ymS(v['p_'+g])}`);const txn=Object.keys(v).filter(k=>k.startsWith('tx_')&&k!=='tx_spouse'&&+v[k]>0).length+(v.tx_spouse?1:0);
    const S=[`Born ${ymS(v.dob)} · leaves at ${esc(v.retAge)} · ${v.scheme==='pencen'?'pension':'KWSP'} scheme`,`From ${ymS(v.start)}${+v.nonrec?` · ${esc(v.nonrec)} months not counted`:''}`,`${v.grade} · ${RM2(+v.sal)} · increments in ${MONL[+v.tpg]}`,(DES[MR.designation(v,nowIdx())]||STN[v.status]||'')+(v.consRoute?'':(MR.consEligibleFrom(v)!==null&&v.status==='SP'?` · consultant assessment from ${ym(MR.consEligibleFrom(v))}`:'')),al.length?al.join(', '):'None ticked',pr.length?pr.join(', '):'None assumed',`KWSP ${RM(+v.epf||0)} today · GCR ${esc(v.gcr)} days`,txn?`${txn} entered`:'Self and KWSP only',`${esc(v.dMid)}% dividend · ${esc(v.inf)}% inflation`];
    S.forEach((t,k)=>{const el=$('gs'+k);if(el)el.textContent=t})}
-  renderDash(v,mine,P,K,cur,TM.ys);renderSlip(v,mine,cur);renderIncome(v,mine,TM.ys,cur);renderLeave(v,cur);
+  renderDash(v,mine,P,K,cur,TM.ys);if(!$('p-mp').hidden)renderPath(v,mine,cur);else PS=pathStops(v,mine,cur);setTimeout(()=>celeCheck(v,mine,cur),900);renderSlip(v,mine,cur);renderIncome(v,mine,TM.ys,cur);renderLeave(v,cur);
   chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});requestAnimationFrame(tween);
   const isP=v.scheme==='pencen';
   $('schemeTag').textContent='';
@@ -950,7 +990,7 @@ function run(save){
    $('itNote').innerHTML=`Fixed allowances at ${v.grade}: ${[fa.itka?`ITKA ${RM(fa.itka)}`:'',fa.itk?`Keraian ${RM(fa.itk)}`:'',`ITP ${RM(fa.itp)}`].filter(Boolean).join(' + ')} = ${n(RM(fa.sum))} a month<br>At retirement, ${mine.grade}: ${n(RM(fb.sum))} a month`;
    for(const id of ['c_oc','c_bipp','c_bipk','c_bish'])$(id).closest('.opt').classList.toggle('on',$(id).checked)}
 }
-let lastLedger=null;
+let lastLedger=null,lastMine=null;
 const SVGR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;color:var(--mute)"><path d="m9 6 6 6-6 6"/></svg>';
 const RMc=v=>v>=1e6?'RM'+(v/1e6).toFixed(2)+'m':RM(v);
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -977,36 +1017,120 @@ function tween(){document.querySelectorAll('.tw').forEach(el=>{const k=el.datase
   if(from===undefined||from===to||RED.matches){el.textContent=f(to);return}const t0=performance.now(),d=450;
   const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=f(from+(to-from)*e);if(p<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 function cashYear(ys){return ys.find(y=>y.months===12)||ys[0]}
+const CHR=(cls)=>`<svg class="${cls}" viewBox="0 0 80 100" aria-hidden="true"><path d="M22 8 v14 q0 18 18 22 q18 -4 18 -22 v-14" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="22" cy="7" r="5" fill="#FFAA1F"/><circle cx="58" cy="7" r="5" fill="#FFAA1F"/><path d="M40 44 v6" stroke="#0E7A6B" stroke-width="5"/><circle cx="40" cy="70" r="22" fill="#00A88F"/><circle cx="40" cy="70" r="16" fill="#E9FFF9"/><circle cx="34" cy="64" r="2.8" fill="#10201D"/><circle cx="46" cy="64" r="2.8" fill="#10201D"/><circle cx="29" cy="70" r="3" fill="#FF5C8A" opacity=".45"/><circle cx="51" cy="70" r="3" fill="#FF5C8A" opacity=".45"/><path d="M33 66 q7 7 14 0" stroke="#10201D" stroke-width="3" fill="none" stroke-linecap="round"/><g class="arm"><path d="M50 62 q10 -6 14 -16" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="65" cy="44" r="4.5" fill="#0E7A6B"/></g></svg>`;
+const arcs=(list)=>{const R=[108,80,52],W=22;return `<svg class="rg" viewBox="0 0 260 260" role="img" aria-label="${list.map(x=>x.t+' '+Math.round(x.p*100)+'%').join(', ')}">`+list.map((x,k)=>{const r=R[k],C=2*Math.PI*r,o=C*(1-Math.max(0,Math.min(1,x.p)));return `<circle cx="130" cy="130" r="${r}" fill="none" stroke="var(${x.tr})" stroke-width="${W}"/><circle class="arc" cx="130" cy="130" r="${r}" fill="none" stroke="var(${x.c})" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 130 130)" style="--c:${C.toFixed(1)};--o:${o.toFixed(1)};animation-delay:${.1+k*.15}s"/>`}).join('')+'</svg>'};
+function ringData(v,mine,cur,ys){
+  const isP=v.scheme==='pencen',P=mine,money=(P.lumpNom||0)+(P.paid||0),goal=+v.retGoal||0;
+  const L=mine.ledger[0]||{grade:v.grade,basic:+v.sal},G0=MR.G[L.grade],gp=G0?Math.max(0,Math.min(1,(L.basic-G0.min)/(G0.max-G0.min))):0;
+  const y1=cashYear(ys),avg=y1?(y1.takeHome-(y1.arrears||0)*(1-y1.tax.marginal/100))/y1.months:0,d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),frac=(d.getMonth()+d.getDate()/dim)/12;
+  return [{t:'Retirement money',c:'--pink',tr:'--pinkT',p:goal?money/goal:0,s:goal?`${RMc(money)} of your ${RMc(goal)} goal`:'Set a goal to fill this ring',goal:!goal,money},
+          {t:'Grade progress',c:'--blue',tr:'--blueT',p:gp,s:`${L.grade} · ${RM(L.basic)} of ${RM(G0?G0.max:0)}`},
+          {t:"This year's pay",c:'--amber',tr:'--amberT',p:frac,s:`About ${RMc(avg*12*frac)} of ${RMc(avg*12)} take-home`,days:Math.round((1-frac)*365)}];
+}
 function renderDash(v,mine,P,K,cur,ys){
-  const y1=cashYear(ys),isP=v.scheme==='pencen',st=MR.statusAt(v,cur),age=(cur-mine.dob)/12,senior=st==='SP'||age>=45;
+  const y1=cashYear(ys),isP=v.scheme==='pencen',st=MR.statusAt(v,cur);
   const nx=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k));
-  const pro=mine.ev.find(e=>e.k==='pro'&&e.t.includes('backdated')),nextPro=mine.ev.find(e=>e.k==='pro'&&e.i>cur);
-  const retWhen=`${MONL[mine.ret%12]} ${Math.floor(mine.ret/12)}`;
-  const ret=isP&&P.pensionOk?{lab:`Pension from ${P.payFrom}`,big:tw('pen',P.pension)+'<small> a month</small>',stat:tw('pen2',P.pension),sub:`${(Math.min(P.months,360)/6).toFixed(1)}% of final basic ${RM(P.fin)}, for life`,ft:`<span>Gratuity <b>${RM(P.grat)}</b></span><span>GCR <b>${RM(P.gcr)}</b></span>`}
-    :{lab:`KWSP at ${esc(v.retAge)}, ${retWhen}`,big:tw('kw',mine.bal,'rmc'),stat:tw('kw2',mine.bal,'rmc'),sub:`Estimate at ${esc(v.dMid)}% dividend a year`,ft:`<span>GCR <b>${RM(mine.gcr)}</b></span><span>Final basic <b>${RM(mine.fin)}</b></span>`};
-  const g=y1?(y1.gaji+y1.separate)/12:0,tx=y1?y1.tax.payable/12:0,kw=y1?(y1.ee+y1.vol)/12:0,th=y1?y1.takeHome/12:0;
-  const bar=g?`<div class="bar" aria-hidden="true"><i style="flex:${th};background:var(--mint)"></i>${kw?`<i style="flex:${kw};background:rgba(255,255,255,.45)"></i>`:''}<i style="flex:${tx};background:var(--sand)"></i></div>`:'';
-  const heroTake=`<div class="top2"><span class="lab">Average monthly take-home</span><span class="chip">${y1?y1.year:''}</span></div><span class="big">${tw('th',th)}</span><p class="sub">${v.c_oc?'On-call included, a':'A'}fter estimated tax${kw?' and KWSP':''}</p>${bar}<div class="ft"><span>Gross <b>${RM(g)}</b></span><span>Tax <b>${RM(tx)}</b>${kw?` · KWSP <b>${RM(kw)}</b>`:''}</span></div>`;
-  const heroRet=`<div class="top2"><span class="lab">${ret.lab}</span><span class="chip">Estimate</span></div><span class="big">${ret.big}</span><p class="sub">${ret.sub}</p><div class="ft" style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)">${ret.ft}</div>`;
-  const badge=pro?stamp(pro.g+' · pending',1):nextPro?stamp(nextPro.g+' · '+Math.floor(nextPro.i/12),1):'<span class="note">No promotion assumed</span>';
+  const pro=mine.ev.find(e=>e.k==='pro'&&e.t.includes('backdated'));
+  const R=ringData(v,mine,cur,ys),d=new Date();
+  const pct=x=>Math.round(x.p*100)+'%';
+  const near=R.filter(x=>x.p<1&&x.p>=.75).sort((a,b)=>b.p-a.p)[0];
+  const nudge=R[0].goal?`Set a retirement goal to start filling your <b>pink ring</b>`:near===R[2]?`Your amber ring closes in <b>${R[2].days} day${R[2].days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near===R[0]?'pink':'blue'} ring is at <b>${pct(near)}</b>`:R[0].p>=1?`You've reached your retirement goal`:`Each ring fills as your career moves forward`;
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
-  const statOther=senior?`<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',th)}</span><span class="s">${y1&&y1.arrears?'Average, includes '+RM(y1.arrears)+' arrears':'Monthly average'}</span></a>`
-    :`<a class="stat" href="#career"><small>${isP&&P.pensionOk?'Pension at '+P.payFrom:'KWSP at '+esc(v.retAge)}</small><span class="v">${ret.stat}</span><span class="s">${isP&&P.pensionOk?'A month, estimate':'Estimate, '+esc(v.dMid)+'% dividend'}</span></a>`;
-  $('dash').innerHTML=`<div class="vh" style="margin-bottom:16px"><h1>${MONL[cur%12]} ${Math.floor(cur/12)}</h1><p>${esc(v.grade)} · ${stName(v,st,cur)} · ${isP?'Pension':'KWSP'} scheme</p></div>
-  <div class="cols"><div style="display:grid;gap:16px">
-  <div class="hero">${senior?heroRet:heroTake}</div>
-  <div class="stats">${statInc}${statOther}</div>
+  $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
+  <div class="cols"><section class="ringc"><div class="ringw">${arcs(R)}${CHR('chr')}</div>
+  ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:var(${x.c})"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:var(${x.c})">${x.goal?'Set':pct(x)}</span></button>`).join('')}
+  <div class="goalf" id="goalF" hidden><input type="number" id="goalIn" placeholder="Goal, RM" min="0" step="10000" inputmode="decimal" aria-label="Retirement money goal"><button type="button" class="btn" id="goalOk">Save</button></div>
+  <div class="nudge"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="var(--amberT)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="var(--amber)" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
+  <div style="display:grid;gap:16px;align-content:start">
+  <div class="stats">${statInc}<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',y1?y1.takeHome/12:0)}</span><span class="s">${y1&&y1.arrears?'Average, includes '+RM(y1.arrears)+' arrears':'Monthly average'}</span></a></div>
   ${pro?`<a class="alert" href="#income"><span><b>${esc(pro.g)} promotion pending</b><small>Arrears about ${RM(mine.arrears)} once approved, from ${MONL[mine.arrFrom%12]} ${Math.floor(mine.arrFrom/12)}</small></span>${n(RM(mine.arrears))}</a>`:''}
-  </div><div style="display:grid;gap:16px">
-  <div class="sh"><h2>Career outlook</h2><a href="#career">View career</a></div>
-  <section class="card cl"><div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)">Projected final basic salary</span><span class="big2" style="display:block">${tw('fin',mine.fin)}</span></span>${badge}</div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span>Promotions are assumptions</span></div></section>
-  <div class="sh"><h2>Plan your next move</h2></div>
+  <a class="go" href="#career" data-path="1"><span class="ic" style="background:var(--amberT);color:light-dark(#9A5E00,var(--amber))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6"/></svg></span><span><b>Your career path</b><small>${esc($('pathTitle').textContent||'Every stop from housemanship to retirement')}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+  <section class="card cl"><div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)">Projected final basic salary</span><span class="big2" style="display:block">${tw('fin',mine.fin)}</span></span></div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span>Promotions are assumptions</span></div></section>
   <a class="go" href="#compare"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg></span><span><b>Stay or leave</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div></div>`;
   LM=mine;careerLine($('cline'),mine);requestAnimationFrame(()=>{if($('cline'))careerLine($('cline'),mine)});
 }
+$('dash').addEventListener('click',e=>{const b=e.target.closest('[data-ring]');if(b&&b.dataset.ring==='0'){$('goalF').hidden=false;$('goalIn').value=$('retGoal').value;$('goalIn').focus();return}
+  if(b&&b.dataset.ring==='1')location.hash='#career';if(b&&b.dataset.ring==='2')location.hash='#income';
+  if(e.target.id==='goalOk'){$('retGoal').value=$('goalIn').value;run(true)}
+  if(e.target.closest('[data-path]'))setTimeout(()=>segSel('carSeg','mp'))});
+$('dash').addEventListener('keydown',e=>{if(e.target.id==='goalIn'&&e.key==='Enter'){$('retGoal').value=$('goalIn').value;run(true)}});
 let LM=null;addEventListener('resize',()=>{if(LM&&$('cline'))careerLine($('cline'),LM)});
 addEventListener('hashchange',()=>requestAnimationFrame(()=>{if(LM&&$('cline'))careerLine($('cline'),LM)}));
+
+// ---------- Career path ----------
+let PS=null;
+function pathStops(v,mine,cur){
+  const S=[],ix=MR.idxOf,st=ix(String(v.start).slice(0,7)),he=ix(v.hoEnd),sw=ix(v.swe),gz=ix(v.gaz),el=MR.consEligibleFrom(v),cd=ix(v.consDate);
+  if(st!==null)S.push({i:st,lab:'HO',t:'House officer',s:'First appointment'});
+  const mo=he!==null?he:st!==null&&v.status!=='HO'?st+24:null;
+  if(mo!==null&&(v.status!=='HO'||he!==null))S.push({i:mo,lab:'MO',t:'Medical officer',s:he!==null?'Housemanship ends':'About 2 years after starting'});
+  if(sw!==null)S.push({i:sw,lab:'G',t:'Gazetting specialist',s:'BIPPW at the specialist rate'});
+  if(gz!==null)S.push({i:gz,lab:'★',t:'Gazetted specialist',s:'BIP and specialist on-call rates'});
+  for(const e of mine.ev.filter(e=>e.k==='pro'))S.push({i:e.i,lab:e.g.replace('UD','').replace('VK','K').replace('VU','U'),t:`${GN[e.g]||e.g} promotion`,s:e.t.includes('backdated')?'Pending approval, backdated':'Assumed date',maybe:MR.G[e.g].kpt,pro:e});
+  if(v.consRoute&&cd!==null)S.push({i:cd,lab:'C',t:'Consultant',s:'Recognised. Title only, no pay change'});
+  else if(!v.consRoute&&el!==null&&el<mine.ret&&(v.status==='SP'||gz!==null))S.push({i:el,lab:'C',t:'Consultant eligible',s:'MDAC can assess you; not automatic',maybe:true});
+  S.push({i:mine.ret,lab:String(Math.round((mine.ret-mine.dob)/12)),t:'Retirement',s:`${MONL[mine.ret%12]} ${Math.floor(mine.ret/12)}`,end:true});
+  S.sort((a,b)=>a.i-b.i);
+  let nowK=-1;S.forEach((x,k)=>{if(x.i<=cur)nowK=k});
+  S.forEach((x,k)=>{x.state=x.end?'end':k<nowK?'done':k===nowK?'now':x.maybe?'maybe':'next'});
+  return S;
+}
+function renderPath(v,mine,cur){
+  const S=PS=pathStops(v,mine,cur),el=$('path'),W=el.clientWidth||358,gap=104,top=50,X=[.5,.8,.5,.2];
+  const yrsIn=Math.max(0,Math.floor((cur-MR.idxOf(String(v.start).slice(0,7)))/12)),toGo=Math.max(0,Math.ceil((mine.ret-cur)/12));
+  $('pathTitle').textContent=`${yrsIn} years in, ${toGo} to go`;$('pathSub').textContent='Your career path';
+  const P=S.map((x,k)=>({x:X[k%4]*W,y:top+k*gap}));
+  let d=`M${P[0].x},${P[0].y}`;for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k];d+=` C${a.x},${a.y+gap/2} ${b.x},${b.y-gap/2} ${b.x},${b.y}`}
+  const nowK=S.findIndex(x=>x.state==='now');let dd=`M${P[0].x},${P[0].y}`;for(let k=1;k<=Math.max(0,nowK);k++){const a=P[k-1],b=P[k];dd+=` C${a.x},${a.y+gap/2} ${b.x},${b.y-gap/2} ${b.x},${b.y}`}
+  const H=top+(S.length-1)*gap+60;el.style.height=H+'px';
+  el.innerHTML=`<svg class="pl" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="var(--raised)" stroke-width="14" stroke-linecap="round"/><path id="pdone" d="${dd}" fill="none" stroke="var(--bright)" stroke-width="14" stroke-linecap="round"/></svg>`+
+   S.map((x,k)=>{const sz=x.state==='now'?66:56,p=P[k],left=p.x>W*.6;return `<button type="button" class="stop ${x.state}" data-k="${k}" style="left:${p.x-sz/2}px;top:${p.y-sz/2}px;width:${sz}px;height:${sz}px;font-size:${x.lab.length>2?14:18}px" aria-label="${esc(x.t)}, ${ym(x.i)}">${esc(x.lab)}</button><div class="slab" data-k="${k}" style="${left?`right:${W-p.x+sz/2+12}px;text-align:right`:`left:${p.x+sz/2+12}px`};top:${p.y-22}px"><div class="y" style="color:${x.state==='done'?'var(--mute)':x.state==='now'?'light-dark(#9A5E00,var(--amber))':x.state==='end'?'var(--pink)':'var(--blue)'}">${x.i>cur&&x.maybe?'From ':''}${MON[x.i%12]} ${Math.floor(x.i/12)}</div><div class="t">${esc(x.t)}</div><div class="s">${x.state==='now'?'You are here · ':''}${esc(x.s)}</div></div>`}).join('')+
+   (nowK>=0?`<div style="position:absolute;left:${P[nowK].x>100?P[nowK].x-82:P[nowK].x-20}px;top:${P[nowK].x>100?P[nowK].y-26:P[nowK].y+38}px;width:40px">${CHR('')}</div>`:'');
+  const pd=$('pdone');if(pd){const L=pd.getTotalLength();pd.style.strokeDasharray=L;pd.style.strokeDashoffset=L;pd.dataset.len=L}
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
+  el.querySelectorAll('.stop,.slab').forEach(n=>io.observe(n));
+  pathScroll();
+}
+function pathScroll(){const pd=$('pdone'),el=$('path');if(!pd||$('p-mp').hidden)return;const L=+pd.dataset.len,r=el.getBoundingClientRect(),vis=Math.min(1,Math.max(0,(innerHeight*.75-r.top)/Math.max(1,parseFloat(pd.getAttribute('d').split(' ').pop().split(',')[1]||r.height))));pd.style.strokeDashoffset=matchMedia('(prefers-reduced-motion: reduce)').matches?0:L*(1-vis)}
+addEventListener('scroll',pathScroll,{passive:true});
+$('path').addEventListener('click',e=>{const b=e.target.closest('.stop');if(b)openStop(+b.dataset.k)});
+function openStop(k){
+  const x=PS[k],L=lastLedger||[],row=L.find(r=>r.i===x.i)||L.find(r=>r.i>x.i),cur=nowIdx();
+  const fut=row&&x.i>cur,mo=fut?row.gross+row.oncall-row.ee-(row.tax||0):0,base=L[0]?L[0].gross+L[0].oncall-L[0].ee-(L[0].tax||0):0;
+  const bars=fut?[['Basic',row.basic,'--blue'],['Fixed allowances',row.itp+row.itk+row.itka+row.otherFixed,'--bright'],['Specialist and other allowances',row.bip+row.bipk+row.bish+row.bipp+row.pkdHs,'--green'],['On-call',row.oncall,'--amber']].filter(b=>b[1]>0):[];
+  const mx=Math.max(1,...bars.map(b=>b[1]));
+  const col=x.state==='end'?'--pink':x.state==='now'?'--amber':x.state==='done'?'--bright':'--blue';
+  const bk=document.createElement('div');bk.className='sheetb';bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(x.t)}"><div class="grab"></div>
+   <div style="display:flex;align-items:center;gap:14px"><div class="stop ${x.state} in" style="position:static;width:56px;height:56px;flex:none;opacity:1;transform:none;cursor:default">${esc(x.lab)}</div><div><div style="font:600 13px var(--sans);color:var(${col})">${MONL[x.i%12]} ${Math.floor(x.i/12)}</div><div style="font-size:22px;font-weight:700;line-height:26px">${esc(x.t)}</div></div></div>
+   <p style="margin-top:12px;font-size:14px;line-height:20px;color:var(--sec)">${esc(x.s)}.${x.pro&&x.pro.d?' '+esc(x.pro.d):''}</p>
+   ${fut?`<div style="margin-top:16px;padding:16px;border-radius:20px;background:var(--blueT)"><div style="font-size:13px;color:var(--sec)">Take-home that month, estimate</div><div class="num" style="font-size:36px;font-weight:700;letter-spacing:-.02em">${RM(mo)}</div><div style="font-size:13px;color:var(--sec)">${mo>=base?'+':''}${RM(mo-base)} a month compared with next month</div></div>`+bars.map((b,j)=>`<div class="sbar"><div class="l"><span>${b[0]}</span><b>${RM(b[1])}</b></div><div class="tr"><i style="width:${(b[1]/mx*100).toFixed(0)}%;background:var(${b[2]});animation-delay:${.15+j*.08}s"></i></div></div>`).join(''):`<p style="margin-top:12px;font-size:13px;color:var(--mute)">${x.i<=cur?'Before the projection starts, so no figures are shown.':'Figures appear for dates inside your projection.'}</p>`}
+   <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Close</button><button type="button" class="bigbtn" data-a="next" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7" ${k>=PS.length-1?'disabled':''}>Next stop</button></div></div>`;
+  const close=()=>{bk.remove();document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape')close()};
+  bk.addEventListener('click',e=>{if(e.target===bk||e.target.dataset.a==='close')close();if(e.target.dataset.a==='next'){close();openStop(k+1)}});
+  document.addEventListener('keydown',esc_);document.body.appendChild(bk);bk.querySelector('[data-a=close]').focus();
+}
+
+// ---------- Celebrations ----------
+let CQ=[];
+function celebrate(c){
+  const RED=matchMedia('(prefers-reduced-motion: reduce)').matches,cols=['#FF5C8A','#4C7DFF','#FFAA1F','#1ED6A6','#ffffff'];
+  const conf=RED?'':Array.from({length:44},(_,k)=>`<span class="cf" style="left:${Math.random()*100}%;width:${8+Math.random()*6|0}px;height:${8+Math.random()*12|0}px;background:${cols[k%5]};--y:${120+Math.random()*420|0}px;--r:${Math.random()*360|0}deg;animation-delay:${(Math.random()*.4).toFixed(2)}s"></span>`).join('');
+  const o=document.createElement('div');o.className='cele';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',c.title);
+  o.innerHTML=conf+`<div class="bd">${CHR('chr2')}<div class="k">${esc(c.kicker)}</div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p>${c.tiles?`<div class="tl2">${c.tiles.map(t=>`<div><small>${esc(t.l)}</small><b style="color:${t.c}">${esc(t.v)}</b></div>`).join('')}</div>`:''}</div><div class="ft"><button type="button" class="bigbtn" style="background:#1ED6A6;color:#06231D;box-shadow:0 5px 0 #0E9C78">Continue</button></div>`;
+  o.querySelector('button').addEventListener('click',()=>{o.remove();if(CQ.length)setTimeout(()=>celebrate(CQ.shift()),200)});
+  document.body.appendChild(o);o.querySelector('button').focus();
+}
+function celeCheck(v,mine,cur){
+  if(!hasProfile())return;let done={};try{done=JSON.parse(localStorage.getItem('medretire-cel')||'{}')}catch(e){}
+  const first=!Object.keys(done).length,add=[];
+  for(const e of mine.ev.filter(e=>e.k==='pro'&&e.i<=cur+1)){const key=`pro:${e.g}:${e.i}`;if(!done[key]){done[key]=1;add.push({kicker:e.t.includes('backdated')?'Promotion entered':'Promotion',title:`You're ${GN[e.g]?GN[e.g].replace(/ \(.*/,''):e.g}`,sub:e.t.includes('backdated')?`Backdated to ${MONL[e.i%12]} ${Math.floor(e.i/12)}. ${e.tpg!=null?`Your increment date becomes 1 ${MONL[e.tpg]}.`:''}`:'Congratulations on the new grade.',tiles:[{l:'Basic',v:'+'+RM(e.a),c:'#1ED6A6'},...(mine.arrears&&e.t.includes('backdated')?[{l:'Arrears on the way',v:RM(mine.arrears),c:'#FFAA1F'}]:[])]})}}
+  const seen=+done.seen||cur,gz=MR.idxOf(v.gaz);if(gz!==null&&gz>seen&&gz<=cur&&!done['gaz:'+gz]){done['gaz:'+gz]=1;add.push({kicker:'Milestone',title:'Gazetted specialist',sub:'Specialist allowance and specialist on-call rates now apply.'})}
+  done.seen=cur;
+  const g=+v.retGoal,m=(mine.lumpNom||0)+(mine.paid||0);if(g&&m>=g&&!done['goal:'+g]){done['goal:'+g]=1;add.push({kicker:'Ring closed',title:'Retirement goal reached',sub:`Your projected ${RMc(m)} meets your ${RMc(g)} goal.`})}
+  try{localStorage.setItem('medretire-cel',JSON.stringify(done))}catch(e){}
+  CQ.push(...add);if(CQ.length&&location.hash.replace('#','')in{'':1,home:1}&&!document.querySelector('.cele'))celebrate(CQ.shift());
+}
 function renderIncome(v,mine,ys,cur){
   const y1=cashYear(ys);if(!y1)return;const g=(y1.gaji+y1.separate)/12,tx=y1.tax.payable/12,kw=(y1.ee+y1.vol)/12,th=y1.takeHome/12;
   $('incSub').textContent=`${MONL[cur%12]} ${Math.floor(cur/12)} · ${v.grade} · ${stName(v,MR.statusAt(v,cur),cur)}`;
@@ -1150,7 +1274,7 @@ addEventListener('resize',()=>{if(!$('p-sz').hidden)renderSz()});
 const VIEWS=['home','setup','profile','income','career','compare','reference'];
 function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0==='specialise'?'compare':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(h0==='specialise')setTimeout(()=>segSel('cmpSeg','sz'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
-function segSel(id,p){if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
+function segSel(id,p){if(id==='carSeg'&&p==='mp')setTimeout(()=>{const v=read();if(lastMine)renderPath(v,lastMine,nowIdx())});if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
 ['incSeg','carSeg','cmpSeg'].forEach(id=>{const sg=$(id);
   sg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)segSel(id,b.dataset.p)});
   sg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...sg.querySelectorAll('button')],i=bs.findIndex(x=>x.getAttribute('aria-selected')==='true'),j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;segSel(id,bs[j].dataset.p);bs[j].focus()})});
@@ -1214,6 +1338,7 @@ const LC=[['Month',x=>ym(x.i)],['Grade',x=>x.grade],['Status',x=>x.status],['TPG
 function renderLedger(){if(!lastLedger)return;const f=v=>typeof v==='number'?v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
   $('ledT').innerHTML='<thead><tr>'+LC.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+lastLedger.map(x=>'<tr>'+LC.map(c=>`<td>${f(c[1](x))}</td>`).join('')+'</tr>').join('')+'</tbody>'}
 $('ledgD').addEventListener('toggle',()=>{if($('ledgD').open)renderLedger()});
+document.querySelector('#p-mp details').addEventListener('toggle',e=>{if(e.target.open)run()});
 $('csvDl').addEventListener('click',()=>{if(!lastLedger)return;try{const b=new Blob([MR.ledgerCSV(lastLedger)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='medretire-ledger.csv';document.body.appendChild(a);a.click();a.remove();$('csvMsg').textContent='Downloaded'}catch(e){$('csvMsg').textContent='Download blocked here. Use Copy CSV.'}});
 $('csvCp').addEventListener('click',async()=>{if(!lastLedger)return;try{await navigator.clipboard.writeText(MR.ledgerCSV(lastLedger));$('csvMsg').textContent='Copied. Paste into a spreadsheet.'}catch(e){$('csvMsg').textContent='Copy blocked here.'}});
 $('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run(true)});
@@ -1223,7 +1348,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'1.5.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
+const APP={ver:'2.0.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

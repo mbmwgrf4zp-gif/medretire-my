@@ -1,6 +1,17 @@
 # Changelog
 
-## 1.5.0 (review branch, not deployed)
+## 2.0.0 (review branch, not deployed)
+New look: rings, career path, celebrations.
+
+- Bold palette on top of teal: pink, blue, amber and green for rings, milestones and celebrations; light and dark.
+- New logo: salary steps with an amber dot (header, home-screen icons, theme colour).
+- Home: three rings that sweep closed on open. Pink = retirement money (lump sums, KWSP and pension to your plan-to age) against a goal you set; blue = progress through your grade's salary range; amber = this year's take-home so far. Tap a ring to set the goal or open the related tab; a nudge shows the ring closest to closing.
+- Career, My path: your career as a winding path (house officer, MO, gazetting, gazetted, promotions, consultant eligibility, Gred Khas, retirement). Passed stops filled, your stop glows, future stops outlined, possibilities dashed; the path draws as you scroll and stops pop in. Tap a stop for that month's estimated take-home with growing bars. Chart and timeline moved under "Salary chart and timeline".
+- Celebrations with a small pocket-stethoscope character: a newly entered or reached promotion, gazettement reached since your last visit, and reaching your retirement goal. Shown once each, on Home.
+- Reduce motion turns animations off. Tax, bond damages and Stay or leave stay calm.
+- New field: retirement money goal. Engine and figures unchanged; 116 tests.
+
+## 1.5.0
 Accuracy fixes from the second external audit. No new features or visual changes.
 
 Calculations

@@ -41,6 +41,8 @@ h1,h2,h3,p{margin:0}
 <style>
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--hair)}
 .top .in{max-width:1240px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.dayp{margin-right:auto;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border:0;border-radius:14px;background:light-dark(#FDECEF,#2B1820);color:#E0466F;font:700 13px/1 var(--sans);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}.dayp svg{width:16px;height:16px}.dayp:not([hidden]) svg{animation:beat 2.4s ease-in-out infinite}@keyframes beat{0%,70%,100%{transform:scale(1)}78%{transform:scale(1.25)}86%{transform:scale(.95)}}.dayp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:360px){.dayp{padding:0 8px;font-size:12px}}
 .brand{font-weight:600;font-size:17px;line-height:1;white-space:nowrap}
 @media(max-width:599px){.meta .x{display:none}}
 .brand .wm{position:relative;font-weight:600}.brand .wm span{position:absolute;right:-2px;top:-11px;padding:2px 4px;border-radius:4px;background:var(--brand);color:#2B1A00;font:700 8px/1 var(--sans);letter-spacing:.04em}
@@ -48,6 +50,7 @@ h1,h2,h3,p{margin:0}
 </style>
 <header class="top"><div class="in">
   <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#F28C00"/><g transform="translate(7.04,20.55) scale(0.03940)"><path d="M1254,130 L1243,106 L1235,93 L1224,78 L1205,58 L1188,44 L1165,29 L1143,18 L1115,8 L1093,3 L1068,0 L773,0 L757,2 L737,7 L721,13 L700,24 L676,42 L637,82 L472,259 L466,262 L457,263 L446,258 L302,104 L238,39 L229,32 L205,18 L185,11 L160,7 L139,8 L120,12 L105,17 L88,25 L72,35 L57,47 L44,60 L27,83 L17,101 L9,121 L4,141 L2,157 L0,576 L3,580 L143,580 L146,576 L146,194 L148,188 L155,180 L162,177 L169,177 L180,182 L327,345 L389,410 L407,425 L423,434 L437,438 L447,438 L458,435 L469,429 L477,423 L497,403 L663,211 L689,185 L720,162 L755,145 L783,137 L804,134 L1003,134 L1004,133 L1004,70 L1007,66 L1011,65 L1157,184 L1159,189 L1157,197 L1047,291 L1011,320 L1007,319 L1004,315 L1004,251 L1003,250 L817,250 L816,251 L802,251 L770,259 L743,272 L712,295 L689,318 L653,363 L636,388 L605,440 L528,579 L529,580 L699,580 L701,579 L705,574 L720,544 L801,395 L810,386 L818,381 L831,377 L845,377 L857,380 L870,387 L981,500 L1055,578 L1059,580 L1260,580 L1261,579 L1218,534 L1069,387 L1070,385 L1094,385 L1131,379 L1161,368 L1178,359 L1203,341 L1224,320 L1234,307 L1245,289 L1255,267 L1263,238 L1266,216 L1265,175 L1260,149Z" fill="#fff"/></g></svg></i><b class="wm">MedRetire<span>MY</span></b></a>
+  <button type="button" class="dayp" id="dayP" hidden aria-label="Days in service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span id="dayN"></span></button>
   <a href="#profile" class="pbtn" id="pbtn" aria-label="Your details" title="Your details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></a>
 </div></header>
 <style>
@@ -981,10 +984,29 @@ function chart(a){
 }
 
 
+// ---------- Day counter: days since your first day of service (v2.12) ----------
+function dayCount(v){const s=new Date(String(v.start||'').slice(0,10)+'T00:00:00');if(isNaN(s))return null;const t=new Date();t.setHours(0,0,0,0);return Math.floor((t-s)/864e5)+1}
+const fmtD=n=>Number(n).toLocaleString('en-MY');
+function dayPill(v){const D=hasProfile()?dayCount(v):null,b=$('dayP');if(!b)return;b.hidden=!(D>0);if(D>0){$('dayN').textContent='Day '+fmtD(D);b.dataset.d=D}}
+function dayTip(){const v=read(),D=dayCount(v);if(!(D>0))return;const s=new Date(String(v.start).slice(0,10)+'T00:00:00'),y=Math.floor((D-1)/365.25);
+  say('Day '+fmtD(D),`You first reported for duty on <b>${s.getDate()} ${MONL[s.getMonth()]} ${s.getFullYear()}</b>. That's <b>${fmtD(D)} days</b>${y?`, over ${y} year${y>1?'s':''},`:''} of looking after patients. Terima kasih, doctor.`,'Share my day count','cheer');GQ=()=>shareDays(D)}
+function shareDays(D,title){const c=document.createElement('canvas'),S=1080,H=1350,x=c.getContext('2d');c.width=S;c.height=H;
+  const g=x.createLinearGradient(0,0,S,H);g.addColorStop(0,'#0D2C28');g.addColorStop(1,'#075F56');x.fillStyle=g;x.fillRect(0,0,S,H);
+  x.strokeStyle='#FF5C8A';x.lineWidth=10;x.lineJoin='round';x.lineCap='round';x.beginPath();const y0=760;x.moveTo(90,y0);x.lineTo(380,y0);x.lineTo(440,y0-110);x.lineTo(540,y0+150);x.lineTo(610,y0-40);x.lineTo(650,y0);x.lineTo(990,y0);x.stroke();
+  x.fillStyle='#FFFFFF';x.textAlign='center';let fs=210;x.font=`800 ${fs}px "IBM Plex Sans", sans-serif`;while(x.measureText('Day '+fmtD(D)).width>S-140&&fs>80){fs-=10;x.font=`800 ${fs}px "IBM Plex Sans", sans-serif`}x.fillText('Day '+fmtD(D),S/2,600);
+  x.fillStyle='rgba(255,255,255,.82)';x.font='500 44px "IBM Plex Sans", sans-serif';x.fillText(title||'of looking after patients',S/2,1000);
+  x.save();x.translate(S/2-48*1267/581/2*1.6,1110);x.scale(1.6*48/581,1.6*48/581);x.fillStyle='#F28C00';x.fill(new Path2D(MRD));x.restore();
+  x.fillStyle='rgba(255,255,255,.7)';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('MedRetire MY',S/2,1270);
+  const img=new Image(),svg=CHR('','cheer',STETH).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" ');
+  const done=()=>c.toBlob(async b=>{const f=new File([b],'medretire-day-'+D+'.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Day '+fmtD(D)});return}}catch(e){if(e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},'image/png');
+  img.onload=()=>{x.drawImage(img,S/2-120,60,240,300);done()};img.onerror=done;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+document.addEventListener('click',e=>{if(e.target.closest('#dayP'))dayTip()});
 function hasProfile(){try{return localStorage.getItem('medretire')!==null}catch(e){return false}}
 function run(save){
   const v=read();if(save){try{localStorage.setItem('medretire',JSON.stringify(v))}catch(e){}}
-  const prof=hasProfile();
+  const prof=hasProfile();dayPill(v);
   document.querySelectorAll('[data-samp]').forEach(el=>el.hidden=prof);
   $('welcome').hidden=prof;$('dash').hidden=!prof;$('pbtn').classList.toggle('new',!prof);$('pbtn').setAttribute('aria-label',prof?'Your details':'Add your details');$('pbtn').title=prof?'Your details':'Add your details';
   const cur=nowIdx();
@@ -1410,9 +1432,10 @@ function celebrate(c){
   const RED=matchMedia('(prefers-reduced-motion: reduce)').matches,cols=['#FF5C8A','#4C7DFF','#FFAA1F','#1ED6A6','#ffffff'];
   const conf=RED?'':Array.from({length:44},(_,k)=>`<span class="cf" style="left:${Math.random()*100}%;width:${8+Math.random()*6|0}px;height:${8+Math.random()*12|0}px;background:${cols[k%5]};--y:${120+Math.random()*420|0}px;--r:${Math.random()*360|0}deg;animation-delay:${(Math.random()*.4).toFixed(2)}s"></span>`).join('');
   const o=document.createElement('div');o.className='cele';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',c.title);
-  o.innerHTML=conf+`<div class="bd">${CHR('chr2 r-cheer','cheer')}<div class="k">${esc(c.kicker)}</div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p>${c.tiles?`<div class="tl2">${c.tiles.map(t=>`<div><small>${esc(t.l)}</small><b style="color:${t.c}">${esc(t.v)}</b></div>`).join('')}</div>`:''}</div><div class="ft"><button type="button" class="bigbtn" style="background:#1ED6A6;color:#06231D;box-shadow:0 5px 0 #0E9C78">Continue</button></div>`;
-  o.querySelector('button').addEventListener('click',()=>{o.remove();if(CQ.length)setTimeout(()=>celebrate(CQ.shift()),200)});
-  document.body.appendChild(o);o.querySelector('button').focus();
+  o.innerHTML=conf+`<div class="bd">${CHR('chr2 r-cheer','cheer')}<div class="k">${esc(c.kicker)}</div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p>${c.tiles?`<div class="tl2">${c.tiles.map(t=>`<div><small>${esc(t.l)}</small><b style="color:${t.c}">${esc(t.v)}</b></div>`).join('')}</div>`:''}</div><div class="ft">${c.share?'<button type="button" class="bigbtn cshare" style="background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);margin-bottom:10px">Share</button>':''}<button type="button" class="bigbtn ccont" style="background:#1ED6A6;color:#06231D;box-shadow:0 5px 0 #0E9C78">Continue</button></div>`;
+  o.querySelector('.ccont').addEventListener('click',()=>{o.remove();if(CQ.length)setTimeout(()=>celebrate(CQ.shift()),200)});
+  if(c.share)o.querySelector('.cshare').addEventListener('click',c.share);
+  document.body.appendChild(o);o.querySelector('.ccont').focus();
 }
 function celeCheck(v,mine,cur){
   if(!hasProfile())return;let done={};try{done=JSON.parse(localStorage.getItem('medretire-cel')||'{}')}catch(e){}
@@ -1421,6 +1444,16 @@ function celeCheck(v,mine,cur){
   const seen=+done.seen||cur,gz=MR.idxOf(v.gaz);if(gz!==null&&gz>seen&&gz<=cur&&!done['gaz:'+gz]){done['gaz:'+gz]=1;add.push({kicker:'Milestone',title:'Gazetted specialist',sub:'Specialist allowance and specialist on-call rates now apply.'})}
   for(const x of (lastRings||[]))if(x.cd&&x.end!=null&&x.end>seen&&x.end<=cur&&!done['ring:'+x.type+':'+x.end]){done['ring:'+x.type+':'+x.end]=1;add.push({kicker:'Ring closed',title:x.t,sub:x.s})}
   {const L=STETH&&STETH.st,cmp=x=>(['HO','MO','TR','SWE','SP','CON','SCON'].indexOf(x));if(L){if(done.lv&&done.lv!==L&&cmp(L)>cmp(done.lv)&&!(done.lv==='MO'&&L==='TR')){add.push({kicker:'Steth levelled up',title:LV[L].n,sub:L==='MO'||L==='TR'?'New white coat. Housemanship done, well done!':L==='SWE'?'Purple ring on: you are gazetting now.':L==='SP'?'Scrub cap on: gazetted specialist. Syabas!':'Gold badge on. Consultant level, steady!'})}done.lv=L}}
+  {const D=dayCount(v);if(D>0){const last=+done.day||Math.max(0,D-7);
+    // If several were missed while away, celebrate only the latest of each kind.
+    let dm=null,an=null;
+    for(let m=1000;m<=D;m+=1000)if(m>last&&!done['day:'+m]){done['day:'+m]=1;dm=({kicker:'Milestone',title:'Day '+fmtD(m),sub:`${fmtD(m)} days since you first reported for duty. Terima kasih, doctor.`,share:()=>shareDays(m)})}
+    if(dm)add.push(dm);
+    const s=new Date(String(v.start).slice(0,10)+'T00:00:00'),t=new Date();t.setHours(0,0,0,0);
+    for(let y=1;y<=60;y++){const a=new Date(s);a.setFullYear(s.getFullYear()+y);if(a>t)break;const ad=Math.floor((a-s)/864e5)+1;
+      if(ad>last&&!done['ann:'+y]){done['ann:'+y]=1;an=({kicker:'Service anniversary',title:`${y} year${y>1?'s':''} of service`,sub:`Day ${fmtD(ad)}. Thank you for every patient, every call, every night.`,share:()=>shareDays(ad,`${y} year${y>1?'s':''} of looking after patients`)})}}
+    if(an)add.push(an);
+    done.day=D}}
   done.seen=cur;
   const g=+v.retGoal,m=(mine.lumpNom||0)+(mine.paid||0);if(g&&m>=g&&!done['goal:'+g]){done['goal:'+g]=1;add.push({kicker:'Ring closed',title:'Retirement goal reached',sub:`Your projected ${RMc(m)} meets your ${RMc(g)} goal.`})}
   try{localStorage.setItem('medretire-cel',JSON.stringify(done))}catch(e){}
@@ -1682,7 +1715,7 @@ $('f').addEventListener('input',e=>{if(['grade','autoPromo','gradeFrom','nqM','s
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.11.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:135},UPD={asked:false};
+const APP={ver:'2.12.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:135},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

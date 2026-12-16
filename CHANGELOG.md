@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.12.0 (branch v2.12-days)
+- Day counter: a small pill beside MedRetire with a beating heart line and "Day 5,587", counted from your first day of service (your own profile only, not the sample)
+- Tap it: Steth says when you first reported for duty and how many days of looking after patients that is, with a share button
+- Celebrations at every 1,000 days and on each service anniversary; if several were missed, only the latest of each shows
+- Shareable "Day N" image: Steth, the number, a heartbeat line and the logo, no money figures
+
 ## 2.11.0 (branch v2.11-steth)
 - The stethoscope is now Steth: its tips are signed "Steth" and use a light Manglish touch ("Steady lah", "Careful ah")
 - Steth levels up with your career: a coloured ring for your stage, a name tag with your grade, and an outfit: house officer lanyard, medical officer white coat collar, gazetting purple ring, specialist scrub cap, consultant gold badge

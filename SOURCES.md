@@ -49,10 +49,16 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 42 | Elaun Tugas Bius is paid to Penolong Pegawai Perubatan, not doctors | Lampiran E | Lampiran E | Verified; not added | 16 Dec 2026 |
 | 43 | Locum, elective surgery, pedalaman, wilayah and air-service payments vary by hour, posting or location | Lampiran E entries | Lampiran E | Verified; entered by the user as payslip lines, not hard-coded | 16 Dec 2026 |
 
-| 44 | Resident tax rates YA 2026: 0, 1, 3, 6, 11, 19, 25 (to 400k), 26, 28 (to 2m), 30 | LHDN kadar cukai page; PCB 2027 specification "Current Position" | hasil.gov.my | Verified (not yet used in the app) | 16 Dec 2026 |
-| 45 | Resident tax rates YA 2027: 18% (70–100k), 24% (100–150k), 25% (150–400k), 26%, 28% (600k–1m), 30% above 1m; self relief RM12,000 | LHDN PCB 2027 specification, labelled "Proposal", effective YA 2027 | hasil.gov.my | Verified as published proposal (not yet used) | 16 Dec 2026 |
-| 46 | EPF relief and life insurance / voluntary EPF relief caps | LHDN e-Newsletter 3/2026 | hasil.gov.my | **Unverified**: newsletter layout unreadable; check Public Ruling 5/2026 | 16 Dec 2026 |
+| 44 | Resident tax rates YA 2026: 0, 1, 3, 6, 11, 19, 25 (to 400k), 26, 28 (to 2m), 30 | LHDN kadar cukai page; PCB 2027 specification "Current Position" | hasil.gov.my | Verified | 16 Dec 2026 |
+| 45 | Resident tax rates YA 2027: 18% (70–100k), 24% (100–150k), 25% (150–400k), 26%, 28% (600k–1m), 30% above 1m; self relief RM12,000 | LHDN PCB 2027 specification, labelled "Proposal", effective YA 2027 | hasil.gov.my | Verified as published proposal | 16 Dec 2026 |
+| 46 | KWSP (mandatory + voluntary) relief RM4,000; life insurance / remaining voluntary KWSP RM3,000; RM7,000 total; same split for pensionable civil servants since YA 2023 | LHDN TP1 form 2026 (C11); LHDN relief page | hasil.gov.my/wp-content/uploads/bi-tp1-form-2026-1.pdf | Verified | 16 Dec 2026 |
 | 47 | Officers appointed from 1 Jan 2012 retire compulsorily at 60 | Public Service Retirement Age Act 2012 (as commonly summarised) | — | **Partly verified** | 16 Dec 2026 |
+
+| 48 | Other relief caps YA 2026: spouse 4,000; child 2,000; higher-education child 8,000; medical and education insurance 4,000; lifestyle 2,500; sports 1,000; PRS 3,000; SSPN 8,000; SOCSO 350 | LHDN infographic 1 Dec 2026 as reported; TP1 form (medical/education insurance 4,000) | — | Partly verified (secondary reports of LHDN infographic) | 16 Dec 2026 |
+| 49 | Rebate RM400 (and RM400 for spouse) when chargeable income ≤ RM35,000 | LHDN rebate page (per starter) | hasil.gov.my/individu/rebat/ | **Unverified** in this review; rarely affects doctors | 16 Dec 2026 |
+| 50 | Zakat rebate up to tax payable | LHDN rebate page (per starter) | — | **Unverified** in this review | 16 Dec 2026 |
+| 51 | Government pension, gratuity on compulsory retirement, GCR and KWSP withdrawals treated as tax-free | Income Tax Act Schedule 6 (as commonly applied) | — | **Unverified** | 16 Dec 2026 |
+| 52 | YA 2027 relief caps other than self assumed equal to YA 2026 | — | — | Assumption, labelled in app | 16 Dec 2026 |
 
 ## Not modelled
 Survivor pension, special rules for medical retirement, contract gratuity, JUSA and Gred Khas, regional allowances (Bayaran Imbuhan Wilayah and others), study leave, Akaun Fleksibel withdrawals, income tax, MyPPSM register amendments after Lampiran E (October 2026) not yet reviewed line by line.

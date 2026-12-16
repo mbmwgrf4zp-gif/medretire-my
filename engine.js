@@ -15,17 +15,23 @@
     UD12: { min: 5530, max: 13540, kgt: 270, kgm: 320.25 },
     UD13: { min: 6210, max: 14370, kgt: 290, kgm: 339.96 },
     UD14: { min: 6560, max: 15360, kgt: 320, kgm: 362.13 },
-    UD15: { min: 7030, max: 16350, kgt: 400, kgm: 374.25 }
+    UD15: { min: 7030, max: 16350, kgt: 400, kgm: 374.25 },
+    // Gred Khas, Kumpulan Pengurusan Tertinggi [54][61]: annual increment 9% of current salary; promotion adds 9% of the new grade minimum.
+    VK7: { min: 7990, max: 22040, kgt: 0, pct: 0.09, kgm: 437.63, kpt: true },
+    VK6: { min: 8650, max: 24030, kgt: 0, pct: 0.09, kgm: 477.01, kpt: true },
+    VK5: { min: 9400, max: 26200, kgt: 0, pct: 0.09, kgm: 519.94, kpt: true }
   };
+  const kgtOf = (grade, sal) => { const g = G[grade]; return g.pct ? r2(sal * g.pct) : g.kgt; };
   const ORDER = Object.keys(G);
   const IT = { // [12]
     UD9: { itka: 300, itk: 0, itp: 300 }, UD10: { itka: 0, itk: 400, itp: 400 },
     UD12: { itka: 0, itk: 550, itp: 700 }, UD13: { itka: 0, itk: 600, itp: 700 },
-    UD14: { itka: 0, itk: 800, itp: 900 }, UD15: { itka: 0, itk: 2100, itp: 1100 }
+    UD14: { itka: 0, itk: 800, itp: 900 }, UD15: { itka: 0, itk: 2100, itp: 1100 },
+    VK7: { itka: 0, itk: 2500, itp: 1300 }, VK6: { itka: 0, itk: 3050, itp: 1600 }, VK5: { itka: 0, itk: 4000, itp: 2000 } // [56]
   };
-  const BIP = { UD9: 1600, UD10: 1900, UD12: 2200, UD13: 2500, UD14: 2800, UD15: 3000 }; // [13]
+  const BIP = { UD9: 1600, UD10: 1900, UD12: 2200, UD13: 2500, UD14: 2800, UD15: 3000, VK7: 3100, VK6: 3100, VK5: 3100 }; // [13][56]
   const BIPPW_GRADES = ['UD10', 'UD12', 'UD13', 'UD14']; // [14]
-  const ADM = { UD9: 1280, UD10: 1520, UD12: 1760, UD13: 2000, UD14: 2240, UD15: 2240 }; // [16]
+  const ADM = { UD9: 1280, UD10: 1520, UD12: 1760, UD13: 2000, UD14: 2240, UD15: 2240, VK7: 0, VK6: 0, VK5: 0 }; // [16] not set for Gred Khas
   const BIPP = { UD12: [500, 1000], UD13: [800, 1300], UD14: [1100, 1600], UD15: [1100, 1600] }; // [17]
   const BISH = { A: 300, B: 250, L: 150 }; // [19]
   const ETAP_CHANGE = 2025 * 12 + 9; // [20][21]
@@ -52,8 +58,8 @@
   const inQuarters = h => h === 'qn' || h === 'qf' || h === 'q';
 
   // ---------- Salary rules ----------
-  function increment(grade, sal, kgtOverride) { // [3] para 54
-    const g = G[grade], kgt = kgtOverride > 0 ? kgtOverride : g.kgt;
+  function increment(grade, sal, kgtOverride) { // [3] para 54; Gred Khas uses 9% of salary in the same rule [61]
+    const g = G[grade], kgt = kgtOverride > 0 ? kgtOverride : kgtOf(grade, sal);
     if (sal >= g.max) return { add: g.kgm, kind: 'kgm' };
     const gap = r2(g.max - sal);
     if (gap >= kgt) return { add: kgt, kind: kgtOverride > 0 ? 'kup' : 'kgt' };
@@ -63,7 +69,7 @@
   // [7] P.U. (A) 163/2017 reg. 4(2): final salary + higher of new-grade KGT or last annual increment received
   function promotionSalary(sal, fromGrade, toGrade, lastInc) {
     const nf = G[toGrade], of = G[fromGrade];
-    const add = Math.max(nf.kgt, pos(lastInc));
+    const add = Math.max(nf.pct ? r2(nf.min * nf.pct) : nf.kgt, pos(lastInc)); // Gred Khas: 9% of the new grade minimum [61]
     const s = Math.max(nf.min, r2(sal + add));
     const flags = [];
     if (sal > of.max) flags.push('Final salary in the previous grade is above its maximum. JPA (Bahagian Perkhidmatan) sets the promotion salary.');
@@ -129,8 +135,9 @@
     const inc = Math.max(bip, bippw, adm);
     const incL = inc === 0 ? '' : (adm === inc && adm > Math.max(bip, bippw)) ? 'Elaun Pentadbiran Hospital' : bip ? '1275 BI Pakar Perubatan' : 'BI Pakar Pra-Warta (BIPPW)';
     const bipp = v.c_bipp && st === 'SP' && BIPP[grade] ? BIPP[grade][v.area === 'r' ? 1 : 0] : 0;
-    const bipk = v.c_bipk ? pos(v.bipkAmt) : 0;
-    const bish = v.c_bish ? BISH[v.bishA || 'A'] * ((v.house === 'qn' || v.house === 'q') ? 0.5 : 1) : 0; // [19]
+    const kpt = !!(G[grade] && G[grade].kpt); // BIPK and BISH name only the P&P and Pelaksana groups [56]
+    const bipk = v.c_bipk && !kpt ? pos(v.bipkAmt) : 0;
+    const bish = v.c_bish && !kpt ? BISH[v.bishA || 'A'] * ((v.house === 'qn' || v.house === 'q') ? 0.5 : 1) : 0; // [19]
     const pkd = v.c_pkd && st !== 'SP' ? 250 : 0;
     const hs = st === 'HO' && grade === 'UD9' ? 600 : 0;
     const c = { inc, bipp, bipk, bish, pkd, hs };
@@ -186,7 +193,9 @@
   function salaryBefore(sal, grade, kup, fromI, toI, tpg) {
     let s = sal;
     for (let i = toI; i >= fromI; i--) if (monOf(i) === tpg) {
-      const g = G[grade], k = kup > 0 ? kup : g.kgt, tryK = r2(s - k);
+      const g = G[grade];
+      if (g.pct && !(kup > 0)) { const t = r2(s / (1 + g.pct)); s = increment(grade, t).add === r2(t * g.pct) ? t : r2(s - g.kgm); continue; }
+      const k = kup > 0 ? kup : g.kgt, tryK = r2(s - k);
       s = increment(grade, tryK, kup).add === k ? tryK : r2(s - g.kgm);
     }
     return s;
@@ -261,7 +270,7 @@
       .sort((a, b) => a.i - b.i);
     const past = all.filter(p => p.i <= cur), future = all.filter(p => p.i > cur);
     const kup = pos(v.kup), tpg0 = num(v.tpg, 0);
-    const lastInc0 = pos(v.lastInc) || kup || G[v.grade].kgt;
+    const lastInc0 = pos(v.lastInc) || kup || kgtOf(v.grade, pos(v.sal));
     const ev = [];
     let st = { sal: pos(v.sal), grade: v.grade, kup, tpg: tpg0, incYear: monOf(cur) >= tpg0 ? yearOf(cur) : yearOf(cur) - 1, lastInc: lastInc0 };
 

@@ -1,6 +1,16 @@
 # Changelog
 
-## 1.3.0 (review branch, not deployed)
+## 1.4.0 (review branch, not deployed)
+Gred Khas and the HLP training bond.
+
+- Gred Khas C, B and A (VK7, VK6, VK5) are now projected. Annual increment 9% of current salary; near the maximum the para 54 rule applies with that 9%; promotion into Gred Khas adds 9% of the new grade minimum (higher of that or the last increment). From KKM's SSPA briefing slides, simulations 8, 9 and 13.
+- Gred Khas pay: Keraian, Housing and BI Pakar RM3,100 from JPA's allowance tables; no BIPK or BISH. Designation shows Consultant at Khas C and Senior consultant at Khas B and above.
+- Your details: Gred Khas promotions appear under Expected promotions. New field: KKM-funded training bond end date. Stay or leave subtracts RM350,000 damages from resigning or retiring before it ends.
+- Explorer and Should I specialise?: optional Gred Khas C and B years on the specialist path. Specialise shows the bond (7 years after training, or RM350,000) for KKM-funded Master's.
+- Negative amounts now show as −RM.
+- 6 new tests (100).
+
+## 1.3.0
 Should I specialise?
 
 - Compare opens on Specialise (no profile needed); Home links to it. Same hypothetical doctor on a career MO and a specialist path, using the earnings explorer and the verified engines.

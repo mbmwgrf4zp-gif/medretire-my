@@ -34,6 +34,9 @@
     if (sp) { v.ocSched = [{ from: start, aw: ocM }]; if (tr) v.ocSched.push({ from: tr.a, aw: ocT }); v.ocSched.push({ from: swe, aw: ocS }); }
     for (const g of ['UD10', 'UD12', 'UD13', 'UD14']) v['p_' + g] = promo[g] == null || promo[g] === '' ? '' : ym(start + Math.round(12 * promo[g]));
     v.p_UD15 = sp && o.ud15After ? ym(start + Math.round(12 * o.ud15After)) : '';
+    v.p_VK7 = sp && o.khasC ? ym(start + Math.round(12 * o.khasC)) : '';
+    v.p_VK6 = sp && o.khasB ? ym(start + Math.round(12 * o.khasB)) : '';
+    v.p_VK5 = '';
     return { v, start, tr };
   }
 
@@ -48,7 +51,7 @@
       if (k < 0) continue;
       const y = years[k] || (years[k] = { k, grade: x.grade, status: x.status, months: 0, basic: 0, fixed: 0, bip: 0, bipk: 0, bish: 0, other: 0, gross: 0, oncall: 0, ee: 0, er: 0, cal: Math.floor(x.i / 12) });
       y.months++; y.basic += x.basic; y.fixed += x.itp + x.itk + x.itka + x.otherFixed; y.bip += x.bip; y.bipk += x.bipk; y.bish += x.bish;
-      y.other += x.bipp + x.pkdHs + x.extras; y.gross += x.gross; y.oncall += x.oncall; y.ee += x.ee; y.er += x.er; y.lastGrade = x.grade; y.lastStatus = x.status;
+      y.other += x.bipp + x.pkdHs + x.extras; y.gross += x.gross; y.oncall += x.oncall; y.ee += x.ee; y.er += x.er; y.lastGrade = x.grade; y.lastStatus = x.status; y.lastDesig = MR.designation(v, x.i, x.grade);
     }
     for (const y of years) {
       if (!y) continue;

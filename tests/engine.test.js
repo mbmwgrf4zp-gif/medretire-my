@@ -213,6 +213,35 @@ test('senior grade allowances from JPA PPSM: Khas C gross from RM14,890 (min + I
   assert.ok(M.SENIOR.every(x => x.bip === 3100));
 });
 
+// ---------- Gred Khas (KKM SLU SSPA slides, simulations 8, 9, 13) ----------
+test('Gred Khas C annual increment is 9% of current salary (KKM simulation 8: 15,912.20 to 17,344.30)', () => {
+  assert.deepEqual(M.increment('VK7', 15912.20), { add: 1432.10, kind: 'kgt' });
+  assert.equal(Math.round((15912.20 + M.increment('VK7', 15912.20).add) * 100) / 100, 17344.30);
+});
+test('Gred Khas near the maximum follows para 54: gap below KGM gives KGM (simulation 13 principle)', () => {
+  assert.deepEqual(M.increment('VK7', 21700), { add: 437.63, kind: 'kgm' });
+  assert.deepEqual(M.increment('VK7', 21000), { add: 1040, kind: 'gap' });
+  assert.deepEqual(M.increment('VK7', 22040), { add: 437.63, kind: 'kgm' });
+});
+test('promotion UD14 to Gred Khas adds 9% of the new grade minimum (simulation 9: 10,790.91 to 11,510.01)', () => {
+  const p = M.promotionSalary(10790.91, 'UD14', 'VK7', 320);
+  assert.equal(p.add, 719.10); assert.equal(p.sal, 11510.01);
+});
+test('Gred Khas allowances: Keraian, Housing, BI Pakar RM3,100; no BIPK or BISH', () => {
+  const v = base({ gaz: '2010-01' });
+  assert.equal(M.fixedAllow('VK7', v).sum, 3800);
+  const d = M.doctorAllow('VK7', CUR, v);
+  assert.equal(d.inc, 3100); assert.equal(d.bipk, 0); assert.equal(d.bish, 0);
+});
+test('projection with promotion to Gred Khas C: designation consultant, KGT 9% from the next increment', () => {
+  const r = M.project(base({ dob: '1980-01-15', p_UD15: '', p_VK7: '2028-01' }), 'pencen', 5.75, CUR);
+  const x = r.ledger.find(l => l.grade === 'VK7');
+  assert.ok(x);
+  assert.equal(M.designation(base(), x.i, 'VK7'), 'CON');
+  const inc = r.ev.filter(e => e.g === 'VK7' && e.k === 'kgt');
+  assert.ok(inc.length && Math.abs(inc[0].a - Math.round(inc[0].s / 1.09 * 0.09 * 100) / 100) < 0.02);
+});
+
 // ---------- Backdated promotion ----------
 test('backdated UD15 from Jun 2026, TPG January: arrears 7 × RM2,100', () => {
   const r = M.project(base({ p_UD15: '2026-06' }), 'kwsp', 5.75, CUR);

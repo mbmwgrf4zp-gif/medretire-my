@@ -9,3 +9,4 @@
 - Tax: rules must be versioned by year of assessment. Aggregate all income streams once a year; never tax streams separately.
 
 - sim.js (career earnings explorer) must only call engine.js and tax.js; never duplicate pay rules there. Tests in tests/sim.test.js.
+- After changing any calculation, run `node tools/regression.js > REGRESSION.md` and check every row passes.

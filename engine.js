@@ -19,7 +19,11 @@
     // Gred Khas, Kumpulan Pengurusan Tertinggi [54][61]: annual increment 9% of current salary; promotion adds 9% of the new grade minimum.
     VK7: { min: 7990, max: 22040, kgt: 0, pct: 0.09, kgm: 437.63, kpt: true },
     VK6: { min: 8650, max: 24030, kgt: 0, pct: 0.09, kgm: 477.01, kpt: true },
-    VK5: { min: 9400, max: 26200, kgt: 0, pct: 0.09, kgm: 519.94, kpt: true }
+    VK5: { min: 9400, max: 26200, kgt: 0, pct: 0.09, kgm: 519.94, kpt: true },
+    // Gred Utama (management pathway): same pay table, separate posts [54].
+    VU7: { min: 7990, max: 22040, kgt: 0, pct: 0.09, kgm: 437.63, kpt: true, utama: true },
+    VU6: { min: 8650, max: 24030, kgt: 0, pct: 0.09, kgm: 477.01, kpt: true, utama: true },
+    VU5: { min: 9400, max: 26200, kgt: 0, pct: 0.09, kgm: 519.94, kpt: true, utama: true }
   };
   const kgtOf = (grade, sal) => { const g = G[grade]; return g.pct ? r2(sal * g.pct) : g.kgt; };
   const ORDER = Object.keys(G);
@@ -27,11 +31,12 @@
     UD9: { itka: 300, itk: 0, itp: 300 }, UD10: { itka: 0, itk: 400, itp: 400 },
     UD12: { itka: 0, itk: 550, itp: 700 }, UD13: { itka: 0, itk: 600, itp: 700 },
     UD14: { itka: 0, itk: 800, itp: 900 }, UD15: { itka: 0, itk: 2100, itp: 1100 },
-    VK7: { itka: 0, itk: 2500, itp: 1300 }, VK6: { itka: 0, itk: 3050, itp: 1600 }, VK5: { itka: 0, itk: 4000, itp: 2000 } // [56]
+    VK7: { itka: 0, itk: 2500, itp: 1300 }, VK6: { itka: 0, itk: 3050, itp: 1600 }, VK5: { itka: 0, itk: 4000, itp: 2000 }, // [56]
+    VU7: { itka: 0, itk: 2500, itp: 1300 }, VU6: { itka: 0, itk: 3050, itp: 1600 }, VU5: { itka: 0, itk: 4000, itp: 2000 }
   };
-  const BIP = { UD9: 1600, UD10: 1900, UD12: 2200, UD13: 2500, UD14: 2800, UD15: 3000, VK7: 3100, VK6: 3100, VK5: 3100 }; // [13][56]
+  const BIP = { UD9: 1600, UD10: 1900, UD12: 2200, UD13: 2500, UD14: 2800, UD15: 3000, VK7: 3100, VK6: 3100, VK5: 3100, VU7: 3100, VU6: 3100, VU5: 3100 }; // [13][56]
   const BIPPW_GRADES = ['UD10', 'UD12', 'UD13', 'UD14']; // [14]
-  const ADM = { UD9: 1280, UD10: 1520, UD12: 1760, UD13: 2000, UD14: 2240, UD15: 2240, VK7: 0, VK6: 0, VK5: 0 }; // [16] not set for Gred Khas
+  const ADM = { UD9: 1280, UD10: 1520, UD12: 1760, UD13: 2000, UD14: 2240, UD15: 2240, VK7: 0, VK6: 0, VK5: 0, VU7: 0, VU6: 0, VU5: 0 }; // [16] not set for Gred Khas or Utama
   const BIPP = { UD12: [500, 1000], UD13: [800, 1300], UD14: [1100, 1600], UD15: [1100, 1600] }; // [17]
   const BISH = { A: 300, B: 250, L: 150 }; // [19]
   const ETAP_CHANGE = 2025 * 12 + 9; // [20][21]
@@ -87,6 +92,27 @@
     if (v.status === 'HO') { const he = idxOf(v.hoEnd); return he !== null && i >= he ? 'MO' : 'HO'; }
     return v.status === 'CON' ? 'SP' : v.status || 'MO';
   }
+  // ---------- Service bonds (HLP and other study-leave agreements) [62] ----------
+  // Each bond: { start: 'YYYY-MM', years, damages, prorate, settle }. Damages apply if you leave before the bond ends.
+  // prorate: only when the user confirms their agreement reduces damages after half the bond is served; reduction by the share
+  // of the bond still owed (assumption: the exact formula is in the agreement). settle: an agreed settlement amount, used as is.
+  function bondDamages(bonds, leaveI) {
+    let total = 0; const rows = [];
+    for (const b of (Array.isArray(bonds) ? bonds : [])) {
+      const s = idxOf(b.start), n = Math.round(12 * num(b.years, 0)), d = pos(b.damages);
+      if (s === null || n <= 0) continue;
+      const end = s + n, served = Math.max(0, Math.min(n, leaveI - s));
+      let owe = 0, how = 'none';
+      if (leaveI < end) {
+        if (pos(b.settle) > 0) { owe = pos(b.settle); how = 'settlement'; }
+        else if (b.prorate && served >= n / 2) { owe = r2(d * (n - served) / n); how = 'prorated'; }
+        else { owe = d; how = 'full'; }
+      }
+      total += owe; rows.push({ end, served, owe, how });
+    }
+    return { total: r2(total), rows };
+  }
+
   // ---------- Senior grades (MOF Lampiran A, Buku Senarai Perjawatan 2026) [54] ----------
   // Reference only: annual increment is 9% under PP 2/2024, method not yet verified, so no projections.
   const SENIOR = [
@@ -243,6 +269,9 @@
       last = i; lastG = gg;
       if (gg === 'UD15' && statusAt(v, i) !== 'SP') add('error', 'UD15 needs gazettement as a specialist on or before the promotion date. Set status and gazettement date.');
     }
+    { const kp = ORDER.filter(g => G[g].kpt && idxOf(v['p_' + g]) !== null);
+      if (kp.length) add('info', 'Gred Khas or Utama promotions need a vacant post and approval. Promotion pay into these grades uses 9% of the new grade minimum (KKM example for UD14 to Gred Utama C); between senior grades this is an assumption.');
+      if (kp.some(g => G[g].utama) && kp.some(g => !G[g].utama)) add('warn', 'Both Gred Khas and Gred Utama promotions are entered. They are separate pathways; check the order.'); }
     if (v.consRoute === 'mdac') { const el = consEligibleFrom(v), cd = idxOf(v.consDate); if (el !== null && cd !== null && cd < el) add('warn', 'Consultant recognition through MDAC is for specialists gazetted more than 10 years. Check the recognition date.'); }
     if ((v.status === 'SP' || v.status === 'CON') && idxOf(v.gaz) === null) add('info', 'Gazetted specialist with no gazettement date: treated as gazetted throughout.');
     if (v.c_bipp && idxOf(v.gaz) === null && v.status !== 'SP' && v.status !== 'CON') add('warn', 'BIPP is only for gazetted specialists.');
@@ -342,6 +371,7 @@
     if (served > 0) monthRow(ret, frac, finEv, finEv.length ? r2((oldSal * (served - 1) + st.sal) / dim) : undefined);
     pre += accP; emas += accE; accP = accE = 0;
     pts.push({ i: ret, s: st.sal });
+    if (arrears > 0 && ledger.length) ledger[0].arrears = r2(arrears); // assumed paid in the first projected month; taxable
 
     // ---- Benefits ----
     const start = idxOf(String(v.start).slice(0, 7));
@@ -389,7 +419,9 @@
       if (i > p0 && monOf(i) === monOf(p0)) pm *= 1 + num(v.pg) / 100;
       paid += pm; paidPV += pm * pv(i);
     }
-    const lumpNom = grat + gcr + bal, lumpPV = (grat + gcr + bal) * pv(ret);
+    // KWSP counted in today's money from when it can be withdrawn, not from the leaving date.
+    const kwspPV = ra >= 60 ? bal * pv(ret) : ra >= 55 ? pre * pv(ret) + growTo(emas, ret, i60) * pv(i60) : growTo(pre, ret, i55) * pv(i55) + growTo(emas, ret, i60) * pv(i60);
+    const lumpNom = grat + gcr + bal, lumpPV = (grat + gcr) * pv(ret) + kwspPV;
     const earnPV = ledger.reduce((t, x) => t + (x.gross + x.oncall - x.ee - x.vol) * pv(x.i), 0); // take-home before tax, incl. separate pay
     const dStart = Math.max(ret, i60), n = Math.max(1, pEnd - dStart), mr = r / 12;
     const draw = mr > 0 ? at60 * mr / (1 - Math.pow(1 + mr, -n)) : at60 / n;
@@ -402,8 +434,8 @@
     };
   }
 
-  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'tax', 'div', 'bal'];
-  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Income tax, year average', 'Dividend credited', 'KWSP balance'];
+  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'arrears', 'tax', 'div', 'bal'];
+  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Promotion arrears', 'Income tax, year average', 'Dividend credited', 'KWSP balance'];
   function ledgerCSV(rows) {
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -412,7 +444,7 @@
 
   return {
     G, ORDER, IT, BIP, BIPPW_GRADES, ADM, BIPP, BISH, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
-    idxOf, yearOf, monOf, quarterStart, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
+    idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, stepMonth, salaryBefore, validate, project, ledgerCSV
   };
 });

@@ -24,7 +24,7 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 18 | BIPK RM750 for Pegawai Perubatan | Lampiran E, E4-U43 | pp. 100–101 | Verified | 16 Dec 2026 |
 | 19 | BISH Kawasan A/B/lain, 50% in quarters within 25 km | Lampiran E, E4-U4 | pp. 25–28 | Verified | 16 Dec 2026 |
 | 20 | ETAP rates before 1 Oct 2025 | Lampiran E, E4-U77 | pp. 163–165 | Verified | 16 Dec 2026 |
-| 21 | ETAP rates from 1 Oct 2025, all 12 values | KKM memo KKM.500-8/2/31 Jld.4(41), 30 Oct 2025 | memo not readable online | **Partly verified**: effective date and ranges (SP RM135–350, MO RM110–300) confirmed by Minister's written answer; middle values from an external audit | 16 Dec 2026 |
+| 21 | ETAP rates from 1 Oct 2025, all 12 values | KKM Surat Edaran ETAP, 30 Oct 2025 (copy at jknjohor.moh.gov.my/hpsf/wp-content/uploads/2025/10/SE-ETAP-30102025.pdf) | scanned PDF, no text layer | **Partly verified**: effective date and ranges confirmed by Minister's written answer; the second external audit reports all 12 values match the circular. Not re-read here: the file is a scan the app's tools cannot read | 16 Dec 2026 |
 | 22 | Houseman flexi RM600 | Lampiran E, Elaun Waktu Bekerja Fleksi | Lampiran E | Verified | 16 Dec 2026 |
 | 23 | PKD non-specialist incentive RM250 | Lampiran E, E4-U27 | Lampiran E | Verified | 16 Dec 2026 |
 | 24 | Pension = final basic × min(months, 360) / 600 | KWAP/JPA, Panduan Umum Untuk Pesara Kerajaan Malaysia | kwap.gov.my | Verified | 16 Dec 2026 |
@@ -57,8 +57,8 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 48 | Other relief caps YA 2026: spouse 4,000; child 2,000; higher-education child 8,000; medical and education insurance 4,000; lifestyle 2,500; sports 1,000; PRS 3,000; SSPN 8,000; SOCSO 350 | LHDN infographic 1 Dec 2026 as reported; TP1 form (medical/education insurance 4,000) | — | Partly verified (secondary reports of LHDN infographic) | 16 Dec 2026 |
 | 49 | Rebate RM400 (and RM400 for spouse) when chargeable income ≤ RM35,000 | LHDN rebate page (per starter) | hasil.gov.my/individu/rebat/ | **Unverified** in this review; rarely affects doctors | 16 Dec 2026 |
 | 50 | Zakat rebate up to tax payable | LHDN rebate page (per starter) | — | **Unverified** in this review | 16 Dec 2026 |
-| 51 | Government pension, gratuity on compulsory retirement, GCR and KWSP withdrawals treated as tax-free | Income Tax Act Schedule 6 (as commonly applied) | — | **Unverified** | 16 Dec 2026 |
-| 52 | YA 2027 relief caps other than self assumed equal to YA 2026 | — | — | Assumption, labelled in app | 16 Dec 2026 |
+| 51 | Government pension, gratuity on compulsory retirement, GCR and KWSP withdrawals treated as tax-free | Income Tax Act Schedule 6 (as commonly applied) | — | **Unverified, assumption**: each exemption still to be checked individually | 16 Dec 2026 |
+| 52 | YA 2027 relief caps other than self assumed equal to YA 2026 | — | — | Assumption, labelled in app. Budget 2027 also widens the education relief; not modelled | 16 Dec 2026 |
 
 | 53 | KWSP wage composition default: basic, fixed allowances, BIP and BISH count; BIPK excluded | User's Dec 2026 payslip, EPF EE 1,650 (band 14,900.01–15,000). Keraian exclusion would give the same figure; JPA guidance says wages include allowances | payslip | Inferred, user can change | 16 Dec 2026 |
 
@@ -74,5 +74,10 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 61 | Gred Khas: PGT = 9% of current salary (sim. 8: 15,912.20 → 17,344.30); near maximum, gap below KGM gives KGM (sim. 13); promotion into KPT adds 9% of new grade minimum (sim. 9: RM719.10 for VU7) | KKM, Sesi Libat Urus SSPA, "Penambahbaikan Struktur dan Pelarasan Gaji SSPA" slides | moh.gov.my/images/warga/sspa/2._PELARASAN_GAJI_SLU_SSPA_KKM.pdf | Verified (official KKM briefing, not the circular itself) | 16 Dec 2026 |
 | 62 | HLP Master's: 48 months sponsorship, full pay and allowances (BIPK, ITK, ITP; BISH by institution), increments and promotion continue; bond 7 years and RM350,000 damages | KKM Garis Panduan Program Kepakaran Sarjana Perubatan Edisi 2025, paras 14, 26, 44, 66, Lampiran A; BPL panduan perjanjian CBBP HLP 2025, Lampiran A | ehlp.moh.gov.my | Verified | 16 Dec 2026 |
 
+| 63 | Education fees relief (self), Master's or doctorate in any field, up to RM7,000 | PwC Malaysian Tax Booklet 2026/2027; secondary summaries of LHDN's YA 2026 list | pwc.com/my | **Partly verified** (secondary) | 16 Dec 2026 |
+| 64 | Bond damages prorated after half the bond is served | Second external audit cites JPA MyPPSM SR (Kemudahan Cuti); the page it linked (SR.5.1.8(B)) does not contain this rule | — | **Unverified**: off by default, applied only when the user confirms their agreement says so; reduction by the share of the bond still owed is an assumption | 16 Dec 2026 |
+| 65 | Promotion arrears taxed in the year paid | — | — | **Assumption**: LHDN may assess arrears in the year they relate to; labelled in app | 16 Dec 2026 |
+| 66 | Promotion between Gred Khas or Utama grades: 9% of the new grade minimum | Extrapolated from KKM simulation 9 (UD14 to VU7) | — | **Assumption**, warned in app | 16 Dec 2026 |
+
 ## Not modelled
-Survivor pension, special rules for medical retirement, contract gratuity, JUSA and Gred Khas, regional allowances (Bayaran Imbuhan Wilayah and others), study leave, Akaun Fleksibel withdrawals, income tax, MyPPSM register amendments after Lampiran E (October 2026) not yet reviewed line by line.
+Survivor pension; special rules for medical retirement; contract gratuity; contract-to-permanent transition (service before permanent appointment is counted as reckonable from the start date entered); historical SSM-to-SSPA conversion before 1 Dec 2024; Gred Khas and Utama Turus grades; Imbuhan Tetap Jawatan Utama; BIPP above UD15; regional allowances (Bayaran Imbuhan Wilayah and others); HLP study allowances; Akaun Fleksibel withdrawals; reliefs that change from year to year; PCB and CP500; private practice income. MyPPSM allowance register not yet reviewed line by line for every doctor allowance.

@@ -10,7 +10,7 @@
   const BANDS_2026 = [[5000, 0], [20000, 1], [35000, 3], [50000, 6], [70000, 11], [100000, 19], [400000, 25], [600000, 26], [2000000, 28], [Infinity, 30]]; // [44]
   const BANDS_2027 = [[5000, 0], [20000, 1], [35000, 3], [50000, 6], [70000, 11], [100000, 18], [150000, 24], [400000, 25], [600000, 26], [1000000, 28], [Infinity, 30]]; // [45]
   // Relief caps [46][48]. YA 2027 keeps the YA 2026 caps apart from self relief (Budget 2027 changes not otherwise modelled).
-  const CAPS = { epf: 4000, lifeVol: 3000, medEduIns: 4000, spouse: 4000, child: 2000, childTertiary: 8000, lifestyle: 2500, sports: 1000, prs: 3000, sspn: 8000, socso: 350 };
+  const CAPS = { epf: 4000, lifeVol: 3000, medEduIns: 4000, spouse: 4000, child: 2000, childTertiary: 8000, lifestyle: 2500, sports: 1000, prs: 3000, sspn: 8000, socso: 350, edu: 7000 };
   const RULES = {
     2026: { self: 9000, bands: BANDS_2026, status: 'current' },
     2027: { self: 12000, bands: BANDS_2027, status: 'published proposal' }
@@ -52,6 +52,7 @@
       prs: Math.min(CAPS.prs, pos(v.tx_prs)),
       sspn: Math.min(CAPS.sspn, pos(v.tx_sspn)),
       socso: Math.min(CAPS.socso, pos(v.tx_socso)),
+      edu: Math.min(CAPS.edu, pos(v.tx_edu)),           // own education fees: Master's or doctorate, any field [63]
       other: pos(v.tx_other)
     };
     out.total = Object.values(out).reduce((t, x) => t + x, 0);
@@ -70,16 +71,28 @@
   }
   // Group the engine's monthly ledger by calendar year and assess each full or partial year.
   // Pension, gratuity, GCR and KWSP withdrawals after retirement are treated as exempt [51].
+  // Tax is assessed per calendar year on all income. If the first projected year is partial (projection starts mid-year),
+  // income already earned this year is estimated at the first projected month's rate, so the year is assessed in full;
+  // only the projected months' share of that tax is charged to the projection. Promotion arrears are taxed in the year paid.
   function byYear(ledger, v) {
     const ys = {};
     for (const x of ledger) {
       const y = Math.floor(x.i / 12);
-      const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, ee: 0, vol: 0 });
-      a.months++; a.is.push(x.i); a.gaji += x.gross; a.separate += x.oncall; a.ee += x.ee; a.vol += x.vol;
+      const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, arrears: 0, ee: 0, vol: 0 });
+      a.months++; a.is.push(x.i); a.gaji += x.gross; a.separate += x.oncall; a.arrears += x.arrears || 0; a.ee += x.ee; a.vol += x.vol;
     }
-    return Object.values(ys).map(a => {
-      const t = assess(v, a.year, a.gaji + a.separate, a.ee, a.vol);
-      return Object.assign(a, { tax: t, takeHome: r2(a.gaji + a.separate - a.ee - a.vol - t.payable - t.zakat) });
+    const list = Object.values(ys).sort((p, q) => p.year - q.year), first = list[0], last = list[list.length - 1];
+    return list.map(a => {
+      const proj = a.gaji + a.separate + a.arrears;
+      let prior = 0, priorEe = 0;
+      if (a === first && a.months < 12 && a !== last) {
+        const x0 = ledger[0], before = x0.i % 12;
+        prior = before * (x0.gross + x0.oncall); priorEe = before * x0.ee;
+      }
+      const tAll = assess(v, Math.max(2026, a.year), proj + prior, a.ee + priorEe, a.vol);
+      const share = prior > 0 ? proj / (proj + prior) : 1;
+      const t = Object.assign({}, tAll, { payable: r2(tAll.payable * share), zakat: r2(tAll.zakat * share), yearPayable: tAll.payable, priorEstimate: r2(prior) });
+      return Object.assign(a, { tax: t, takeHome: r2(proj - a.ee - a.vol - t.payable - t.zakat) });
     });
   }
   // Present value of tax paid, spread evenly over each year's months

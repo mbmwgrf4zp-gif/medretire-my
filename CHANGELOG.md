@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.17.0 (branch v2.17-accuracy): financial accuracy audit
+- Contract gratuity is now tax-exempt (Income Tax Act Sch. 6 para 25B, confirmed on LHDN's site): kept as exempt cash in take-home, never taxed or treated as arrears
+- Contract leave cash (JPA Ceraian UP.1.1.12): up to 8 days or a quarter of yearly leave, whichever is lower, 75 days over all contracts, days ÷ 30 × (basic + fixed allowances), only for contracts of a year or more and not on resignation; shown separately from gratuity and GCR (taxed: assumption)
+- Contract expiry date of its own, not derived from your birthday; months that don't count come off the contract
+- Earlier contracts: employer KWSP rate and dividend overrides, fixed allowances, leave cash and payment date; HR-confirmed unpaid gratuity is paid once, exempt, on its date
+- Service dates kept apart: first day (promotions, day counter), pensionable service start (pension and gratuity), permanent appointment, confirmation, pensionable status
+- Optional retirement eligibility now takes off unpaid leave logged in My service
+- Onboarding: asks appointment (and contract end), increment month, and what you've built up; blank balances stay blank instead of the sample's RM20,000 and 180 GCR days; contracts are set to KWSP
+- Income: this month, this calendar year and next year shown separately; monthly tax now adds up to each year's tax in partial years; year-to-date income kept when a projection starts and ends in the same year
+- Promotions: a gazetted doctor with no gazettement date is told the standard pathway is used; an eligibility date that has passed is flagged as pending approval
+- My service: mark a month as no calls; claim status Estimated, Claimed or Received with amount and date (received claims replace the estimate in the month received); unpaid leave can be planned or approved (only approved counts)
+- Reset asks whether to delete service logs too; restoring a backup without logs clears the old logs
+- CSV export adds claims, no-call months, contract gratuity and leave cash; ledger CSV has separate columns for exempt gratuity and leave cash
+- 10 new tests (151 in all); SOURCES rows 76 to 78
+
 ## 2.16.0 (branch v2.16-motion): playful motion everywhere
 - Tab switches: pages bounce in, tab icons pop when tapped
 - Numbers roll to their new value whenever an input changes, across every page

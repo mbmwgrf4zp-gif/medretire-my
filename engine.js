@@ -174,6 +174,13 @@
   function onCall(i, v, ageAt) {
     // Logged calls (My service): ETAP is paid separately, the month after the calls, so pay in month i comes from calls in month i-1,
     // at the rate and status of that month. Months with no log use your usual numbers.
+    // Claims you marked as received (My service) are paid in the month you received them, at the amount received.
+    const rc = v.ocRecv || {}; let got = 0;
+    for (const m in rc) if (rc[m] && rc[m].pay === i) got += pos(rc[m].amt);
+    if (rc[i - 1]) return got;
+    return got + onCallBase(i, v, ageAt);
+  }
+  function onCallBase(i, v, ageAt) {
     const lg = v.ocLog && v.ocLog[i - 1];
     if (lg) { const st0 = statusAt(v, i - 1); if (st0 === 'HO') return 0; const R0 = etapRates(st0, i - 1); return OCK.reduce((t, k) => t + pos(lg[k]) * R0[k], 0); }
     if (!v.c_oc) return 0;
@@ -197,6 +204,28 @@
     if (c <= 500000) { const U = ceilDiv(c, 2000) * 20; return { ee: ceilDiv(U * 11, 100), er: ceilDiv(U * 13, 100) }; }
     if (c <= 2000000) { const U = ceilDiv(c, 10000) * 100; return { ee: ceilDiv(U * 11, 100), er: ceilDiv(U * 12, 100) }; }
     return { ee: ceilDiv(c * 11, 10000), er: ceilDiv(c * 12, 10000) };
+  }
+
+  // Leaving month: a contract that runs to completion ends on its expiry date, not on a birthday.
+  function leaveIdx(v) {
+    const dob = idxOf(String(v.dob).slice(0, 7)); if (dob === null) return null;
+    const ce = idxOf(v.cEnd);
+    if ((v.appt || 'tetap') !== 'tetap' && (v.retType || 'wajib') === 'tamat' && ce !== null) return ce;
+    return dob + num(v.retAge, 60) * 12;
+  }
+  // Pensionable (reckonable) service counts from its own date when HR recognises a later one; unpaid leave logged in My service is taken off.
+  const reckStartIdx = v => { const r0 = idxOf(String(v.reckStart || '').slice(0, 7)); return r0 !== null ? r0 : idxOf(String(v.start).slice(0, 7)); };
+  const nonrecAll = v => pos(v.nonrec) + pos(v.nonrecLog);
+
+  // ---------- Contract leave encashment, Ceraian UP.1.1.12 [76] ----------
+  // Unused annual leave paid in cash after an eligible contract: up to 8 days or 1/4 of the yearly leave rate, whichever is lower
+  // (rounded to the nearest whole day), 75 days across all government contract service. Amount = days / 30 x (final basic + fixed allowances).
+  const CL_REASON = { complete: 'yes', govt_end: 'yes', public_appt: 'hr', resign: 'no', misconduct: 'no', performance: 'hr', unknown: 'hr' };
+  function contractLeaveCash(o) {
+    const M = Math.max(0, Math.floor(num(o.M))), ent = pos(o.ent), unused = pos(o.unused), prior = pos(o.prior);
+    const eligible = M < 12 ? 'no' : (CL_REASON[o.reason || 'complete'] || 'hr');
+    const cap = Math.min(8, Math.round(ent / 4)), days = eligible === 'no' ? 0 : Math.max(0, Math.min(cap, Math.floor(unused), 75 - prior));
+    return { days, cap, eligible, amount: r2(days / 30 * (pos(o.sal) + pos(o.fixed))), short: M < 12 };
   }
 
   // ---------- Contract gratuity, Ganjaran Tamat Kontrak [70][71] ----------
@@ -225,8 +254,11 @@
       const er = contrib ? kwspContrib(S).er : 0, Fin = c.F !== '' && c.F != null && !isNaN(+c.F);
       const g = contractGratuity({ S, M, E: c.E, F: contrib ? (Fin ? pos(c.F) : erDividendEstimate(er, M, div)) : 0, contributes: contrib, reason: c.reason || 'unknown' });
       const status = c.status || 'est', amount = status === 'est' ? g.amount : pos(c.amt);
-      return Object.assign(g, { status, amount, Fest: !Fin, from: a, to: b, outstanding: status !== 'recv' && g.eligible !== 'no' ? amount : 0 });
+      return Object.assign(g, { status, amount, Fest: !Fin, from: a, to: b, payOn: idxOf(c.payOn), outstanding: status !== 'recv' && g.eligible !== 'no' ? amount : 0 });
     });
+    // Leave cash for each past contract, within the 75-day lifetime limit, in date order
+    let used = 0;
+    (Array.isArray(v.ch) ? v.ch : []).forEach((c, k) => { const x = rows[k]; const lc = contractLeaveCash({ M: x.M, ent: c.leEnt, unused: c.leDays, prior: used, reason: c.reason || 'unknown', sal: x.S, fixed: c.fixed }); used += lc.days; x.leave = lc; });
     return { rows, outstanding: r2(rows.reduce((t, x) => t + x.outstanding, 0)), received: r2(rows.filter(x => x.status === 'recv').reduce((t, x) => t + x.amount, 0)) };
   }
 
@@ -325,7 +357,7 @@
     if (type === 'wajib' && start !== null && start >= 2012 * 12 && ra !== 60) add('error', 'Officers appointed from 1 January 2012 retire compulsorily at 60.');
     if (v.status === 'HO' && idxOf(v.hoEnd) === null) add('info', 'Add your housemanship end date so later months use medical officer rules.');
     if (num(v.epfEmas) > 0 && dob !== null && cur < dob + 55 * 12) add('warn', 'Akaun Emas only exists from age 55. Check the balance you entered.');
-    const ret = dob === null ? null : dob + ra * 12;
+    const ret = leaveIdx(v);
     if (ret !== null && ret <= cur) add('error', 'That leaving date is in the past. Check date of birth and age.');
     if (num(v.life) <= ra) add('error', 'Plan-to age must be above the leaving age.');
     if (type === 'kesihatan') add('error', 'Medical retirement has special provisions this app does not model.');
@@ -334,8 +366,13 @@
     if (appt !== 'tetap' && (type === 'pilihan' || type === 'wajib')) add('error', 'Contract appointments end by contract completion or resignation.');
     if (type === 'pilihan' && start !== null && ret !== null) {
       if (ra < 40) add('error', 'Optional retirement needs age 40 or above.');
-      if (ret - start - pos(v.nonrec) < 120) add('error', 'Optional retirement needs at least 10 years of reckonable service.');
+      const rs = reckStartIdx(v);
+      if (ret - rs - nonrecAll(v) < 120) add('error', 'Optional retirement needs at least 10 years of reckonable service, after unpaid leave.');
     }
+    if (appt !== 'tetap' && type === 'tamat' && idxOf(v.cEnd) === null) add('info', 'Add your contract end date. Until then the leaving age is used.');
+    if (v.status === 'SP' && idxOf(v.gaz) === null && TB[v.grade]) add('info', 'You are gazetted but have no gazettement date, so promotions use the standard pathway. Add the date for the faster specialist pathway.');
+    if (v._tb) Object.values(v._tb).filter(t => t.kind === 'due').forEach(t => add('info', `${t.g}: eligibility has already passed, so it is projected for next month pending approval. Enter the date if it was approved.`));
+    if ((v.epf === '' || v.epf == null) && v.scheme === 'kwsp') add('info', 'KWSP balance not entered, so projections start from RM0. Add it from your KWSP app.');
     let last = null, lastG = v.grade;
     for (const gg of ORDER.slice(ORDER.indexOf(v.grade) + 1)) {
       const i = idxOf(v['p_' + gg]); if (i === null) continue;
@@ -366,7 +403,7 @@
   function project(v, scheme, div, cur) {
     v = withPromos(v, cur);
     const r = num(div) / 100, inf = num(v.inf) / 100;
-    const dob = idxOf(String(v.dob).slice(0, 7)), ra = num(v.retAge, 60), ret = dob + ra * 12;
+    const dob = idxOf(String(v.dob).slice(0, 7)), ret = leaveIdx(v), ra = (ret - dob) / 12;
     const dobDay = Number(String(v.dob).slice(8, 10)) || 1;
     const ageAt = i => (i - dob) / 12, i55 = dob + 55 * 12, i60 = dob + 60 * 12;
     const type = v.retType || 'wajib', appt = v.appt || 'tetap';
@@ -457,7 +494,7 @@
 
     // ---- Benefits ----
     const start = idxOf(String(v.start).slice(0, 7));
-    const months = Math.max(0, ret - start - pos(v.nonrec) - pos(v.nonrecLog)); // nonrecLog: unpaid leave from My service
+    const months = Math.max(0, ret - reckStartIdx(v) - nonrecAll(v)); // from the pensionable start; unpaid leave from My service taken off
     const fin = st.sal, fx = fixedAllow(st.grade, v, ret);
     const notes = [];
     let pension = 0, grat = 0, pensionOk = false, minApplied = false;
@@ -484,14 +521,16 @@
     // Current contract: one-off gratuity at the end, never at a later retirement and never monthly.
     let cg = null;
     if (appt !== 'tetap') {
-      const cS = idxOf(String(v.cStart || v.start).slice(0, 7)), M = cS === null ? 0 : Math.max(0, ret - cS);
+      const cS = idxOf(String(v.cStart || v.start).slice(0, 7)), M = cS === null ? 0 : Math.max(0, ret - cS - pos(v.cNq));
       const reason = type === 'tamat' ? 'complete' : (v.cReason || 'resign');
       const wageF = fin + fx.sum, E = erRate(wageF), contrib = scheme === 'kwsp';
       const er = contrib ? kwspContrib(wageF).er : 0, Fin = v.cF !== '' && v.cF != null && !isNaN(+v.cF);
       const F = contrib ? (Fin ? pos(v.cF) : erDividendEstimate(er, M, div)) : 0;
       cg = Object.assign(contractGratuity({ S: fin, M, E, F, contributes: contrib, reason }), { Fest: !Fin, i: ret, reason });
+      const prior = (Array.isArray(v.ch) ? v.ch : []).reduce((t, c) => t + pos(c.leDays), 0);
+      cg.leave = contractLeaveCash({ M, ent: v.cLeaveEnt, unused: v.cLeaveUn, prior, reason, sal: fin, fixed: fx.sum });
     }
-    const cgAmt = cg ? cg.amount : 0;
+    const cgAmt = cg ? cg.amount : 0, lcAmt = cg ? cg.leave.amount : 0;
     const payFrom = type === 'pilihan' ? Math.max(55, ra) : ra;
 
     // ---- KWSP accessibility [36] ----
@@ -515,8 +554,12 @@
     }
     // KWSP counted in today's money from when it can be withdrawn, not from the leaving date.
     const kwspPV = ra >= 60 ? bal * pv(ret) : ra >= 55 ? pre * pv(ret) + growTo(emas, ret, i60) * pv(i60) : growTo(pre, ret, i55) * pv(i55) + growTo(emas, ret, i60) * pv(i60);
-    const lumpNom = grat + gcr + bal + cgAmt, lumpPV = (grat + gcr + cgAmt) * pv(ret) + kwspPV;
-    if (cgAmt > 0 && ledger.length) ledger[ledger.length - 1].lump = cgAmt; // taxable in the year paid (assumption [74])
+    const lumpNom = grat + gcr + bal + cgAmt + lcAmt, lumpPV = (grat + gcr + cgAmt + lcAmt) * pv(ret) + kwspPV;
+    // Contract gratuity from public funds is tax-exempt (Sch. 6 para 25B) [77]; contract leave encashment is treated as taxable (assumption [78]).
+    if (ledger.length) { if (cgAmt > 0) ledger[ledger.length - 1].lump = cgAmt; if (lcAmt > 0) ledger[ledger.length - 1].lenc = lcAmt; }
+    // Gratuity confirmed by HR for an earlier contract but not yet paid: one exempt payment in the month it is due.
+    let chDue = 0;
+    if (Array.isArray(v.ch) && v.ch.length) pastContracts(v, div).rows.forEach(x => { if (x.status === 'conf' && x.amount > 0 && x.payOn !== null && x.payOn > cur) { const row = ledger.find(y => y.i === x.payOn); if (row) { row.lump = r2((row.lump || 0) + x.amount); chDue += x.amount; } } });
     const earnPV = ledger.reduce((t, x) => t + (x.gross + x.oncall - x.ee - x.vol) * pv(x.i), 0); // take-home before tax, incl. separate pay
     // Backdated promotion arrears: paid once (assumed first projected month), counted in earnings as they are in tax.
     const arrPV = arrears > 0 && ledger.length ? arrears * pv(ledger[0].i) : 0;
@@ -525,14 +568,14 @@
 
     return {
       cur, ret, dob, months, fin, grade: st.grade, tpg: st.tpg, startSal, arrears: r2(arrears), arrFrom,
-      pension, grat, gcr, gcrDays, cg, pensionOk, minApplied, payFrom, bal, pre, emas, accessNow, accessNote, at60, emp, er, volSum,
+      pension, grat, gcr, gcrDays, cg, chDue: r2(chDue), pensionOk, minApplied, payFrom, bal, pre, emas, accessNow, accessNote, at60, emp, er, volSum,
       earn: earn + r2(arrears), take: take + r2(arrears), ocSum, totalIncome: earn + r2(arrears) + ocSum, earnPV: earnPV + arrPV, paid, paidPV, lumpNom, lumpPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
       pensionPV: pension * pv(p0), finDoc: doctorAllow(st.grade, ret - 1, v), finOc: onCall(ret - 1, v, ageAt)
     };
   }
 
-  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'arrears', 'lump', 'tax', 'div', 'bal'];
-  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Promotion arrears', 'Contract gratuity', 'Income tax, year average', 'Dividend credited', 'KWSP balance'];
+  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'arrears', 'lump', 'lenc', 'tax', 'div', 'bal'];
+  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Promotion arrears', 'Contract gratuity (tax-exempt)', 'Contract leave cash', 'Income tax, month share', 'Dividend credited', 'KWSP balance'];
   function ledgerCSV(rows) {
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -542,6 +585,6 @@
   return {
     G, ORDER, IT, BIP, BIPPW_GRADES, ADM, BIPP, BISH, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
-    kwspContrib, onCall, etapRates, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
+    kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };
 });

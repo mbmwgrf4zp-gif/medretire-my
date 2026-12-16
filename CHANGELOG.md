@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 (branch v2.4-share)
+- Share the app: a bright card above the footer on every tab; the mascot cheers and a paper plane flies off with confetti, then the phone's share sheet opens (or the link is copied)
+- Header: "MY" now sits in a small orange badge
+
 ## 2.3.0 (branch v2.3-alive)
 - Ring buttons: Share and Customise are now two small icon buttons side by side in the rings header
 - Mascot comes alive: blinks, breathes, earpieces sway; reduce-motion keeps it still

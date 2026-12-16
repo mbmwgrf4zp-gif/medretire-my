@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.14.0 (branch v2.14-contract): contract gratuity
+- Contract gratuity (ganjaran tamat kontrak) for contract and interim officers, on the official SSPA formula: (17.5% − employer KWSP rate) × final basic × completed months, less dividends on the employer's KWSP share; never below zero
+- Eligibility by how the contract ends: completion or the government ending it early: yes; resigning to take a public sector post: yes; resigning for private practice or any other reason, misconduct or poor performance: no; not sure: requires HR confirmation
+- Paid once at the end of the contract, counted in lump sums and taxed in the year paid (assumption, flagged); never monthly and never again at retirement
+- Earlier contract service: add each past contract with its own final basic, how it ended and whether the gratuity was estimated, confirmed or received; received ones are never counted again
+- Contract GCR shows "requires HR confirmation" instead of assuming the permanent officer rules
+- Pension gratuity checked: 7.5% × months × final basic with no 360-month cap; KWSP-scheme officers get none but keep GCR
+- Auto-projected promotions after a contract ends no longer raise warnings
+- 5 new tests (140 in all); Reference and SOURCES rows 70 to 75
+
 ## 2.13.0 (branch v2.13-rings)
 - 12 new ring types, grouped in the ring editor as Career and pay, Money, and Life (22 in all; still up to four at once)
 - Career and pay: Next increment, Gazettement, Next 1,000 days, Housemanship

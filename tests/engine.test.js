@@ -616,3 +616,50 @@ test('tax: a doctor who started this year is not assumed to have earned from Jan
   assert.equal(y.year, 2026);
   assert.equal(y.tax.priorEstimate, r.ledger[0].gross + r.ledger[0].oncall, 'only June before the projection starts in July');
 });
+
+// ---------- Gratuity, contract gratuity and GCR [70][71][72] ----------
+test('service gratuity: 7.5% x months x final basic, no 360-month cap; KWSP scheme gets none', () => {
+  const g = m => Math.round(0.075 * m * 15000);
+  assert.deepEqual([240, 300, 360, 420].map(g), [270000, 337500, 405000, 472500]);
+  const base = { gcr: 180, dob: '1966-06-15', start: '1991-07-01', grade: 'UD14', sal: 15000, tpg: '0', status: 'MO', retAge: 60, retType: 'wajib', appt: 'tetap', epf: 0, inf: 3, house: 'full', autoPromo: false };
+  const cur = M.idxOf('2026-01'), P = M.project({ ...base, scheme: 'pencen' }, 'pencen', 5.75, cur), K = M.project({ ...base, scheme: 'kwsp' }, 'kwsp', 5.75, cur);
+  assert.equal(P.grat, Math.round(0.075 * P.months * P.fin * 100) / 100);
+  assert.ok(P.months > 360, 'more than 360 months still counts fully');
+  assert.equal(K.grat, 0); assert.ok(K.gcr > 0, 'KWSP-scheme officers still get GCR');
+});
+test('contract gratuity: official formula and worked examples', () => {
+  const g = (S, Mo, E, F) => M.contractGratuity({ S, M: Mo, E, F }).amount;
+  assert.equal(g(5000, 24, 0.13, 0), 5400);
+  assert.equal(g(6000, 24, 0.12, 0), 7920);
+  assert.equal(g(6000, 24, 0.12, 1000), 6920);
+  assert.equal(g(8000, 36, 0.12, 2500), 13340);
+  const neg = M.contractGratuity({ S: 6000, M: 24, E: 0.12, F: 8000 });
+  assert.equal(neg.amount, 0); assert.ok(neg.negative, 'negative is shown as zero, never owed back');
+  assert.equal(M.contractGratuity({ S: 6000, M: 24, contributes: false }).amount, 25200, 'non-contributor: 17.5% x S x M');
+});
+test('contract gratuity: eligibility by how the contract ends', () => {
+  const e = r => M.contractGratuity({ S: 6000, M: 24, E: 0.12, reason: r });
+  assert.equal(e('complete').eligible, 'yes'); assert.equal(e('govt_end').eligible, 'yes'); assert.equal(e('public_appt').eligible, 'yes');
+  assert.equal(e('resign').amount, 0); assert.equal(e('misconduct').amount, 0); assert.equal(e('performance').amount, 0);
+  assert.equal(e('unknown').eligible, 'hr');
+});
+test('contract gratuity: paid once at the end of the contract, taxable that year, counted in lump sums', () => {
+  const v = { gcr: 0, dob: '1996-01-15', start: '2024-01-01', cStart: '2024-01-01', grade: 'UD10', sal: 5530, tpg: '0', status: 'MO', retAge: 32, retType: 'tamat', appt: 'kontrak', scheme: 'kwsp', epf: 20000, inf: 3, house: 'full' };
+  const cur = M.idxOf('2026-12'), r = M.project(v, 'kwsp', 5.75, cur);
+  assert.ok(r.cg && r.cg.amount > 0 && r.cg.eligible === 'yes');
+  assert.equal(r.ledger.filter(x => x.lump).length, 1);
+  assert.equal(r.gcr, 0, 'no permanent-officer GCR assumed for contracts');
+  const quit = M.project({ ...v, retType: 'letak' }, 'kwsp', 5.75, cur);
+  assert.equal(quit.cg.amount, 0, 'resignation for any other reason forfeits it');
+  assert.ok(M.project({ ...v, retType: 'letak', cReason: 'public_appt' }, 'kwsp', 5.75, cur).cg.amount > 0, 'resigning to take a public sector post keeps it');
+});
+test('earlier contracts: each assessed on its own salary; received ones never counted again', () => {
+  const v = { ch: [
+    { from: '2018-01', to: '2020-01', sal: 4800, reason: 'complete', status: 'recv', amt: 5000 },
+    { from: '2020-01', to: '2022-01', sal: 5530, reason: 'complete', status: 'est', F: 0 },
+    { from: '2022-01', to: '2023-01', sal: 6000, reason: 'resign', status: 'est' }] };
+  const h = M.pastContracts(v, 5.75);
+  assert.equal(h.rows[1].amount, Math.round((0.175 - 0.12) * 5530 * 24 * 100) / 100);
+  assert.equal(h.rows[2].amount, 0);
+  assert.equal(h.outstanding, h.rows[1].amount); assert.equal(h.received, 5000);
+});

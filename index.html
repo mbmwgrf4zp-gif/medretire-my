@@ -487,12 +487,23 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <label>How you leave service
       <select id="retType"><option value="wajib">Compulsory retirement</option><option value="pilihan">Optional retirement, age 40+ with 10+ years</option><option value="letak">Resignation</option><option value="tamat">End of contract</option><option value="kesihatan">Medical grounds, not supported</option></select>
     </label>
+    <div id="cBox" class="sub2" style="display:grid;gap:12px" hidden>
+      <p class="note">Contract gratuity (ganjaran tamat kontrak) is paid once when a contract ends: (17.5% minus the employer KWSP rate) × final basic × completed months, less dividends on the employer's KWSP contributions. It is separate from the pension gratuity and from GCR.</p>
+      <div class="two"><label>This contract started<input type="month" id="cStart"><span class="help">Blank: your first appointment date</span></label>
+      <label>If you resign, why<select id="cReason"><option value="resign">Private practice or any other reason: no gratuity</option><option value="public_appt">To take another public sector post, including a permanent one</option></select></label></div>
+      <label>Dividends on the employer's KWSP share, RM<input type="number" id="cF" min="0" inputmode="decimal" placeholder="Leave blank to estimate"><span class="help">Only the employer part. If you don't know it, the app estimates it from the dividend rate</span></label>
+    </div>
   </fieldset></details>
 
 <details class="grp"><summary><span><b>Service</b><small id="gs1"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Service</legend>
     <label>Reckonable service start<input type="date" id="start" value="2016-03-01"><span class="help">Usually your first permanent appointment date</span></label>
     <label>Non-reckonable months<input type="number" id="nonrec" min="0" value="0" inputmode="numeric"><span class="help">For example, unpaid leave</span></label>
+    <details class="sub2"><summary style="cursor:pointer;font-weight:600;font-size:14px">Earlier contract service <small id="chSum" style="font-weight:400;color:var(--sec)"></small></summary>
+      <p class="help" style="margin:8px 0">Each contract you finished before this appointment. Each has its own gratuity, worked out from its own final basic. Contract service only counts for pension if HR recognises it: enter that through the service start date above.</p>
+      <div id="chList" class="exl"></div>
+      <button type="button" class="btn" id="chAdd" style="justify-self:start;margin-top:8px">Add a contract</button>
+    </details>
   </fieldset></details>
 
 <details class="grp"><summary><span><b>Salary today</b><small id="gs2"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -858,7 +869,9 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <li>GCR = days ÷ 30 × (final basic + fixed allowances), up to 180 days in total including any early encashment of up to 90 days. Paid to pension and KWSP-scheme officers on retirement, not on resignation.</li>
     </ul>
     <p>Pension and gratuity are shown for permanent pensionable officers retiring compulsorily or optionally with at least 10 years of reckonable service. Optional retirement needs age 40+ and 10 years, with pension from 55 for appointments on or after 12 Apr 1991. Compulsory retirement with under 10 years is not modelled. Medical retirement is not supported. A minimum pension of RM1,000, RM1,350 from 2027 under Budget 2027, applies with 25+ years of service. Contract service is not reckonable unless converted. Contract gratuity, GCR for contract officers and survivor pension are not modelled. In today's money, each future payment is discounted from the month it is paid.</p>
-  </div></details>
+  </div>    <p>KWSP-scheme officers get no benefits under pension law except GCR and the retiree card (JPA MyPPSM, Ceraian PP pencen). GCR for KWSP-scheme officers counts leave from 1 November 2004.</p>
+    <p>Contract gratuity (ganjaran tamat kontrak) is separate from all of these. It is paid once when a contract ends: (17.5% − the employer KWSP rate) × final basic × completed months, less the dividends on the employer's KWSP contributions; or 17.5% × final basic × months if you don't contribute to KWSP. If the result is below zero you owe nothing. It needs satisfactory service. Resigning for any reason forfeits it, except resigning to take up a public sector appointment; the government ending or shortening the contract keeps it, unless for misconduct or poor performance (JPA SSPA contract terms, Fasal 6(iii), from 1 Dec 2024; KKM interim contract, Fasal 6(iii)). The app treats it as taxable in the year paid; check with LHDN.</p>
+</details>
   <details><summary>KWSP<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <p>KWSP scheme contributions follow the Third Schedule from 1 October 2025, Part A: RM20 wage bands to RM5,000 and RM100 bands to RM20,000, using integer arithmetic. Employee 11%, employer 13% up to RM5,000 and 12% above. Basic and fixed allowances always count as KWSP wages. By default BIP (or BIPPW or admin allowance) and BISH also count and BIPK does not, which matches the EPF deduction on a real December 2026 UD14 payslip (RM1,650 on gross gaji RM15,747.26). Each can be changed. Pension-scheme officers receive no government share. Dividends are a simplified monthly accrual credited each December. Savings are locked until 55; contributions after 55 go to Akaun Emas, locked until 60. Recent dividends: 5.50% for 2023, 6.30% for 2024, 6.15% for 2025.</p>
   </div></details>
@@ -906,7 +919,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
+const DEF={cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -945,6 +958,7 @@ function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}
   if(s&&s.status==='CON'){s.status='SP';if(!s.consRoute)s.consRoute='mdac'}
   if(s&&Object.keys(s).length&&s.kwV!==2){s.kw_inc=true;s.kw_bish=true;s.kw_bipk=false;s.kwV=2}
   if(s&&!Array.isArray(s.ex))s.ex=[];
+  if(s&&!Array.isArray(s.ch))s.ch=[];
   if(s&&s.scheme==='kwsp'&&s.appt===undefined)s.appt='tetap';
   // A saved profile never inherits the sample doctor's promotion dates.
   if(s&&Object.keys(s).length)for(const k of Object.keys(DEF))if(k.startsWith('p_')&&!(k in s))s[k]='';
@@ -956,9 +970,18 @@ function renderEx(list){
     <div class="flags"><label><input type="checkbox" data-f="kwsp" ${e.kwsp?'checked':''}>Counts for KWSP</label><label><input type="checkbox" data-f="sep" ${e.sep?'checked':''}>Paid separately, not gaji</label><button type="button" class="btn del" data-del="${k}">Remove</button></div>
   </div>`).join('')||'<p class="note">No extra lines.</p>';
 }
+function renderCh(list){
+  const R=[['complete','Completed'],['govt_end','Ended early by the government'],['public_appt','Resigned for a public sector post'],['resign','Resigned, other reason'],['misconduct','Ended for misconduct or performance'],['unknown','Not sure']],S=[['est','Estimate'],['conf','Confirmed by HR, not yet paid'],['recv','Received']];
+  $('chList').innerHTML=list.map((c,k)=>`<div class="exr" data-k="${k}">
+    <div class="two"><label>From<input type="month" data-f="from" value="${esc(c.from||'')}"></label><label>To<input type="month" data-f="to" value="${esc(c.to||'')}"></label></div>
+    <div class="two"><label>Final basic, RM<input type="number" data-f="sal" inputmode="decimal" value="${esc(c.sal??'')}"></label><label>Gratuity paid or confirmed, RM<input type="number" data-f="amt" inputmode="decimal" placeholder="If you know it" value="${esc(c.amt??'')}"></label></div>
+    <div class="two"><label>How it ended<select data-f="reason">${R.map(([v,l])=>`<option value="${v}"${(c.reason||'complete')===v?' selected':''}>${l}</option>`).join('')}</select></label><label>Gratuity<select data-f="status">${S.map(([v,l])=>`<option value="${v}"${(c.status||'est')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    <div class="flags"><label><input type="checkbox" data-f="kwsp" ${c.kwsp===false?'':'checked'}>Contributed to KWSP</label><span id="chE${k}" class="help" style="flex:1"></span><button type="button" class="btn del" data-delch="${k}">Remove</button></div>
+  </div>`).join('')||'<p class="note">No earlier contracts.</p>'}
+function readCh(){return[...document.querySelectorAll('#chList .exr')].map(r=>{const o={};r.querySelectorAll('[data-f]').forEach(el=>{o[el.dataset.f]=el.type==='checkbox'?el.checked:el.value});return o})}
 function readEx(){return[...document.querySelectorAll('#exList .exr')].map(r=>{const o={};r.querySelectorAll('[data-f]').forEach(el=>{o[el.dataset.f]=el.type==='checkbox'?el.checked:el.value});return o})}
-function fill(v){for(const k in v){const el=$(k);if(!el||k.startsWith('p_')||k==='ex')continue;if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]}renderPromos(v);renderEx(v.ex||[])}
-function read(){const v={};for(const k in DEF){if(k==='ex')continue;const el=$(k);if(k.startsWith('p_')){v[k]=el?el.value:'';continue}if(!el)continue;v[k]=el.type==='checkbox'?el.checked:el.value}ORDER.forEach(g=>{const el=$('p_'+g);if(el)v['p_'+g]=el.value});v.ex=readEx();return v}
+function fill(v){for(const k in v){const el=$(k);if(!el||k.startsWith('p_')||k==='ex'||k==='ch')continue;if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]}renderPromos(v);renderEx(v.ex||[]);renderCh(v.ch||[])}
+function read(){const v={};for(const k in DEF){if(k==='ex')continue;const el=$(k);if(k.startsWith('p_')){v[k]=el?el.value:'';continue}if(!el)continue;v[k]=el.type==='checkbox'?el.checked:el.value}ORDER.forEach(g=>{const el=$('p_'+g);if(el)v['p_'+g]=el.value});v.ex=readEx();v.ch=readCh();return v}
 
 const WI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
 function warnings(list){$('warns').innerHTML=list.map(x=>`<p class="warn">${WI}<span>${esc(x)}</span></p>`).join('')}
@@ -1007,6 +1030,8 @@ function hasProfile(){try{return localStorage.getItem('medretire')!==null}catch(
 function run(save){
   const v=read();if(save){try{localStorage.setItem('medretire',JSON.stringify(v))}catch(e){}}
   const prof=hasProfile();dayPill(v);
+  {const cb=$('cBox');if(cb)cb.hidden=v.appt==='tetap';const H=MR.pastContracts(v,+v.dMid);if($('chSum'))$('chSum').textContent=H.rows.length?`${H.rows.length} contract${H.rows.length>1?'s':''}${H.outstanding?', '+RM(H.outstanding)+' to be paid':''}`:'';
+   H.rows.forEach((x,k)=>{const e=$('chE'+k);if(e)e.textContent=x.eligible==='no'?'No gratuity':x.eligible==='hr'?'Requires HR confirmation':x.status==='est'?`About ${RM(x.amount)}${x.Fest?', estimate':''}`:''})}
   document.querySelectorAll('[data-samp]').forEach(el=>el.hidden=prof);
   $('welcome').hidden=prof;$('dash').hidden=!prof;$('pbtn').classList.toggle('new',!prof);$('pbtn').setAttribute('aria-label',prof?'Your details':'Add your details');$('pbtn').title=prof?'Your details':'Add your details';
   const cur=nowIdx();
@@ -1039,9 +1064,15 @@ function run(save){
     `<div class="hero"><div class="top2"><span class="lab">${P.pensionOk?`Monthly pension from ${P.payFrom}`:'Monthly pension'}</span><span class="chip">Pension scheme</span></div><span class="big">${P.pensionOk?tw('rp',P.pension)+'<small> a month</small>':'Not payable'}</span><p class="sub">${P.pensionOk?`${(Math.min(P.months,360)/6).toFixed(1)}% of final basic ${RM(P.fin)} · ${P.months} reckonable months · ${RM(P.pensionPV)} in today's money`:'See the notes'}</p></div>
      <div class="stats"><div class="stat"><small>Gratuity</small><span class="v">${tw('rg',P.grat)}</span><span class="s">7.5% × months × final basic</span></div><div class="stat"><small>GCR</small><span class="v">${tw('rc',P.gcr)}</span><span class="s">${P.gcrDays} days</span></div></div>
      <div class="sh"><h2>Lump sums at retirement</h2></div><section class="card lst">${it('Gratuity','',RM(P.grat))}${it('GCR cash award',gd,RM(P.gcr))}${it('KWSP balance',`${RM(Plo.bal)} to ${RM(Phi.bal)} across dividend range`,RM(P.bal))}${it('Total','',RM(P.lumpNom),'tot')}</section>`:
-    `<div class="hero"><div class="top2"><span class="lab">KWSP balance at retirement</span><span class="chip">KWSP scheme</span></div><span class="big">${tw('rk',K.bal,'rmc')}</span><p class="sub">${RM(Klo.bal)} to ${RM(Khi.bal)} across dividend range · ${RM(K.bal*Math.pow(1+v.inf/100,-(K.ret-cur)/12))} in today's money</p></div>
-     <div class="stats"><div class="stat"><small>GCR</small><span class="v">${tw('rc',K.gcr)}</span><span class="s">${K.gcrDays} days</span></div><div class="stat"><small>Monthly from ${K.drawFrom}</small><span class="v">${tw('rd',K.draw)}</span><span class="s">Drawn evenly to ${esc(v.life)}</span></div></div>
-     <div class="sh"><h2>At retirement</h2></div><section class="card lst">${it('Available when you leave',K.drawFrom>+v.retAge?esc(K.accessNote):'Retiring at 60, all of it is available',RM(K.accessNow))}${it('GCR cash award',gd,RM(K.gcr))}${it('Final basic salary',`${K.grade}, ${ym(K.ret)}`,RM2(K.fin))}${it('Lump sums','',RM(K.lumpNom),'tot')}</section>`;
+    `<div class="hero"><div class="top2"><span class="lab">${v.appt!=='tetap'?'KWSP balance when you leave':'KWSP balance at retirement'}</span><span class="chip">KWSP scheme</span></div><span class="big">${tw('rk',K.bal,'rmc')}</span><p class="sub">${RM(Klo.bal)} to ${RM(Khi.bal)} across dividend range · ${RM(K.bal*Math.pow(1+v.inf/100,-(K.ret-cur)/12))} in today's money</p></div>
+     <div class="stats"><div class="stat"><small>${v.appt!=='tetap'?'Contract gratuity':'GCR'}</small><span class="v">${v.appt!=='tetap'?(K.cg&&K.cg.eligible==='hr'?'HR to confirm':tw('rcg',K.cg?K.cg.amount:0)):tw('rc',K.gcr)}</span><span class="s">${v.appt!=='tetap'?(K.cg&&K.cg.amount?'Paid once when the contract ends':'Not payable for this ending'):K.gcrDays+' days'}</span></div><div class="stat"><small>Monthly from ${K.drawFrom}</small><span class="v">${tw('rd',K.draw)}</span><span class="s">Drawn evenly to ${esc(v.life)}</span></div></div>
+     <div class="sh"><h2>At retirement</h2></div><section class="card lst">${it('Available when you leave',K.drawFrom>+v.retAge?esc(K.accessNote):'Retiring at 60, all of it is available',RM(K.accessNow))}${v.appt!=='tetap'?'':it('GCR cash award',gd,RM(K.gcr))}${it('Final basic salary',`${K.grade}, ${ym(K.ret)}`,RM2(K.fin))}${it('Lump sums','',RM(K.lumpNom),'tot')}</section>`;
+  {// Contract gratuity and earlier contracts: one-off payments, separate from pension gratuity and GCR
+   const cg=mine.cg,H=MR.pastContracts(v,+v.dMid),RS={complete:'contract completed',govt_end:'ended early by the government',public_appt:'resigning for a public sector post',resign:'resignation',misconduct:'misconduct or performance',performance:'performance',unknown:'not sure how it ends'};
+   let h='';
+   if(cg){const el=cg.eligible;h+=`<div class="sh"><h2>Contract gratuity</h2></div><section class="card lst">${it('This contract',el==='no'?`No gratuity on ${RS[cg.reason]||'this ending'} under the contract terms`:`Paid once, ${ym(cg.i)}, on ${RS[cg.reason]||'completion'}`,el==='no'?'RM0':el==='hr'?'HR to confirm':RM(cg.amount))}${el!=='no'?it('How it is worked out',`(17.5% − ${(cg.E*100).toFixed(0)}% employer KWSP) × ${RM(cg.S)} × ${cg.M} months`,RM(Math.max(0,cg.raw+cg.F))):''}${el!=='no'&&cg.F?it('Less dividends on employer KWSP',cg.Fest?'Estimated from the dividend rate; your KWSP statement may differ':'As you entered','−'+RM(cg.F)):''}${cg.negative&&el!=='no'?it('Below zero','You do not have to pay the difference back','RM0'):''}${it('GCR','Contract leave encashment depends on your contract terms: requires HR confirmation','HR to confirm')}</section>`}
+   if(H.rows.length){h+=`<div class="sh"><h2>Earlier contracts</h2></div><section class="card lst">${H.rows.map((x,k)=>it(`${x.from!==null?ym(x.from):'?'} to ${x.to!==null?ym(x.to):'?'}`,x.eligible==='no'?'No gratuity for how it ended':x.eligible==='hr'?'Requires HR confirmation':x.status==='recv'?'Received, not counted again':x.status==='conf'?'Confirmed by HR, not yet paid':`Estimate, ${x.M} months at ${RM(x.S)}`,x.eligible==='no'?'RM0':RM(x.amount))).join('')}${H.outstanding?it('Still to be paid','',RM(H.outstanding),'tot'):''}</section>`}
+   if(h)$('hero').insertAdjacentHTML('beforeend',h)}
   const hp=v.appt!=='tetap'?'Pension, not available':isP?'<span class="dot"></span><span class="cur">Pension</span>':'Pension, hypothetical',hk=isP?'KWSP, hypothetical':'<span class="dot"></span><span class="cur">KWSP</span>';
   const row=(l,a,b,s='',k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div><div class="val${isP?' on':''}"><i>${hp}</i>${n(a)}</div><div class="val${isP?'':' on'}"><i>${hk}</i>${n(b)}</div></div>`;
   {const dobI=MR.idxOf(String(v.dob).slice(0,7)),ageN=Math.floor((cur-dobI)/12),R0=+v.retAge,life=Math.max(R0+1,+v.life||80),pv=P.lumpPV+P.paidPV,kv=K.lumpPV,canP=v.appt==='tetap';
@@ -1735,6 +1766,8 @@ $('ledgD').addEventListener('toggle',()=>{if($('ledgD').open)renderLedger()});
 document.querySelector('#p-mp details').addEventListener('toggle',e=>{if(e.target.open)run()});
 $('csvDl').addEventListener('click',()=>{if(!lastLedger)return;try{const b=new Blob([MR.ledgerCSV(lastLedger)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='medretire-ledger.csv';document.body.appendChild(a);a.click();a.remove();$('csvMsg').textContent='Downloaded'}catch(e){$('csvMsg').textContent='Download blocked here. Use Copy CSV.'}});
 $('csvCp').addEventListener('click',async()=>{if(!lastLedger)return;try{await navigator.clipboard.writeText(MR.ledgerCSV(lastLedger));$('csvMsg').textContent='Copied. Paste into a spreadsheet.'}catch(e){$('csvMsg').textContent='Copy blocked here.'}});
+$('chAdd').addEventListener('click',()=>{const l=readCh();l.push({from:'',to:'',sal:'',reason:'complete',status:'est',amt:'',kwsp:true});renderCh(l);run(true)});
+$('chList').addEventListener('click',e=>{const d=e.target.closest('[data-delch]');if(!d)return;const l=readCh();l.splice(+d.dataset.delch,1);renderCh(l);run(true)});
 $('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run(true)});
 $('exList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const l=readEx();l.splice(+d.dataset.del,1);renderEx(l);run(true)});
 fill(load());renderExplore();renderSim();run();route();segSel('carSeg',hasProfile()?'mp':'ex');segSel('cmpSeg',hasProfile()?'sl':'sz');if(!hasProfile()){const f=document.querySelector('.grp[data-first]');if(f)f.open=true}
@@ -1742,7 +1775,7 @@ $('f').addEventListener('input',e=>{if(['grade','autoPromo','gradeFrom','nqM','s
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.13.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:135},UPD={asked:false};
+const APP={ver:'2.14.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:140},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

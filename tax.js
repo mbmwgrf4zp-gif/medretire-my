@@ -79,7 +79,7 @@
     for (const x of ledger) {
       const y = Math.floor(x.i / 12);
       const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, arrears: 0, ee: 0, vol: 0 });
-      a.months++; a.is.push(x.i); a.gaji += x.gross; a.separate += x.oncall; a.arrears += x.arrears || 0; a.ee += x.ee; a.vol += x.vol;
+      a.months++; a.is.push(x.i); a.gaji += x.gross; a.separate += x.oncall; a.arrears += (x.arrears || 0) + (x.lump || 0); a.ee += x.ee; a.vol += x.vol;
     }
     const list = Object.values(ys).sort((p, q) => p.year - q.year), first = list[0], last = list[list.length - 1];
     return list.map(a => {

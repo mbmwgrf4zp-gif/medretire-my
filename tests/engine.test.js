@@ -167,6 +167,14 @@ test('payslip Dec 2026, UD14 specialist Kawasan A: gross gaji RM15,747.26', () =
   near(gross, 15747.26);
 });
 
+test('payslip Dec 2026: EPF EE RM1,650 with BIP and BISH as KWSP wages, BIPK excluded', () => {
+  const v = base({ kw_inc: true, kw_bish: true, kw_bipk: false });
+  const d = M.doctorAllow('UD14', CUR, v);
+  const wage = v.sal + M.fixedAllow('UD14', v).sum + d.kw;
+  near(wage, 14997.26);
+  assert.equal(M.kwspContrib(wage).ee, 1650);
+});
+
 // ---------- Backdated promotion ----------
 test('backdated UD15 from Jun 2026, TPG January: arrears 7 × RM2,100', () => {
   const r = M.project(base({ p_UD15: '2026-06' }), 'kwsp', 5.75, CUR);

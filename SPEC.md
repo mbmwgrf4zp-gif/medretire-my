@@ -24,7 +24,7 @@ A promotion dated on or before today is treated as approved but not yet paid. Th
 - On-call: nights × ETAP rate for the month's status and date [20][21], until the chosen end age. Paid separately, not part of gaji.
 
 ## 4. KWSP
-- Wage = basic + fixed allowances, plus each doctor allowance or payslip line the user classifies as a KWSP wage [35].
+- Wage = basic + fixed allowances, plus each doctor allowance or payslip line the user classifies as a KWSP wage [35]. Defaults: BIP/BIPPW/admin and BISH count, BIPK does not, matched to a real payslip [53].
 - Contribution by band, integer arithmetic [34]; employee 11%, employer 13% / 12% [33]. Pension scheme: no contributions except voluntary.
 - Savings before 55 become Akaun 55; contributions from 55 go to Akaun Emas, locked until 60 [36]. Leaving before 55: nothing accessible until 55.
 - Dividend: monthly accrual at rate ÷ 12 on the running balance, credited each December. Simplified.

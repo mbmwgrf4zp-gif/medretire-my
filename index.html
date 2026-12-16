@@ -17,10 +17,11 @@
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plex-mono-db14f4.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plex-mono-ed96d0.woff2) format('woff2')}
 :root{color-scheme:light dark;
---bg:light-dark(#fafafa,#141415);--card:light-dark(#fff,#19191b);--raised:light-dark(#f4f4f5,#232325);
---ink:light-dark(#171717,#ededed);--sec:light-dark(#525252,#a1a1a6);--mute:light-dark(#737373,#85858b);
---hair:light-dark(rgba(23,23,23,.08),rgba(237,237,237,.08));--hair2:light-dark(rgba(23,23,23,.14),rgba(237,237,237,.14));
---acc:light-dark(#0f766e,#3fb8a8);--accSoft:light-dark(rgba(15,118,110,.08),rgba(63,184,168,.12));--warn:light-dark(#a15c07,#e0a43a);
+--bg:light-dark(#f2f5f4,#0f1514);--card:light-dark(#fff,#172020);--raised:light-dark(#eef3f1,#1f2a29);
+--ink:light-dark(#152623,#e6eeec);--sec:light-dark(#4f625e,#a3b4b0);--mute:light-dark(#61736f,#8a9b97);
+--hair:light-dark(#e4ebe8,rgba(230,238,236,.09));--hair2:light-dark(#d3ddd9,rgba(230,238,236,.16));
+--acc:light-dark(#087c70,#45c0ae);--accSoft:light-dark(#e7f4ef,rgba(69,192,174,.13));
+--h1:light-dark(#103e38,#0d2c28);--h2:light-dark(#075f56,#0d4a42);--mint:#b4e4cf;--sand:#ddb47c;--warn:light-dark(#a15c07,#e0a43a);
 --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 --ease:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -44,8 +45,8 @@ h1,h2,h3,p{margin:0}
 .meta{font:500 12px/16px var(--mono);color:var(--mute);text-align:right}
 </style>
 <header class="top"><div class="in">
-  <a href="#home" class="brand" style="color:inherit;text-decoration:none">MedRetire <span>MY</span></a>
-  <a href="#profile" class="pbtn" id="pbtn">Your details</a>
+  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg></i>MedRetire <span>MY</span></a>
+  <a href="#profile" class="pbtn" id="pbtn" aria-label="Your details" title="Your details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></a>
 </div></header>
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--hair);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
@@ -53,7 +54,8 @@ h1,h2,h3,p{margin:0}
 .tabs a[aria-current=page]{color:var(--acc);font-weight:500}
 .tabs svg{width:20px;height:20px}
 @media(min-width:960px){.tabs{position:sticky;top:56px;bottom:auto;display:flex;justify-content:center;gap:8px;padding:0;border-top:0;border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.tabs a{flex-direction:row;height:44px;padding:0 14px;font-size:14px;gap:8px}.tabs svg{width:16px;height:16px}}
-.pbtn{font:500 13px/20px var(--sans);height:32px;padding:0 12px;border-radius:8px;color:var(--ink);background:var(--raised);box-shadow:inset 0 0 0 1px var(--hair);text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.pbtn{width:40px;height:40px;border-radius:20px;color:var(--acc);background:var(--accSoft);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.pbtn svg{width:20px;height:20px}.pbtn.new{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.brand{display:inline-flex;align-items:center;gap:10px}.logo{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff}.logo svg{width:18px;height:18px}
 </style>
 <nav class="tabs" aria-label="Main">
 <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
@@ -243,6 +245,37 @@ tbody tr:last-child td{border-bottom:0}
 .stamp{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1.5px solid var(--acc);border-radius:4px;font:500 11px/1 var(--mono);color:var(--acc);white-space:nowrap}
 .stamp.pend{border-style:dashed}
 body.insetup .tabs{display:none}
+.vh h1{font-size:28px;line-height:34px;letter-spacing:-.015em}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:20px;color:#fff;background:linear-gradient(140deg,var(--h1),var(--h2));box-shadow:0 8px 24px -12px rgba(8,60,54,.45)}
+.hero .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero .lab{font-size:14px;line-height:20px;color:rgba(255,255,255,.82)}
+.hero .chip{font:500 12px/1 var(--sans);padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.hero .big{display:block;margin-top:6px;padding:0;border:0;font:600 clamp(40px,12vw,52px)/1.05 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:.38em;font-weight:500;letter-spacing:0;color:rgba(255,255,255,.8)}
+.hero .sub{margin-top:8px;font-size:14px;line-height:20px;color:rgba(255,255,255,.82)}
+.hero .bar{display:flex;gap:3px;height:8px;margin-top:20px;border-radius:4px;overflow:hidden}.hero .bar i{display:block;height:100%;border-radius:4px}
+.hero .ft{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:13px;line-height:18px;color:rgba(255,255,255,.82);font-variant-numeric:tabular-nums}
+.hero .ft b{font-weight:500;color:#fff}
+.hero .cta{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:20px;border-radius:12px;background:#fff;color:var(--h1);font:600 14px/20px var(--sans);text-decoration:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{padding:16px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--hair);color:var(--ink);text-decoration:none;display:block}
+.stat small{display:block;font-size:13px;line-height:18px;color:var(--sec)}.stat .v{display:block;margin-top:6px;font:600 24px/28px var(--sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums}.stat .s{display:block;margin-top:4px;font-size:12px;line-height:16px;color:var(--mute)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 4px -4px}.sh h2{font-size:19px;line-height:26px;font-weight:600;letter-spacing:-.01em}.sh a{font-size:14px;font-weight:500;color:var(--acc);text-decoration:none;white-space:nowrap}
+.lst{padding:4px 20px}.lst .it{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none}.lst .it:last-child{border-bottom:0}
+.lst .it>span:first-child{font-size:15px;line-height:20px}.lst .it small{display:block;font-size:12px;line-height:16px;color:var(--mute);margin-top:2px}.lst .it .num{font-size:15px;font-weight:600}
+.lst .it.tot>span:first-child{font-weight:600}
+.go{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--hair);color:var(--ink);text-decoration:none;transition:background-color .15s var(--ease)}
+.go:hover{background:var(--raised)}.go .ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:var(--accSoft);color:var(--acc)}.go .ic svg{width:20px;height:20px}
+.go b{display:block;font-size:15px;line-height:20px;font-weight:600}.go small{display:block;font-size:13px;line-height:18px;color:var(--sec);margin-top:2px}.go>svg{flex:none;margin-left:auto;width:18px;height:18px;color:var(--mute)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--accSoft)}
+.seg button{height:40px;border:0;border-radius:10px;background:transparent;color:var(--sec);font:500 14px/20px var(--sans);cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.alert{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--accSoft);color:var(--ink);text-decoration:none}.alert b{display:block;font-size:14px;font-weight:600}.alert small{display:block;font-size:12px;line-height:16px;color:var(--sec)}
+.cl .big2{font:600 26px/32px var(--sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-bottom:12px}
+.cl .hd{align-items:flex-start}
+.tiles2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.priv{display:flex;gap:8px;align-items:center;font-size:12px;line-height:16px;color:var(--mute);padding:0 4px}.priv svg{width:14px;height:14px}
+.pnl{display:grid;gap:16px}
 .appfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding:16px 4px 0;border-top:1px solid var(--hair);font-size:13px;line-height:18px;color:var(--sec)}
 .appfoot small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
 .appfoot .btn.spin svg{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
@@ -295,23 +328,24 @@ body.insetup .tabs{display:none}
 </div>
 </section>
 <section class="view" id="v-home" hidden>
-<div class="welcome" id="welcome">
-  <h1>Money and career for Malaysian government doctors</h1>
-  <p>From housemanship to retirement. No sign-up, and nothing leaves your phone.</p>
-  <div class="entries">
-    <a class="entry pri" href="#career"><span><b>I'm starting my medical career</b><small>Housemanship, MO pay, specialist grades</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-    <a class="entry" href="#setup"><span><b>I'm already a government doctor</b><small>Salary, allowances, promotions, retirement</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-    <a class="entry" href="#compare"><span><b>I'm thinking of leaving</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<div class="welcome" id="welcome" style="display:grid;gap:16px;max-width:640px">
+  <div class="vh"><h1>Know what your medical career is worth</h1><p>Salary, allowances, tax and retirement for Malaysian government doctors</p></div>
+  <div class="hero"><div class="top2"><span class="lab">Start here</span><span class="chip">No sign-up</span></div>
+    <span class="big" style="font-size:30px;line-height:36px;letter-spacing:-.015em">Your career.<br>Your numbers.</span>
+    <p class="sub">Pay at every grade, what you take home, and what you leave with at 60</p>
+    <a class="cta" href="#career">Explore doctor salaries <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>
+  <div class="sh"><h2>Choose your journey</h2></div>
+  <div style="display:grid;gap:10px">
+    <a class="go" href="#career"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.5V15c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg></span><span><b>Starting medicine</b><small>Housemanship, MO and specialist pay</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="go" href="#setup"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span><b>Already in government</b><small>Your pay, tax and retirement in five questions</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="go" href="#compare"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg></span><span><b>Thinking of leaving</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div>
+  <div class="sh"><h2>Quick reference</h2><a href="#reference">View all</a></div>
+  <div class="tiles2"><a class="stat" href="#career"><small>SSPA grades</small><span class="v">UD9–UD15</span><span class="s">Salary and allowances</span></a><a class="stat" href="#reference"><small>Income tax</small><span class="v">YA 2026–27</span><span class="s">Rates and reliefs</span></a></div>
+  <p class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private by design. Your details stay on this device.</p>
 </div>
 <div id="dash" class="needs" hidden></div>
-<section class="card sec qs"><h2>Common questions</h2><div style="margin-top:8px">
-  <a href="#career">What does each grade pay?</a>
-  <a href="#income">Does my payslip match the rules?</a>
-  <a href="#career">What will my pension or KWSP be?</a>
-  <a href="#compare">What do I lose if I resign at 45?</a>
-  <a href="#reference">Where do these numbers come from?</a>
-</div></section>
+
 </section>
 <section class="view" id="v-profile" hidden>
 <div class="vh"><h1>Your details</h1><p>Saved only on this device. Everything else in the app uses them.</p></div>
@@ -478,19 +512,36 @@ body.insetup .tabs{display:none}
 <a href="#home" class="btn" style="justify-self:start;height:44px;background:var(--acc);color:light-dark(#fff,#0b1f1d);box-shadow:none;text-decoration:none">See my figures</a>
 </section>
 <section class="view" id="v-income" hidden>
-<div class="vh"><h1>Income</h1><p id="incSub">Your pay as it appears on the payslip, plus what is paid separately.</p></div>
+<div class="vh"><h1>Your monthly income</h1><p id="incSub"></p></div>
 <p class="samp needs" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
-<div class="cols needs">
-<div style="display:grid;gap:16px">
-<div id="slip"></div>
-<section class="card sec" id="epfChk" hidden></section>
-<section class="card sec">
-  <h2>Today and at retirement</h2>
-  <p class="sub" id="payNote"></p>
-  <div class="cmp" id="pay"></div>
-</section>
-<section class="card sec needs"><h2 id="taxTitle">Income tax</h2><p class="sub" id="taxNote"></p><div class="ledger" id="tax" style="margin-top:8px"></div></section>
+<div class="seg" role="tablist" aria-label="Income sections" id="incSeg"><button type="button" role="tab" aria-selected="true" data-p="ov">Overview</button><button type="button" role="tab" aria-selected="false" data-p="tx">Tax</button><button type="button" role="tab" aria-selected="false" data-p="lg">Ledger</button></div>
+<div class="pnl needs" id="p-ov">
+  <div class="hero" id="incHero"></div>
+  <div class="cols"><div style="display:grid;gap:16px">
+    <div class="sh"><h2>Government payslip</h2><a href="#profile">Edit</a></div>
+    <div id="slip"></div>
+    <section class="card sec" id="epfChk" hidden></section>
+  </div><div style="display:grid;gap:16px">
+    <div class="sh"><h2>Paid separately</h2><a href="#profile">Edit</a></div>
+    <section class="card lst" id="sepL"></section>
+    <div class="sh"><h2>Deductions</h2></div>
+    <section class="card lst" id="dedL"></section>
+    <p class="note" style="padding:0 4px">Tax is the year's estimate spread over 12 months, not your actual PCB.</p>
+  </div></div>
+  <section class="card sec">
+    <h2>Today and at retirement</h2>
+    <p class="sub" id="payNote"></p>
+    <div class="cmp" id="pay"></div>
+  </section>
 </div>
+<div class="pnl needs" id="p-tx" hidden>
+  <div class="hero" id="taxHero"></div>
+  <div class="stats" id="taxStats"></div>
+  <div class="sh"><h2 id="taxTitle">Reliefs and rebates</h2><a href="#profile">Edit</a></div>
+  <section class="card lst" id="tax"></section>
+  <p class="note" id="taxNote" style="padding:0 4px"></p>
+</div>
+<div class="pnl" id="p-lg" hidden>
 <section class="card sec">
   <h2>Monthly calculation ledger</h2>
   <p class="sub">Every month from now to leaving, so you can check the figures against your payslips.</p>
@@ -686,7 +737,7 @@ function run(save){
   const v=read();if(save){try{localStorage.setItem('medretire',JSON.stringify(v))}catch(e){}}
   const prof=hasProfile();
   document.querySelectorAll('[data-samp]').forEach(el=>el.hidden=prof);
-  $('welcome').hidden=prof;$('dash').hidden=!prof;$('pbtn').textContent=prof?'Your details':'Add your details';
+  $('welcome').hidden=prof;$('dash').hidden=!prof;$('pbtn').classList.toggle('new',!prof);$('pbtn').setAttribute('aria-label',prof?'Your details':'Add your details');$('pbtn').title=prof?'Your details':'Add your details';
   const cur=nowIdx();
   const val=MR.validate(v,cur),errs=val.filter(w=>w.lvl==='error');
   $('errp').hidden=!errs.length;document.querySelector('.app').classList.toggle('blocked',!!errs.length);
@@ -700,8 +751,8 @@ function run(save){
   renderTax(v,TM.ys,cur);
   warnings([...val.map(w=>w.msg),...mine.notes,...flags]);
   lastLedger=mine.ledger;if($('ledgD').open)renderLedger();
-  renderDash(v,mine,P,K,cur,TM.ys);renderSlip(v,mine,cur);renderLeave(v,cur);
-  chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});
+  renderDash(v,mine,P,K,cur,TM.ys);renderSlip(v,mine,cur);renderIncome(v,mine,TM.ys,cur);renderLeave(v,cur);
+  chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});requestAnimationFrame(tween);
   const isP=v.scheme==='pencen';
   $('schemeTag').textContent=isP?'Pension scheme':'KWSP scheme';
   const R=(l,s,val,c='')=>`<div class="r ${c}"><b>${l}</b>${n(val)}${s?`<small>${s}</small>`:''}</div>`;
@@ -766,7 +817,7 @@ function careerLine(el,mine){
   const W=el.clientWidth||326,H=150,pts=mine.pts.slice().sort((a,b)=>a.i-b.i);
   const x0=pts[0].i-3,x1=pts[pts.length-1].i+2,smax=Math.max(...pts.map(q=>q.s)),smin=Math.min(...pts.map(q=>q.s));
   const st=smax>15000?5000:smax>6000?2500:1000,ylo=Math.max(0,Math.floor(smin*0.85/st)*st),yhi=Math.ceil(smax*1.08/st)*st;
-  const X=i=>(i-x0)/(x1-x0)*W,Y=v=>H-(v-ylo)/(yhi-ylo)*H;
+  const PW=W-34,X=i=>(i-x0)/(x1-x0)*PW,Y=v=>H-(v-ylo)/(yhi-ylo)*H;
   let g='';for(let y=ylo+st;y<=yhi;y+=st)g+=`<line class="gl" x1="0" x2="${W}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}"/><text x="${W}" y="${(Y(y)-4).toFixed(1)}" text-anchor="end">${y>=1000?(y/1000)+'k':y}</text>`;
   const ya=Math.ceil(pts[0].i/12),yb=Math.floor(pts[pts.length-1].i/12),span=yb-ya,sp=span>24?10:span>12?5:span>5?2:1;
   for(let y=ya;y<=yb;y+=sp){if(yb-y<sp/2&&y!==ya)continue;g+=`<text x="${X(y*12).toFixed(1)}" y="${H+16}" text-anchor="middle">${y}</text>`}
@@ -777,26 +828,51 @@ function careerLine(el,mine){
   el.setAttribute('viewBox',`0 -4 ${W} ${H+26}`);
   el.innerHTML=g+`<path class="ar" d="${d} V${H} H${fx.toFixed(1)} Z"/><path class="ln" d="${d}"/>${pr}<circle class="you" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5"/><text class="yl" x="${(fx+10).toFixed(1)}" y="${(fy+18).toFixed(1)}">You</text><circle class="end" cx="${X(l.i).toFixed(1)}" cy="${Y(l.s).toFixed(1)}" r="5"/>`;
 }
+const TW={};const RED=matchMedia('(prefers-reduced-motion: reduce)');
+function tw(k,v,f){return `<span class="tw" data-k="${k}" data-v="${v}" data-f="${f||'rm'}">${FMT[f||'rm'](TW[k]??v)}</span>`}
+const FMT={rm:x=>RM(x),rmc:x=>RMc(x),inc:x=>'+'+RM(x)};
+function tween(){document.querySelectorAll('.tw').forEach(el=>{const k=el.dataset.k,to=+el.dataset.v,f=FMT[el.dataset.f],from=TW[k];TW[k]=to;
+  if(from===undefined||from===to||RED.matches){el.textContent=f(to);return}const t0=performance.now(),d=450;
+  const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=f(from+(to-from)*e);if(p<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function cashYear(ys){return ys.find(y=>y.months===12)||ys[0]}
 function renderDash(v,mine,P,K,cur,ys){
-  const y1=ys.find(y=>y.months===12)||ys[0];
+  const y1=cashYear(ys),isP=v.scheme==='pencen',st=MR.statusAt(v,cur),age=(cur-mine.dob)/12,senior=st==='SP'||age>=45;
   const nx=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k));
-  const pro=mine.ev.find(e=>e.k==='pro'&&e.t.includes('backdated'));
-  const nextPro=mine.ev.find(e=>e.k==='pro'&&e.i>cur);
-  const isP=v.scheme==='pencen',retL=`At ${esc(v.retAge)}, ${MONL[mine.ret%12]} ${Math.floor(mine.ret/12)}`;
-  const hero=isP&&P.pensionOk?`<span class="l">${retL}</span><span class="v">${RM(P.pension)}<span style="font-size:.4em;font-weight:400;color:var(--sec);letter-spacing:0"> a month</span></span><p class="s">Pension for life from age ${P.payFrom}, plus <b class="num">${RM(P.grat)}</b> gratuity and <b class="num">${RM(P.gcr)}</b> GCR</p>`
-   :`<span class="l">${retL}</span><span class="v">${RMc(mine.bal)}</span><p class="s">${isP?'KWSP balance at retirement':'KWSP at retirement'}, plus <b class="num">${RM(mine.gcr)}</b> GCR</p>`;
-  const badge=pro?stamp(pro.g+' · pending',1):nextPro?stamp(nextPro.g+' · '+Math.floor(nextPro.i/12),1):stamp(mine.grade);
-  const row=(href,l,s,val)=>`<a href="${href}"><span><span>${l}</span><small>${s}</small></span>${n(val)}</a>`;
-  $('dash').innerHTML=`<div class="cols"><div style="display:grid;gap:16px">
-  <div class="hero2" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div>${hero}</div>${stamp(v.grade)}</div>
-  <section class="card cl"><div class="hd"><span>Basic salary to retirement</span>${badge}</div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span class="num">Final ${RM(mine.fin)}</span></div></section></div>
-  <section class="card rows2">
-  ${nx?row('#career','Next increment',`${MONL[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}`,'+'+RM(nx.a)):''}
-  ${pro?row('#income',`${esc(pro.g)} promotion arrears`,`Once approved, ${MONL[mine.arrFrom%12]} ${Math.floor(mine.arrFrom/12)} onwards`,RM(mine.arrears)):''}
-  ${y1?row('#income',`Take-home, ${y1.year} average`,`After tax and ${isP?'deductions':'KWSP'}${v.c_oc?', on-call included':''}`,RM(y1.takeHome/12)):''}
-  ${isP&&P.pensionOk?row('#compare','KWSP balance at retirement',`${esc(v.dMid)}% dividend`,RM(P.bal)):row('#compare',`If drawn evenly from ${K.drawFrom} to ${esc(v.life)}`,`${esc(v.dMid)}% dividend, balance runs out at ${esc(v.life)}`,RM(K.draw)+'/mo')}
-  </section></div>`;
+  const pro=mine.ev.find(e=>e.k==='pro'&&e.t.includes('backdated')),nextPro=mine.ev.find(e=>e.k==='pro'&&e.i>cur);
+  const retWhen=`${MONL[mine.ret%12]} ${Math.floor(mine.ret/12)}`;
+  const ret=isP&&P.pensionOk?{lab:`Pension from ${P.payFrom}`,big:tw('pen',P.pension)+'<small> a month</small>',stat:tw('pen2',P.pension),sub:`${(Math.min(P.months,360)/6).toFixed(1)}% of final basic ${RM(P.fin)}, for life`,ft:`<span>Gratuity <b>${RM(P.grat)}</b></span><span>GCR <b>${RM(P.gcr)}</b></span>`}
+    :{lab:`KWSP at ${esc(v.retAge)}, ${retWhen}`,big:tw('kw',mine.bal,'rmc'),stat:tw('kw2',mine.bal,'rmc'),sub:`Estimate at ${esc(v.dMid)}% dividend a year`,ft:`<span>GCR <b>${RM(mine.gcr)}</b></span><span>Final basic <b>${RM(mine.fin)}</b></span>`};
+  const g=y1?(y1.gaji+y1.separate)/12:0,tx=y1?y1.tax.payable/12:0,kw=y1?(y1.ee+y1.vol)/12:0,th=y1?y1.takeHome/12:0;
+  const bar=g?`<div class="bar" aria-hidden="true"><i style="flex:${th};background:var(--mint)"></i>${kw?`<i style="flex:${kw};background:rgba(255,255,255,.45)"></i>`:''}<i style="flex:${tx};background:var(--sand)"></i></div>`:'';
+  const heroTake=`<div class="top2"><span class="lab">Average monthly take-home</span><span class="chip">${y1?y1.year:''}</span></div><span class="big">${tw('th',th)}</span><p class="sub">${v.c_oc?'On-call included, a':'A'}fter estimated tax${kw?' and KWSP':''}</p>${bar}<div class="ft"><span>Gross <b>${RM(g)}</b></span><span>Tax <b>${RM(tx)}</b>${kw?` · KWSP <b>${RM(kw)}</b>`:''}</span></div>`;
+  const heroRet=`<div class="top2"><span class="lab">${ret.lab}</span><span class="chip">Estimate</span></div><span class="big">${ret.big}</span><p class="sub">${ret.sub}</p><div class="ft" style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)">${ret.ft}</div>`;
+  const badge=pro?stamp(pro.g+' · pending',1):nextPro?stamp(nextPro.g+' · '+Math.floor(nextPro.i/12),1):'<span class="note">No promotion assumed</span>';
+  const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
+  const statOther=senior?`<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',th)}</span><span class="s">Monthly average</span></a>`
+    :`<a class="stat" href="#career"><small>${isP&&P.pensionOk?'Pension at '+P.payFrom:'KWSP at '+esc(v.retAge)}</small><span class="v">${ret.stat}</span><span class="s">${isP&&P.pensionOk?'A month, estimate':'Estimate, '+esc(v.dMid)+'% dividend'}</span></a>`;
+  $('dash').innerHTML=`<div class="vh" style="margin-bottom:16px"><h1>${MONL[cur%12]} ${Math.floor(cur/12)}</h1><p>${esc(v.grade)} · ${STN[st]} · ${isP?'Pension':'KWSP'} scheme</p></div>
+  <div class="cols"><div style="display:grid;gap:16px">
+  <div class="hero">${senior?heroRet:heroTake}</div>
+  <div class="stats">${statInc}${statOther}</div>
+  ${pro?`<a class="alert" href="#income"><span><b>${esc(pro.g)} promotion pending</b><small>Arrears about ${RM(mine.arrears)} once approved, from ${MONL[mine.arrFrom%12]} ${Math.floor(mine.arrFrom/12)}</small></span>${n(RM(mine.arrears))}</a>`:''}
+  </div><div style="display:grid;gap:16px">
+  <div class="sh"><h2>Career outlook</h2><a href="#career">View career</a></div>
+  <section class="card cl"><div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)">Projected final basic salary</span><span class="big2" style="display:block">${tw('fin',mine.fin)}</span></span>${badge}</div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span>Promotions are assumptions</span></div></section>
+  <div class="sh"><h2>Plan your next move</h2></div>
+  <a class="go" href="#compare"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg></span><span><b>Stay or leave</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+  </div></div>`;
   careerLine($('cline'),mine);
+}
+function renderIncome(v,mine,ys,cur){
+  const y1=cashYear(ys);if(!y1)return;const g=(y1.gaji+y1.separate)/12,tx=y1.tax.payable/12,kw=(y1.ee+y1.vol)/12,th=y1.takeHome/12;
+  $('incSub').textContent=`${MONL[cur%12]} ${Math.floor(cur/12)} · ${v.grade} · ${STN[MR.statusAt(v,cur)]}`;
+  $('incHero').innerHTML=`<div class="top2"><span class="lab">Average cash after estimated tax</span><span class="chip">${y1.year}</span></div><span class="big">${tw('ith',th)}</span><p class="sub">Gross cash ${RM(g)} · tax ${RM(tx)}${kw?` · KWSP ${RM(kw)}`:''} a month</p><div class="bar" aria-hidden="true"><i style="flex:${th};background:var(--mint)"></i>${kw?`<i style="flex:${kw};background:rgba(255,255,255,.45)"></i>`:''}<i style="flex:${tx};background:var(--sand)"></i></div>`;
+  const oc=MR.onCall(cur,v,i=>(i-mine.dob)/12),ex=MR.extrasAt(v,cur),nights=OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0);
+  const it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
+  const sep=[v.c_oc?it('On-call',`Typical month, ${nights} nights, varies`,RM(oc)):'',...ex.rows.filter(e=>e.sep).map(e=>it(esc(e.name),'',RM(e.amt)))].filter(Boolean);
+  $('sepL').innerHTML=sep.length?sep.join(''):it('Nothing paid separately','Add on-call or other payments in Your details','–');
+  const fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ee=v.scheme==='kwsp'?MR.kwspContrib(+v.sal+fa.sum+A.kw+ex.kw).ee:0;
+  $('dedL').innerHTML=it('Estimated income tax',`${y1.year} average`,RM(tx))+it('Employee KWSP',v.scheme==='kwsp'?'This month, 11%':'Pension scheme, none',RM(ee))+(+v.vol?it('Voluntary KWSP','',RM(+v.vol)):'');
 }
 function renderSlip(v,mine,cur){
   const fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ex=MR.extrasAt(v,cur);
@@ -809,7 +885,6 @@ function renderSlip(v,mine,cur){
   const wage=+v.sal+fa.sum+A.kw+ex.kw,ee=v.scheme==='kwsp'?MR.kwspContrib(wage).ee:0;
   const zz=`<svg class="zz" viewBox="0 0 320 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0,8 ${Array.from({length:40},(_,k)=>`L${k*8+4},0 L${k*8+8},8`).join(' ')} Z"/></svg>`;
   const ln=(c,t,a)=>`<div class="ln"><span>${esc(c)}</span><span>${esc(t)}</span><span>${f2(a)}</span></div>`;
-  $('incSub').textContent=`${MONL[cur%12]} ${Math.floor(cur/12)}, worked out from your details. Compare it line by line with your payslip.`;
   $('slip').innerHTML=`<div class="slip">${zz}<div class="pp"><div class="h"><span>PENDAPATAN</span><span>AMAUN (RM)</span></div>${lines.map(x=>ln(...x)).join('')}<div class="tot"><span>Jumlah gaji</span><span class="num">${f2(gross)}</span></div>${ee?`<div class="h2">POTONGAN</div>${ln('','EPF EE Contr.',ee)}`:''}<div class="nt">Estimate. Tax and personal deductions such as loans and savings are left out.${ex.sep?` ${RM(ex.sep)} of your lines is paid separately.`:''}</div></div></div>`;
   const box=$('epfChk');box.hidden=!ee;if(!ee)return;
   if(String(v.kwOk)===String(ee)){box.innerHTML=`<p style="font-size:14px;display:flex;justify-content:space-between;gap:12px"><span>EPF matches your payslip</span>${n(RM2(ee))}</p><button type="button" class="alt" style="margin-top:4px;border:0;background:none;padding:0;font:500 13px var(--sans);color:var(--acc);cursor:pointer" data-k="ask">Check again</button>`;return}
@@ -823,12 +898,13 @@ function epfFix(v,target){
   return best&&{on:best.on,keys};
 }
 function renderTax(v,ys,cur){
-  const y=ys.find(z=>z.months===12)||ys[0];if(!y){$('tax').innerHTML='';return}
-  const t=y.tax,R=(l,s,val,c='')=>`<div class="r ${c}"><b>${l}</b>${n(val)}${s?`<small>${s}</small>`:''}</div>`;
-  const rl=t.reliefs,parts=[['self','self'],['epf','KWSP'],['lifeVol','life insurance'],['medEduIns','medical insurance'],['spouse','spouse'],['children','children'],['lifestyle','lifestyle'],['sports','sports'],['prs','PRS'],['sspn','SSPN'],['socso','SOCSO'],['other','other']].filter(([k])=>rl[k]>0).map(([k,l])=>`${l} ${RM(rl[k])}`).join(', ');
-  $('taxTitle').textContent=`Income tax, ${y.year}`;
-  $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='published proposal'?'LHDN rates published for Budget 2027, pending final law':'current LHDN rates'}. Worked out once on all income for the year, then spread over 12 months. Your PCB may differ month to month.`;
-  $('tax').innerHTML=R('Total income','Gaji, on-call and other lines, '+y.months+' months',RM(t.income))+R('Reliefs',parts,'−'+RM(rl.total))+R('Chargeable income','',RM(t.chargeable))+R('Tax before rebates',`Top rate ${t.marginal}%`,RM(t.taxBeforeRebates))+(t.rebates?R('Rebates','Including zakat','−'+RM(t.rebates)):'')+R('Tax payable for the year',`${(t.effective*100).toFixed(1)}% of income`,RM(t.payable),'tot')+R('Average a month','',RM(t.monthly))+R('Take-home, average month',`After tax, your KWSP${t.zakat?', zakat':''} and top-ups`,RM(y.takeHome/12),'tot');
+  const y=cashYear(ys);if(!y){$('tax').innerHTML='';return}
+  const t=y.tax,rl=t.reliefs,it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
+  $('taxHero').innerHTML=`<div class="top2"><span class="lab">Estimated tax for the year</span><span class="chip">YA ${y.year}</span></div><span class="big">${tw('tax',t.payable)}</span><p class="sub">${(t.effective*100).toFixed(1)}% of income · top rate ${t.marginal}% · about ${RM(t.monthly)} a month</p>`;
+  $('taxStats').innerHTML=`<div class="stat"><small>Total income</small><span class="v">${RM(t.income)}</span><span class="s">Gaji and on-call, ${y.months} months</span></div><div class="stat"><small>Chargeable</small><span class="v">${RM(t.chargeable)}</span><span class="s">After reliefs</span></div>`;
+  const L=[['self','Individual relief'],['epf','KWSP and voluntary KWSP'],['lifeVol','Life insurance'],['medEduIns','Medical and education insurance'],['spouse','Spouse'],['children','Children'],['lifestyle','Lifestyle'],['sports','Sports'],['prs','PRS'],['sspn','SSPN'],['socso','SOCSO'],['other','Other reliefs']].filter(([k])=>rl[k]>0);
+  $('tax').innerHTML=L.map(([k,l])=>it(l,'',RM(rl[k]))).join('')+(t.rebates?it('Rebates','Including zakat','−'+RM(t.rebates)):'')+it('Total reliefs','',RM(rl.total),'tot');
+  $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='published proposal'?'LHDN rates published for Budget 2027, pending final law':'current LHDN rates'}. All income for the year is taxed together, once.`;
 }
 function renderLeave(v,cur){
   const dob=MR.idxOf(String(v.dob).slice(0,7)),age=Math.floor((cur-dob)/12);
@@ -860,6 +936,8 @@ function renderExplore(){
 const VIEWS=['home','setup','profile','income','career','compare','reference'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
+$('incSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('incSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));['ov','tx','lg'].forEach(k=>$('p-'+k).hidden=k!==b.dataset.p)});
+$('incSeg').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...$('incSeg').querySelectorAll('button')],i=bs.findIndex(x=>x.getAttribute('aria-selected')==='true'),j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;bs[j].click();bs[j].focus()});
 $('epfChk').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const v=read(),cur=nowIdx(),fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ex=MR.extrasAt(v,cur),ee=MR.kwspContrib(+v.sal+fa.sum+A.kw+ex.kw).ee;
   if(b.dataset.k==='yes'){$('kwOk').value=ee;run(true)}else if(b.dataset.k==='ask'){$('kwOk').value='';run(true)}else if(b.dataset.k==='no'){$('epfNo').hidden=false;$('epfIn').focus()}
   else if(b.dataset.k==='apply'){const fx=epfFix(v,+$('epfIn').value);if(fx){fx.keys.forEach(k=>$('kw_'+k).checked=fx.on.includes(k));$('kwOk').value=+$('epfIn').value;run(true)}}});
@@ -924,7 +1002,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'0.9.1',date:'16 Dec 2026',rules:'16 Dec 2026',tests:77},UPD={asked:false};
+const APP={ver:'0.10.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:77},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

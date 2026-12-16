@@ -60,5 +60,7 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 51 | Government pension, gratuity on compulsory retirement, GCR and KWSP withdrawals treated as tax-free | Income Tax Act Schedule 6 (as commonly applied) | — | **Unverified** | 16 Dec 2026 |
 | 52 | YA 2027 relief caps other than self assumed equal to YA 2026 | — | — | Assumption, labelled in app | 16 Dec 2026 |
 
+| 53 | KWSP wage composition default: basic, fixed allowances, BIP and BISH count; BIPK excluded | User's Dec 2026 payslip, EPF EE 1,650 (band 14,900.01–15,000). Keraian exclusion would give the same figure; JPA guidance says wages include allowances | payslip | Inferred, user can change | 16 Dec 2026 |
+
 ## Not modelled
 Survivor pension, special rules for medical retirement, contract gratuity, JUSA and Gred Khas, regional allowances (Bayaran Imbuhan Wilayah and others), study leave, Akaun Fleksibel withdrawals, income tax, MyPPSM register amendments after Lampiran E (October 2026) not yet reviewed line by line.

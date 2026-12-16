@@ -357,7 +357,7 @@ tbody tr:last-child td{border-bottom:0}
       <label>KWSP today, RM<input type="number" id="epf" value="20000" inputmode="decimal"></label>
     </div>
     <label>GCR days already paid early<input type="number" id="gcrEarly" min="0" max="90" value="0" inputmode="numeric"><span class="help">Early encashment, up to 90 days, once. Counts toward the 180.</span></label>
-    <div class="kwc"><b>Which payments count as KWSP wages</b><span class="help">Basic and fixed allowances always count. Tick others only if your payslip KWSP deduction shows they do.</span>
+    <div class="kwc"><b>Which payments count as KWSP wages</b><span class="help">Basic and fixed allowances always count. Defaults match a December 2026 UD14 payslip: specialist allowance and BISH counted, BIPK not. Change them if your EPF deduction differs.</span>
       <label class="chk"><input type="checkbox" id="kw_inc"><span>BIP, BIPPW or hospital admin allowance</span></label>
       <label class="chk"><input type="checkbox" id="kw_bipk"><span>BIPK</span></label>
       <label class="chk"><input type="checkbox" id="kw_bish"><span>BISH</span></label>
@@ -517,7 +517,7 @@ tbody tr:last-child td{border-bottom:0}
     <p>Pension and gratuity are shown for permanent pensionable officers retiring compulsorily or optionally with at least 10 years of reckonable service. Optional retirement needs age 40+ and 10 years, with pension from 55 for appointments on or after 12 Apr 1991. Compulsory retirement with under 10 years is not modelled. Medical retirement is not supported. A minimum pension of RM1,000, RM1,350 from 2027 under Budget 2027, applies with 25+ years of service. Contract service is not reckonable unless converted. Contract gratuity, GCR for contract officers and survivor pension are not modelled. In today's money, each future payment is discounted from the month it is paid.</p>
   </div></details>
   <details><summary>KWSP<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
-    <p>KWSP scheme contributions follow the Third Schedule from 1 October 2025, Part A: RM20 wage bands to RM5,000 and RM100 bands to RM20,000, using integer arithmetic. Employee 11%, employer 13% up to RM5,000 and 12% above. Basic and fixed allowances always count as KWSP wages; tick each doctor allowance or payslip line only if your payslip shows KWSP on it. Pension-scheme officers receive no government share. Dividends are a simplified monthly accrual credited each December. Savings are locked until 55; contributions after 55 go to Akaun Emas, locked until 60. Recent dividends: 5.50% for 2023, 6.30% for 2024, 6.15% for 2025.</p>
+    <p>KWSP scheme contributions follow the Third Schedule from 1 October 2025, Part A: RM20 wage bands to RM5,000 and RM100 bands to RM20,000, using integer arithmetic. Employee 11%, employer 13% up to RM5,000 and 12% above. Basic and fixed allowances always count as KWSP wages. By default BIP (or BIPPW or admin allowance) and BISH also count and BIPK does not, which matches the EPF deduction on a real December 2026 UD14 payslip (RM1,650 on gross gaji RM15,747.26). Each can be changed. Pension-scheme officers receive no government share. Dividends are a simplified monthly accrual credited each December. Savings are locked until 55; contributions after 55 go to Akaun Emas, locked until 60. Recent dividends: 5.50% for 2023, 6.30% for 2024, 6.15% for 2025.</p>
   </div></details>
   <details><summary>Income tax<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <p>Resident individual, assessed once a year on all income together: gaji, on-call and any other lines you add. Streams are never taxed separately. YA 2026 uses LHDN's current table: 0%, 1%, 3%, 6%, 11%, 19% to RM100,000, 25% to RM400,000, 26%, 28% to RM2 million, then 30%. YA 2027 uses the table in LHDN's PCB 2027 specification, labelled a Budget 2027 proposal: 18% for RM70,001–100,000, 24% for RM100,001–150,000, 25% to RM400,000, 26%, 28% to RM1 million, then 30%, with self relief rising from RM9,000 to RM12,000. Later years assume the 2027 rules unchanged.</p>
@@ -541,7 +541,7 @@ tbody tr:last-child td{border-bottom:0}
       <li>KKM, BIPPW during SWE, 14 Jul 2025</li>
       <li>Full register with verification status: SOURCES.md in the GitHub repo</li>
     </ul>
-    <p class="note">Version 0.8 · rules checked 16 Dec 2026 · 76 automated tests</p>
+    <p class="note">Version 0.8.1 · rules checked 16 Dec 2026 · 77 automated tests</p>
   </div></details>
 </section>
 <p class="disc">Independent estimation tool, not a JPA, KKM, KWAP or KWSP service. Promotions, pay revisions and dividends are assumptions. Your inputs stay on this device.</p>
@@ -558,7 +558,7 @@ tbody tr:last-child td{border-bottom:0}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kw_inc:false,kw_bipk:false,kw_bish:false,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>'RM'+Math.round(v).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -584,6 +584,7 @@ function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}
   if(s&&s.house==='q')s.house='qn';
   if(s&&s.kwspInc){for(const k of MR.KW_KEYS)s['kw_'+k]=true}
   if(s&&s.kwspInc!==undefined)delete s.kwspInc;
+  if(s&&Object.keys(s).length&&s.kwV!==2){s.kw_inc=true;s.kw_bish=true;s.kw_bipk=false;s.kwV=2}
   if(s&&!Array.isArray(s.ex))s.ex=[];
   if(s&&s.scheme==='kwsp'&&s.appt===undefined)s.appt='tetap';
   return{...DEF,...s}}

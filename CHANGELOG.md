@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.8.0 (review branch, not deployed)
+## 0.8.1 (review branch, not deployed)
+- KWSP wage defaults now match a real payslip: BIP/BIPPW/admin allowance and BISH count, BIPK does not (EPF EE RM1,650 on gross gaji RM15,747.26). Saved profiles are moved to the new defaults once; each box can still be changed.
+- Personal deductions (PCB, PTPTN, Tabung Haji) deliberately not modelled: the app is for public use.
+- 77 tests.
+
+## 0.8.0
 Income tax.
 
 Added

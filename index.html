@@ -318,6 +318,9 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .cele .ft{padding:0 24px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;width:100%;box-sizing:border-box}
 .cele .chr2{width:110px;animation:popin .8s cubic-bezier(.22,1,.36,1) both}.cele .chr2 .arm{transform-origin:50px 62px;animation:wave .9s .8s 3}
 .vh h1{font-size:28px;line-height:34px;letter-spacing:-.015em}
+.story{padding:20px}.story h2{font-size:18px;line-height:24px;margin:0 0 6px}.story p{margin:0 0 12px;font-size:15px;line-height:22px;color:var(--sec)}.story p b{color:var(--ink,inherit);font-weight:600}
+.story svg{width:100%;height:auto;display:block;margin-top:4px}.story svg text{font:500 11px var(--sans);fill:var(--sec)}.story svg .lane{font:600 12px var(--sans);fill:var(--ink,currentColor)}.story svg .seg{font:600 10.5px var(--sans);fill:#fff}
+.story .key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--sec)}.story .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:20px;color:#fff;background:linear-gradient(140deg,var(--h1),var(--h2));box-shadow:0 8px 24px -12px rgba(8,60,54,.45)}
 .hero .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .hero .lab{font-size:14px;line-height:20px;color:rgba(255,255,255,.82)}
@@ -745,6 +748,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 </style>
 <div class="seg" role="tablist" aria-label="Compare sections" id="cmpSeg"><button type="button" role="tab" aria-selected="false" data-p="sz">Specialise</button><button type="button" role="tab" aria-selected="true" data-p="sl">Stay or leave</button><button type="button" role="tab" aria-selected="false" data-p="pk">Pension or KWSP</button></div>
 <div class="pnl" id="p-sz" hidden>
+  <section class="card story" id="szStory"></section>
   <div class="hero" id="szHero" aria-live="polite"></div>
   <div class="stats" id="szStats"></div>
   <section class="card sec szc">
@@ -767,7 +771,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <label>Council area for BISH<select id="szB"><option value="A">Kawasan A</option><option value="B">Kawasan B</option><option value="L">Other</option></select></label>
     </div>
   </section>
-  <section class="card cl"><div class="hd"><span>Specialist ahead of career MO, after tax, running total</span></div><svg id="szC" role="img" aria-label="Running difference in take-home by year of service"></svg><div class="ft"><span>Years of service</span><span id="szCf"></span></div></section>
+  <section class="card cl"><div class="hd"><span>How far Doctor B is ahead of Doctor A, adding up take-home after tax</span></div><svg id="szC" role="img" aria-label="Running difference in take-home by year of service"></svg><div class="ft"><span>Age</span><span id="szCf"></span></div></section>
   <div class="sh"><h2>At each milestone</h2></div>
   <section class="card sec"><div class="cmp3 sz3" id="szT"></div></section>
   <p class="note" style="padding:0 4px" id="szNote"></p>
@@ -1442,21 +1446,37 @@ function renderSz(){
   if(R.errors){$('szHero').innerHTML=`<p class="sub">${esc(R.errors[0])}</p>`;$('szT').innerHTML='';$('szStats').innerHTML='';return}
   const gz=+o.trainAt+ +o.trainYears+ +o.gazettingYears,last=R.rows.length-1,at=k=>R.rows[Math.min(k,last)];
   const be=R.breakEven,ahead=R.worstGap>=0;
-  $('szHero').innerHTML=`<div class="top2"><span class="lab">${R.endGap<0?'Specialising costs':'Specialising adds'}, after tax, by age 60</span><span class="chip">Estimate</span></div><span class="big">${R.endGap<0?'−':''}${tw('szg',Math.abs(R.endGap),'rmc')}</span><p class="sub">${ahead?`Never behind a career MO in this setting${+o.fees?'':': no fees, and more calls during training'}.`:be!==null?`Behind by up to ${RM(-R.worstGap)} during training, level again in year ${be+1} of service.`:`Behind by up to ${RM(-R.worstGap)} and never level again before 60.`}</p>`;
-  const d20=at(20),bondEnd=+o.trainAt+ +o.trainYears+7;
-  $('szStats').innerHTML=`<div class="stat"><small>Gazetted</small><span class="v">Year ${gz%1?gz.toFixed(1):gz}</span><span class="s">After ${o.trainYears} years training and ${o.gazettingYears} gazetting</span></div>${SZ.route==='hlp'?`<div class="stat"><small>Training bond</small><span class="v">To year ${bondEnd%1?bondEnd.toFixed(1):bondEnd}</span><span class="s">7 years after training, or RM350,000</span></div>`:''}<div class="stat"><small>Extra a month at 20 years</small><span class="v">${RM(d20.sp.m_takeHome-d20.mo.m_takeHome)}</span><span class="s">Specialist minus career MO</span></div>`;
-  const row=(k)=>{const x=at(k);return `<div class="row"><div class="lab">After ${k} years<small>${x.sp.lastGrade} ${DES[x.sp.lastDesig]||DES[x.sp.lastStatus]||''} vs ${x.mo.lastGrade} MO</small></div><div class="val"><i>Career MO a month</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Specialist a month</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>Ahead so far</i>${n((x.gap<0?'−':'+')+RMc(Math.abs(x.gap)))}</div></div>`};
-  $('szT').innerHTML=`<div class="row hd"><span></span><span>Career MO a month</span><span>Specialist a month</span><span>Ahead so far</span></div>`+[5,10,15,20,25,30].filter(k=>k<=last).map(row).join('');
-  $('szNote').textContent=`Same doctor on both paths: appointed this month at UD9, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees. Not included: HLP study allowances, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
+  const A0=25,ag=k=>A0+Math.round(k*10)/10,yrs=k=>(k%1?k.toFixed(1):k)+(k===1?' year':' years');
+  const tA=+o.trainAt,tB=tA+ +o.trainYears,bondEnd=tB+7,hlp=SZ.route==='hlp';
+  // 1. Explain: the two doctors, then a picture of their careers
+  {const Wd=Math.max(300,($('szStory').clientWidth||340)-40),L=35,X=k=>Math.min(Wd,k/L*Wd),y1=34,y2=86,h=26;
+   const seg=(x0,x1,y,c,t,end)=>`<rect x="${X(x0)}" y="${y}" width="${Math.max(0,X(x1)-X(x0)-2)}" height="${h}" rx="6" fill="${c}"/>`+(t&&X(x1)-X(x0)>t.length*6.4+14?`<text class="seg" x="${end?X(x1)-8:X(x0)+6}" y="${y+17}" text-anchor="${end?'end':'start'}">${t}</text>`:'');
+   let g=`<text class="lane" x="0" y="${y1-8}">Doctor A stays an MO</text><text class="lane" x="0" y="${y2-8}">Doctor B specialises</text>`;
+   g+=seg(0,2,y1,'#8FA39F','HO')+seg(2,L,y1,'#4C7DFF','Medical officer');
+   g+=seg(0,2,y2,'#8FA39F','HO')+seg(2,tA,y2,'#4C7DFF','MO')+seg(tA,tB,y2,'#FFAA1F','Training')+(+o.gazettingYears?seg(tB,gz,y2,'#A66BFF','Gazetting'):'')+seg(gz,L,y2,'#00A88F','Specialist',1);
+   if(hlp)g+=`<line x1="${X(bondEnd)}" x2="${X(bondEnd)}" y1="${y2-4}" y2="${y2+h+8}" stroke="#FF5C8A" stroke-width="2" stroke-dasharray="3 3"/><text x="${Math.min(X(bondEnd)+4,Wd-70)}" y="${y2+h+20}" fill="#FF5C8A" style="fill:#FF5C8A">bond ends</text>`;
+   for(const k of [0,5,10,15,20,25,30,35])g+=`<text x="${X(k)}" y="${y2+h+(hlp?36:20)}" text-anchor="${k===0?'start':k===35?'end':'middle'}">${ag(k)}</text>`;
+   const HT=y2+h+(hlp?42:26);
+   $('szStory').innerHTML=`<h2>Is specialising worth it, in money?</h2><p>Picture two doctors who start as house officers on the same day, at age ${A0}. <b>Doctor A</b> stays a medical officer until 60. <b>Doctor B</b> does the same for ${yrs(tA)}, then ${hlp?'trains on a KKM-funded Master\'s':'trains on the parallel pathway'} for ${yrs(+o.trainYears)}${+o.gazettingYears?`, works ${yrs(+o.gazettingYears)} as a gazetting specialist`:''}, and is gazetted at about ${ag(gz)}.</p><p>We add up what each one takes home after tax, year by year, and see who is ahead.</p><svg viewBox="0 0 ${Wd} ${HT}" role="img" aria-label="Career timelines of the two doctors, age ${A0} to 60">${g}</svg><div class="key"><span><i style="background:#8FA39F"></i>House officer</span><span><i style="background:#4C7DFF"></i>Medical officer</span><span><i style="background:#FFAA1F"></i>Training</span>${+o.gazettingYears?'<span><i style="background:#A66BFF"></i>Gazetting</span>':''}<span><i style="background:#00A88F"></i>Specialist</span>${hlp?'<span><i style="background:none;border:2px dashed #FF5C8A;width:6px;height:6px"></i>Bond ends</span>':''}<span>Ages along the bottom</span></div>`;}
+  // 2. Show: the answer in plain words
+  const tiny=R.worstGap>-1000;
+  const dip=ahead||tiny?(hlp?`Training doesn't set Doctor B back: on KKM study leave you keep full pay, so the two stay roughly level until the specialist pay starts.`:`Doctor B is never meaningfully behind.`)
+    :be!==null?`During training Doctor B falls behind by up to ${RM(-R.worstGap)}, then catches up by about age ${ag(be+1)}.`:`Doctor B falls behind by up to ${RM(-R.worstGap)} and does not catch up before 60.`;
+  $('szHero').innerHTML=`<div class="top2"><span class="lab">${R.endGap<0?'By 60, Doctor B has taken home less, after tax':'By 60, Doctor B has taken home more, after tax'}</span><span class="chip">Estimate</span></div><span class="big">${R.endGap<0?'−':'+'}${tw('szg',Math.abs(R.endGap),'rmc')}</span><p class="sub">${dip}</p>`;
+  const d20=at(20);
+  $('szStats').innerHTML=`<div class="stat"><small>Doctor B becomes a specialist</small><span class="v">Age ${ag(gz)}</span><span class="s">${yrs(gz)} after the first day as a house officer</span></div>${hlp?`<div class="stat"><small>Then must stay in government until</small><span class="v">Age ${ag(bondEnd)}</span><span class="s">7 years after training ends. Leaving earlier can cost up to RM350,000</span></div>`:''}<div class="stat"><small>At age ${ag(20)}, Doctor B takes home</small><span class="v">${(d20.sp.m_takeHome-d20.mo.m_takeHome)<0?'−':'+'}${RM(Math.abs(d20.sp.m_takeHome-d20.mo.m_takeHome))}</span><span class="s">a month more than Doctor A</span></div>`;
+  const row=(k)=>{const x=at(k);return `<div class="row"><div class="lab">At age ${ag(k)}<small>${x.sp.lastGrade} ${DES[x.sp.lastDesig]||DES[x.sp.lastStatus]||''} vs ${x.mo.lastGrade} MO</small></div><div class="val"><i>Doctor A a month</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Doctor B a month</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>B ahead so far</i>${n((x.gap<0?'−':'+')+RMc(Math.abs(x.gap)))}</div></div>`};
+  $('szT').innerHTML=`<div class="row hd"><span></span><span>Doctor A a month</span><span>Doctor B a month</span><span>B ahead so far</span></div>`+[5,10,15,20,25,30].filter(k=>k<=last).map(row).join('');
+  $('szNote').textContent=`Both doctors start this month at UD9, aged 25, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees. Not included: HLP study allowances, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
   // chart
   const el=$('szC'),W=el.clientWidth||326,H=140,N=R.rows.length,g=R.rows.map(x=>x.gap),hi=Math.max(0,...g),lo=Math.min(0,...g),span=(hi-lo)||1;
   const X=k=>k/(N-1)*(W-40),Y=v=>H-(v-lo)/span*H;
   const d=R.rows.map((x,k)=>`${k?'L':'M'}${X(k).toFixed(1)},${Y(x.gap).toFixed(1)}`).join(' ');
   let gr=`<line class="z" x1="0" x2="${W-40}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${W}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${W}" y="${Y(hi)+10}" text-anchor="end">${RMc(hi).replace('RM','')}</text>`;
-  for(const k of [0,10,20,30])if(k<N)gr+=`<text x="${X(k)}" y="${H+16}" text-anchor="middle">${k}</text>`;
+  for(const k of [0,10,20,30])if(k<N)gr+=`<text x="${X(k)}" y="${H+16}" text-anchor="middle">${ag(k)}</text>`;
   el.setAttribute('viewBox',`0 -4 ${W} ${H+26}`);
-  el.innerHTML=gr+`<path class="ar" d="${d} L${X(N-1)},${Y(0)} L0,${Y(0)} Z"/><path class="ln" d="${d}"/>`+(be!==null&&!ahead?`<circle cx="${X(be)}" cy="${Y(R.rows[be].gap)}" r="4" fill="var(--acc)"/>`:'');
-  $('szCf').textContent=be!==null&&!ahead?`Level in year ${be+1}`:'';
+  el.innerHTML=gr+`<path class="ar" d="${d} L${X(N-1)},${Y(0)} L0,${Y(0)} Z"/><path class="ln" d="${d}"/>`+(be!==null&&!ahead&&!tiny?`<circle cx="${X(be)}" cy="${Y(R.rows[be].gap)}" r="4" fill="var(--acc)"/>`:'');
+  $('szCf').textContent=be!==null&&!ahead&&!tiny?`Level at about ${ag(be+1)}`:'';
   requestAnimationFrame(tween);
 }
 $('szRoute').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SZ.route=b.dataset.r;$('szRoute').querySelectorAll('button').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);x.setAttribute('aria-selected',on)});renderSz()});
@@ -1539,7 +1559,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.6.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
+const APP={ver:'2.7.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

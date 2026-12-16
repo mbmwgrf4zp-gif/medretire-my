@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0 (branch v2.7-explain)
+- Should I specialise: explains first, then shows. A short story of two doctors (A stays MO, B specialises), a picture of both careers by age, then the answer in plain words
+- Ages instead of "years of service" throughout the page; a tiny dip during funded training is no longer reported as "behind by RM62"
+
 ## 2.6.0 (branch v2.6-logo)
 - New MR logo replaces the salary steps everywhere: header, home-screen and app icons, and the ring share image
 - Phone and browser icons renamed (mr-180, mr-192, mr-512, mr-32) so iPhones and Android fetch the new logo instead of a cached one

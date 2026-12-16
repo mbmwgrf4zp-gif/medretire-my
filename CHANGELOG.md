@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.6.0 (review branch, not deployed)
+Second audit. Each finding checked against sources first (SOURCES.md rows 7, 10, 26, 32–43).
+
+Fixed
+- Increment date after promotion now follows the promotion quarter (P.U. (A) 1/2012). Your own case: promotion in June moves the increment to 1 April.
+- Promotion salary uses the last annual increment actually received (KGT, KUP, KGM or gap), compared with the new grade KGT (P.U. (A) 163/2017). New optional input for the last increment received.
+- KWSP contributions use integer arithmetic and are checked against every band boundary and the official October 2025 rows.
+- Invalid inputs now hide all figures and list what to fix: promotion order, UD15 before gazettement, future service start, invalid retirement age, medical retirement, contract with pension, impossible on-call.
+- Appointment type (permanent, contract, interim) separated from retirement scheme and reason for leaving (compulsory, optional, resignation, end of contract, medical).
+- Compulsory retirement under 10 years is now "not modelled" instead of "not eligible". Minimum pension added (RM1,350 from 2027).
+- No on-call during housemanship. BISH halved only in quarters within 25 km. Other fixed allowances can end on a date.
+- Retirement month prorated to the days before the birthday; the final increment is applied first.
+- KWSP: savings split into Akaun 55 and Akaun Emas; amount accessible on leaving shown; drawdown starts at 60.
+- Take-home before tax deducts employee KWSP and voluntary contributions.
+
+Added
+- Monthly calculation ledger with CSV download and copy.
+- Per-allowance KWSP classification, replacing the single checkbox.
+- Other payslip lines with dates, KWSP flag and paid-separately flag, for locum, elective surgery, pedalaman, wilayah and similar.
+- 19 more tests, 55 in total.
+
+Not done, with reason
+- Elaun Tugas Bius: paid to Penolong Pegawai Perubatan, not doctors.
+- Fixed rates for location and hourly allowances: they vary by posting and hours, so they are entered as payslip lines.
+- Bayaran Insentif Akademik: lecturers, outside MOH scope.
+
+
 ## 0.5.0 (review branch, not deployed)
 Accuracy release following an external audit of 0.4. Each audit finding was checked against sources before changing code (see SOURCES.md).
 

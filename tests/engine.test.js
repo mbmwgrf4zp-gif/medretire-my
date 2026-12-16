@@ -39,22 +39,22 @@ test('UD15 boundary: gap 350 is below KGM 374.25, so KGM', () => assert.equal(M.
 test('UD15 boundary: gap exactly KGT gives KGT', () => assert.equal(M.increment('UD15', 15950, 0).add, 400));
 
 // ---------- Promotion ----------
-const v0 = { tpg: '0' };
+const v0 = {};
 test('promotion on TPG date: increment first, then new KGT, TPG kept (Lampiran D3-7 regression)', () => {
-  const s = { sal: 6935.74, grade: 'UD10', kup: 0, incYear: 2025 }, ev = [];
+  const s = { sal: 6935.74, grade: 'UD10', kup: 0, tpg: 0, incYear: 2025, lastInc: 250 }, ev = [];
   M.stepMonth(s, I(2026, 1), v0, [{ g: 'UD12', i: I(2026, 1) }], ev);
-  near(s.sal, 7455.74); assert.equal(s.grade, 'UD12'); assert.equal(s.incYear, 2026);
+  near(s.sal, 7455.74); assert.equal(s.grade, 'UD12'); assert.equal(s.incYear, 2026); assert.equal(s.tpg, 0, 'TPG stays 1 January');
   assert.equal(ev.filter(e => e.k === 'adv' || e.k === 'kgt').length, 1, 'only one increment that year');
 });
 test('promotion before TPG: old-grade increment brought forward (audit example RM8,560)', () => {
-  const v = { tpg: '6' }, s = { sal: 8000, grade: 'UD12', kup: 0, incYear: 2025 };
+  const v = {}, s = { sal: 8000, grade: 'UD12', kup: 0, tpg: 6, incYear: 2025, lastInc: 270 };
   M.stepMonth(s, I(2026, 3), v, [{ g: 'UD13', i: I(2026, 3) }], []);
-  near(s.sal, 8560);
-  M.stepMonth(s, I(2026, 7), v, [], []); near(s.sal, 8560, 'no second increment in July');
-  M.stepMonth(s, I(2027, 7), v, [], []); near(s.sal, 8850, 'next increment at UD13 KGT');
+  near(s.sal, 8560); assert.equal(s.tpg, 0, 'March promotion: TPG becomes 1 January');
+  M.stepMonth(s, I(2026, 7), v, [], []); near(s.sal, 8560, 'no increment in July any more');
+  M.stepMonth(s, I(2027, 1), v, [], []); near(s.sal, 8850, 'next increment 1 Jan 2027 at UD13 KGT');
 });
 test('promotion after TPG: no increment brought forward', () => {
-  const s = { sal: 8000, grade: 'UD12', kup: 0, incYear: 2026 };
+  const s = { sal: 8000, grade: 'UD12', kup: 0, tpg: 0, incYear: 2026, lastInc: 270 };
   M.stepMonth(s, I(2026, 6), v0, [{ g: 'UD13', i: I(2026, 6) }], []);
   near(s.sal, 8290);
 });
@@ -191,9 +191,135 @@ test('validation flags bad inputs', () => {
   const msgs = v => M.validate(base(v), CUR).map(w => w.msg).join(' | ');
   assert.match(msgs({ sal: -1 }), /negative/);
   assert.match(msgs({ life: 55 }), /Plan-to age/);
-  assert.match(msgs({ grade: 'UD12', p_UD13: '2030-01', p_UD14: '2029-01' }), /before the promotion/);
+  assert.match(msgs({ grade: 'UD12', p_UD13: '2030-01', p_UD14: '2029-01' }), /must come after/);
   assert.match(msgs({ c_oc: true, oc_aw: 20, oc_pw: 15 }), /impossible/);
   assert.match(msgs({ gcrEarly: 100 }), /limited to 90/);
-  assert.match(msgs({ grade: 'UD14', status: 'MO', gaz: '', p_UD15: '2028-01' }), /UD15 requires/);
-  assert.match(msgs({ grade: 'UD12', p_UD13: '2050-01' }), /after retirement/);
+  assert.match(msgs({ grade: 'UD14', status: 'MO', gaz: '', p_UD15: '2028-01' }), /UD15 needs/);
+  assert.match(msgs({ grade: 'UD12', p_UD13: '2050-01' }), /after leaving/);
+});
+
+// ================= v0.6 additions =================
+test('TPG after promotion follows the promotion quarter (P.U. (A) 1/2012)', () => {
+  for (const [m, tpg] of [[2, 0], [5, 3], [8, 6], [11, 9]]) {
+    const s = { sal: 9000, grade: 'UD12', kup: 0, tpg: 6, incYear: 2026, lastInc: 270 };
+    M.stepMonth(s, I(2027, m), {}, [{ g: 'UD13', i: I(2027, m) }], []);
+    assert.equal(s.tpg, tpg, `promotion in month ${m}`);
+    const before = s.sal;
+    for (let k = I(2027, m) + 1; k <= I(2027, 12); k++) M.stepMonth(s, k, {}, [], []);
+    near(s.sal, before, 'no further increment in the promotion year');
+    for (let k = I(2028, 1); k <= I(2028, 12); k++) M.stepMonth(s, k, {}, [], []);
+    near(s.sal, before + 290, 'one increment the following year');
+  }
+});
+test('your case: UD15 backdated to June 2026 moves the increment date to 1 April', () => {
+  const r = M.project(base({ p_UD15: '2026-06' }), 'kwsp', 5.75, CUR);
+  assert.equal(r.tpg, 3);
+  const inc27 = r.ev.find(e => e.k === 'kgt' && M.yearOf(e.i) === 2027);
+  assert.equal(M.monOf(inc27.i), 3);
+});
+test('promotion uses the last increment actually received, including KGM', () => {
+  const s = { sal: 14400, grade: 'UD13', kup: 0, tpg: 0, incYear: 2026, lastInc: 339.96 };
+  M.stepMonth(s, I(2026, 6), {}, [{ g: 'UD14', i: I(2026, 6) }], []);
+  near(s.sal, 14739.96);
+  assert.equal(M.promotionSalary(9000, 'UD12', 'UD13', 450).add, 450);
+});
+
+test('KWSP Third Schedule rows from the official 1 Oct 2025 table', () => {
+  assert.deepEqual(M.kwspContrib(4980.01), { ee: 550, er: 650 });
+  assert.deepEqual(M.kwspContrib(5000), { ee: 550, er: 650 });
+  assert.deepEqual(M.kwspContrib(5000.01), { ee: 561, er: 612 });
+  assert.deepEqual(M.kwspContrib(10000.01), { ee: 1111, er: 1212 });
+  assert.deepEqual(M.kwspContrib(11897), { ee: 1309, er: 1428 });
+  assert.deepEqual(M.kwspContrib(19900.01), { ee: 2200, er: 2400 });
+  assert.deepEqual(M.kwspContrib(20000), { ee: 2200, er: 2400 });
+});
+test('KWSP: every band boundary is exact (no floating-point extra ringgit)', () => {
+  const chk = (U, pct, got) => assert.ok(got * 100 >= U * pct && (got - 1) * 100 < U * pct, `U=${U} ${pct}% got ${got}`);
+  for (let U = 20; U <= 5000; U += 20) { const c = M.kwspContrib(U); chk(U, 11, c.ee); chk(U, 13, c.er); assert.deepEqual(M.kwspContrib(U - 19.99), c); }
+  for (let U = 5100; U <= 20000; U += 100) { const c = M.kwspContrib(U); chk(U, 11, c.ee); chk(U, 12, c.er); assert.deepEqual(M.kwspContrib(U - 99.99), c); }
+});
+test('KWSP above RM20,000: exact percentage rounded up', () => {
+  assert.deepEqual(M.kwspContrib(25000.5), { ee: 2751, er: 3001 });
+  assert.deepEqual(M.kwspContrib(30000), { ee: 3300, er: 3600 });
+});
+
+test('eligibility: invalid arrangements are errors that block results', () => {
+  const err = v => M.validate(base(v), CUR).filter(w => w.lvl === 'error').map(w => w.msg).join(' | ');
+  assert.match(err({ appt: 'kontrak', scheme: 'pencen', retType: 'tamat' }), /not pensionable/);
+  assert.match(err({ retType: 'kesihatan' }), /Medical retirement/);
+  assert.match(err({ appt: 'tetap', retType: 'tamat' }), /Contract completion/);
+  assert.match(err({ appt: 'kontrak', scheme: 'kwsp', retType: 'wajib' }), /Contract appointments end/);
+  assert.match(err({ retType: 'pilihan', retAge: 38 }), /age 40/);
+  assert.match(err({ retType: 'pilihan', retAge: 45, start: '2026-01-01', dob: '1990-01-01' }), /10 years/);
+  assert.match(err({ retAge: 59 }), /Compulsory retirement age/);
+  assert.match(err({ start: '2027-06-01' }), /future/);
+  assert.equal(err({}), '', 'a valid profile has no errors');
+});
+test('compulsory retirement under 10 years: not modelled, no pension figure', () => {
+  const r = M.project(base({ dob: '1967-01-15', start: '2020-01-01', retAge: 60 }), 'pencen', 5.75, CUR);
+  assert.equal(r.pensionOk, false); assert.equal(r.pension, 0);
+  assert.ok(r.notes.some(n => n.includes('not modelled')));
+});
+test('minimum pension RM1,350 from 2027 for 300+ months', () => {
+  const r = M.project(base({ grade: 'UD9', sal: 2250, dob: '1967-01-15', start: '2002-01-01', status: 'MO', gaz: '', c_bipk: false, c_bish: false }), 'pencen', 5.75, CUR);
+  assert.ok(r.months >= 300); assert.ok(r.fin * Math.min(r.months, 360) / 600 < 1350);
+  assert.equal(r.pension, 1350); assert.ok(r.minApplied);
+});
+test('contract officer: no GCR or pension modelled', () => {
+  const r = M.project(base({ appt: 'kontrak', scheme: 'kwsp', retType: 'tamat', retAge: 45 }), 'kwsp', 5.75, CUR);
+  assert.equal(r.gcr, 0); assert.ok(r.notes.some(n => n.includes('contract terms')));
+});
+
+test('no on-call projected during housemanship', () => {
+  const v = base({ status: 'HO', gaz: '', grade: 'UD9', sal: 3130, c_oc: true, oc_aw: 6 });
+  assert.equal(M.onCall(CUR, v, () => 25), 0);
+  assert.equal(M.doctorAllow('UD9', CUR, v).hs, 600);
+});
+test('quarters: ITP 25%; BISH half only within 25 km', () => {
+  assert.equal(M.fixedAllow('UD14', base({ house: 'qn' })).itp, 225);
+  assert.equal(M.fixedAllow('UD14', base({ house: 'qf' })).itp, 225);
+  assert.equal(M.doctorAllow('UD14', CUR, base({ house: 'qn' })).bish, 150);
+  assert.equal(M.doctorAllow('UD14', CUR, base({ house: 'qf' })).bish, 300);
+});
+test('other fixed allowance stops after its end date', () => {
+  const v = base({ allow: 500, allowTo: '2028-12' });
+  assert.equal(M.fixedAllow('UD14', v, I(2028, 12)).other, 500);
+  assert.equal(M.fixedAllow('UD14', v, I(2029, 1)).other, 0);
+});
+test('payslip lines: dates, KWSP flag, paid separately', () => {
+  const v = base({ ex: [{ name: 'Locum', amt: 400, from: '2027-01', to: '2027-12', kwsp: true }, { name: 'Elective surgery', amt: 900, sep: true }] });
+  const e = M.extrasAt(v, I(2027, 6)); assert.equal(e.gaji, 400); assert.equal(e.kw, 400); assert.equal(e.sep, 900);
+  assert.equal(M.extrasAt(v, I(2028, 1)).gaji, 0);
+});
+test('doctor allowances count as KWSP wages only when classified', () => {
+  const r0 = M.project(base(), 'kwsp', 5.75, CUR), r1 = M.project(base({ kw_inc: true }), 'kwsp', 5.75, CUR);
+  assert.ok(r1.emp > r0.emp);
+  assert.equal(r0.ledger[0].wage, r0.ledger[0].basic + 1700);
+});
+
+test('retirement month prorated to days before the birthday, after the final increment', () => {
+  const r = M.project(base(), 'kwsp', 5.75, CUR); // born 16 May, retires 16 May 2046
+  const last = r.ledger[r.ledger.length - 1];
+  assert.equal(last.i, r.ret);
+  near(last.basic, Math.round(r.fin * 15 / 31 * 100) / 100);
+});
+test('take-home before tax = gross minus employee KWSP and voluntary', () => {
+  const r = M.project(base({ vol: 200 }), 'kwsp', 5.75, CUR);
+  near(r.take, r.earn - r.emp - r.volSum);
+});
+test('KWSP accessibility: before 55 locked, 55 to 59 Akaun Emas locked', () => {
+  const a = M.project(base({ retType: 'letak', retAge: 50 }), 'kwsp', 5.75, CUR);
+  assert.equal(a.accessNow, 0); assert.equal(a.emas, 0);
+  const b = M.project(base({ retType: 'letak', retAge: 57 }), 'kwsp', 5.75, CUR);
+  assert.ok(b.emas > 0); near(b.accessNow, b.pre);
+  const c = M.project(base(), 'kwsp', 5.75, CUR);
+  near(c.accessNow, c.bal);
+});
+test('ledger: one row per month and a CSV with matching rows', () => {
+  const r = M.project(base(), 'kwsp', 5.75, CUR);
+  assert.equal(r.ledger.length, r.ret - CUR);
+  const csv = M.ledgerCSV(r.ledger).split('\n');
+  assert.equal(csv.length, r.ledger.length + 1);
+  assert.ok(csv[0].startsWith('Month,Grade,Status,TPG,Basic'));
+  near(r.ledger.reduce((t, x) => t + x.ee, 0), r.emp);
 });

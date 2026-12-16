@@ -10,10 +10,10 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 4 | KGM regression 13,491.65 → 13,811.90 | Lampiran D3-9 | Lampiran D p. 13 | Verified | 16 Dec 2026 |
 | 5 | Promotion on TPG date: increment first, new KGT, TPG kept | Lampiran D3-7 | Lampiran D p. 10 | Verified | 16 Dec 2026 |
 | 6 | Promotion on or before TPG: old-grade PGT brought forward first | JPA PPSM UP.3.1.2 para 7.3 | docs.jpa.gov.my/docs/myppsm/PPSM/UP/Pemangkuan-dan-kenaikan-pangkat/91/ | Verified (page 86) | 16 Dec 2026 |
-| 7 | Promotion increment = higher of new-grade KGT or previous-grade KGT | JPA PPSM UP.3.1.2 | same, pages 91–92 | Verified (wording); worked numbers not shown in source | 16 Dec 2026 |
+| 7 | Promotion increment = higher of new-grade KGT or the last annual increment actually received in the previous grade | P.U. (A) 163/2017, reg. 4(2) | docs.jpa.gov.my/docs/myppsm/PA/pua2017/4/ | Verified | 16 Dec 2026 |
 | 8 | Promotion after TPG: no PGT brought forward | JPA PPSM UP.3.1.2 | page 92 | Verified | 16 Dec 2026 |
 | 9 | Promotion above grade maximum referred to JPA (paras 8, 9) | JPA PPSM UP.3.1.2 | page 86 | Verified; app flags only | 16 Dec 2026 |
-| 10 | TPG after promotion stays the same in all cases | Lampiran D3-7 covers the on-TPG case only | — | **Partly verified**: P.U. (A) 1/2012 reg. 45 not yet read | 16 Dec 2026 |
+| 10 | TPG after promotion set by promotion quarter (row 40); replaces the 0.5 rule that kept the old TPG | see row 40 | — | Superseded | 16 Dec 2026 |
 | 11 | PGT brought forward in final year before compulsory retirement | PP 1/2024 paras 56(a), 58(a) | Induk p. 39 | Verified | 16 Dec 2026 |
 | 12 | ITKA, Keraian, ITP by grade (`IT`); ITP 25% in quarters | Lampiran E, E4-U89, E4-U90, E4-U91 | SSPA_LAMPIRAN_E.pdf pp. 182–191 | Verified | 16 Dec 2026 |
 | 13 | BIP by grade (`BIP`) | Lampiran E, E4-U23 | pp. 62–65 | Verified | 16 Dec 2026 |
@@ -29,7 +29,7 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 23 | PKD non-specialist incentive RM250 | Lampiran E, E4-U27 | Lampiran E | Verified | 16 Dec 2026 |
 | 24 | Pension = final basic × min(months, 360) / 600 | KWAP/JPA, Panduan Umum Untuk Pesara Kerajaan Malaysia | kwap.gov.my | Verified | 16 Dec 2026 |
 | 25 | Gratuity = 7.5% × months × final basic, no 360 cap | same | same | Verified | 16 Dec 2026 |
-| 26 | Pension only with 10+ years reckonable service; shorter service not calculated | Pensions Act 1980 (Act 227) | — | **Unverified** against Act text; app declines to calculate | 16 Dec 2026 |
+| 26 | Pension shown only for compulsory or optional retirement with 10+ years; compulsory retirement under 10 years and medical retirement not modelled | Act 227 ss. 10, 12 (optional retirement needs age 40 and 10 years, confirmed by JPA guidelines); s. 10(5)(a) medical | JPA optional retirement guideline | **Partly verified**: Act text for compulsory retirement under 10 years not read | 16 Dec 2026 |
 | 27 | Optional retirement age 40+, pension from 55 (appointed on or after 12 Apr 1991) | KWAP guide | same | Verified | 16 Dec 2026 |
 | 28 | GCR maximum 180 days from 1 Jan 2023 | JPA Ceraian PP.1.3.1; university circulars citing it | — | Verified (secondary copies of circular) | 16 Dec 2026 |
 | 29 | Early GCR up to 90 days, once, counts toward 180 | JPA Ceraian PP.1.3.4 and FAQ | — | Verified (secondary copies) | 16 Dec 2026 |
@@ -37,11 +37,17 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 31 | GCR paid to KWSP-scheme permanent officers | audit; KWAP FAQ | — | Partly verified | 16 Dec 2026 |
 | 32 | No GCR on resignation | audit | — | **Unverified** | 16 Dec 2026 |
 | 33 | KWSP employee 11%, employer 13% up to RM5,000, 12% above | KWSP mandatory contributions page | kwsp.gov.my | Verified (rates) | 16 Dec 2026 |
-| 34 | KWSP wage bands (RM20 to RM5,000, RM100 to RM20,000, round up) | EPF Act 1991, Third Schedule | official table not reachable | **Unverified** | 16 Dec 2026 |
-| 35 | Government KWSP on basic + fixed allowances only | JPA comparison of pension and KWSP schemes ("emolumen") | UMPSA copy of JPA document | Partly verified; toggle provided | 16 Dec 2026 |
-| 36 | KWSP after 55 in Akaun Emas until 60 | kwsp.gov.my (per audit) | — | **Unverified** | 16 Dec 2026 |
+| 34 | KWSP wage bands: RM20 to RM5,000, RM100 to RM20,000; above RM20,000 exact percentage rounded up; integer arithmetic | Third Schedule from 1 Oct 2025, Part A | kwsp.gov.my/documents/d/guest/third_schedule_from_-1-october-2025 | Verified: rows 4,980.01–5,000; 5,000.01–5,100; 10,000.01–10,100; 11,800.01–11,900; 19,900.01–20,000; above-20,000 rule | 16 Dec 2026 |
+| 35 | Basic + fixed allowances always KWSP wages; each doctor allowance and payslip line classified by the user | JPA comparison of schemes ("emolumen"); KWSP wage definition | UMPSA copy of JPA document | Partly verified; user reconciles with payslip | 16 Dec 2026 |
+| 36 | Savings merge into Akaun 55 at 55; contributions after 55 go to Akaun Emas, withdrawable at 60 | malaysia.gov.my, KWSP retirement page | malaysia.gov.my/categories/persaraan/persaraan-pencarum-kwsp | Verified | 16 Dec 2026 |
 | 37 | Fixed 2% yearly pension rise no longer applies | Court of Appeal ruling, news reports | — | Partly verified | 16 Dec 2026 |
 | 38 | KWSP dividends 2023–2025 (5.50%, 6.30%, 6.15%) | KWSP announcements, news reports | — | Verified | 16 Dec 2026 |
 
+| 39 | Minimum pension RM1,000, raised to RM1,350 by Budget 2027; applied with 300+ months | MOF statement 5 Dec 2026; JPA FAQ (300 months per audit) | mof.gov.my | **Partly verified**: amount and Budget 2027 increase verified; 300-month condition and effective date not read in a circular | 16 Dec 2026 |
+| 40 | TPG after promotion by quarter of promotion date: Jan–Mar → 1 Jan, Apr–Jun → 1 Apr, Jul–Sep → 1 Jul, Oct–Dec → 1 Oct, following year | P.U. (A) 1/2012 subreg. 27(1); UTM briefing table; ecentral summary; UPSI guide | registrar.utm.my ROC-JAN-2023.pdf | Partly verified (secondary copies of the regulation) | 16 Dec 2026 |
+| 41 | Salary for the day before compulsory retirement paid with the brought-forward PGT | JPA retirement documentation (secondary) | ecentral.my/dokumentasi-persaraan | Partly verified | 16 Dec 2026 |
+| 42 | Elaun Tugas Bius is paid to Penolong Pegawai Perubatan, not doctors | Lampiran E | Lampiran E | Verified; not added | 16 Dec 2026 |
+| 43 | Locum, elective surgery, pedalaman, wilayah and air-service payments vary by hour, posting or location | Lampiran E entries | Lampiran E | Verified; entered by the user as payslip lines, not hard-coded | 16 Dec 2026 |
+
 ## Not modelled
-Minimum pension, survivor pension, special rules for medical retirement, contract gratuity, JUSA and Gred Khas, regional allowances (Bayaran Imbuhan Wilayah and others), study leave, KWSP withdrawals and account splits, income tax.
+Survivor pension, special rules for medical retirement, contract gratuity, JUSA and Gred Khas, regional allowances (Bayaran Imbuhan Wilayah and others), study leave, Akaun Fleksibel withdrawals, income tax, MyPPSM register amendments after Lampiran E (October 2026) not yet reviewed line by line.

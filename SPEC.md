@@ -6,13 +6,13 @@ All rules live in `engine.js`. Numbers in [brackets] refer to rows in SOURCES.md
 - Start state today: basic from the payslip, grade, optional KUP KGT, and whether this year's increment has already been given (increment month on or before the current month).
 - Each month, in this order:
   1. Assumed pay revision (January, every N years). Projection only.
-  2. Promotion, if dated this month. If the month is on or before the increment month and this year's increment has not been given, the old-grade increment is given first [6]. New salary = max(new grade minimum, salary + max(new KGT, previous KGT or KUP)) [7]. Above-maximum cases are flagged [9]. The increment month is kept [10].
+  2. Promotion, if dated this month. If the month is on or before the increment month and this year's increment has not been given, the old-grade increment is given first [6]. New salary = max(new grade minimum, salary + max(new KGT, last increment actually received)) [7]. Above-maximum cases are flagged [9]. The increment month becomes the first month of the promotion's quarter, from the following year [40].
   3. Annual increment on the increment month, once per year, under para 54 [3]:
      - at or above maximum: KGM
      - gap to maximum ≥ KGT: KGT (or KUP)
      - gap < KGM: KGM
      - KGM ≤ gap < KGT: the gap, to the maximum
-- Final year: if compulsory retirement falls before that year's increment date, the increment is brought forward [11].
+- Final year: if compulsory retirement falls before that year's increment date, the increment is given for the day before retirement [11][41]. The retirement month is paid pro rata for the days before the birthday.
 
 ## 2. Backdated, pending promotion
 A promotion dated on or before today is treated as approved but not yet paid. The salary on the promotion date is rebuilt by undoing old-grade increments since then. Both paths (old grade, new grade) are run month by month to today. Arrears = sum of the monthly differences in gross gaji (basic, fixed allowances, doctor allowances). Today's basic for the projection is the new path's value.
@@ -24,8 +24,9 @@ A promotion dated on or before today is treated as approved but not yet paid. Th
 - On-call: nights × ETAP rate for the month's status and date [20][21], until the chosen end age. Paid separately, not part of gaji.
 
 ## 4. KWSP
-- Wage = basic + fixed allowances, plus doctor allowances if the user switches that on [35].
-- Contribution by band [34]; employee 11%, employer 13% / 12% [33]. Pension scheme: no contributions except voluntary.
+- Wage = basic + fixed allowances, plus each doctor allowance or payslip line the user classifies as a KWSP wage [35].
+- Contribution by band, integer arithmetic [34]; employee 11%, employer 13% / 12% [33]. Pension scheme: no contributions except voluntary.
+- Savings before 55 become Akaun 55; contributions from 55 go to Akaun Emas, locked until 60 [36]. Leaving before 55: nothing accessible until 55.
 - Dividend: monthly accrual at rate ÷ 12 on the running balance, credited each December. Simplified.
 
 ## 5. Retirement benefits
@@ -41,4 +42,7 @@ A promotion dated on or before today is treated as approved but not yet paid. Th
 - The scheme the user doesn't hold is labelled hypothetical.
 
 ## 7. Validation
-Errors block or are flagged: negative money, missing dates, retirement in the past, plan-to age at or below retirement age, promotions out of order or after retirement, UD15 without gazettement by that date, more than 31 on-call nights, early GCR over 90 days.
+Any error hides all results. Errors: negative money, missing dates, retirement in the past, plan-to age at or below retirement age, promotions out of order or after retirement, UD15 without gazettement by that date, more than 31 on-call nights, early GCR over 90 days, future service start, invalid retirement age, medical retirement, contract appointment with pension scheme, optional retirement without age 40 and 10 years.
+
+## 8. Ledger
+One row per month from next month to the retirement month: grade, status, increment month, basic, increment, promotion adjustment, each allowance, other payslip lines, gross, on-call, KWSP wage, employee and employer KWSP, voluntary, dividend credited, closing balance. Exported as CSV.

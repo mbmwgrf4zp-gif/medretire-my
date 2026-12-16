@@ -49,7 +49,10 @@
     // Income tax by calendar year (each year assessed once on all its income), then shared to months by income.
     const cal = {};
     for (const x of r.ledger) { const c = Math.floor(x.i / 12), a = cal[c] || (cal[c] = { inc: 0, ee: 0 }); a.inc += x.gross + x.oncall; a.ee += x.ee; }
-    for (const c in cal) { const t = MRTax.assess(v, Math.max(2026, +c), cal[c].inc, cal[c].ee, 0); cal[c].tax = t.payable; }
+    // Optional: training fees as LHDN education relief (self), capped each year, only if the user says the course qualifies [63].
+    const feeCal = {};
+    if (tr && +o.fees > 0 && o.feesRelief) { const per = +o.fees / Math.max(1, tr.b - tr.a); for (let i = tr.a; i < tr.b; i++) { const c = Math.floor(i / 12); feeCal[c] = (feeCal[c] || 0) + per; } }
+    for (const c in cal) { const vv = feeCal[c] ? Object.assign({}, v, { tx_edu: r2(feeCal[c]) }) : v; const t = MRTax.assess(vv, Math.max(2026, +c), cal[c].inc, cal[c].ee, 0); cal[c].tax = t.payable; }
     let cum = 0;
     for (const x of r.ledger) {
       const k = Math.floor((x.i - start) / 12);
@@ -80,8 +83,10 @@
       const gap = r2(sp.years[k].cum - mo.years[k].cum);
       rows.push({ k, mo: mo.years[k], sp: sp.years[k], gap });
       if (gap < minGap) minGap = gap;
-      if (be === null && minGap < 0 && gap >= 0) be = k; // first year the specialist's running total is back level
     }
+    // Break-even = the year after the specialist's running total was last behind, so a later dip (for example fees) is not missed.
+    let lastNeg = -1; rows.forEach((x, k) => { if (x.gap < 0) lastNeg = k; });
+    if (minGap < 0 && lastNeg < rows.length - 1) be = lastNeg + 1;
     return { mo, sp, rows, breakEven: be, worstGap: minGap, endGap: rows.length ? rows[rows.length - 1].gap : 0 };
   }
   return { PROMO, profile, simulate, specialise };

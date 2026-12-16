@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.9.1 (review branch, not deployed)
+## 0.10.0 (review branch, not deployed)
+Visual upgrade, phase 1 of 3: design system, Home and Income.
+
+- New tokens: soft green-grey background, deep teal summary cards with a subtle tone shift, mint and sand bar colours. Light and dark.
+- Components: summary card, stat pair, section heading with link, list card, journey row, segmented control, animated figures (off with reduced motion).
+- Header: logo mark and a round Your details button.
+- Home without a profile: journey choice, Explore doctor salaries, quick reference, privacy note.
+- Home with a profile adapts by career stage: gazetted specialists and anyone 45 or older lead with retirement money; housemen, medical officers and trainees lead with take-home pay. Stat pair, pending promotion, career outlook chart, Stay or leave.
+- Income split into Overview, Tax and Ledger. Overview: average cash after estimated tax, payslip, EPF check, paid separately, deductions. Tax: year's tax, income and chargeable, reliefs. PCB is not compared.
+- Private offer and break-even stay hidden until their engines exist.
+- Engine, tax and figures unchanged. 77 tests.
+
+## 0.9.1
 - Footer on every screen: date and version of the app, when it last checked for updates, and a Check for updates button. A new version found this way loads straight away; offline it says the saved version is in use.
 
 ## 0.9.0

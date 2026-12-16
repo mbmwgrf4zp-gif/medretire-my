@@ -23,7 +23,9 @@ test('MO pathway: no specialist allowance; specialist pathway: BIPPW while gazet
   assert.ok(mo.every(y => y.bip === 0));
   assert.equal(sp[8].bip, 0);
   assert.ok(sp[9].bip > 0, 'gazetting six months before gazettement: BIPPW');
-  assert.equal(sp[11].m_bip, M.BIP.UD13, 'UD13 gazetted: BIP at UD13 rate');
+  assert.equal(sp[10].m_bip, M.BIP.UD13, 'UD13 gazetted: BIP at UD13 rate');
+  assert.equal(sp[11].lastGrade, 'UD14', 'accelerated: UD14 two years after UD13 once gazetted');
+  assert.equal(sp[11].m_bip, M.BIP.UD14);
   assert.equal(sp[11].lastStatus, 'SP');
 });
 test('specialist on-call rates apply after gazettement', () => {

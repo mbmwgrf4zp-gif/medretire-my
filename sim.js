@@ -8,13 +8,13 @@
   else root.MRSim = factory(root.MR, root.MRTax);
 })(typeof self !== 'undefined' ? self : this, function (MR, MRTax) {
   'use strict';
-  // Default timings in completed years of service. Assumptions, not entitlements: KKM states UD9 to UD14 can take 9 to 12 years [60].
+  // Standard non-specialist timings in years (KKM time-based pathway, 2+3+4+3) [69]. Used only as display defaults; the engine schedules them.
   const PROMO = { UD10: 2, UD12: 5, UD13: 9, UD14: 12 };
   const ym = i => `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`;
   const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
 
   function profile(o, cur) {
-    const start = cur, promo = Object.assign({}, PROMO, o.promo || {}, o.path === 'SP' ? (o.promoSP || {}) : {});
+    const start = cur, promo = Object.assign({}, o.promo || {}, o.path === 'SP' ? (o.promoSP || {}) : {}); // blank = KKM time-based default [69]
     const sp = o.path === 'SP';
     // Specialist pathway: training from trainAt for trainYears, then gazetting for gazettingYears, then gazetted.
     // Without trainAt, gazettement is at gazAfter with gazetting 6 months before (v1.2 behaviour).
@@ -24,7 +24,7 @@
     const v = {
       dob: ym(start - 12 * (o.ageAtStart || 25)) + '-01', retAge: 60, retType: 'wajib', scheme: o.scheme || 'pencen', appt: 'tetap',
       start: ym(start) + '-01', nonrec: 0, grade: 'UD9', sal: 3130, tpg: String(MR.quarterStart(start % 12)), kup: '', lastInc: '', allow: 0,
-      house: o.house || 'full', status: 'HO', hoEnd: ym(start + 24), swe: sp ? ym(swe) : '', gaz: sp ? ym(gaz) : '', consRoute: '', consDate: '',
+      house: o.house || 'full', status: 'HO', autoPromo: true, gradeFrom: ym(start), hoEnd: ym(start + 24), swe: sp ? ym(swe) : '', gaz: sp ? ym(gaz) : '', consRoute: '', consDate: '',
       c_bipk: true, bipkAmt: 750, c_bish: true, bishA: o.bishA || 'A', c_oc: true, ocEnd: 60, oc_aw: Math.max(0, +o.oc || 0), oc_ae: 0, oc_p4w: 0, oc_p4e: 0, oc_pw: 0, oc_pe: 0,
       c_bipp: false, area: 'u', c_adm: false, c_pkd: false, gcr: 180, gcrEarly: 0, epf: 0, epfEmas: '', vol: 0, dLo: 5, dMid: 5.75, dHi: 6.3, inf: 3, rev: 0, revN: 8, pg: 0, life: 80,
       kw_inc: true, kw_bish: true, kw_bipk: false, kw_bipp: false, kw_pkd: false, kw_hs: false, ex: []

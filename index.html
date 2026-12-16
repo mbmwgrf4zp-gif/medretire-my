@@ -67,7 +67,7 @@ h1,h2,h3,p{margin:0}
 <a href="#income" data-v="income"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Income</a>
 <a href="#career" data-v="career"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Career</a>
 <a href="#compare" data-v="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8l-3 6h6z"/><path d="M19 8l-3 6h6z"/><path d="M5 8h14"/></svg>Compare</a>
-<a href="#reference" data-v="reference"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/></svg>Reference</a>
+<a href="#service" data-v="service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/></svg>Service</a>
 </nav>
 <style>
 .app{max-width:1240px;margin:0 auto;padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
@@ -321,6 +321,17 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .cele .ft{padding:0 24px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;width:100%;box-sizing:border-box}
 .cele .chr2{width:110px;animation:popin .8s cubic-bezier(.22,1,.36,1) both}.cele .chr2 .arm{transform-origin:50px 62px;animation:wave .9s .8s 3}
 .vh h1{font-size:28px;line-height:34px;letter-spacing:-.015em;position:relative;padding-bottom:10px}.vh h1::after{content:'';position:absolute;left:0;bottom:0;width:36px;height:4px;border-radius:2px;background:var(--brand)}
+.svq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.cal .dh{font:600 11px var(--sans);color:var(--mute);text-align:center;padding:4px 0}
+.cal button{all:unset;cursor:pointer;aspect-ratio:1/1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 14px var(--sans);font-variant-numeric:tabular-nums;background:var(--raised)}
+.cal button.o{opacity:.35}.cal button.t{box-shadow:inset 0 0 0 2px var(--brand)}.cal button.lv{background:light-dark(#E6EDFF,#1E2846)}.cal button:focus-visible{outline:2px solid var(--acc)}
+.cal i{display:flex;gap:2px;height:6px}.cal i b{width:6px;height:6px;border-radius:3px;background:var(--pink)}
+.calh{display:flex;align-items:center;justify-content:space-between}.calh h2{margin:0}.calh button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:18px;background:var(--raised)}
+.svl{display:grid;gap:0;margin-top:8px}.svl .r{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--hair)}.svl .r:last-child{border-bottom:0}.svl .r span{flex:1;min-width:0}.svl .r small{display:block;color:var(--sec);font-size:13px}.svl .r b{font-variant-numeric:tabular-nums}
+.svl .x{all:unset;cursor:pointer;color:var(--mute);padding:6px 8px;border-radius:10px}.svl .x:hover{background:var(--raised)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{all:unset;cursor:pointer;padding:10px 14px;border-radius:14px;background:var(--raised);font:600 14px var(--sans)}.chips button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.big3 div{background:var(--raised);border-radius:14px;padding:10px 12px}.big3 small{display:block;font-size:12px;color:var(--sec)}.big3 b{font:700 20px var(--sans);font-variant-numeric:tabular-nums}
+.pmenu a,.pmenu button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--hair);font:500 16px var(--sans);width:100%;box-sizing:border-box}.pmenu small{display:block;color:var(--sec);font-size:13px}
 .story{padding:20px;position:relative}.story p.note{font-size:13px;line-height:18px;color:var(--mute);padding-right:0}
 .story .st{opacity:0;transform:translateY(14px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}.story .st.on{opacity:1;transform:none}.story .st+.st{margin-top:16px}
 .story .st>p,.story .st>h2,.story .st>h3{padding-right:44px}.story h3{font-size:15px;line-height:20px;margin:0 0 8px;font-weight:600}
@@ -838,6 +849,15 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 </section>
 </div>
 </section>
+<section class="view" id="v-service" hidden>
+<div class="vh"><h1>My service</h1><p>Your calls, leave, postings and CPD. Kept on this phone only</p></div>
+<div class="svq"><button type="button" class="bigbtn" id="svAddCall" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C93A63">+ Call</button><button type="button" class="bigbtn" id="svAddLeave" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7">+ Leave</button></div>
+<div class="seg" role="tablist" aria-label="Service sections" id="svSeg"><button type="button" role="tab" aria-selected="true" data-p="svc">On-call</button><button type="button" role="tab" aria-selected="false" data-p="svl" tabindex="-1">Leave</button><button type="button" role="tab" aria-selected="false" data-p="svp" tabindex="-1">Postings</button><button type="button" role="tab" aria-selected="false" data-p="svd" tabindex="-1">CPD</button></div>
+<div class="pnl" id="p-svc"><section class="card sec" id="svCalC"></section><section class="card sec" id="svOc"></section></div>
+<div class="pnl" id="p-svl" hidden><section class="card sec" id="svCalL"></section><section class="card sec" id="svLv"></section></div>
+<div class="pnl" id="p-svp" hidden><section class="card sec" id="svPo"></section></div>
+<div class="pnl" id="p-svd" hidden><section class="card sec" id="svCpd"></section></div>
+</section>
 <section class="view" id="v-reference" hidden>
 <div class="vh"><h1>The rules behind your pay</h1><p>Official sources, effective dates and the date each was checked</p></div>
 <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="refQ" placeholder="Search salary, pension, ETAP, tax" aria-label="Search the reference"></label>
@@ -981,7 +1001,7 @@ function renderCh(list){
 function readCh(){return[...document.querySelectorAll('#chList .exr')].map(r=>{const o={};r.querySelectorAll('[data-f]').forEach(el=>{o[el.dataset.f]=el.type==='checkbox'?el.checked:el.value});return o})}
 function readEx(){return[...document.querySelectorAll('#exList .exr')].map(r=>{const o={};r.querySelectorAll('[data-f]').forEach(el=>{o[el.dataset.f]=el.type==='checkbox'?el.checked:el.value});return o})}
 function fill(v){for(const k in v){const el=$(k);if(!el||k.startsWith('p_')||k==='ex'||k==='ch')continue;if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]}renderPromos(v);renderEx(v.ex||[]);renderCh(v.ch||[])}
-function read(){const v={};for(const k in DEF){if(k==='ex')continue;const el=$(k);if(k.startsWith('p_')){v[k]=el?el.value:'';continue}if(!el)continue;v[k]=el.type==='checkbox'?el.checked:el.value}ORDER.forEach(g=>{const el=$('p_'+g);if(el)v['p_'+g]=el.value});v.ex=readEx();v.ch=readCh();return v}
+function read(){const v={};for(const k in DEF){if(k==='ex')continue;const el=$(k);if(k.startsWith('p_')){v[k]=el?el.value:'';continue}if(!el)continue;v[k]=el.type==='checkbox'?el.checked:el.value}ORDER.forEach(g=>{const el=$('p_'+g);if(el)v['p_'+g]=el.value});v.ex=readEx();v.ch=readCh();return withLog(v)}
 
 const WI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
 function warnings(list){$('warns').innerHTML=list.map(x=>`<p class="warn">${WI}<span>${esc(x)}</span></p>`).join('')}
@@ -1026,9 +1046,123 @@ function shareDays(D,title){const c=document.createElement('canvas'),S=1080,H=13
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},'image/png');
   img.onload=()=>{x.drawImage(img,S/2-120,60,240,300);done()};img.onerror=done;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 document.addEventListener('click',e=>{if(e.target.closest('#dayP'))dayTip()});
+// ---------- My service: calls, leave, postings, CPD (v2.15). Stored on this phone only. ----------
+const OCL={aw:'Active, weekday',ae:'Active, weekend or PH',p4w:'Passive, called 4h+, weekday',p4e:'Passive, called 4h+, weekend or PH',pw:'Passive, under 4h, weekday',pe:'Passive, under 4h, weekend or PH'};
+const LVT={al:'Annual leave',mc:'Medical leave (MC)',el:'Emergency leave',study:'Study leave',unpaid:'Unpaid leave',other:'Other leave'};
+let LOG=null,SVM=null;
+function loadLog(){if(LOG)return LOG;try{LOG=JSON.parse(localStorage.getItem('medretire-log')||'{}')}catch(e){LOG={}}for(const k of ['calls','leave','post','cpd','bank'])if(!Array.isArray(LOG[k]))LOG[k]=[];if(!LOG.ent||typeof LOG.ent!=='object')LOG.ent={};return LOG}
+function saveLog(){try{localStorage.setItem('medretire-log',JSON.stringify(LOG))}catch(e){}run(true);renderService()}
+const dIdx=d=>{const x=String(d||'');return(+x.slice(0,4))*12+(+x.slice(5,7))-1},todayISO=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const wkDays=(a,b)=>{let n=0;for(let d=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');d<=e;d.setDate(d.getDate()+1))if(d.getDay()%6)n++;return n};
+// Feed the logs into the calculations: calls by month, year-to-date on-call paid, unpaid leave as non-reckonable months, days banked for GCR.
+function withLog(v){const L=loadLog();
+  if(L.calls.length){const m={};L.calls.forEach(c=>{const i=dIdx(c.d);(m[i]=m[i]||{})[c.k]=(m[i][c.k]||0)+1});v.ocLog=m;
+    const cur=nowIdx(),yr=Math.floor(cur/12),sI=MR.idxOf(String(v.start).slice(0,7))??yr*12,from=Math.max(yr*12,sI);
+    if(Object.keys(m).some(k=>+k>=from-1&&+k<cur)){let t=0;for(let i=from;i<=cur;i++)t+=MR.onCall(i,v);v.ytdOc=Math.round(t*100)/100}}
+  const up=L.leave.filter(x=>x.t==='unpaid').reduce((t,x)=>t+(+x.n||0),0);if(up)v.nonrecLog=Math.floor(up/30);
+  const bk=L.bank.reduce((t,x)=>t+(+x.days||0),0);if(bk)v.gcrBank=Math.min(180,bk);
+  return v}
+function svSheet(html,label,after){const bk=document.createElement('div');bk.className='sheetb';bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="grab"></div>${html}</div>`;
+  const close=()=>{bk.remove();document.removeEventListener('keydown',ek)},ek=e=>{if(e.key==='Escape')close()};
+  bk.addEventListener('click',e=>{if(e.target===bk||e.target.dataset.a==='close')close()});document.addEventListener('keydown',ek);document.body.appendChild(bk);if(after)after(bk,close);return bk}
+function callSheet(d){const L=loadLog(),dt=new Date(d+'T00:00:00'),we=dt.getDay()%6===0,has=L.calls.filter(c=>c.d===d);
+  svSheet(`<h2 style="font-size:22px;font-weight:700">Log a call</h2><label style="margin-top:12px">Date<input type="date" id="scD" value="${d}"></label>
+   <div class="chips" id="scK">${Object.entries(OCL).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===(we?'ae':'aw')}">${l}</button>`).join('')}</div>
+   ${has.length?`<p class="help" style="margin-top:10px">Already logged that day: ${has.map(c=>OCL[c.k]).join(', ')}</p>`:''}
+   <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Cancel</button><button type="button" class="bigbtn" id="scSave" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C93A63">Save call</button></div>`,'Log a call',(bk,close)=>{
+    bk.querySelector('#scK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bk.querySelectorAll('#scK button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+    bk.querySelector('#scD').addEventListener('change',e=>{const w=new Date(e.target.value+'T00:00:00').getDay()%6===0;bk.querySelectorAll('#scK button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===(w?'ae':'aw')))});
+    bk.querySelector('#scSave').addEventListener('click',()=>{const dd=bk.querySelector('#scD').value,k=(bk.querySelector('#scK [aria-pressed=true]')||{}).dataset;if(!dd||!k)return;L.calls.push({d:dd,k:k.k});close();saveLog();const sv=$('svOc');if(sv)react(document.querySelector('.guide svg')||sv,'hop')})})}
+function leaveSheet(d){const L=loadLog();
+  svSheet(`<h2 style="font-size:22px;font-weight:700">Log leave</h2><div class="chips" id="slT">${Object.entries(LVT).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k==='al'}">${l}</button>`).join('')}</div>
+   <div class="two" style="margin-top:12px"><label>From<input type="date" id="slA" value="${d}"></label><label>To<input type="date" id="slB" value="${d}"></label></div>
+   <label style="margin-top:12px">Days counted<input type="number" id="slN" min="0" step="0.5" inputmode="decimal" value="${wkDays(d,d)||1}"><span class="help">Weekdays in the range; change it if your roster differs</span></label>
+   <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Cancel</button><button type="button" class="bigbtn" id="slSave" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7">Save leave</button></div>`,'Log leave',(bk,close)=>{
+    bk.querySelector('#slT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bk.querySelectorAll('#slT button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+    const upd=()=>{const a=bk.querySelector('#slA').value,b=bk.querySelector('#slB').value;if(a&&b&&b>=a)bk.querySelector('#slN').value=wkDays(a,b)};bk.querySelector('#slA').addEventListener('change',()=>{const b=bk.querySelector('#slB');if(b.value<bk.querySelector('#slA').value)b.value=bk.querySelector('#slA').value;upd()});bk.querySelector('#slB').addEventListener('change',upd);
+    bk.querySelector('#slSave').addEventListener('click',()=>{const a=bk.querySelector('#slA').value,b=bk.querySelector('#slB').value||a,t=bk.querySelector('#slT [aria-pressed=true]').dataset.k;if(!a||b<a)return;L.leave.push({d:a,to:b,t,n:+bk.querySelector('#slN').value||0});close();saveLog()})})}
+function daySheet(d){const L=loadLog(),cs=L.calls.map((c,k)=>[c,k]).filter(([c])=>c.d===d),ls=L.leave.map((x,k)=>[x,k]).filter(([x])=>x.d<=d&&d<=(x.to||x.d)),dt=new Date(d+'T00:00:00');
+  svSheet(`<h2 style="font-size:22px;font-weight:700">${dt.getDate()} ${MONL[dt.getMonth()]} ${dt.getFullYear()}</h2>
+   <div class="svl">${cs.map(([c,k])=>`<div class="r"><span><b>Call</b><small>${OCL[c.k]}</small></span><button type="button" class="x" data-dc="${k}" aria-label="Remove call">Remove</button></div>`).join('')}${ls.map(([x,k])=>`<div class="r"><span><b>${LVT[x.t]}</b><small>${x.d===x.to?'':x.d+' to '+x.to+', '}${x.n} day${x.n==1?'':'s'}</small></span><button type="button" class="x" data-dl="${k}" aria-label="Remove leave">Remove</button></div>`).join('')}${cs.length||ls.length?'':'<p class="note">Nothing logged on this day.</p>'}</div>
+   <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" id="dsC" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C93A63">+ Call</button><button type="button" class="bigbtn" id="dsL" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7">+ Leave</button></div>`,'Day',(bk,close)=>{
+    bk.addEventListener('click',e=>{const c=e.target.closest('[data-dc]'),l=e.target.closest('[data-dl]');if(c){L.calls.splice(+c.dataset.dc,1);close();saveLog()}if(l){L.leave.splice(+l.dataset.dl,1);close();saveLog()}if(e.target.id==='dsC'){close();callSheet(d)}if(e.target.id==='dsL'){close();leaveSheet(d)}})})}
+function calHTML(id){const L=loadLog(),m=SVM??nowIdx(),y=Math.floor(m/12),mo=m%12,first=new Date(y,mo,1),off=(first.getDay()+6)%7,dim=new Date(y,mo+1,0).getDate(),td=todayISO();
+  let h=`<div class="calh"><button type="button" data-cm="-1" aria-label="Previous month">‹</button><h2>${MONL[mo]} ${y}</h2><button type="button" data-cm="1" aria-label="Next month">›</button></div><div class="cal" role="grid">${['M','T','W','T','F','S','S'].map(x=>`<span class="dh">${x}</span>`).join('')}`;
+  for(let k=0;k<off;k++)h+='<span></span>';
+  for(let dd=1;dd<=dim;dd++){const d=`${y}-${String(mo+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`,nc=L.calls.filter(c=>c.d===d).length,lv=L.leave.some(x=>x.d<=d&&d<=(x.to||x.d));
+    h+=`<button type="button" data-day="${d}" class="${d===td?'t ':''}${lv?'lv':''}" aria-label="${dd} ${MONL[mo]}${nc?`, ${nc} call${nc>1?'s':''}`:''}${lv?', leave':''}">${dd}<i>${'<b></b>'.repeat(Math.min(3,nc))}</i></button>`}
+  return h+'</div><p class="help" style="margin-top:8px">Tap a day to log or remove. Pink dots are calls, blue days are leave.</p>'}
+function ocMonthPay(v,i){return MR.onCall(i+1,v)} // calls in month i are paid in month i+1
+function renderService(){const sv=$('v-service');if(!sv||sv.hidden)return;const L=loadLog(),v=read(),cur=nowIdx(),m=SVM??cur,yr=Math.floor(cur/12);
+  $('svCalC').innerHTML=calHTML('c');$('svCalL').innerHTML=calHTML('l');
+  // On-call
+  const inM=i=>L.calls.filter(c=>dIdx(c.d)===i),cm=inM(m),by={};cm.forEach(c=>by[c.k]=(by[c.k]||0)+1);
+  const pay=cm.length?ocMonthPay(v,m):0,yrCalls=L.calls.filter(c=>Math.floor(dIdx(c.d)/12)===yr).length;
+  let ytd=0;for(let i=yr*12;i<=cur;i++)if(inM(i-1).length)ytd+=MR.onCall(i,v);
+  const nx=new Date(Math.floor((m+1)/12),(m+1)%12,10);
+  $('svOc').innerHTML=`<h2>${MONL[m%12]} ${Math.floor(m/12)} on-call</h2><div class="big3"><div><small>Calls</small><b>${cm.length}</b></div><div><small>Claim, estimate</small><b>${RMc(pay)}</b></div><div><small>Calls in ${yr}</small><b>${yrCalls}</b></div></div>
+   <p class="help" style="margin-top:10px">ETAP is paid separately, not in your slip gaji, usually by the 10th of the next month: about <b>${RM(pay)}</b> by ${nx.getDate()} ${MON[nx.getMonth()]} ${nx.getFullYear()}. Rates follow your status that month.${statusAt0(v,m)==='HO'?' House officers are not paid ordinary ETAP in this app.':''}</p>
+   <div class="svl">${Object.entries(by).map(([k,n])=>`<div class="r"><span>${OCL[k]}</span><b>${n}</b></div>`).join('')||'<p class="note">No calls logged this month. Tap + Call or a day above.</p>'}</div>
+   ${ytd?`<p class="help" style="margin-top:8px">On-call paid so far in ${yr} from your log: about <b>${RM(ytd)}</b>. Your tax estimate uses it.</p>`:''}`;
+  // Leave
+  const e=L.ent[yr]||{},ent=+e.ent||0,cf=+e.cf||0,ly=L.leave.filter(x=>String(x.d).slice(0,4)==String(yr)),tk=t=>ly.filter(x=>x.t===t).reduce((s,x)=>s+(+x.n||0),0),al=tk('al'),bal=ent+cf-al;
+  const bank=L.bank.reduce((t,x)=>t+(+x.days||0),0),up=L.leave.filter(x=>x.t==='unpaid').reduce((t,x)=>t+(+x.n||0),0);
+  $('svLv').innerHTML=`<h2>Leave in ${yr}</h2><div class="two" style="margin-top:8px"><label>Entitlement, days<input type="number" id="lvEnt" min="0" step="0.5" inputmode="decimal" value="${e.ent??''}" placeholder="From your leave record"></label><label>Carried forward, days<input type="number" id="lvCf" min="0" step="0.5" inputmode="decimal" value="${e.cf??''}"></label></div>
+   <div class="big3"><div><small>Annual taken</small><b>${al}</b></div><div><small>Balance</small><b>${ent?bal:'–'}</b></div><div><small>MC</small><b>${tk('mc')}</b></div></div>
+   <div class="svl">${['el','study','unpaid','other'].map(t=>`<div class="r"><span>${LVT[t]}</span><b>${tk(t)} day${tk(t)==1?'':'s'}</b></div>`).join('')}</div>
+   ${up?`<p class="help">Unpaid leave, all years: ${up} days, so <b>${Math.floor(up/30)} month${Math.floor(up/30)==1?'':'s'}</b> taken off your reckonable service for pension and gratuity.</p>`:''}
+   <h3 style="margin-top:18px;font-size:16px">Days banked for GCR</h3><p class="help">Leave you were allowed to bank toward Gantian Cuti Rehat, from your leave record. Total ${bank} day${bank==1?'':'s'}${bank>180?', capped at 180':''}.${bank?' Your GCR estimate uses this when it is more than the days in Your details.':''}</p>
+   <div class="svl" id="bkL">${L.bank.map((x,k)=>`<div class="r"><span>${esc(x.y)}</span><b>${+x.days||0} days</b><button type="button" class="x" data-db="${k}">Remove</button></div>`).join('')}</div>
+   <div class="two" style="margin-top:8px"><label>Year<input type="number" id="bkY" min="1980" max="2100" value="${yr}" inputmode="numeric"></label><label>Days banked<input type="number" id="bkD" min="0" max="180" inputmode="numeric"></label></div><button type="button" class="btn" id="bkAdd" style="margin-top:8px">Add</button>
+   <h3 style="margin-top:18px;font-size:16px">Leave logged in ${yr}</h3><div class="svl">${ly.map(x=>`<div class="r"><span><b>${LVT[x.t]}</b><small>${x.d}${x.to&&x.to!==x.d?' to '+x.to:''}</small></span><b>${x.n} d</b><button type="button" class="x" data-dl2="${L.leave.indexOf(x)}">Remove</button></div>`).join('')||'<p class="note">Nothing yet.</p>'}</div>`;
+  // Postings and service record
+  const evs=[];const sI=MR.idxOf(String(v.start).slice(0,7));if(sI!==null)evs.push([sI,'First day of service',v.start]);const he=MR.idxOf(v.hoEnd);if(he!==null&&he<=cur)evs.push([he,'Housemanship completed','']);
+  if(lastMine)lastMine.ev.filter(x=>x.k==='pro'&&x.i<=cur&&!x.auto).forEach(x=>evs.push([x.i,x.t,'']));const gf=MR.idxOf(v.gradeFrom);if(gf!==null)evs.push([gf,'In '+v.grade+' since','']);const gz=MR.idxOf(v.gaz);if(gz!==null&&gz<=cur)evs.push([gz,'Gazetted as a specialist','']);
+  evs.sort((a,b)=>a[0]-b[0]);
+  $('svPo').innerHTML=`<h2>Postings</h2><div class="svl">${L.post.map((x,k)=>`<div class="r"><span><b>${esc(x.place||'Posting')}</b><small>${esc(x.dept||'')}${x.dept?' · ':''}${esc(x.from||'?')} to ${esc(x.to||'now')}</small></span><button type="button" class="x" data-dp="${k}">Remove</button></div>`).join('')||'<p class="note">Add the hospitals and departments you have served in.</p>'}</div>
+   <div class="two" style="margin-top:10px"><label>Hospital or clinic<input id="poP" placeholder="e.g. Hospital Kuala Lumpur"></label><label>Department<input id="poD" placeholder="e.g. Medicine"></label></div><div class="two" style="margin-top:8px"><label>From<input type="month" id="poF"></label><label>To<input type="month" id="poT"><span class="help">Blank if current</span></label></div><button type="button" class="btn" id="poAdd" style="margin-top:8px">Add posting</button>
+   <h3 style="margin-top:18px;font-size:16px">Service record</h3><div class="svl">${evs.map(x=>`<div class="r"><span>${esc(x[1])}</span><small>${MON[x[0]%12]} ${Math.floor(x[0]/12)}</small></div>`).join('')}<div class="r"><span>Days in service</span><b>${dayCount(v)>0?fmtD(dayCount(v)):'–'}</b></div></div>`;
+  // CPD
+  const cy=L.cpd.filter(x=>String(x.d).slice(0,4)==String(yr)),pts=cy.reduce((t,x)=>t+(+x.pts||0),0),tg=+L.cpdTarget||0;
+  $('svCpd').innerHTML=`<h2>CPD in ${yr}</h2><div class="big3"><div><small>Points</small><b>${pts}</b></div><div><small>Target</small><b>${tg||'–'}</b></div><div><small>To go</small><b>${tg?Math.max(0,tg-pts):'–'}</b></div></div>
+   <label style="margin-top:10px">Yearly target, points<input type="number" id="cpT" min="0" inputmode="numeric" value="${L.cpdTarget??''}" placeholder="e.g. what your APC needs"></label>
+   <div class="svl">${cy.map(x=>`<div class="r"><span><b>${esc(x.what||'Activity')}</b><small>${x.d}</small></span><b>${x.pts}</b><button type="button" class="x" data-dd="${L.cpd.indexOf(x)}">Remove</button></div>`).join('')||'<p class="note">Nothing yet.</p>'}</div>
+   <div class="two" style="margin-top:10px"><label>Activity<input id="cpW" placeholder="e.g. CME, course, conference"></label><label>Points<input type="number" id="cpP" min="0" step="0.5" inputmode="decimal"></label></div><label style="margin-top:8px">Date<input type="date" id="cpD" value="${todayISO()}"></label><button type="button" class="btn" id="cpAdd" style="margin-top:8px">Add CPD</button>`}
+function statusAt0(v,i){try{return MR.statusAt(v,i)}catch(e){return''}}
+document.addEventListener('click',e=>{const sv=e.target.closest('#v-service');if(!sv)return;const L=loadLog(),t=e.target;
+  const cm=t.closest('[data-cm]');if(cm){SVM=(SVM??nowIdx())+ +cm.dataset.cm;renderService();return}
+  const dy=t.closest('[data-day]');if(dy){daySheet(dy.dataset.day);return}
+  if(t.id==='svAddCall'){callSheet(todayISO());return}if(t.id==='svAddLeave'){leaveSheet(todayISO());return}
+  const rm=(attr,arr)=>{const x=t.closest(`[${attr}]`);if(x){arr.splice(+x.getAttribute(attr),1);saveLog();return true}};
+  if(rm('data-dl2',L.leave)||rm('data-db',L.bank)||rm('data-dp',L.post)||rm('data-dd',L.cpd))return;
+  if(t.id==='bkAdd'){const y=$('bkY').value,d=+$('bkD').value;if(y&&d>0){L.bank.push({y,days:d});saveLog()}}
+  if(t.id==='poAdd'){const p0=$('poP').value.trim();if(p0||$('poD').value.trim()){L.post.push({place:p0,dept:$('poD').value.trim(),from:$('poF').value,to:$('poT').value});saveLog()}}
+  if(t.id==='cpAdd'){const pp=+$('cpP').value;if(pp>0){L.cpd.push({d:$('cpD').value||todayISO(),what:$('cpW').value.trim(),pts:pp});saveLog()}}});
+document.addEventListener('change',e=>{if(!e.target.closest('#v-service'))return;const L=loadLog(),yr=Math.floor(nowIdx()/12);
+  if(e.target.id==='lvEnt'||e.target.id==='lvCf'){L.ent[yr]=Object.assign(L.ent[yr]||{},{[e.target.id==='lvEnt'?'ent':'cf']:e.target.value});saveLog()}
+  if(e.target.id==='cpT'){L.cpdTarget=e.target.value;saveLog()}});
+// Profile menu: Your details, Reference, backup and restore, CSV of logs
+function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu</h2><div class="pmenu">
+  <a href="#profile" data-a="close"><span>Your details<small>Grade, salary, allowances, promotions</small></span></a>
+  <a href="#reference" data-a="close"><span>Reference<small>Rules, sources and how the app works</small></span></a>
+  <button type="button" id="mBk"><span>Back up everything<small>One file with your details, logs and rings</small></span></button>
+  <button type="button" id="mRs"><span>Restore from a backup<small>Replaces what is on this phone</small></span></button>
+  <button type="button" id="mCsv"><span>Export logs as CSV<small>Calls, leave, postings and CPD for a spreadsheet</small></span></button>
+  </div><input type="file" id="mFile" accept=".json,application/json" hidden>`,'Menu',(bk,close)=>{
+  bk.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>close()));
+  bk.querySelector('#mBk').addEventListener('click',()=>{const o={app:'MedRetire MY',ver:APP.ver,at:new Date().toISOString(),profile:localStorage.getItem('medretire'),log:localStorage.getItem('medretire-log'),cel:localStorage.getItem('medretire-cel')};dl(new Blob([JSON.stringify(o)],{type:'application/json'}),`medretire-backup-${todayISO()}.json`)});
+  bk.querySelector('#mCsv').addEventListener('click',()=>{const L=loadLog(),q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',rows=[['Type','Date','To','Detail','Days or points']];
+    L.calls.forEach(c=>rows.push(['Call',c.d,'',OCL[c.k],1]));L.leave.forEach(x=>rows.push(['Leave',x.d,x.to,LVT[x.t],x.n]));L.post.forEach(x=>rows.push(['Posting',x.from,x.to,[x.place,x.dept].filter(Boolean).join(', '),'']));L.cpd.forEach(x=>rows.push(['CPD',x.d,'',x.what,x.pts]));L.bank.forEach(x=>rows.push(['GCR banked',x.y,'','',x.days]));
+    dl(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),`medretire-logs-${todayISO()}.csv`)});
+  const f=bk.querySelector('#mFile');bk.querySelector('#mRs').addEventListener('click',()=>f.click());
+  f.addEventListener('change',async()=>{const file=f.files[0];if(!file)return;try{const o=JSON.parse(await file.text());if(o.app!=='MedRetire MY'||!o.profile)throw 0;
+    close();svSheet(`<h2 style="font-size:22px;font-weight:700">Restore this backup?</h2><p class="sub" style="margin-top:6px;color:var(--sec)">From ${esc(String(o.at||'').slice(0,10))}. It replaces your details and logs on this phone. This can't be undone.</p><div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Cancel</button><button type="button" class="bigbtn" id="rsGo" style="background:var(--ink);color:var(--card)">Restore</button></div>`,'Restore',(b2)=>{
+      b2.querySelector('#rsGo').addEventListener('click',()=>{localStorage.setItem('medretire',o.profile);if(o.log)localStorage.setItem('medretire-log',o.log);if(o.cel)localStorage.setItem('medretire-cel',o.cel);location.hash='#home';location.reload()})})}catch(e){alert('That file is not a MedRetire MY backup.')}})})}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+document.addEventListener('click',e=>{const p=e.target.closest('#pbtn');if(p){e.preventDefault();profileMenu()}});
 function hasProfile(){try{return localStorage.getItem('medretire')!==null}catch(e){return false}}
 function run(save){
-  const v=read();if(save){try{localStorage.setItem('medretire',JSON.stringify(v))}catch(e){}}
+  const v=read();if(save){try{const sv=Object.assign({},v);['ocLog','ytdOc','nonrecLog','gcrBank'].forEach(k=>delete sv[k]);localStorage.setItem('medretire',JSON.stringify(sv))}catch(e){}}
   const prof=hasProfile();dayPill(v);
   {const cb=$('cBox');if(cb)cb.hidden=v.appt==='tetap';const H=MR.pastContracts(v,+v.dMid);if($('chSum'))$('chSum').textContent=H.rows.length?`${H.rows.length} contract${H.rows.length>1?'s':''}${H.outstanding?', '+RM(H.outstanding)+' to be paid':''}`:'';
    H.rows.forEach((x,k)=>{const e=$('chE'+k);if(e)e.textContent=x.eligible==='no'?'No gratuity':x.eligible==='hr'?'Requires HR confirmation':x.status==='est'?`About ${RM(x.amount)}${x.Fest?', estimate':''}`:''})}
@@ -1051,7 +1185,7 @@ function run(save){
    const pr=ORDER.filter(g=>v['p_'+g]).map(g=>`${g} ${ymS(v['p_'+g])}`);const txn=Object.keys(v).filter(k=>k.startsWith('tx_')&&k!=='tx_spouse'&&+v[k]>0).length+(v.tx_spouse?1:0);
    const S=[`Born ${ymS(v.dob)} · leaves at ${esc(v.retAge)} · ${v.scheme==='pencen'?'pension':'KWSP'} scheme`,`From ${ymS(v.start)}${+v.nonrec?` · ${esc(v.nonrec)} months not counted`:''}`,`${v.grade} · ${RM2(+v.sal)} · increments in ${MONL[+v.tpg]}`,(DES[MR.designation(v,nowIdx())]||STN[v.status]||'')+(v.consRoute?'':(MR.consEligibleFrom(v)!==null&&v.status==='SP'?` · consultant assessment from ${ym(MR.consEligibleFrom(v))}`:'')),al.length?al.join(', '):'None ticked',pr.length?pr.join(', '):'None assumed',`KWSP ${RM(+v.epf||0)} today · GCR ${esc(v.gcr)} days`,txn?`${txn} entered`:'Self and KWSP only',`${esc(v.dMid)}% dividend · ${esc(v.inf)}% inflation`];
    S.forEach((t,k)=>{const el=$('gs'+k);if(el)el.textContent=t})}
-  STETH=lvAt(v,mine,cur);STV=v;
+  STETH=lvAt(v,mine,cur);STV=v;setTimeout(renderService);
   renderDash(v,mine,P,K,cur,TM.ys);if(!$('p-mp').hidden)renderPath(v,mine,cur);else PS=pathStops(v,mine,cur);setTimeout(()=>celeCheck(v,mine,cur),900);setTimeout(()=>{if(document.querySelector('.cele'))return;['p-ov','p-tx','p-rt','p-sl','pay','tl','szNote','snrT'].forEach(id=>glossify($(id)));document.querySelectorAll('.meth .body').forEach(glossify);if(!$('v-home').hidden&&!sessionStorage.getItem('mr-greet')){const W=whatChanged(v,mine,cur,lastRings),G=homeGuide(v,mine,cur,lastRings);try{sessionStorage.setItem('mr-greet','1')}catch(e){}if(W){say('Since your last visit',W.join('; ').replace(/^./,c=>c.toUpperCase())+'.',G.H.length?'What\'s coming':null,'surprised',true);if(G.H.length){let k=0;GQ=()=>{const h=G.H[k%G.H.length];say('Coming up',h,G.H.length>1?'Next':null,moodFor(h));k++}}}else if(G.H.length){let k=0;GQ=()=>{const h=G.H[k%G.H.length];say('Coming up',h,G.H.length>1?'Next':null,moodFor(h),k===0);k++};GQ()}}else if(!sessionStorage.getItem('mr-greet'))whatChanged(v,mine,cur,lastRings)},1700);renderSlip(v,mine,cur);renderIncome(v,mine,TM.ys,cur);renderLeave(v,cur);
   chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});requestAnimationFrame(tween);
   const isP=v.scheme==='pencen';
@@ -1252,8 +1386,11 @@ function ringsFor(v,mine,cur,ys){
     else if(c.t==='emerg'){const x=+c.x||0,mo=+c.g||6,L0=mine.ledger[0],th=L0?L0.gross+L0.oncall-L0.ee-(L0.vol||0)-(y1?y1.tax.payable/12:0):0,tg=mo*th;o.p=tg?x/tg:0;o.s=`${RMc(x)} of ${RMc(tg)}, ${mo} months of take-home`;o.need=!c.x;o.goal=true}
     else if(c.t==='grat'){const s0=MR.idxOf(String(v.start).slice(0,7)),tot=Math.max(1,mine.ret-s0),so=Math.max(0,cur-s0),f=Math.min(1,so/tot),isP=v.scheme==='pencen',all=(isP?mine.grat||0:0)+(mine.gcr||0);o.p=f;o.s=`About ${RMc(all*f)} of ${RMc(all)} ${isP?'gratuity and GCR':'GCR'} built up`}
     else if(c.t==='relief'){const yr=Math.floor(cur/12),yy=ys.find(x=>x.year===yr)||y1,rl=yy?yy.tax.reliefs:{total:0},C=MRTax.CAPS,more=['lifestyle','sports','prs','medEduIns','lifeVol'].reduce((t,k)=>t+Math.max(0,(C[k]||0)-(rl[k]||0)),0);o.p=rl.total/Math.max(1,rl.total+more);o.s=`${RM(rl.total)} claimed · up to ${RM(more)} more you could claim`}
-    else if(['leave','oc','cpd'].includes(c.t)){const d0=new Date(),fresh=c.t==='oc'?(+c.yr===d0.getFullYear()&&+c.mo===d0.getMonth()):(+c.yr===d0.getFullYear()),x=fresh?+c.x||0:0;
-      let g=+c.g||0;if(c.t==='oc'&&!g)g=OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0);o.g=g;o.p=g?x/g:0;o.goal=true;o.need=!g;
+    else if(['leave','oc','cpd'].includes(c.t)){const d0=new Date(),fresh=c.t==='oc'?(+c.yr===d0.getFullYear()&&+c.mo===d0.getMonth()):(+c.yr===d0.getFullYear()),LG=loadLog(),yr0=d0.getFullYear();
+      // Use My service logs when there are any
+      const lx=c.t==='oc'&&LG.calls.length?LG.calls.filter(q=>dIdx(q.d)===cur).length:c.t==='leave'&&LG.leave.length?LG.leave.filter(q=>q.t==='al'&&String(q.d).slice(0,4)==String(yr0)).reduce((t,q)=>t+(+q.n||0),0):c.t==='cpd'&&LG.cpd.length?LG.cpd.filter(q=>String(q.d).slice(0,4)==String(yr0)).reduce((t,q)=>t+(+q.pts||0),0):null;
+      const x=lx!==null?lx:fresh?+c.x||0:0;
+      let g=+c.g||(c.t==='leave'&&LG.ent[yr0]?(+LG.ent[yr0].ent||0)+(+LG.ent[yr0].cf||0):0)||(c.t==='cpd'?+LG.cpdTarget||0:0);if(c.t==='oc'&&!g)g=OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0);o.g=g;o.p=g?x/g:0;o.goal=true;o.need=!g;
       o.s=!g?'Tap to set your number':c.t==='leave'?`${x} of ${g} days taken in ${d0.getFullYear()}`:c.t==='oc'?`${x} of ${g} calls in ${MONL[d0.getMonth()]}`:`${x} of ${g} points in ${d0.getFullYear()}`}
     else if(c.t==='cd'){const t1=c.dt?new Date(c.dt+'T00:00:00'):null,t0=new Date((c.from||new Date().toISOString().slice(0,10))+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);
       if(!t1||isNaN(t1)){o.p=0;o.s='Tap to choose a date';o.need=true;o.goal=true}else{const left=Math.round((t1-now)/864e5);o.p=left<=0?1:(now-t0)/Math.max(1,t1-t0);o.t=c.nm?esc(c.nm):'Countdown';o.s=left>0?`${fmtD(left)} day${left===1?'':'s'} to go · ${t1.getDate()} ${MON[t1.getMonth()]} ${t1.getFullYear()}`:left===0?'Today!':'Done'}}
@@ -1692,11 +1829,11 @@ function renderSz(){
 $('szRoute').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SZ.route=b.dataset.r;$('szRoute').querySelectorAll('button').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);x.setAttribute('aria-selected',on)});renderSz()});
 let szT0=0;$('p-sz').addEventListener('input',e=>{if(!e.target.closest('.szc'))return;clearTimeout(szT0);szT0=setTimeout(renderSz,150)});
 addEventListener('resize',()=>{if(!$('p-sz').hidden)renderSz()});
-const VIEWS=['home','setup','profile','income','career','compare','reference'];
+const VIEWS=['home','setup','profile','income','career','compare','reference','service'];
 function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0==='specialise'?'compare':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(h0==='specialise')setTimeout(()=>segSel('cmpSeg','sz'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',route);window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheetb').forEach(x=>x.remove());if(location.hash==='#service')setTimeout(renderService)});
 function segSel(id,p){if(id==='carSeg'&&p==='mp')setTimeout(()=>{const v=read();if(lastMine)renderPath(v,lastMine,nowIdx())});if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
-['incSeg','carSeg','cmpSeg'].forEach(id=>{const sg=$(id);
+['incSeg','carSeg','cmpSeg','svSeg'].forEach(id=>{const sg=$(id);
   sg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)segSel(id,b.dataset.p)});
   sg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...sg.querySelectorAll('button')],i=bs.findIndex(x=>x.getAttribute('aria-selected')==='true'),j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;segSel(id,bs[j].dataset.p);bs[j].focus()})});
 {const det=[...document.querySelectorAll('.meth details')];det.forEach(d=>d.dataset.t=d.textContent.toLowerCase());
@@ -1775,7 +1912,7 @@ $('f').addEventListener('input',e=>{if(['grade','autoPromo','gradeFrom','nqM','s
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.14.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:140},UPD={asked:false};
+const APP={ver:'2.15.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:141},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

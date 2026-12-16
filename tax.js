@@ -89,7 +89,7 @@
         // Months already worked this calendar year: from January, or from the start of service if that came later.
         const x0 = ledger[0], sI = v && v.start ? (+String(v.start).slice(0, 4)) * 12 + (+String(v.start).slice(5, 7)) - 1 : NaN;
         const before = Math.max(0, Math.min(x0.i % 12, isNaN(sI) ? 12 : x0.i - sI));
-        prior = before * (x0.gross + x0.oncall); priorEe = before * x0.ee;
+        prior = before * x0.gross + (v && v.ytdOc != null && v.ytdOc !== '' && !isNaN(+v.ytdOc) ? +v.ytdOc : before * x0.oncall); priorEe = before * x0.ee; // logged calls, if any
         // Actual year-to-date figures from payslips, when entered, replace the estimate.
         if (v.ytdInc !== '' && v.ytdInc != null && !isNaN(+v.ytdInc) && +v.ytdInc >= 0) { prior = +v.ytdInc; a.priorActual = true; }
         if (v.ytdEe !== '' && v.ytdEe != null && !isNaN(+v.ytdEe) && +v.ytdEe >= 0) priorEe = +v.ytdEe;

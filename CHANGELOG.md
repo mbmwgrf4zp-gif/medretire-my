@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.13.0 (branch v2.13-rings)
+- 12 new ring types, grouped in the ring editor as Career and pay, Money, and Life (22 in all; still up to four at once)
+- Career and pay: Next increment, Gazettement, Next 1,000 days, Housemanship
+- Money: Savings goal (your own goal and name), Emergency fund (months of take-home), Gratuity and GCR built up, Tax relief used (and what you could still claim)
+- Life: Annual leave used (resets each January), On-call this month (resets monthly), CPD points (resets each January), Countdown to any date you choose
+- House officers now get a Housemanship ring by default
+
 ## 2.12.0 (branch v2.12-days)
 - Day counter: a small pill beside MedRetire with a beating heart line and "Day 5,587", counted from your first day of service (your own profile only, not the sample)
 - Tap it: Steth says when you first reported for duty and how many days of looking after patients that is, with a share button

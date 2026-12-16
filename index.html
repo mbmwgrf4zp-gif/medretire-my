@@ -330,9 +330,9 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .tl .mk{position:absolute;top:-5px;height:36px;width:0;border-left:2px dashed var(--c,#FF5C8A);opacity:0;transition:opacity .4s calc(var(--d,0s) + .4s),left .6s cubic-bezier(.22,1,.36,1)}.st.on .tl .mk{opacity:1}
 .tl .mk span{position:absolute;top:38px;left:-1px;font:600 10.5px var(--sans);color:var(--c,#FF5C8A);white-space:nowrap}.tl .mk.e span{left:auto;right:3px}
 .tl .ax{position:relative;height:16px;font:500 11px/16px var(--sans);color:var(--sec);margin-top:14px}.tl .ax span{position:absolute;transform:translateX(-50%)}.tl .ax span:first-child{transform:none}.tl .ax span:last-child{transform:translateX(-100%)}
-.mf{display:flex;align-items:flex-end;gap:20px;height:190px;padding:28px 8px 0}
-.mf .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
-.mf .bk{position:relative;width:100%;max-width:110px;border-radius:12px 12px 4px 4px;transform:scaleY(0);transform-origin:bottom;transition:transform 1s cubic-bezier(.22,1,.36,1) var(--d,0s),height .6s cubic-bezier(.22,1,.36,1);overflow:hidden}
+.mf{display:flex;align-items:flex-end;gap:20px;padding:12px 8px 0}
+.mf .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.mf .bk{flex:none;position:relative;width:100%;max-width:110px;border-radius:12px 12px 4px 4px;transform:scaleY(0);transform-origin:bottom;transition:transform 1s cubic-bezier(.22,1,.36,1) var(--d,0s),height .6s cubic-bezier(.22,1,.36,1);overflow:hidden}
 .st.on .mf .bk{transform:none}
 .mf .bk::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 3px,transparent 3px 16px);animation:flow 1s linear 3 var(--d,0s)}
 @keyframes flow{from{background-position:0 0}to{background-position:0 -16px}}
@@ -1641,7 +1641,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.9.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
+const APP={ver:'2.9.1',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

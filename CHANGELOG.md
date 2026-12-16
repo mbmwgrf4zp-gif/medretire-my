@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.1 (branch v2.9.1-bars)
+- Fixed: money columns in the stories are now drawn to scale. The "+RM… for B" label was squeezing the taller column, so RM5.50m looked shorter than RM4.79m
+
 ## 2.9.0 (branch v2.9-warm)
 - Warm theme to sit with the orange logo: warm off-white background in light mode, warm charcoal in dark mode
 - Orange as a brand accent only: a short bar under page titles, an underline on the selected tab, a dot over the current bottom tab. Teal stays for buttons and links; hero cards stay dark teal

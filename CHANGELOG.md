@@ -1,6 +1,16 @@
 # Changelog
 
-## 2.0.0 (review branch, not deployed)
+## 2.1.0 (review branch, not deployed)
+Personalised rings.
+
+- Edit rings: choose 1 to 4 rings, their order (first is outside) and colour from a palette of six, and goals or targets where a ring needs one.
+- Ring types: retirement money, grade progress, this year's pay, monthly take-home (estimate vs target), pension service (months toward 360), KWSP balance (vs target), voluntary KWSP this year (vs target), and countdowns that fill as the day approaches: next promotion, consultant eligibility (10 years from gazettement), bond ends.
+- Defaults by career stage: gazetted specialists and anyone 45 or older get retirement money, pension service and consultant eligibility (or grade progress); others get this year's pay, grade progress and next promotion (or pension service).
+- A countdown ring that closes since your last visit gets a celebration.
+- Share: an image of your rings with percentages only, no ringgit (phone share sheet, or a PNG download).
+- No streaks. Figures unchanged; 116 tests.
+
+## 2.0.0
 New look: rings, career path, celebrations.
 
 - Bold palette on top of teal: pink, blue, amber and green for rings, milestones and celebrations; light and dark.

@@ -7,3 +7,5 @@ Works offline once opened (installable to the home screen). Inputs stay on the p
 Independent estimation tool, not a JPA, KKM, KWAP or KWSP service. Projections are not guaranteed entitlements.
 
 Sources: JPA Pekeliling Perkhidmatan Bil. 1/2024 (SSPA) with Lampiran D and E; KWAP/JPA Panduan Umum Untuk Pesara Kerajaan Malaysia; KWSP contribution rates.
+
+Text font: IBM Plex Sans and IBM Plex Mono, SIL Open Font License 1.1.

@@ -369,6 +369,32 @@ tbody tr:last-child td{border-bottom:0}
     <label>Voluntary KWSP top-up, RM/month<input type="number" id="vol" value="0" inputmode="decimal"></label>
   </fieldset>
 
+  <fieldset><legend>Tax reliefs <span class="tagq">Optional</span></legend>
+    <p class="note">Enter what you actually pay in a year. Self relief and KWSP relief are added for you. Each amount is capped at LHDN's limit.</p>
+    <label class="chk"><input type="checkbox" id="tx_spouse"><span>Spouse with no income, or joint assessment not chosen<span class="help">RM4,000 spouse relief</span></span></label>
+    <div class="two">
+      <label>Children under 18<input type="number" id="tx_kids" min="0" inputmode="numeric"></label>
+      <label>Children in higher education<input type="number" id="tx_kidsTert" min="0" inputmode="numeric"></label>
+    </div>
+    <div class="two">
+      <label>Life insurance, RM/yr<input type="number" id="tx_life" inputmode="decimal"></label>
+      <label>Medical and education insurance, RM/yr<input type="number" id="tx_medins" inputmode="decimal"></label>
+    </div>
+    <div class="two">
+      <label>Lifestyle, RM/yr<input type="number" id="tx_lifestyle" inputmode="decimal"></label>
+      <label>Sports, RM/yr<input type="number" id="tx_sports" inputmode="decimal"></label>
+    </div>
+    <div class="two">
+      <label>PRS, RM/yr<input type="number" id="tx_prs" inputmode="decimal"></label>
+      <label>SSPN net savings, RM/yr<input type="number" id="tx_sspn" inputmode="decimal"></label>
+    </div>
+    <div class="two">
+      <label>SOCSO, RM/yr<input type="number" id="tx_socso" inputmode="decimal"></label>
+      <label>Zakat paid, RM/yr<input type="number" id="tx_zakat" inputmode="decimal"></label>
+    </div>
+    <label>Other reliefs you have checked, RM/yr<input type="number" id="tx_other" inputmode="decimal"><span class="help">Parents' medical, disability, education fees and the like. Enter the claimable amount.</span></label>
+  </fieldset>
+
   <fieldset><legend>Assumptions <span class="tagq">Editable</span></legend>
     <div class="two">
       <label>Dividend low, %<input type="number" id="dLo" step="0.05" value="5" inputmode="decimal"></label>
@@ -406,7 +432,7 @@ tbody tr:last-child td{border-bottom:0}
   <p class="sub" id="payNote"></p>
   <div class="cmp" id="pay"></div>
 </section>
-<section class="card sec needs"><h2>Income tax</h2><p class="sub">Coming in the next version. LHDN's YA 2026 and YA 2027 rate tables are already checked; tax reliefs are being verified against the Public Ruling before any tax figure appears here.</p></section>
+<section class="card sec needs"><h2 id="taxTitle">Income tax</h2><p class="sub" id="taxNote"></p><div class="ledger" id="tax" style="margin-top:8px"></div></section>
 </div>
 <section class="card sec">
   <h2>Monthly calculation ledger</h2>
@@ -493,6 +519,11 @@ tbody tr:last-child td{border-bottom:0}
   <details><summary>KWSP<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <p>KWSP scheme contributions follow the Third Schedule from 1 October 2025, Part A: RM20 wage bands to RM5,000 and RM100 bands to RM20,000, using integer arithmetic. Employee 11%, employer 13% up to RM5,000 and 12% above. Basic and fixed allowances always count as KWSP wages; tick each doctor allowance or payslip line only if your payslip shows KWSP on it. Pension-scheme officers receive no government share. Dividends are a simplified monthly accrual credited each December. Savings are locked until 55; contributions after 55 go to Akaun Emas, locked until 60. Recent dividends: 5.50% for 2023, 6.30% for 2024, 6.15% for 2025.</p>
   </div></details>
+  <details><summary>Income tax<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
+    <p>Resident individual, assessed once a year on all income together: gaji, on-call and any other lines you add. Streams are never taxed separately. YA 2026 uses LHDN's current table: 0%, 1%, 3%, 6%, 11%, 19% to RM100,000, 25% to RM400,000, 26%, 28% to RM2 million, then 30%. YA 2027 uses the table in LHDN's PCB 2027 specification, labelled a Budget 2027 proposal: 18% for RM70,001–100,000, 24% for RM100,001–150,000, 25% to RM400,000, 26%, 28% to RM1 million, then 30%, with self relief rising from RM9,000 to RM12,000. Later years assume the 2027 rules unchanged.</p>
+    <p>Reliefs: KWSP and voluntary KWSP up to RM4,000; life insurance and remaining voluntary KWSP up to RM3,000 (LHDN TP1 form 2026). Other reliefs are claimed only as you enter them, each capped. Rebate RM400 when chargeable income is RM35,000 or less; zakat reduces tax up to the tax payable.</p>
+    <p>Not modelled: exact monthly PCB, joint assessment, non-residents, private practice business income and expenses, and the exemption rules for each allowance. Pension, gratuity, GCR and KWSP withdrawals after retirement are treated as tax-free.</p>
+  </div></details>
   <details><summary>Sources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <ul>
       <li><a href="https://docs.jpa.gov.my/docs/sspa/PP_SSPA_INDUK_COMBINED.pdf">Pekeliling Perkhidmatan Bil. 1/2024, SSPA</a>, paras 48–67, Lampiran B11-163</li>
@@ -503,12 +534,14 @@ tbody tr:last-child td{border-bottom:0}
       <li><a href="https://docs.jpa.gov.my/docs/myppsm/PPSM/UP/Pemangkuan-dan-kenaikan-pangkat/91/">JPA PPSM UP.3.1.2</a>, salary on promotion</li>
       <li><a href="https://docs.jpa.gov.my/docs/myppsm/PA/pua2017/4/">P.U. (A) 163/2017</a>, promotion salary and increment brought forward</li>
       <li><a href="https://www.kwsp.gov.my/documents/d/guest/third_schedule_from_-1-october-2025">KWSP Third Schedule from 1 Oct 2025</a></li>
+      <li><a href="https://www.hasil.gov.my/en/individu/kadar-cukai/">LHDN tax rates</a> and <a href="https://www.hasil.gov.my/wp-content/uploads/Spesifikasi-Kaedah-Pengiraan-Berkomputer-PCB-2027.pdf">PCB 2027 specification</a></li>
+      <li><a href="https://www.hasil.gov.my/wp-content/uploads/bi-tp1-form-2026-1.pdf">LHDN TP1 form 2026</a>, KWSP and life insurance relief caps</li>
       <li>JPA Ceraian PP.1.3.1 and PP.1.3.4, GCR 180 days from 1 Jan 2023 and early encashment</li>
       <li>KKM, revised ETAP rates from 1 Oct 2025 (Budget 2026)</li>
       <li>KKM, BIPPW during SWE, 14 Jul 2025</li>
       <li>Full register with verification status: SOURCES.md in the GitHub repo</li>
     </ul>
-    <p class="note">Version 0.7 · rules checked 16 Dec 2026 · 63 automated tests</p>
+    <p class="note">Version 0.8 · rules checked 16 Dec 2026 · 76 automated tests</p>
   </div></details>
 </section>
 <p class="disc">Independent estimation tool, not a JPA, KKM, KWAP or KWSP service. Promotions, pay revisions and dividends are assumptions. Your inputs stay on this device.</p>
@@ -520,11 +553,12 @@ tbody tr:last-child td{border-bottom:0}
 <div id="updbar" hidden role="button" tabindex="0">New version ready. Tap to update.</div>
 
 <script src="engine.js"></script>
+<script src="tax.js"></script>
 <script>
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kw_inc:false,kw_bipk:false,kw_bish:false,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kw_inc:false,kw_bipk:false,kw_bish:false,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>'RM'+Math.round(v).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -601,9 +635,13 @@ function run(save){
   const P=MR.project(v,'pencen',+v.dMid,cur),K=MR.project(v,'kwsp',+v.dMid,cur),mine=v.scheme==='pencen'?P:K;
   const Klo=MR.project(v,'kwsp',+v.dLo,cur),Khi=MR.project(v,'kwsp',+v.dHi,cur),Plo=MR.project(v,'pencen',+v.dLo,cur),Phi=MR.project(v,'pencen',+v.dHi,cur);
   const flags=mine.ev.flatMap(e=>e.flags||[]);
+  const tsum=r=>{const ys=MRTax.byYear(r.ledger,v);return{ys,tax:ys.reduce((t,y)=>t+y.tax.payable,0),home:ys.reduce((t,y)=>t+y.takeHome,0)}};
+  const TP=tsum(P),TK=tsum(K),TM=v.scheme==='pencen'?TP:TK;
+  {const tby={};TM.ys.forEach(y=>tby[y.year]=y.tax.payable/12);mine.ledger.forEach(x=>x.tax=Math.round((tby[Math.floor(x.i/12)]||0)*100)/100)}
+  renderTax(v,TM.ys,cur);
   warnings([...val.map(w=>w.msg),...mine.notes,...flags]);
   lastLedger=mine.ledger;if($('ledgD').open)renderLedger();
-  renderDash(v,mine,P,K,cur);renderLeave(v,cur);
+  renderDash(v,mine,P,K,cur,TM.ys);renderLeave(v,cur);
   chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});
   const isP=v.scheme==='pencen';
   $('schemeTag').textContent=isP?'Pension scheme':'KWSP scheme';
@@ -628,7 +666,8 @@ function run(save){
    row(`Total to age ${esc(v.life)}`,RM(P.lumpNom+P.paid),RM(K.lumpNom),'Lump sums plus pension, nominal',1)+
    row('Total in today\'s money',RM(P.lumpPV+P.paidPV),RM(K.lumpPV),`Each payment discounted from its own date at ${esc(v.inf)}%`)+
    row('Gross gaji from now to retirement',RM(P.earn),RM(K.earn),'Basic, fixed and doctor allowances')+
-   row('Take-home before tax',RM(P.take),RM(K.take),'After your KWSP contributions and voluntary top-ups')+
+   row('Income tax to retirement',RM(TP.tax),RM(TK.tax),'All income each year, including on-call')+
+   row('Take-home after tax',RM(TP.home),RM(TK.home),'After tax, your KWSP and voluntary top-ups, including on-call')+
    (v.c_oc?row('On-call to retirement, estimate',RM(P.ocSum),RM(K.ocSum),'Paid separately, varies'):'');
   let seen={};const keep=mine.ev.filter(e=>{if(['pro','adv','rev','fin','gap'].includes(e.k))return true;if((e.k==='kgt'||e.k==='kup'||e.k==='kgm')&&!seen[e.k]){seen[e.k]=1;return true}return false});
   const sub=e=>e.k==='pro'?esc(e.d):e.k==='kgm'?`+${RM2(e.a)}, at or near the ${e.g} maximum`:e.k==='gap'?`+${RM2(e.a)}, up to the ${e.g} maximum`:e.a?`+${RM2(e.a)}`:'';
@@ -661,7 +700,8 @@ function run(save){
 }
 let lastLedger=null;
 const SVGR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;color:var(--mute)"><path d="m9 6 6 6-6 6"/></svg>';
-function renderDash(v,mine,P,K,cur){
+function renderDash(v,mine,P,K,cur,ys){
+  const y1=ys.find(y=>y.months===12)||ys[0];
   const fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),gross=+v.sal+fa.sum+A.sum;
   const wage=+v.sal+fa.sum+(A.kw||0),ee=v.scheme==='kwsp'?MR.kwspContrib(wage).ee:0,oc=MR.onCall(cur,v,i=>(i-mine.dob)/12);
   const nx=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k));
@@ -672,7 +712,7 @@ function renderDash(v,mine,P,K,cur){
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:16px"><h1>${MONL[cur%12]} ${Math.floor(cur/12)}</h1></div>
   <div class="cols"><div style="display:grid;gap:16px">
   <section class="card sum"><div class="big" style="margin-top:0"><div class="l">Gross gaji this month</div><span class="v">${RM(gross)}</span><p class="s">Before tax${oc?` · on-call about ${RM(oc)} paid separately`:''}</p></div>
-  <div class="mini"><div><small>Your KWSP</small>${n(ee?'−'+RM(ee):'–')}</div><div><small>After KWSP</small>${n(RM(gross-ee))}</div><div><small>Income tax</small><span class="num" style="color:var(--mute)">Next version</span></div></div></section>
+  <div class="mini" style="border-top:0;margin-top:0"><div><small>Your KWSP</small>${n(ee?'−'+RM(ee):'–')}</div><div><small>Tax, ${y1.year} avg</small>${n('−'+RM(y1.tax.payable/12))}</div><div><small>Take-home, ${y1.year} avg</small>${n(RM(y1.takeHome/12))}</div></div><p class="note" style="margin-top:8px">Average month in ${y1.year}, on-call included, before other deductions.</p></section>
   <section class="card sec" style="padding-top:8px;padding-bottom:8px">
   ${pro?row('#income',`${esc(pro.t.replace(', backdated',''))}, pending`,`Arrears about ${RM(mine.arrears)} once approved`,'+'+RM(mine.startSal-+v.sal)+' basic'):''}
   ${nx?row('#career','Next increment',`${ym(nx.i)} · ${nx.g}`,'+'+RM2(nx.a)):''}
@@ -681,23 +721,32 @@ function renderDash(v,mine,P,K,cur){
   </section></div>
   <div class="tiles" style="align-content:start"><a class="tile" href="#compare"><b>Stay or leave</b><small>What resigning or retiring early costs you</small></a><a class="tile" href="#income"><b>Check a payslip</b><small>Every line against the rules, month by month</small></a><a class="tile" href="#career"><b>Career timeline</b><small>Promotions and increments to retirement</small></a><a class="tile" href="#reference"><b>Where figures come from</b><small>Official circulars and dates checked</small></a></div></div>`;
 }
+function renderTax(v,ys,cur){
+  const y=ys.find(z=>z.months===12)||ys[0];if(!y){$('tax').innerHTML='';return}
+  const t=y.tax,R=(l,s,val,c='')=>`<div class="r ${c}"><b>${l}</b>${n(val)}${s?`<small>${s}</small>`:''}</div>`;
+  const rl=t.reliefs,parts=[['self','self'],['epf','KWSP'],['lifeVol','life insurance'],['medEduIns','medical insurance'],['spouse','spouse'],['children','children'],['lifestyle','lifestyle'],['sports','sports'],['prs','PRS'],['sspn','SSPN'],['socso','SOCSO'],['other','other']].filter(([k])=>rl[k]>0).map(([k,l])=>`${l} ${RM(rl[k])}`).join(', ');
+  $('taxTitle').textContent=`Income tax, ${y.year}`;
+  $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='published proposal'?'LHDN rates published for Budget 2027, pending final law':'current LHDN rates'}. Worked out once on all income for the year, then spread over 12 months. Your PCB may differ month to month.`;
+  $('tax').innerHTML=R('Total income','Gaji, on-call and other lines, '+y.months+' months',RM(t.income))+R('Reliefs',parts,'−'+RM(rl.total))+R('Chargeable income','',RM(t.chargeable))+R('Tax before rebates',`Top rate ${t.marginal}%`,RM(t.taxBeforeRebates))+(t.rebates?R('Rebates','Including zakat','−'+RM(t.rebates)):'')+R('Tax payable for the year',`${(t.effective*100).toFixed(1)}% of income`,RM(t.payable),'tot')+R('Average a month','',RM(t.monthly))+R('Take-home, average month',`After tax, your KWSP${t.zakat?', zakat':''} and top-ups`,RM(y.takeHome/12),'tot');
+}
 function renderLeave(v,cur){
   const dob=MR.idxOf(String(v.dob).slice(0,7)),age=Math.floor((cur-dob)/12);
   const el=$('leaveAge');let A=+el.value;
   if(!A||A<=age||A>=+v.retAge){A=Math.min(age+5,+v.retAge-1);el.value=A}
   const isP=v.scheme==='pencen',perm=v.appt==='tetap';
   const opts=[{t:`Stay to ${v.retAge}`,o:{}},{t:`Retire early at ${A}`,o:{retType:'pilihan',retAge:A},legal:isP&&perm},{t:`Resign at ${A}`,o:{retType:perm?'letak':'letak',retAge:A}}];
-  const res=opts.map(x=>{const vv={...v,...x.o};const er=MR.validate(vv,cur).filter(w=>w.lvl==='error');if(x.legal===false)return{x,na:'Only for permanent pension-scheme officers'};if(er.length)return{x,na:er[0].msg};return{x,r:MR.project(vv,v.scheme,+v.dMid,cur)}});
+  const res=opts.map(x=>{const vv={...v,...x.o};const er=MR.validate(vv,cur).filter(w=>w.lvl==='error');if(x.legal===false)return{x,na:'Only for permanent pension-scheme officers'};if(er.length)return{x,na:er[0].msg};const rr=MR.project(vv,v.scheme,+v.dMid,cur),ys=MRTax.byYear(rr.ledger,vv);rr.taxAll=ys.reduce((t,y)=>t+y.tax.payable,0);rr.taxPV=MRTax.taxPV(ys,cur,(+v.inf||0)/100);return{x,r:rr}});
   const cell=(z,f)=>z.na?'<span class="num" style="color:var(--mute)">–</span>':n(f(z.r));
   const row=(l,s,f,k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div>${res.map(z=>`<div class="val"><i>${z.x.t}</i>${cell(z,f)}</div>`).join('')}</div>`;
   $('leave').innerHTML=`<div class="row hd"><span></span>${res.map(z=>`<span>${z.x.t}</span>`).join('')}</div>`+
    row('Gross gaji from now','Basic, fixed and doctor allowances',r=>RM(r.earn))+
+   row('Income tax to leaving','All income each year',r=>RM(r.taxAll))+
    row('Monthly pension','From the age shown',r=>r.pensionOk?RM(r.pension)+' from '+r.payFrom:'–',1)+
    row('Service gratuity','',r=>RM(r.grat))+
    row('GCR','',r=>RM(r.gcr))+
    row('KWSP when you leave','Total balance',r=>RM(r.bal))+
    row('KWSP you can withdraw then','Locked until 55, Akaun Emas until 60',r=>RM(r.accessNow))+
-   row('Government money, today\'s value','Take-home before tax to leaving, plus lump sums, KWSP and pension to your plan-to age',r=>RM(r.earnPV+r.lumpPV+r.paidPV),1)+
+   row('Government money, today\'s value','Take-home after tax to leaving, plus lump sums, KWSP and pension to your plan-to age',r=>RM(r.earnPV-r.taxPV+r.lumpPV+r.paidPV),1)+
    (res.some(z=>z.na)?`<p class="note" style="padding-top:12px">${res.filter(z=>z.na).map(z=>`${z.x.t}: ${esc(z.na)}`).join('<br>')}</p>`:'');
 }
 function renderExplore(){
@@ -710,7 +759,7 @@ function renderExplore(){
 const VIEWS=['home','profile','income','career','compare','reference'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
-const LC=[['Month',x=>ym(x.i)],['Grade',x=>x.grade],['Status',x=>x.status],['TPG',x=>MON[x.tpg]],['Basic',x=>x.basic],['Increment',x=>x.inc],['Promotion',x=>x.promo],['Fixed',x=>x.itp+x.itk+x.itka+x.otherFixed],['Doctor',x=>x.bip+x.bipk+x.bish+x.bipp+x.pkdHs],['Other lines',x=>x.extras],['Gross gaji',x=>x.gross],['On-call',x=>x.oncall],['KWSP wage',x=>x.wage],['Employee',x=>x.ee],['Employer',x=>x.er],['Voluntary',x=>x.vol],['Dividend',x=>x.div],['Balance',x=>x.bal]];
+const LC=[['Month',x=>ym(x.i)],['Grade',x=>x.grade],['Status',x=>x.status],['TPG',x=>MON[x.tpg]],['Basic',x=>x.basic],['Increment',x=>x.inc],['Promotion',x=>x.promo],['Fixed',x=>x.itp+x.itk+x.itka+x.otherFixed],['Doctor',x=>x.bip+x.bipk+x.bish+x.bipp+x.pkdHs],['Other lines',x=>x.extras],['Gross gaji',x=>x.gross],['On-call',x=>x.oncall],['KWSP wage',x=>x.wage],['Employee',x=>x.ee],['Employer',x=>x.er],['Voluntary',x=>x.vol],['Tax (avg)',x=>x.tax||0],['Dividend',x=>x.div],['Balance',x=>x.bal]];
 function renderLedger(){if(!lastLedger)return;const f=v=>typeof v==='number'?v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
   $('ledT').innerHTML='<thead><tr>'+LC.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+lastLedger.map(x=>'<tr>'+LC.map(c=>`<td>${f(c[1](x))}</td>`).join('')+'</tr>').join('')+'</tbody>'}
 $('ledgD').addEventListener('toggle',()=>{if($('ledgD').open)renderLedger()});

@@ -364,12 +364,12 @@
     };
   }
 
-  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'div', 'bal'];
-  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Dividend credited', 'KWSP balance'];
+  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'tax', 'div', 'bal'];
+  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Income tax, year average', 'Dividend credited', 'KWSP balance'];
   function ledgerCSV(rows) {
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    return [LEDGER_HEAD.join(','), ...rows.map(x => [`${yearOf(x.i)}-${String(monOf(x.i) + 1).padStart(2, '0')}`, x.grade, x.status, MON[x.tpg], ...LEDGER_COLS.map(k => x[k].toFixed(2))].map(c => q(String(c))).join(','))].join('\n');
+    return [LEDGER_HEAD.join(','), ...rows.map(x => [`${yearOf(x.i)}-${String(monOf(x.i) + 1).padStart(2, '0')}`, x.grade, x.status, MON[x.tpg], ...LEDGER_COLS.map(k => (x[k] || 0).toFixed(2))].map(c => q(String(c))).join(','))].join('\n');
   }
 
   return {

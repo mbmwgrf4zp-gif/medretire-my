@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.8.0 (review branch, not deployed)
+Income tax.
+
+Added
+- tax.js: resident individual tax by year of assessment. YA 2026 current LHDN rates; YA 2027 rates and RM12,000 self relief from LHDN's PCB 2027 specification (published Budget 2027 proposal); later years assume 2027 rules, labelled.
+- All income for a calendar year is taxed once: gaji, on-call and other payslip lines together.
+- Reliefs: self automatically; KWSP and voluntary KWSP up to RM4,000; life insurance and remaining voluntary KWSP up to RM3,000; spouse, children, medical and education insurance, lifestyle, sports, PRS, SSPN, SOCSO and other checked reliefs only as entered, each capped. RM400 rebate and zakat rebate.
+- Income tab: tax for the first full year with reliefs, chargeable income, tax, effective and top rates, average monthly tax and take-home.
+- Home dashboard: tax and take-home for an average month.
+- Ledger and CSV: income tax column (year's tax spread evenly).
+- Compare: income tax rows; take-home after tax; stay-or-leave values now after tax.
+- 12 tax tests, including LHDN's cumulative tax at every band edge for both years. 76 tests in total.
+
+Reviewed starter package
+- Rate tables and relief allocation confirmed. The relief caps that looked reversed in LHDN's newsletter are confirmed by LHDN's TP1 form 2026.
+
+Not modelled
+- Exact monthly PCB, joint assessment, non-residents, private practice business income, per-allowance exemptions, the year in which promotion arrears are taxed.
+
+
 ## 0.7.0 (review branch, not deployed)
 New structure, chosen from three mock-ups: question-led home for new visitors, personal dashboard once details are entered, career timeline in the Career tab.
 

@@ -195,6 +195,37 @@
     return { ee: ceilDiv(c * 11, 10000), er: ceilDiv(c * 12, 10000) };
   }
 
+  // ---------- Contract gratuity, Ganjaran Tamat Kontrak [70][71] ----------
+  // Separate from the pensionable service gratuity (7.5% x months x final basic) and from GCR.
+  // KWSP contributor: G = (17.5% - employer KWSP rate) x final basic x completed months - dividends on the employer's contributions.
+  // Not contributing (only where the terms allow): G = 17.5% x final basic x completed months. A negative result is not owed back.
+  const CG_RATE = 0.175;
+  const CG_REASON = { complete: 'yes', govt_end: 'yes', public_appt: 'yes', resign: 'no', misconduct: 'no', performance: 'no', unknown: 'hr' };
+  const erRate = w => num(w) > 5000 ? 0.12 : 0.13; // statutory employer rate under KWSP Third Schedule bands [36]
+  function contractGratuity(o) {
+    const S = pos(o.S), M = Math.max(0, Math.floor(num(o.M))), E = o.E != null && o.E !== '' ? num(o.E) : erRate(S);
+    const contributes = o.contributes !== false, F = pos(o.F);
+    const eligible = CG_REASON[o.reason || 'complete'] || 'hr';
+    const raw = contributes ? (CG_RATE - E) * S * M - F : CG_RATE * S * M;
+    return { amount: eligible === 'no' ? 0 : r2(Math.max(0, raw)), raw: r2(raw), eligible, negative: raw < 0, E, M, S, F };
+  }
+  // Dividends on the employer's share only, when the member has no figure: simple monthly accrual on the running employer total.
+  const erDividendEstimate = (er, M, rate) => r2(er * (num(rate) / 100 / 12) * M * (M - 1) / 2);
+
+  // Earlier contracts (history). Each is assessed on its own final basic and months, never the last contract's salary.
+  // status: 'est' (estimate), 'conf' (confirmed by HR, amount entered), 'recv' (received, so never counted again).
+  function pastContracts(v, div) {
+    const rows = (Array.isArray(v.ch) ? v.ch : []).map(c => {
+      const a = idxOf(String(c.from || '').slice(0, 7)), b = idxOf(String(c.to || '').slice(0, 7));
+      const M = a === null || b === null ? 0 : Math.max(0, b - a), S = pos(c.sal), contrib = c.kwsp !== false && c.kwsp !== 'false';
+      const er = contrib ? kwspContrib(S).er : 0, Fin = c.F !== '' && c.F != null && !isNaN(+c.F);
+      const g = contractGratuity({ S, M, E: c.E, F: contrib ? (Fin ? pos(c.F) : erDividendEstimate(er, M, div)) : 0, contributes: contrib, reason: c.reason || 'unknown' });
+      const status = c.status || 'est', amount = status === 'est' ? g.amount : pos(c.amt);
+      return Object.assign(g, { status, amount, Fest: !Fin, from: a, to: b, outstanding: status !== 'recv' && g.eligible !== 'no' ? amount : 0 });
+    });
+    return { rows, outstanding: r2(rows.reduce((t, x) => t + x.outstanding, 0)), received: r2(rows.filter(x => x.status === 'recv').reduce((t, x) => t + x.amount, 0)) };
+  }
+
   // ---------- KKM time-based promotion (laluan kerjaya) [69] ----------
   // Medical officers move UD9 -> UD14 on qualifying service, performance and approval, not on a vacancy.
   // [next grade, months for non-specialists, months once gazetted ('gaz' = gazettement date, if earlier)]
@@ -304,7 +335,7 @@
     let last = null, lastG = v.grade;
     for (const gg of ORDER.slice(ORDER.indexOf(v.grade) + 1)) {
       const i = idxOf(v['p_' + gg]); if (i === null) continue;
-      if (ret !== null && i >= ret) add('warn', `Promotion to ${gg} is after leaving and is ignored.`);
+      if (ret !== null && i >= ret && !(v._tb && v._tb[gg] && v._tb[gg].kind !== 'user')) add('warn', `Promotion to ${gg} is after leaving and is ignored.`);
       if (last !== null && i <= last) add('error', `Promotion to ${gg} must come after the promotion to ${lastG}.`);
       last = i; lastG = gg;
       if (gg === 'UD15' && statusAt(v, i) !== 'SP') add('error', 'UD15 needs gazettement as a specialist on or before the promotion date. Set status and gazettement date.');
@@ -442,10 +473,21 @@
     if (type === 'pilihan') notes.push('Optional retirement needs approval from your appointing authority. Resigning is not the same and loses pension, gratuity and GCR.');
     if (ev.some(e => e.jpa)) notes.push('A promotion salary here is above a grade maximum. JPA determines that salary; the figure shown is only a placeholder estimate.');
     let gcrDays = 0;
-    if (appt !== 'tetap') notes.push('GCR and gratuity for contract officers depend on contract terms and are not modelled.');
+    if (appt !== 'tetap') notes.push('GCR for contract officers depends on the contract terms: requires HR confirmation, not included.');
     else if (type === 'letak') notes.push('GCR is not paid on resignation.');
     else gcrDays = Math.max(0, Math.min(pos(v.gcr), GCR_MAX - Math.min(GCR_EARLY_MAX, pos(v.gcrEarly))));
     const gcr = r2(gcrDays / 30 * (fin + fx.sum));
+    // Current contract: one-off gratuity at the end, never at a later retirement and never monthly.
+    let cg = null;
+    if (appt !== 'tetap') {
+      const cS = idxOf(String(v.cStart || v.start).slice(0, 7)), M = cS === null ? 0 : Math.max(0, ret - cS);
+      const reason = type === 'tamat' ? 'complete' : (v.cReason || 'resign');
+      const wageF = fin + fx.sum, E = erRate(wageF), contrib = scheme === 'kwsp';
+      const er = contrib ? kwspContrib(wageF).er : 0, Fin = v.cF !== '' && v.cF != null && !isNaN(+v.cF);
+      const F = contrib ? (Fin ? pos(v.cF) : erDividendEstimate(er, M, div)) : 0;
+      cg = Object.assign(contractGratuity({ S: fin, M, E, F, contributes: contrib, reason }), { Fest: !Fin, i: ret, reason });
+    }
+    const cgAmt = cg ? cg.amount : 0;
     const payFrom = type === 'pilihan' ? Math.max(55, ra) : ra;
 
     // ---- KWSP accessibility [36] ----
@@ -469,7 +511,8 @@
     }
     // KWSP counted in today's money from when it can be withdrawn, not from the leaving date.
     const kwspPV = ra >= 60 ? bal * pv(ret) : ra >= 55 ? pre * pv(ret) + growTo(emas, ret, i60) * pv(i60) : growTo(pre, ret, i55) * pv(i55) + growTo(emas, ret, i60) * pv(i60);
-    const lumpNom = grat + gcr + bal, lumpPV = (grat + gcr) * pv(ret) + kwspPV;
+    const lumpNom = grat + gcr + bal + cgAmt, lumpPV = (grat + gcr + cgAmt) * pv(ret) + kwspPV;
+    if (cgAmt > 0 && ledger.length) ledger[ledger.length - 1].lump = cgAmt; // taxable in the year paid (assumption [74])
     const earnPV = ledger.reduce((t, x) => t + (x.gross + x.oncall - x.ee - x.vol) * pv(x.i), 0); // take-home before tax, incl. separate pay
     // Backdated promotion arrears: paid once (assumed first projected month), counted in earnings as they are in tax.
     const arrPV = arrears > 0 && ledger.length ? arrears * pv(ledger[0].i) : 0;
@@ -478,14 +521,14 @@
 
     return {
       cur, ret, dob, months, fin, grade: st.grade, tpg: st.tpg, startSal, arrears: r2(arrears), arrFrom,
-      pension, grat, gcr, gcrDays, pensionOk, minApplied, payFrom, bal, pre, emas, accessNow, accessNote, at60, emp, er, volSum,
+      pension, grat, gcr, gcrDays, cg, pensionOk, minApplied, payFrom, bal, pre, emas, accessNow, accessNote, at60, emp, er, volSum,
       earn: earn + r2(arrears), take: take + r2(arrears), ocSum, totalIncome: earn + r2(arrears) + ocSum, earnPV: earnPV + arrPV, paid, paidPV, lumpNom, lumpPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
       pensionPV: pension * pv(p0), finDoc: doctorAllow(st.grade, ret - 1, v), finOc: onCall(ret - 1, v, ageAt)
     };
   }
 
-  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'arrears', 'tax', 'div', 'bal'];
-  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Promotion arrears', 'Income tax, year average', 'Dividend credited', 'KWSP balance'];
+  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'arrears', 'lump', 'tax', 'div', 'bal'];
+  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Promotion arrears', 'Contract gratuity', 'Income tax, year average', 'Dividend credited', 'KWSP balance'];
   function ledgerCSV(rows) {
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -495,6 +538,6 @@
   return {
     G, ORDER, IT, BIP, BIPPW_GRADES, ADM, BIPP, BISH, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
-    kwspContrib, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos
+    kwspContrib, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };
 });

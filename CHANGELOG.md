@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.16.0 (branch v2.16-motion): playful motion everywhere
+- Tab switches: pages bounce in, tab icons pop when tapped
+- Numbers roll to their new value whenever an input changes, across every page
+- List rows (payslip, tax, retirement) slide in one after another when a page or section opens
+- Chart lines draw from left to right when they change
+- My service: a logged call drops onto the calendar; leave days fill in like a highlighter; Steth pops up with a tick ("Call logged · 4 this month. Steady lah!")
+- Empty lists show a sleeping Steth with a friendly line
+- Retirement: a year of pension drops in as 12 coins; lump sums (gratuity, GCR, KWSP, contract gratuity) stack up; both play when scrolled into view
+- Saved, backup and CSV export confirmations with a tick and Steth
+- Light vibration on logging, tab taps and celebrations, where the phone supports it (Android; iPhone web apps cannot vibrate)
+- Reduce motion turns all of it off
+
 ## 2.15.0 (branch v2.15-service): My service
 - New Service tab replaces Reference in the tab bar; Reference, Your details, backup and CSV export move under the profile button
 - On-call log: + Call or tap a day; six ETAP types (weekend days preselect the weekend rate). Shows calls this month, the claim estimate and when it is paid: separately, not in your slip gaji, by about the 10th of the next month

@@ -9,8 +9,8 @@
 - KWSP: optional Akaun Fleksibel balance, counted as money you can withdraw if you leave before 55; 10% of new contributions added to it
 - Tax: optional income and KWSP paid so far this year replace the first-year estimate
 ## 2.4.0
-- Share the app: a bright card above the footer on every tab; the mascot cheers and a paper plane flies off with confetti, then the phone's share sheet opens (or the link is copied)
-- Header: "MY" now sits in a small orange badge
+- Share: a small button in the footer on every tab; a paper plane flies off with a little confetti, then the share sheet opens (or the link is copied)
+- Header: "MY" is a small orange badge sitting above the "re" of MedRetire
 
 ## 2.3.0 (branch v2.3-alive)
 - Ring buttons: Share and Customise are now two small icon buttons side by side in the rings header

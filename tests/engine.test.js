@@ -206,6 +206,12 @@ test('senior grade table matches MOF Lampiran A 2026', () => {
   assert.deepEqual([S.VU2.min, S.VU2.max, S.VU2.kgm], [12410, 34360, 661.04]);
   assert.equal(M.SENIOR.length, 12);
 });
+test('senior grade allowances from JPA PPSM: Khas C gross from RM14,890 (min + ITK 2,500 + ITP 1,300 + BIP 3,100)', () => {
+  const S = Object.fromEntries(M.SENIOR.map(x => [x.code, x]));
+  assert.equal(S.VK7.grossFrom, 14890);
+  assert.deepEqual([S.VK6.itk, S.VK6.itp, S.VK5.itk, S.VK5.itp, S.VU4.itk, S.VK2.itk], [3050, 1600, 4000, 2000, 5000, 5200]);
+  assert.ok(M.SENIOR.every(x => x.bip === 3100));
+});
 
 // ---------- Backdated promotion ----------
 test('backdated UD15 from Jun 2026, TPG January: arrears 7 × RM2,100', () => {

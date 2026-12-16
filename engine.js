@@ -89,6 +89,11 @@
     ['VU7', 'Gred Utama C', 7990, 22040, 437.63], ['VU6', 'Gred Utama B', 8650, 24030, 477.01], ['VU5', 'Gred Utama A', 9400, 26200, 519.94],
     ['VU4', 'Gred Utama Turus III', 10350, 28560, 566.74], ['VU3', 'Gred Utama Turus II', 11380, 31140, 612.08], ['VU2', 'Gred Utama Turus I', 12410, 34360, 661.04]
   ].map(([code, name, min, max, kgm]) => ({ code, name, min, max, kgt: '9%', kgm }));
+  // JPA PPSM Elaun Dalam Perkhidmatan, SR.8.1.2: ITK (A1-1, from 1 Jan 2026), ITP (A14-1), BIP (A8) [56].
+  // BIPK (A52) and BISH (A73) name only Kumpulan Pengurusan dan Profesional and Pelaksana, so none here. ITJU not found: left out.
+  const SENIOR_ALLOW = { C: { itk: 2500, itp: 1300 }, B: { itk: 3050, itp: 1600 }, A: { itk: 4000, itp: 2000 }, 'Turus III': { itk: 5000, itp: 2500 }, 'Turus II': { itk: 5100, itp: 2500 }, 'Turus I': { itk: 5200, itp: 2500 } };
+  const SENIOR_BIP = 3100;
+  SENIOR.forEach(x => { const lvl = x.name.replace(/^Gred (Khas|Utama) /, ''); const a = SENIOR_ALLOW[lvl]; x.itk = a.itk; x.itp = a.itp; x.bip = SENIOR_BIP; x.grossFrom = x.min + a.itk + a.itp + SENIOR_BIP; });
   // ---------- Consultant recognition (Surat Pekeliling KPK Bil. 24/2022) [55] ----------
   // Title only: no change to basic salary or allowances.
   const SENIOR_RANK = { VK7: 1, VU7: 1, VK6: 2, VU6: 2, VK5: 3, VU5: 3, VK4: 4, VU4: 4, VK3: 5, VU3: 5, VK2: 6, VU2: 6 };

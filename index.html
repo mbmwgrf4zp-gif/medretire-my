@@ -582,7 +582,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <p class="note" style="padding:0 4px">Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar, BIPPW while gazetting, or houseman allowance where they apply. On-call is extra. Grade minimums are not promotion salaries: on promotion you keep your salary plus an increment. Role and grade are separate: the role shown is only the usual one for that grade.</p>
   <div class="sh"><h2>Gred Khas</h2><a href="#reference">Details</a></div>
   <section class="card lst" id="exSenior"></section>
-  <p class="note" style="padding:0 4px">Gred Khas recognises the level of expertise; Gred Utama is for top management posts. Salary ranges are from the 2026 MOF table. Their 9% annual increment and allowances are still being checked, so the app does not project them yet. Not every specialist is promoted to Gred Khas.</p>
+  <p class="note" style="padding:0 4px">Gred Khas recognises expertise and experience; Gred Utama is for top management posts. A UD14 or UD15 specialist of outstanding ability may be promoted into a vacant post, and not every specialist is. Gross from = 2026 grade minimum plus Keraian, Housing and BI Pakar (RM3,100) from JPA's allowance tables; BIPK and BISH are not listed for these grades. Imbuhan Tetap Jawatan Utama and the 9% annual increment method are still being checked, so these grades are not projected.</p>
   <a class="go" href="#setup" id="exGo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span><b>See your own path</b><small>Five questions, nothing leaves your phone</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 </div>
 <div class="pnl needs" id="p-mp" hidden>
@@ -644,7 +644,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <p>Grade ranges and increments are from Lampiran D1, Pekeliling Perkhidmatan Bil. 1/2024, effective 1 Dec 2024. On your increment date you receive one KGT. Near the maximum, paragraph 54 applies: if the gap to the maximum is less than the KGM rate you receive KGM and salary passes the maximum; if the gap is between KGM and KGT you receive the gap, up to the maximum; once at the maximum you receive KGM (Lampiran D3-9).</p>
     <p>On promotion, salary becomes your final salary plus the higher of the new grade's KGT or the last annual increment you actually received, or the new grade minimum if higher (P.U. (A) 163/2017, reg. 4(2)). If promotion falls on or before your increment date that year, the old-grade increment is given first (reg. 4(3), Lampiran D3-7). The increment date then moves by the promotion quarter: January to March gives 1 January, April to June 1 April, July to September 1 July, October to December 1 October, starting the following year (P.U. (A) 1/2012). Promotions above a grade maximum are flagged for JPA. In the final year before compulsory retirement, an increment due after the retirement date is given for the day before retirement (paras 56 and 58). UD9 entry salary is RM3,130 (Lampiran B11-163).</p>
     <div class="scroll"><table id="jgmm"></table></div>
-    <p>Gred Khas (VK) and Gred Utama (VU), MOF Lampiran A for the 2026 establishment list. Annual increment 9% under PP Bil. 2/2024; the method and senior allowances are still being verified, so these grades are not projected.</p>
+    <p>Gred Khas (VK) and Gred Utama (VU): salary from MOF Lampiran A 2026; Keraian, Housing and BI Pakar from JPA's PPSM allowance tables (SR.8.1.2). The UD scheme (Lampiran B11-163) allows promotion from UD14 or Pakar UD15 into a vacant Kumpulan Pengurusan Tertinggi post for outstanding ability; UD15 itself is only for gazetted specialists. BIPK and BISH eligibility lists name only the Pengurusan dan Profesional and Pelaksana groups. Not yet used: Imbuhan Tetap Jawatan Utama, and how the 9% annual increment is applied.</p>
     <div class="scroll"><table id="snrT"></table></div>
   </div></details>
   <details><summary>Consultant recognition<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
@@ -690,6 +690,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <li>KKM, BIPPW during SWE, 14 Jul 2025</li>
       <li><a href="https://portal.appshtaa.moh.gov.my/images/MuatTurun/GarisPanduan/Garis_Panduan_Penggunaan_Gelaran_-Pakar_Perubatan_Perunding.pdf">Surat Pekeliling KPK Bil. 24/2022</a>, consultant recognition</li>
       <li><a href="https://belanjawan.mof.gov.my/pdf/belanjawan2026/sp/LAMPIRAN-A.pdf">MOF Lampiran A, Buku Senarai Perjawatan 2026</a>, Gred Khas and Gred Utama salary ranges</li>
+      <li><a href="https://docs.jpa.gov.my/docs/myppsm/ppsm/sr/elaun-dalam-perkhidmatan/">JPA PPSM, Elaun Dalam Perkhidmatan (SR.8.1.2)</a>, senior-grade Keraian, Housing and BI Pakar; BIPK and BISH eligibility</li>
       <li>Full register with verification status: SOURCES.md in the GitHub repo</li>
     </ul>
     <p class="note" id="verRef"></p>
@@ -725,7 +726,7 @@ const DES={HO:'House officer',MO:'Medical officer',TR:'Medical officer',SWE:'Gaz
 const stName=(v,st,i)=>DES[i===undefined||st!=='SP'?st:MR.designation(v,i)]||STN[st];
 
 $('grade').innerHTML=ORDER.map(g=>`<option value="${g}">${LBL[g]||g}</option>`).join('');
-$('snrT').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th></tr></thead><tbody>'+MR.SENIOR.map(x=>`<tr><td>${tag(x.code)} ${x.name}</td><td>${n(RM(x.min))}</td><td>${n(RM(x.max))}</td><td>${n(x.kgt)}</td><td>${n(RM2(x.kgm))}</td></tr>`).join('')+'</tbody>';
+$('snrT').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th><th>Keraian</th><th>Housing</th><th>BI Pakar</th></tr></thead><tbody>'+MR.SENIOR.map(x=>`<tr><td style="white-space:nowrap">${tag(x.code)} ${x.name.replace('Gred ','')}</td><td>${n(RM(x.min))}</td><td>${n(RM(x.max))}</td><td>${n(x.kgt)}</td><td>${n(RM2(x.kgm))}</td><td>${n(RM(x.itk))}</td><td>${n(RM(x.itp))}</td><td>${n(RM(x.bip))}</td></tr>`).join('')+'</tbody>';
 $('jgmm').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th></tr></thead><tbody>'+ORDER.map(g=>`<tr><td>${tag(g)}</td><td>${n(RM(G[g].min))}</td><td>${n(RM(G[g].max))}</td><td>${n(RM(G[g].kgt))}</td><td>${n(RM2(G[g].kgm))}</td></tr>`).join('')+'</tbody>';
 $('itTab').innerHTML='<thead><tr><th>Grade</th><th>ITKA</th><th>Keraian</th><th>ITP</th><th>Total</th></tr></thead><tbody>'+ORDER.map(g=>{const t=IT[g];return`<tr><td>${tag(g)}</td><td>${n(t.itka?RM(t.itka):'–')}</td><td>${n(t.itk?RM(t.itk):'–')}</td><td>${n(RM(t.itp))}</td><td>${n(RM(t.itka+t.itk+t.itp))}</td></tr>`}).join('')+'</tbody>';
 
@@ -999,7 +1000,7 @@ function renderExplore(){
   const ROWS=[['UD9','House officer','HO'],['UD10','Medical officer','MO'],['UD12','Medical officer','MO'],['UD13','Gazetting specialist','SWE'],['UD14','Gazetted specialist','SP'],['UD15','Gazetted specialist','SP']];
   const gr=ROWS.map(([g,t,st])=>{const vv={...base,status:st},G=MR.G[g],min=g==='UD9'?3130:G.min,gross=min+MR.fixedAllow(g,vv).sum+MR.doctorAllow(g,0,vv).sum;return{g,t,G,min,gross}});
   const ho=gr[0],sp=gr[4];
-  $('exSenior').innerHTML=MR.SENIOR.filter(x=>x.code.startsWith('VK')).slice(0,3).map(x=>`<div class="it"><span>${x.name}<small>${x.code} · basic ${RM(x.min)} to ${RM(x.max)} · ${x.code==='VK7'?'consultant':'senior consultant'}</small></span><span style="text-align:right">${n('–')}<small>not yet modelled</small></span></div>`).join('');
+  $('exSenior').innerHTML=MR.SENIOR.filter(x=>x.code.startsWith('VK')).slice(0,3).map(x=>`<div class="it"><span>${x.name}<small>${x.code} · basic ${RM(x.min)} to ${RM(x.max)} · ${x.code==='VK7'?'consultant':'senior consultant'}</small></span><span style="text-align:right">${n(RM(x.grossFrom))}<small>gross from</small></span></div>`).join('');
   $('exHero').innerHTML=`<div class="top2"><span class="lab">Gazetted specialist, UD14, gross from</span><span class="chip">SSPA 2024</span></div><span class="big">${RM(sp.gross)}</span><p class="sub">A month before on-call. A new houseman starts from ${RM(ho.gross)} gross.</p>`;
   $('explore').innerHTML=gr.map((x,k)=>`<div class="it" style="align-items:center"><span style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:28px;height:28px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font:600 13px var(--sans)">${k+1}</span><span>Gred ${x.g}<small>Basic ${RM(x.min)} to ${RM(x.G.max)} · as ${x.t.toLowerCase()}</small></span></span><span style="text-align:right">${n(RM(x.gross))}<small>gross from</small></span></div>`).join('');
 }
@@ -1079,7 +1080,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'1.1.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:82},UPD={asked:false};
+const APP={ver:'1.1.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:83},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

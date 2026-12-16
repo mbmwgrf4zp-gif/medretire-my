@@ -64,7 +64,10 @@ Status key: **Verified** means the source text was opened and read on the date s
 
 | 54 | Gred Khas VK7–VK2 and Gred Utama VU7–VU2 minimum, maximum, KGT 9%, KGM | MOF Lampiran A, Buku Senarai Perjawatan 2026 | belanjawan.mof.gov.my/pdf/belanjawan2026/sp/LAMPIRAN-A.pdf | Verified (reference only; 9% increment method under PP 2/2024 not verified, not projected) | 16 Dec 2026 |
 | 55 | Consultant: Gred Khas/Utama C, or gazetted more than 10 years (assessed by MDAC, appointed by hospital director or programme head), or appointed by the DG. Senior consultant: Gred Khas/Utama B and above. Ten assessment criteria. Procedure not applicable to Gred Khas/Utama C and above | Surat Pekeliling KPK Bil. 24/2022, 22 Nov 2022, paras 6–18 | portal.appshtaa.moh.gov.my (PDF) | Verified | 16 Dec 2026 |
-| 56 | Senior-grade allowances (ITK, ITP, ITJU, BIP for VK/VU), BIPK and BISH eligibility above UD15 | JPA MyPPSM, UTM BSM page (per third-party audit) | — | **Unverified**, not used | 16 Dec 2026 |
+| 56 | Utama/Khas allowances: ITK C 2,500, B 3,050, A 4,000, Turus III 5,000, II 5,100, I 5,200 (from 1 Jan 2026); ITP C 1,300, B 1,600, A 2,000, Turus 2,500; BIP Utama/Khas 3,100. BIPK and BISH eligibility name only P&P and Pelaksana groups | JPA PPSM Elaun Dalam Perkhidmatan, SR.8.1.2, Lampiran A1-1, A14-1, A8, A52, A73 | docs.jpa.gov.my/docs/myppsm/ppsm/sr/elaun-dalam-perkhidmatan/ | Verified (used for Explore gross-from only) | 16 Dec 2026 |
+| 57 | Imbuhan Tetap Jawatan Utama (ITJU) | Third-party audit only | — | **Unverified**, not used | 16 Dec 2026 |
+| 58 | KPT annual increment 9%: worked example multiplies current salary by 9% (SSM era) | UTM BSM slide (secondary) | registrar.utm.my | **Not verified** against an official circular; projections off | 16 Dec 2026 |
+| 59 | UD scheme: UD15 only for gazetted specialists; UD14 or UD15 of outstanding ability may be promoted to a vacant KPT post, UD14 without passing UD15 | PP 1/2024 Lampiran B11-163 paras 10–11 | docs.jpa.gov.my/docs/sspa/PP_SSPA_INDUK_COMBINED.pdf | Verified | 16 Dec 2026 |
 
 ## Not modelled
 Survivor pension, special rules for medical retirement, contract gratuity, JUSA and Gred Khas, regional allowances (Bayaran Imbuhan Wilayah and others), study leave, Akaun Fleksibel withdrawals, income tax, MyPPSM register amendments after Lampiran E (October 2026) not yet reviewed line by line.

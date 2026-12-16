@@ -411,13 +411,18 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <details class="grp"><summary><span><b>Career status</b><small id="gs3"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Career status</legend>
     <label>Status today
-      <select id="status"><option value="HO">Houseman</option><option value="MO">Medical officer</option><option value="TR">Specialist trainee</option><option value="SWE">Supervised work experience, pre-warta</option><option value="SP">Gazetted specialist</option></select>
-      <span class="help">Sets BIP, BIPPW and on-call rates. Separate from the allowance tick boxes.</span>
+      <select id="status"><option value="HO">House officer (HO)</option><option value="MO">Medical officer (MO)</option><option value="SWE">Gazetting specialist</option><option value="SP">Gazetted specialist</option></select>
+      <span class="help">Your role, separate from your grade. Doctors in postgraduate training are medical officers. Gazetting specialist is supervised work before gazettement. Status sets BIP, BIPPW and on-call rates.</span>
     </label>
     <div class="two">
-      <label>SWE start<input type="month" id="swe"><span class="help">Past or expected</span></label>
+      <label>Gazetting starts<input type="month" id="swe"><span class="help">Past or expected</span></label>
       <label>Gazettement<input type="month" id="gaz"><span class="help">Past or expected</span></label>
     </div>
+    <div class="two">
+      <label>Consultant recognition<select id="consRoute"><option value="">Not yet</option><option value="mdac">Recognised after MDAC assessment</option><option value="dg">Appointed by the Director-General</option></select></label>
+      <label>Recognised from<input type="month" id="consDate"><span class="help">Past or expected. Empty if already recognised.</span></label>
+    </div>
+    <p class="help" id="consHelp"></p>
     <label>Housemanship ends<input type="month" id="hoEnd"><span class="help">For housemen: after this, medical officer rules apply</span></label>
     <p class="help" id="stNote"></p>
   </fieldset></details>
@@ -574,7 +579,10 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <div class="hero" id="exHero"></div>
   <div class="sh"><h2>Career stages</h2><span class="note">Grade minimums</span></div>
   <section class="card lst" id="explore"></section>
-  <p class="note" style="padding:0 4px">Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar or houseman allowance where they apply. On-call is extra. Grade minimums are not promotion salaries: on promotion you keep your salary plus an increment.</p>
+  <p class="note" style="padding:0 4px">Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar, BIPPW while gazetting, or houseman allowance where they apply. On-call is extra. Grade minimums are not promotion salaries: on promotion you keep your salary plus an increment. Role and grade are separate: the role shown is only the usual one for that grade.</p>
+  <div class="sh"><h2>Gred Khas</h2><a href="#reference">Details</a></div>
+  <section class="card lst" id="exSenior"></section>
+  <p class="note" style="padding:0 4px">Gred Khas recognises expertise and experience; Gred Utama is for top management posts. A UD14 or UD15 specialist of outstanding ability may be promoted into a vacant post, and not every specialist is. Gross from = 2026 grade minimum plus Keraian, Housing and BI Pakar (RM3,100) from JPA's allowance tables; BIPK and BISH are not listed for these grades. Imbuhan Tetap Jawatan Utama and the 9% annual increment method are still being checked, so these grades are not projected.</p>
   <a class="go" href="#setup" id="exGo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span><b>See your own path</b><small>Five questions, nothing leaves your phone</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 </div>
 <div class="pnl needs" id="p-mp" hidden>
@@ -636,6 +644,13 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <p>Grade ranges and increments are from Lampiran D1, Pekeliling Perkhidmatan Bil. 1/2024, effective 1 Dec 2024. On your increment date you receive one KGT. Near the maximum, paragraph 54 applies: if the gap to the maximum is less than the KGM rate you receive KGM and salary passes the maximum; if the gap is between KGM and KGT you receive the gap, up to the maximum; once at the maximum you receive KGM (Lampiran D3-9).</p>
     <p>On promotion, salary becomes your final salary plus the higher of the new grade's KGT or the last annual increment you actually received, or the new grade minimum if higher (P.U. (A) 163/2017, reg. 4(2)). If promotion falls on or before your increment date that year, the old-grade increment is given first (reg. 4(3), Lampiran D3-7). The increment date then moves by the promotion quarter: January to March gives 1 January, April to June 1 April, July to September 1 July, October to December 1 October, starting the following year (P.U. (A) 1/2012). Promotions above a grade maximum are flagged for JPA. In the final year before compulsory retirement, an increment due after the retirement date is given for the day before retirement (paras 56 and 58). UD9 entry salary is RM3,130 (Lampiran B11-163).</p>
     <div class="scroll"><table id="jgmm"></table></div>
+    <p>Gred Khas (VK) and Gred Utama (VU): salary from MOF Lampiran A 2026; Keraian, Housing and BI Pakar from JPA's PPSM allowance tables (SR.8.1.2). The UD scheme (Lampiran B11-163) allows promotion from UD14 or Pakar UD15 into a vacant Kumpulan Pengurusan Tertinggi post for outstanding ability; UD15 itself is only for gazetted specialists. BIPK and BISH eligibility lists name only the Pengurusan dan Profesional and Pelaksana groups. Not yet used: Imbuhan Tetap Jawatan Utama, and how the 9% annual increment is applied.</p>
+    <div class="scroll"><table id="snrT"></table></div>
+  </div></details>
+  <details><summary>Consultant recognition<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
+    <p>Surat Pekeliling Ketua Pengarah Kesihatan Bil. 24/2022 (22 November 2022) defines a medical consultant (Pakar Perubatan Perunding) as a specialist in Gred Khas or Gred Utama C, or gazetted for more than 10 years, or appointed by the Director-General of Health. A senior consultant (Pakar Perubatan Perunding Kanan) is a specialist in Gred Khas or Gred Utama B and above.</p>
+    <p>More than 10 years of gazettement makes a specialist eligible to be considered, not a consultant. The hospital's Medical and Dental Advisory Committee (MDAC), or the appointing committee for public health, research and non-hospital medical programmes, assesses the specialist; at least two assessors should be consultants in the same specialty. The hospital director, or the programme head, then issues the appointment letter. The assessment covers ten areas: complex cases, urgent and critical decisions, advising other specialists, multidisciplinary care, teaching, teamwork, communication with patients and families, clinical governance and quality, clinical leadership in a crisis, and up-to-date knowledge.</p>
+    <p>The title changes no salary or allowance in this app. Specialists already in Gred Khas or Gred Utama C and above are not assessed under this procedure.</p>
   </div></details>
   <details><summary>Fixed allowances<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <p>Set by grade from Lampiran E and updated on promotion. ITP is 25% in government quarters. They count towards GCR and KWSP, not pension or gratuity.</p>
@@ -673,6 +688,9 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <li>JPA Ceraian PP.1.3.1 and PP.1.3.4, GCR 180 days from 1 Jan 2023 and early encashment</li>
       <li>KKM, revised ETAP rates from 1 Oct 2025 (Budget 2026)</li>
       <li>KKM, BIPPW during SWE, 14 Jul 2025</li>
+      <li><a href="https://portal.appshtaa.moh.gov.my/images/MuatTurun/GarisPanduan/Garis_Panduan_Penggunaan_Gelaran_-Pakar_Perubatan_Perunding.pdf">Surat Pekeliling KPK Bil. 24/2022</a>, consultant recognition</li>
+      <li><a href="https://belanjawan.mof.gov.my/pdf/belanjawan2026/sp/LAMPIRAN-A.pdf">MOF Lampiran A, Buku Senarai Perjawatan 2026</a>, Gred Khas and Gred Utama salary ranges</li>
+      <li><a href="https://docs.jpa.gov.my/docs/myppsm/ppsm/sr/elaun-dalam-perkhidmatan/">JPA PPSM, Elaun Dalam Perkhidmatan (SR.8.1.2)</a>, senior-grade Keraian, Housing and BI Pakar; BIPK and BISH eligibility</li>
       <li>Full register with verification status: SOURCES.md in the GitHub repo</li>
     </ul>
     <p class="note" id="verRef"></p>
@@ -693,7 +711,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>'RM'+Math.round(v).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -703,9 +721,12 @@ const tag=g=>`<span class="g">${g}</span>`;
 const n=s=>`<span class="num">${s}</span>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nowIdx=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
-const STN={HO:'Houseman',MO:'Medical officer',TR:'Specialist trainee',SWE:'SWE, pre-warta',SP:'Gazetted specialist'};
+const STN={HO:'House officer',MO:'Medical officer',TR:'Medical officer',SWE:'Gazetting specialist',SP:'Gazetted specialist'};
+const DES={HO:'House officer',MO:'Medical officer',TR:'Medical officer',SWE:'Gazetting specialist',SP:'Gazetted specialist',CON:'Consultant',SCON:'Senior consultant'};
+const stName=(v,st,i)=>DES[i===undefined||st!=='SP'?st:MR.designation(v,i)]||STN[st];
 
 $('grade').innerHTML=ORDER.map(g=>`<option value="${g}">${LBL[g]||g}</option>`).join('');
+$('snrT').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th><th>Keraian</th><th>Housing</th><th>BI Pakar</th></tr></thead><tbody>'+MR.SENIOR.map(x=>`<tr><td style="white-space:nowrap">${tag(x.code)} ${x.name.replace('Gred ','')}</td><td>${n(RM(x.min))}</td><td>${n(RM(x.max))}</td><td>${n(x.kgt)}</td><td>${n(RM2(x.kgm))}</td><td>${n(RM(x.itk))}</td><td>${n(RM(x.itp))}</td><td>${n(RM(x.bip))}</td></tr>`).join('')+'</tbody>';
 $('jgmm').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th></tr></thead><tbody>'+ORDER.map(g=>`<tr><td>${tag(g)}</td><td>${n(RM(G[g].min))}</td><td>${n(RM(G[g].max))}</td><td>${n(RM(G[g].kgt))}</td><td>${n(RM2(G[g].kgm))}</td></tr>`).join('')+'</tbody>';
 $('itTab').innerHTML='<thead><tr><th>Grade</th><th>ITKA</th><th>Keraian</th><th>ITP</th><th>Total</th></tr></thead><tbody>'+ORDER.map(g=>{const t=IT[g];return`<tr><td>${tag(g)}</td><td>${n(t.itka?RM(t.itka):'–')}</td><td>${n(t.itk?RM(t.itk):'–')}</td><td>${n(RM(t.itp))}</td><td>${n(RM(t.itka+t.itk+t.itp))}</td></tr>`}).join('')+'</tbody>';
 
@@ -719,6 +740,8 @@ function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}
   if(s&&s.house==='q')s.house='qn';
   if(s&&s.kwspInc){for(const k of MR.KW_KEYS)s['kw_'+k]=true}
   if(s&&s.kwspInc!==undefined)delete s.kwspInc;
+  if(s&&s.status==='TR')s.status='MO';
+  if(s&&s.status==='CON'){s.status='SP';if(!s.consRoute)s.consRoute='mdac'}
   if(s&&Object.keys(s).length&&s.kwV!==2){s.kw_inc=true;s.kw_bish=true;s.kw_bipk=false;s.kwV=2}
   if(s&&!Array.isArray(s.ex))s.ex=[];
   if(s&&s.scheme==='kwsp'&&s.appt===undefined)s.appt='tetap';
@@ -779,7 +802,7 @@ function run(save){
   lastLedger=mine.ledger;if($('ledgD').open)renderLedger();
   {const ymS=x=>{const i=MR.idxOf(String(x||'').slice(0,7));return i===null?'':ym(i)};const al=[v.c_bipk&&'BIPK',v.c_bish&&'BISH',v.c_bipp&&'BIPP',v.c_adm&&'admin allowance',v.c_pkd&&'PKD',v.c_oc&&`on-call ${OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0)} nights`].filter(Boolean);
    const pr=ORDER.filter(g=>v['p_'+g]).map(g=>`${g} ${ymS(v['p_'+g])}`);const txn=Object.keys(v).filter(k=>k.startsWith('tx_')&&k!=='tx_spouse'&&+v[k]>0).length+(v.tx_spouse?1:0);
-   const S=[`Born ${ymS(v.dob)} · leaves at ${esc(v.retAge)} · ${v.scheme==='pencen'?'pension':'KWSP'} scheme`,`From ${ymS(v.start)}${+v.nonrec?` · ${esc(v.nonrec)} months not counted`:''}`,`${v.grade} · ${RM2(+v.sal)} · increments in ${MONL[+v.tpg]}`,STN[v.status]||'',al.length?al.join(', '):'None ticked',pr.length?pr.join(', '):'None assumed',`KWSP ${RM(+v.epf||0)} today · GCR ${esc(v.gcr)} days`,txn?`${txn} entered`:'Self and KWSP only',`${esc(v.dMid)}% dividend · ${esc(v.inf)}% inflation`];
+   const S=[`Born ${ymS(v.dob)} · leaves at ${esc(v.retAge)} · ${v.scheme==='pencen'?'pension':'KWSP'} scheme`,`From ${ymS(v.start)}${+v.nonrec?` · ${esc(v.nonrec)} months not counted`:''}`,`${v.grade} · ${RM2(+v.sal)} · increments in ${MONL[+v.tpg]}`,(DES[MR.designation(v,nowIdx())]||STN[v.status]||'')+(v.consRoute?'':(MR.consEligibleFrom(v)!==null&&v.status==='SP'?` · consultant assessment from ${ym(MR.consEligibleFrom(v))}`:'')),al.length?al.join(', '):'None ticked',pr.length?pr.join(', '):'None assumed',`KWSP ${RM(+v.epf||0)} today · GCR ${esc(v.gcr)} days`,txn?`${txn} entered`:'Self and KWSP only',`${esc(v.dMid)}% dividend · ${esc(v.inf)}% inflation`];
    S.forEach((t,k)=>{const el=$('gs'+k);if(el)el.textContent=t})}
   renderDash(v,mine,P,K,cur,TM.ys);renderSlip(v,mine,cur);renderIncome(v,mine,TM.ys,cur);renderLeave(v,cur);
   chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});requestAnimationFrame(tween);
@@ -815,7 +838,13 @@ function run(save){
    (v.c_oc?row('On-call to retirement, estimate',RM(P.ocSum),RM(K.ocSum),'Paid separately, varies'):'');
   let seen={};const keep=mine.ev.filter(e=>{if(['pro','adv','rev','fin','gap'].includes(e.k))return true;if((e.k==='kgt'||e.k==='kup'||e.k==='kgm')&&!seen[e.k]){seen[e.k]=1;return true}return false});
   const sub=e=>e.k==='pro'?esc(e.d):e.k==='kgm'?`+${RM2(e.a)}, at or near the ${e.g} maximum`:e.k==='gap'?`+${RM2(e.a)}, up to the ${e.g} maximum`:e.a?`+${RM2(e.a)}`:'';
-  const liOf=arr=>arr.map(e=>`<li class="${e.k==='pro'?'pr':''}"><span class="d">${ym(e.i)}</span><span class="e">${esc(e.t)} ${e.k==='pro'?'':tag(e.g)}${sub(e)?`<small>${sub(e)}</small>`:''}</span>${n(RM2(e.s))}</li>`).join('');
+  {const gz=MR.idxOf(v.gaz),sw=MR.idxOf(v.swe),el=MR.consEligibleFrom(v),cd=MR.idxOf(v.consDate),ms=[];
+   if(sw!==null)ms.push({i:sw,k:'ms',t:'Gazetting specialist',d:'BIPPW at the BIP rate for UD10 to UD14'});
+   if(gz!==null)ms.push({i:gz,k:'ms',t:'Gazetted as specialist',d:'BIP and specialist on-call rates'});
+   if(v.consRoute&&cd!==null)ms.push({i:cd,k:'ms',t:'Consultant',d:v.consRoute==='dg'?'Appointed by the Director-General. Title only, no pay change':'Recognised after MDAC assessment. Title only, no pay change'});
+   else if(!v.consRoute&&el!==null&&el<mine.ret)ms.push({i:el,k:'ms',t:'Eligible for consultant assessment',d:'More than 10 years gazetted. Assessed by MDAC, not automatic'});
+   keep.push(...ms);keep.sort((a,b)=>a.i-b.i)}
+  const liOf=arr=>arr.map(e=>e.k==='ms'?`<li class="ms"><span class="d">${ym(e.i)}</span><span class="e">${esc(e.t)}<small>${esc(e.d)}</small></span><span class="num" style="color:var(--mute)">–</span></li>`:`<li class="${e.k==='pro'?'pr':''}"><span class="d">${ym(e.i)}</span><span class="e">${esc(e.t)} ${e.k==='pro'?'':tag(e.g)}${sub(e)?`<small>${sub(e)}</small>`:''}</span>${n(RM2(e.s))}</li>`).join('');
   $('tl').innerHTML=liOf(keep.filter(e=>e.i<=cur))+`<li><span class="d">${ym(cur)}</span><span class="e">Today, per payslip ${tag(v.grade)}</span>${n(RM2(+v.sal))}</li>`+liOf(keep.filter(e=>e.i>cur))+`<li class="end"><span class="d">${ym(mine.ret)}</span><span class="e">Retirement ${tag(mine.grade)}<small>${mine.months} reckonable months</small></span>${n(RM2(mine.fin))}</li>`;
   {const fa=MR.fixedAllow(v.grade,v),fb=MR.fixedAllow(mine.grade,v),A=MR.doctorAllow(v.grade,cur,v),B=mine.finDoc,sb=+v.sal,fbs=mine.fin;
    const age=i=>(i-mine.dob)/12,ocA=MR.onCall(cur,v,age),ocB=mine.finOc;
@@ -838,7 +867,7 @@ function run(save){
    $('payNote').textContent=isP?(P.pensionOk?`At retirement your pension would replace ${Math.round(P.pension/fg*100)}% of your final gross gaji of ${RM(fg)}.`:`Final gross gaji ${RM(fg)} a month.`):`Final gross gaji ${RM(fg)} a month. KWSP-scheme officers receive no monthly pension.`;
    const st=MR.statusAt(v,cur),Rr=MR.etapRates(st,cur);
    $('ocNote').textContent=`${st==='SP'?'Specialist':'Medical officer'} rates now: active RM${Rr.aw}/${Rr.ae}, passive called 4h+ RM${Rr.p4w}/${Rr.p4e}, under 4h RM${Rr.pw}/${Rr.pe} a night`;
-   $('stNote').textContent=`Today: ${STN[st]}${A.inc?`, ${A.incL} ${RM(A.inc)}`:''}. At retirement: ${STN[MR.statusAt(v,mine.ret-1)]}.`;
+   $('stNote').textContent=`Today: ${stName(v,st,cur)}${A.inc?`, ${A.incL} ${RM(A.inc)}`:''}. At retirement: ${stName(v,MR.statusAt(v,mine.ret-1),mine.ret-1)}.`;{const el=MR.consEligibleFrom(v);$('consHelp').textContent=el===null?'Consultant recognition needs a gazettement date.':`Eligible to be assessed by MDAC after ${ym(el)}, once gazetted more than 10 years. Recognition is not automatic, and the title does not change salary or allowances.`};
    $('itNote').innerHTML=`Fixed allowances at ${v.grade}: ${[fa.itka?`ITKA ${RM(fa.itka)}`:'',fa.itk?`Keraian ${RM(fa.itk)}`:'',`ITP ${RM(fa.itp)}`].filter(Boolean).join(' + ')} = ${n(RM(fa.sum))} a month<br>At retirement, ${mine.grade}: ${n(RM(fb.sum))} a month`;
    for(const id of ['c_oc','c_bipp','c_bipk','c_bish'])$(id).closest('.opt').classList.toggle('on',$(id).checked)}
 }
@@ -884,7 +913,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   const statOther=senior?`<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',th)}</span><span class="s">Monthly average</span></a>`
     :`<a class="stat" href="#career"><small>${isP&&P.pensionOk?'Pension at '+P.payFrom:'KWSP at '+esc(v.retAge)}</small><span class="v">${ret.stat}</span><span class="s">${isP&&P.pensionOk?'A month, estimate':'Estimate, '+esc(v.dMid)+'% dividend'}</span></a>`;
-  $('dash').innerHTML=`<div class="vh" style="margin-bottom:16px"><h1>${MONL[cur%12]} ${Math.floor(cur/12)}</h1><p>${esc(v.grade)} · ${STN[st]} · ${isP?'Pension':'KWSP'} scheme</p></div>
+  $('dash').innerHTML=`<div class="vh" style="margin-bottom:16px"><h1>${MONL[cur%12]} ${Math.floor(cur/12)}</h1><p>${esc(v.grade)} · ${stName(v,st,cur)} · ${isP?'Pension':'KWSP'} scheme</p></div>
   <div class="cols"><div style="display:grid;gap:16px">
   <div class="hero">${senior?heroRet:heroTake}</div>
   <div class="stats">${statInc}${statOther}</div>
@@ -901,7 +930,7 @@ let LM=null;addEventListener('resize',()=>{if(LM&&$('cline'))careerLine($('cline
 addEventListener('hashchange',()=>requestAnimationFrame(()=>{if(LM&&$('cline'))careerLine($('cline'),LM)}));
 function renderIncome(v,mine,ys,cur){
   const y1=cashYear(ys);if(!y1)return;const g=(y1.gaji+y1.separate)/12,tx=y1.tax.payable/12,kw=(y1.ee+y1.vol)/12,th=y1.takeHome/12;
-  $('incSub').textContent=`${MONL[cur%12]} ${Math.floor(cur/12)} · ${v.grade} · ${STN[MR.statusAt(v,cur)]}`;
+  $('incSub').textContent=`${MONL[cur%12]} ${Math.floor(cur/12)} · ${v.grade} · ${stName(v,MR.statusAt(v,cur),cur)}`;
   $('incHero').innerHTML=`<div class="top2"><span class="lab">Average cash after estimated tax</span><span class="chip">${y1.year}</span></div><span class="big">${tw('ith',th)}</span><p class="sub">Gross cash ${RM(g)} · tax ${RM(tx)}${kw?` · KWSP ${RM(kw)}`:''} a month</p><div class="bar" aria-hidden="true"><i style="flex:${th};background:var(--mint)"></i>${kw?`<i style="flex:${kw};background:rgba(255,255,255,.45)"></i>`:''}<i style="flex:${tx};background:var(--sand)"></i></div>`;
   const oc=MR.onCall(cur,v,i=>(i-mine.dob)/12),ex=MR.extrasAt(v,cur),nights=OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0);
   const it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
@@ -968,11 +997,12 @@ function renderLeave(v,cur){
 }
 function renderExplore(){
   const base={house:'full',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',allow:0};
-  const ROWS=[['UD9','House officer','HO'],['UD10','Medical officer','MO'],['UD12','Senior medical officer or trainee','MO'],['UD13','Specialist trainee','TR'],['UD14','Gazetted specialist','SP'],['UD15','Senior specialist','SP']];
+  const ROWS=[['UD9','House officer','HO'],['UD10','Medical officer','MO'],['UD12','Medical officer','MO'],['UD13','Gazetting specialist','SWE'],['UD14','Gazetted specialist','SP'],['UD15','Gazetted specialist','SP']];
   const gr=ROWS.map(([g,t,st])=>{const vv={...base,status:st},G=MR.G[g],min=g==='UD9'?3130:G.min,gross=min+MR.fixedAllow(g,vv).sum+MR.doctorAllow(g,0,vv).sum;return{g,t,G,min,gross}});
   const ho=gr[0],sp=gr[4];
+  $('exSenior').innerHTML=MR.SENIOR.filter(x=>x.code.startsWith('VK')).slice(0,3).map(x=>`<div class="it"><span>${x.name}<small>${x.code} · basic ${RM(x.min)} to ${RM(x.max)} · ${x.code==='VK7'?'consultant':'senior consultant'}</small></span><span style="text-align:right">${n(RM(x.grossFrom))}<small>gross from</small></span></div>`).join('');
   $('exHero').innerHTML=`<div class="top2"><span class="lab">Gazetted specialist, UD14, gross from</span><span class="chip">SSPA 2024</span></div><span class="big">${RM(sp.gross)}</span><p class="sub">A month before on-call. A new houseman starts from ${RM(ho.gross)} gross.</p>`;
-  $('explore').innerHTML=gr.map((x,k)=>`<div class="it" style="align-items:center"><span style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:28px;height:28px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font:600 13px var(--sans)">${k+1}</span><span>${x.t}<small>${x.g} · basic ${RM(x.min)} to ${RM(x.G.max)}</small></span></span><span style="text-align:right">${n(RM(x.gross))}<small>gross from</small></span></div>`).join('');
+  $('explore').innerHTML=gr.map((x,k)=>`<div class="it" style="align-items:center"><span style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:28px;height:28px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font:600 13px var(--sans)">${k+1}</span><span>Gred ${x.g}<small>Basic ${RM(x.min)} to ${RM(x.G.max)} · as ${x.t.toLowerCase()}</small></span></span><span style="text-align:right">${n(RM(x.gross))}<small>gross from</small></span></div>`).join('');
 }
 const VIEWS=['home','setup','profile','income','career','compare','reference'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
@@ -996,10 +1026,10 @@ $('epfChk').addEventListener('input',e=>{if(e.target.id!=='epfIn')return;const t
 
 // ---------- Setup interview ----------
 const WZ={k:0,a:{}};
-const ROLE=[['HO','Houseman','UD9'],['MO','Medical officer','UD10'],['TR','Specialist trainee','UD12'],['SP','Gazetted specialist','UD14']];
+const ROLE=[['HO','House officer (HO)','UD9'],['MO','Medical officer (MO)','UD10'],['SWE','Gazetting specialist','UD13'],['SP','Gazetted specialist','UD14'],['CONR','Consultant','UD15']];
 const STEPS=[
- {t:'What is your role and grade?',s:'Grade is on your payslip and appointment letter',ok:a=>a.status&&a.grade,why:'Grade sets your salary scale, allowances and the promotions ahead of you.',
-  h:a=>`<div class="pick">${ROLE.map(([k,l,g])=>`<button type="button" data-role="${k}" aria-pressed="${a.status===k}">${l}<small>Usually ${g}</small></button>`).join('')}</div><label>Grade<select id="wzGrade">${ORDER.map(g=>`<option${a.grade===g?' selected':''}>${g}</option>`).join('')}</select></label>`},
+ {t:'What is your role and grade?',s:'Grade is on your payslip and appointment letter',ok:a=>a.status&&a.grade,why:'Role and grade are separate. Role sets the specialist payments and on-call rates; grade sets your salary scale and fixed allowances.',
+  h:a=>`<div class="pick">${ROLE.map(([k,l,g])=>`<button type="button" data-role="${k}" aria-pressed="${a.status===k}">${l}<small>Often ${g}${k==='MO'?', including doctors in training':''}${k==='CONR'?', recognised after MDAC assessment':''}</small></button>`).join('')}</div><label>Grade<select id="wzGrade">${ORDER.map(g=>`<option${a.grade===g?' selected':''}>${g}</option>`).join('')}</select></label>`},
  {t:'When were you born?',s:'Compulsory retirement is at 60',ok:a=>MR.idxOf(String(a.dob||'').slice(0,7))!==null,why:'Your date of birth fixes your retirement month and when KWSP can be withdrawn.',
   h:a=>`<label>Date of birth<input type="date" id="wzDob" value="${esc(a.dob||'')}"></label>`},
  {t:'When did you join government service?',s:'Your first appointment, housemanship included',ok:a=>MR.idxOf(a.start)!==null,why:'Years of service set your pension, or how long KWSP grows. Housemanship counts.',
@@ -1012,7 +1042,8 @@ function wzVals(){const v=read(),a=WZ.a,o={...v};
   if(a.status)o.status=a.status;if(a.grade)o.grade=a.grade;if(a.dob)o.dob=a.dob;if(a.start)o.start=a.start+'-01';if(a.scheme)o.scheme=a.scheme;if(+a.sal>0)o.sal=+a.sal;
   else if(a.grade)o.sal=a.grade==='UD9'?3130:MR.G[a.grade].min;
   const cur=nowIdx();o.retAge=60;o.retType='wajib';o.appt='tetap';o.lastInc='';o.kup='';o.kwOk='';
-  if(o.status==='SP'){o.gaz='';o.swe=''}else if(o.status==='TR'){}else{o.gaz='';o.swe=''}
+  o.consRoute='';o.consDate='';if(o.status==='CONR'){o.status='SP';o.consRoute='mdac'}
+  o.gaz='';o.swe='';if(o.status==='SWE'){const c=nowIdx();o.swe=`${Math.floor(c/12)}-${String(c%12+1).padStart(2,'0')}`}
   if(o.status==='HO'){const s=MR.idxOf(o.start);o.hoEnd=s===null?'':`${Math.floor((s+24)/12)}-${String((s+24)%12+1).padStart(2,'0')}`}else o.hoEnd='';
   ORDER.forEach(g=>o['p_'+g]='');
   return o}
@@ -1049,7 +1080,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'1.0.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:77},UPD={asked:false};
+const APP={ver:'1.1.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:83},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

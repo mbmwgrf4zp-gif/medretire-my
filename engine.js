@@ -76,10 +76,35 @@
     const gz = idxOf(v.gaz), sw = idxOf(v.swe);
     if (gz !== null && i >= gz) return 'SP';
     if (sw !== null && i >= sw) return 'SWE';
-    if (v.status === 'SP' && gz !== null) return 'TR';
+    if ((v.status === 'SP' || v.status === 'CON') && gz !== null) return 'TR';
     if (v.status === 'SWE' && sw !== null) return 'TR';
     if (v.status === 'HO') { const he = idxOf(v.hoEnd); return he !== null && i >= he ? 'MO' : 'HO'; }
-    return v.status || 'MO';
+    return v.status === 'CON' ? 'SP' : v.status || 'MO';
+  }
+  // ---------- Senior grades (MOF Lampiran A, Buku Senarai Perjawatan 2026) [54] ----------
+  // Reference only: annual increment is 9% under PP 2/2024, method not yet verified, so no projections.
+  const SENIOR = [
+    ['VK7', 'Gred Khas C', 7990, 22040, 437.63], ['VK6', 'Gred Khas B', 8650, 24030, 477.01], ['VK5', 'Gred Khas A', 9400, 26200, 519.94],
+    ['VK4', 'Gred Khas Turus III', 10350, 28560, 566.74], ['VK3', 'Gred Khas Turus II', 11380, 31140, 612.08], ['VK2', 'Gred Khas Turus I', 12240, 33950, 661.04],
+    ['VU7', 'Gred Utama C', 7990, 22040, 437.63], ['VU6', 'Gred Utama B', 8650, 24030, 477.01], ['VU5', 'Gred Utama A', 9400, 26200, 519.94],
+    ['VU4', 'Gred Utama Turus III', 10350, 28560, 566.74], ['VU3', 'Gred Utama Turus II', 11380, 31140, 612.08], ['VU2', 'Gred Utama Turus I', 12410, 34360, 661.04]
+  ].map(([code, name, min, max, kgm]) => ({ code, name, min, max, kgt: '9%', kgm }));
+  // JPA PPSM Elaun Dalam Perkhidmatan, SR.8.1.2: ITK (A1-1, from 1 Jan 2026), ITP (A14-1), BIP (A8) [56].
+  // BIPK (A52) and BISH (A73) name only Kumpulan Pengurusan dan Profesional and Pelaksana, so none here. ITJU not found: left out.
+  const SENIOR_ALLOW = { C: { itk: 2500, itp: 1300 }, B: { itk: 3050, itp: 1600 }, A: { itk: 4000, itp: 2000 }, 'Turus III': { itk: 5000, itp: 2500 }, 'Turus II': { itk: 5100, itp: 2500 }, 'Turus I': { itk: 5200, itp: 2500 } };
+  const SENIOR_BIP = 3100;
+  SENIOR.forEach(x => { const lvl = x.name.replace(/^Gred (Khas|Utama) /, ''); const a = SENIOR_ALLOW[lvl]; x.itk = a.itk; x.itp = a.itp; x.bip = SENIOR_BIP; x.grossFrom = x.min + a.itk + a.itp + SENIOR_BIP; });
+  // ---------- Consultant recognition (Surat Pekeliling KPK Bil. 24/2022) [55] ----------
+  // Title only: no change to basic salary or allowances.
+  const SENIOR_RANK = { VK7: 1, VU7: 1, VK6: 2, VU6: 2, VK5: 3, VU5: 3, VK4: 4, VU4: 4, VK3: 5, VU3: 5, VK2: 6, VU2: 6 };
+  function consEligibleFrom(v) { const gz = idxOf(v.gaz); return gz === null ? null : gz + 120; } // more than 10 years gazetted (para 6, 8)
+  function designation(v, i, grade) {
+    const st = statusAt(v, i), g = grade || v.grade, r = SENIOR_RANK[g] || 0;
+    if (st !== 'SP') return st;
+    if (r >= 2) return 'SCON';                       // Gred Khas or Utama B and above (para 7)
+    if (r >= 1) return 'CON';                        // Gred Khas or Utama C (para 6)
+    if (v.consRoute) { const cd = idxOf(v.consDate); if (cd === null || i >= cd) return 'CON'; } // MDAC after >10 years, or DG appointment
+    return 'SP';
   }
   function fixedAllow(grade, v, i) { // imbuhan tetap, counts for GCR [12]
     const t = IT[grade], itp = t.itp * (inQuarters(v.house) ? 0.25 : 1);
@@ -206,8 +231,9 @@
       last = i; lastG = gg;
       if (gg === 'UD15' && statusAt(v, i) !== 'SP') add('error', 'UD15 needs gazettement as a specialist on or before the promotion date. Set status and gazettement date.');
     }
-    if (v.status === 'SP' && idxOf(v.gaz) === null) add('info', 'Gazetted specialist with no gazettement date: treated as gazetted throughout.');
-    if (v.c_bipp && idxOf(v.gaz) === null && v.status !== 'SP') add('warn', 'BIPP is only for gazetted specialists.');
+    if (v.consRoute === 'mdac') { const el = consEligibleFrom(v), cd = idxOf(v.consDate); if (el !== null && cd !== null && cd < el) add('warn', 'Consultant recognition through MDAC is for specialists gazetted more than 10 years. Check the recognition date.'); }
+    if ((v.status === 'SP' || v.status === 'CON') && idxOf(v.gaz) === null) add('info', 'Gazetted specialist with no gazettement date: treated as gazetted throughout.');
+    if (v.c_bipp && idxOf(v.gaz) === null && v.status !== 'SP' && v.status !== 'CON') add('warn', 'BIPP is only for gazetted specialists.');
     const early = num(v.gcrEarly);
     if (early > GCR_EARLY_MAX) add('error', `Early GCR encashment is limited to ${GCR_EARLY_MAX} days, once.`);
     if (num(v.gcr) + early > GCR_MAX) add('info', `GCR is limited to ${GCR_MAX} days in total including early encashment. The excess is not paid.`);
@@ -374,7 +400,7 @@
 
   return {
     G, ORDER, IT, BIP, BIPPW_GRADES, ADM, BIPP, BISH, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
-    idxOf, yearOf, monOf, quarterStart, increment, promotionSalary, statusAt, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
+    idxOf, yearOf, monOf, quarterStart, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, stepMonth, salaryBefore, validate, project, ledgerCSV
   };
 });

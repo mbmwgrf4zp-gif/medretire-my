@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 (review branch, not deployed)
+Designations and senior grades. Includes 1.0.1.
+
+- Role and grade are now separate. Roles: House officer (HO), Medical officer (MO), Gazetting specialist, Gazetted specialist. "Specialist trainee" removed: doctors in postgraduate training are medical officers. Saved trainee profiles become MO and keep their gazetting and gazettement dates.
+- Consultant recognition (Surat Pekeliling KPK Bil. 24/2022): new fields for route (MDAC assessment after more than 10 years gazetted, or Director-General appointment) and date. Shown as Consultant from that date; Gred Khas or Utama C shows Consultant and B and above Senior consultant. Eligibility date shown in Your details and on the career timeline; never automatic; no change to pay.
+- Career timeline adds gazetting, gazettement and consultant milestones.
+- Explore lists grades with the usual role as an assumption, plus Gred Khas C, B and A with gross from = minimum + Keraian + Housing + BI Pakar (JPA PPSM tables). BIPK and BISH not applied (not listed for these grades). Not projected.
+- Reference: consultant recognition topic (routes, MDAC process, ten assessment areas) and the Gred Khas and Gred Utama table.
+- Not done yet: Gred Khas and Utama projections (how the 9% increment is applied is not yet verified against an official circular; ITJU not found) and the senior-doctor comparison.
+- 83 tests.
+
 ## 1.0.0
 Visual upgrade, phases 2 and 3.
 

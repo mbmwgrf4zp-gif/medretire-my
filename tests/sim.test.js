@@ -73,3 +73,10 @@ test('MO years identical on both paths before training', () => {
   const r = sz();
   for (const k of [0, 1, 2, 3, 4]) assert.equal(r.rows[k].gap, 0);
 });
+test('explorer: Gred Khas C on the specialist path from the year given; 9% increments; MO path never', () => {
+  const r = S.simulate(base({ path: 'SP', ud15After: 16, khasC: 22 }), CUR).years;
+  assert.equal(r[22].grade, 'VK7');
+  assert.equal(r[22].m_bish, 0); assert.equal(r[22].m_bipk, 0);
+  assert.ok(r[24].m_basic > r[23].m_basic * 1.07);
+  assert.equal(S.profile(base({ khasC: 22 }), CUR).v.p_VK7, '');
+});

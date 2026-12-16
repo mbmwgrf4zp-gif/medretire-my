@@ -475,6 +475,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <label>GCR days at retirement<input type="number" id="gcr" min="0" value="180" inputmode="numeric"><span class="help">Up to 180 in total</span></label>
       <label>KWSP today, RM<input type="number" id="epf" value="20000" inputmode="decimal"></label>
     </div>
+    <label>KKM-funded training bond ends<input type="month" id="hlpEnd"><span class="help">Master's with HLP: 7 years of service after training, or RM350,000 damages. Leave empty if none.</span></label>
     <label>GCR days already paid early<input type="number" id="gcrEarly" min="0" max="90" value="0" inputmode="numeric"><span class="help">Early encashment, up to 90 days, once. Counts toward the 180.</span></label>
     <div class="kwc"><b>Which payments count as KWSP wages</b><span class="help">Basic and fixed allowances always count. Defaults match a December 2026 UD14 payslip: specialist allowance and BISH counted, BIPK not. Change them if your EPF deduction differs.</span>
       <label class="chk"><input type="checkbox" id="kw_inc"><span>BIP, BIPPW or hospital admin allowance</span></label>
@@ -604,6 +605,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <div class="two"><label>UD10<input type="number" id="simP10" min="1" max="30" step="0.5" value="2" inputmode="decimal"></label><label>UD12<input type="number" id="simP12" min="1" max="30" step="0.5" value="5" inputmode="decimal"></label></div>
       <div class="two"><label>UD13<input type="number" id="simP13" min="1" max="30" step="0.5" value="9" inputmode="decimal"></label><label>UD14<input type="number" id="simP14" min="1" max="34" step="0.5" value="12" inputmode="decimal"></label></div>
       <label>Pakar UD15, specialists only<input type="number" id="simP15" min="1" max="34" step="0.5" placeholder="Not assumed" inputmode="decimal"></label>
+      <div class="two"><label>Gred Khas C, specialists<input type="number" id="simK7" min="5" max="34" step="0.5" placeholder="Not assumed" inputmode="decimal"></label><label>Gred Khas B<input type="number" id="simK6" min="5" max="34" step="0.5" placeholder="Not assumed" inputmode="decimal"></label></div>
       </div></details>
   </section>
   <div class="sh"><h2 id="simBt">Your month at 5 years</h2></div>
@@ -616,7 +618,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <p class="note" style="padding:0 4px">Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar, BIPPW while gazetting, or houseman allowance where they apply. On-call is extra. Grade minimums are not promotion salaries: on promotion you keep your salary plus an increment. Role and grade are separate: the role shown is only the usual one for that grade.</p>
   <div class="sh"><h2>Gred Khas</h2><a href="#reference">Details</a></div>
   <section class="card lst" id="exSenior"></section>
-  <p class="note" style="padding:0 4px">Gred Khas recognises expertise and experience; Gred Utama is for top management posts. A UD14 or UD15 specialist of outstanding ability may be promoted into a vacant post, and not every specialist is. Gross from = 2026 grade minimum plus Keraian, Housing and BI Pakar (RM3,100) from JPA's allowance tables; BIPK and BISH are not listed for these grades. Imbuhan Tetap Jawatan Utama and the 9% annual increment method are still being checked, so these grades are not projected.</p>
+  <p class="note" style="padding:0 4px">Gred Khas recognises expertise and experience; Gred Utama is for top management posts. A UD14 or UD15 specialist of outstanding ability may be promoted into a vacant post, and not every specialist is. Gross from = 2026 grade minimum plus Keraian, Housing and BI Pakar (RM3,100) from JPA's allowance tables; BIPK and BISH are not listed for these grades. Their 9% annual increment and promotion rule follow KKM's SSPA briefing; add a Gred Khas year under Promotion timing above to include it. Imbuhan Tetap Jawatan Utama is not included.</p>
   <a class="go" href="#setup" id="exGo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span><b>See your own path</b><small>Five questions, nothing leaves your phone</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 </div>
 <div class="pnl needs" id="p-mp" hidden>
@@ -708,7 +710,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <p>Grade ranges and increments are from Lampiran D1, Pekeliling Perkhidmatan Bil. 1/2024, effective 1 Dec 2024. On your increment date you receive one KGT. Near the maximum, paragraph 54 applies: if the gap to the maximum is less than the KGM rate you receive KGM and salary passes the maximum; if the gap is between KGM and KGT you receive the gap, up to the maximum; once at the maximum you receive KGM (Lampiran D3-9).</p>
     <p>On promotion, salary becomes your final salary plus the higher of the new grade's KGT or the last annual increment you actually received, or the new grade minimum if higher (P.U. (A) 163/2017, reg. 4(2)). If promotion falls on or before your increment date that year, the old-grade increment is given first (reg. 4(3), Lampiran D3-7). The increment date then moves by the promotion quarter: January to March gives 1 January, April to June 1 April, July to September 1 July, October to December 1 October, starting the following year (P.U. (A) 1/2012). Promotions above a grade maximum are flagged for JPA. In the final year before compulsory retirement, an increment due after the retirement date is given for the day before retirement (paras 56 and 58). UD9 entry salary is RM3,130 (Lampiran B11-163).</p>
     <div class="scroll"><table id="jgmm"></table></div>
-    <p>Gred Khas (VK) and Gred Utama (VU): salary from MOF Lampiran A 2026; Keraian, Housing and BI Pakar from JPA's PPSM allowance tables (SR.8.1.2). The UD scheme (Lampiran B11-163) allows promotion from UD14 or Pakar UD15 into a vacant Kumpulan Pengurusan Tertinggi post for outstanding ability; UD15 itself is only for gazetted specialists. BIPK and BISH eligibility lists name only the Pengurusan dan Profesional and Pelaksana groups. Not yet used: Imbuhan Tetap Jawatan Utama, and how the 9% annual increment is applied.</p>
+    <p>Gred Khas (VK) and Gred Utama (VU): salary from MOF Lampiran A 2026; Keraian, Housing and BI Pakar from JPA's PPSM allowance tables (SR.8.1.2). The UD scheme (Lampiran B11-163) allows promotion from UD14 or Pakar UD15 into a vacant Kumpulan Pengurusan Tertinggi post for outstanding ability; UD15 itself is only for gazetted specialists. BIPK and BISH eligibility lists name only the Pengurusan dan Profesional and Pelaksana groups. Annual increment is 9% of current salary; near the maximum the paragraph 54 rule applies with that 9%; on promotion into Gred Khas the salary rises by 9% of the new grade minimum (KKM SSPA briefing, simulations 8, 9 and 13). Not used: Imbuhan Tetap Jawatan Utama.</p>
     <div class="scroll"><table id="snrT"></table></div>
   </div></details>
   <details><summary>Consultant recognition<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
@@ -776,9 +778,9 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={hlpEnd:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
-const RM=v=>'RM'+Math.round(v).toLocaleString('en-MY');
+const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ym=i=>MON[((i%12)+12)%12]+' '+Math.floor(i/12);
@@ -792,12 +794,13 @@ const stName=(v,st,i)=>DES[i===undefined||st!=='SP'?st:MR.designation(v,i)]||STN
 
 $('grade').innerHTML=ORDER.map(g=>`<option value="${g}">${LBL[g]||g}</option>`).join('');
 $('snrT').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th><th>Keraian</th><th>Housing</th><th>BI Pakar</th></tr></thead><tbody>'+MR.SENIOR.map(x=>`<tr><td style="white-space:nowrap">${tag(x.code)} ${x.name.replace('Gred ','')}</td><td>${n(RM(x.min))}</td><td>${n(RM(x.max))}</td><td>${n(x.kgt)}</td><td>${n(RM2(x.kgm))}</td><td>${n(RM(x.itk))}</td><td>${n(RM(x.itp))}</td><td>${n(RM(x.bip))}</td></tr>`).join('')+'</tbody>';
-$('jgmm').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th></tr></thead><tbody>'+ORDER.map(g=>`<tr><td>${tag(g)}</td><td>${n(RM(G[g].min))}</td><td>${n(RM(G[g].max))}</td><td>${n(RM(G[g].kgt))}</td><td>${n(RM2(G[g].kgm))}</td></tr>`).join('')+'</tbody>';
+$('jgmm').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th></tr></thead><tbody>'+ORDER.map(g=>`<tr><td>${tag(g)}</td><td>${n(RM(G[g].min))}</td><td>${n(RM(G[g].max))}</td><td>${n(G[g].pct?'9%':RM(G[g].kgt))}</td><td>${n(RM2(G[g].kgm))}</td></tr>`).join('')+'</tbody>';
 $('itTab').innerHTML='<thead><tr><th>Grade</th><th>ITKA</th><th>Keraian</th><th>ITP</th><th>Total</th></tr></thead><tbody>'+ORDER.map(g=>{const t=IT[g];return`<tr><td>${tag(g)}</td><td>${n(t.itka?RM(t.itka):'–')}</td><td>${n(t.itk?RM(t.itk):'–')}</td><td>${n(RM(t.itp))}</td><td>${n(RM(t.itka+t.itk+t.itp))}</td></tr>`}).join('')+'</tbody>';
 
+const GN={VK7:'Gred Khas C (VK7)',VK6:'Gred Khas B (VK6)',VK5:'Gred Khas A (VK5)'};
 function renderPromos(vals){
   const cur=ORDER.indexOf($('grade').value);
-  $('promos').innerHTML=ORDER.slice(cur+1).map(g=>`<label>Promotion to ${g}${g==='UD15'?' <span class="help">needs gazettement first</span>':''}<input type="month" id="p_${g}" value="${esc(vals['p_'+g]??'')}"></label>`).join('')+(cur<ORDER.length-1?'<p class="help">A past date means approved but not yet in your payslip. The app applies it now and estimates the arrears.</p>':'<p class="note">You are at the top medical officer grade. For JUSA grades, use a pay revision assumption.</p>');
+  $('promos').innerHTML=ORDER.slice(cur+1).map(g=>`<label>Promotion to ${GN[g]||g}${g==='UD15'?' <span class="help">needs gazettement first</span>':MR.G[g].kpt?' <span class="help">vacant post, outstanding ability</span>':''}<input type="month" id="p_${g}" value="${esc(vals['p_'+g]??'')}"></label>`).join('')+(cur<ORDER.length-1?'<p class="help">A past date means approved but not yet in your payslip. The app applies it now and estimates the arrears.</p>':'<p class="note">You are at the top medical officer grade. For JUSA grades, use a pay revision assumption.</p>');
 }
 function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}')}catch(e){}
   if(s&&s.status===undefined&&('c_bip' in s)){s.status=s.c_bip&&s.gaz?((MR.idxOf(s.gaz)??1e9)<=nowIdx()?'SP':'TR'):'MO'}
@@ -1037,13 +1040,15 @@ function renderTax(v,ys,cur){
   $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='published proposal'?'LHDN rates published for Budget 2027, pending final law':'current LHDN rates'}. All income for the year is taxed together, once.`;
 }
 function renderLeave(v,cur){
-  const GV=r=>r.earnPV-r.taxPV+r.lumpPV+r.paidPV;
+  const BOND=350000,be=MR.idxOf(v.hlpEnd);
+  const dmg=(x,r)=>{if(be===null||!x.o.retAge)return 0;const li=MR.idxOf(String(v.dob).slice(0,7))+12*x.o.retAge;return li<be?BOND:0};
+  const GV=r=>r.earnPV-r.taxPV+r.lumpPV+r.paidPV-(r.dmgPV||0);
   const dob=MR.idxOf(String(v.dob).slice(0,7)),age=Math.floor((cur-dob)/12);
   const el=$('leaveAge');let A=+el.value;
   if(!A||A<=age||A>=+v.retAge){A=Math.min(age+5,+v.retAge-1);el.value=A}
   const isP=v.scheme==='pencen',perm=v.appt==='tetap';
   const opts=[{t:`Stay to ${v.retAge}`,o:{}},{t:`Retire early at ${A}`,o:{retType:'pilihan',retAge:A},legal:isP&&perm},{t:`Resign at ${A}`,o:{retType:perm?'letak':'letak',retAge:A}}];
-  const res=opts.map(x=>{const vv={...v,...x.o};const er=MR.validate(vv,cur).filter(w=>w.lvl==='error');if(x.legal===false)return{x,na:'Only for permanent pension-scheme officers'};if(er.length)return{x,na:er[0].msg};const rr=MR.project(vv,v.scheme,+v.dMid,cur),ys=MRTax.byYear(rr.ledger,vv);rr.taxAll=ys.reduce((t,y)=>t+y.tax.payable,0);rr.taxPV=MRTax.taxPV(ys,cur,(+v.inf||0)/100);return{x,r:rr}});
+  const res=opts.map(x=>{const vv={...v,...x.o};const er=MR.validate(vv,cur).filter(w=>w.lvl==='error');if(x.legal===false)return{x,na:'Only for permanent pension-scheme officers'};if(er.length)return{x,na:er[0].msg};const rr=MR.project(vv,v.scheme,+v.dMid,cur);rr.dmg=dmg(x,rr);rr.dmgPV=rr.dmg?rr.dmg*Math.pow(1+(+v.inf||0)/100,-(rr.ret-cur)/12):0,ys=MRTax.byYear(rr.ledger,vv);rr.taxAll=ys.reduce((t,y)=>t+y.tax.payable,0);rr.taxPV=MRTax.taxPV(ys,cur,(+v.inf||0)/100);return{x,r:rr}});
   const cell=(z,f)=>z.na?'<span class="num" style="color:var(--mute)">–</span>':n(f(z.r));
   const row=(l,s,f,k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div>${res.map(z=>`<div class="val"><i>${z.x.t}</i>${cell(z,f)}</div>`).join('')}</div>`;
   $('leave').innerHTML=`<div class="row hd"><span></span>${res.map(z=>`<span>${z.x.t}</span>`).join('')}</div>`+
@@ -1054,7 +1059,8 @@ function renderLeave(v,cur){
    row('GCR','',r=>RM(r.gcr))+
    row('KWSP when you leave','Total balance',r=>RM(r.bal))+
    row('KWSP you can withdraw then','Locked until 55, Akaun Emas until 60',r=>RM(r.accessNow))+
-   row('Government money, today\'s value','Take-home after tax to leaving, plus lump sums, KWSP and pension to your plan-to age',r=>RM(r.earnPV-r.taxPV+r.lumpPV+r.paidPV),1)+
+   (be!==null?row('Training bond damages','HLP agreement: leaving before the bond ends',r=>r.dmg?'−'+RM(r.dmg):'–'):'')+
+   row('Government money, today\'s value','Take-home after tax to leaving, plus lump sums, KWSP and pension to your plan-to age'+(be!==null?', less bond damages':''),r=>RM(GV(r)),1)+
    (res.some(z=>z.na)?`<p class="note" style="padding-top:12px">${res.filter(z=>z.na).map(z=>`${z.x.t}: ${esc(z.na)}`).join('<br>')}</p>`:'');
   const st=res[0],rs=res[2];
   $('slHero').innerHTML=st.r&&rs.r?`<div class="top2"><span class="lab">Work after resigning at ${A} would need to make up</span><span class="chip">Today's money</span></div><span class="big">${tw('sl',Math.max(0,GV(st.r)-GV(rs.r)),'rmc')}</span><p class="sub">Government money from staying to ${esc(v.retAge)}: ${RM(GV(st.r))}. From resigning at ${A}: ${RM(GV(rs.r))}. Take-home after tax, lump sums, KWSP and pension, discounted at ${esc(v.inf)}% inflation.</p>`:`<div class="top2"><span class="lab">Stay or leave</span></div><p class="sub">Choose a leaving age below your retirement age.</p>`;
@@ -1071,13 +1077,13 @@ function renderExplore(){
 }
 function renderSim(){
   const Y=+$('simY').value,o={gazAfter:+$('simG').value||10,scheme:$('simS').value,oc:+$('simOc').value||0,bishA:$('simA').value,promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value}};
-  const ud15=+$('simP15').value||null,cur=nowIdx();
+  const ud15=+$('simP15').value||null,cur=nowIdx();o.khasC=+$('simK7').value||null;o.khasB=+$('simK6').value||null;
   const A=MRSim.simulate({...o,path:'MO'},cur),B=MRSim.simulate({...o,path:'SP',ud15After:ud15},cur);
   $('simYo').textContent=Y+(Y===1?' year':' years');
-  $('simPs').textContent=`UD10 at ${o.promo.UD10||'–'}, UD12 at ${o.promo.UD12||'–'}, UD13 at ${o.promo.UD13||'–'}, UD14 at ${o.promo.UD14||'–'} years${ud15?`, UD15 at ${ud15}`:''}`;
+  $('simPs').textContent=`UD10 at ${o.promo.UD10||'–'}, UD12 at ${o.promo.UD12||'–'}, UD13 at ${o.promo.UD13||'–'}, UD14 at ${o.promo.UD14||'–'} years${ud15?`, UD15 at ${ud15}`:''}${o.khasC?`, Khas C at ${o.khasC}`:''}${o.khasB?`, Khas B at ${o.khasB}`:''}`;
   if(A.errors||B.errors){$('simHero').innerHTML=`<p class="sub">${esc((A.errors||B.errors)[0])}</p>`;$('simT').innerHTML='';return}
   const a=A.years[Math.min(Y,A.years.length-1)],b=B.years[Math.min(Y,B.years.length-1)];
-  const role=y=>`${y.lastGrade} · ${DES[y.lastStatus]||y.lastStatus}`;
+  const role=y=>`${y.lastGrade} · ${DES[y.lastDesig]||DES[y.lastStatus]||y.lastStatus}`;
   $('simYn').textContent=Y<2?'Housemanship: about two years, no on-call projected.':b.lastStatus==='SP'?'Gazetted on the specialist pathway.':b.lastStatus==='SWE'?'Gazetting on the specialist pathway.':o.gazAfter>Y?`Specialist pathway still an MO until about year ${o.gazAfter}.`:'';
   $('simHero').innerHTML=`<div class="top2"><span class="lab">Monthly take-home after ${Y} year${Y===1?"":"s"} of service</span><span class="chip">Estimate</span></div><div class="simh"><div><span>Career MO</span><b>${tw('sma',a.m_takeHome)}</b><small>${role(a)}</small></div><div><span>Specialist pathway</span><b>${tw('smb',b.m_takeHome)}</b><small>${role(b)}</small></div></div><p class="sub" style="margin-top:12px">Average month that year, on-call included, after tax${o.scheme==='kwsp'?' and KWSP':''}.</p>`;
   $('simBt').textContent=`An average month in year ${Y+1}`;
@@ -1103,19 +1109,19 @@ addEventListener('resize',()=>{if(!$('p-ex').hidden)renderSim()});
 const SZ={route:'hlp'};
 function renderSz(){
   const par=SZ.route==='par';$('szFl').hidden=!par;
-  $('szRn').textContent=par?'Exams such as MRCP, FRCS or FRCA alongside work. Enter your own fees; the app has no built-in figures.':'Fees paid and full pay on study leave. KKM-funded training carries a service bond; leaving before it ends can mean repaying costs. The bond is not modelled yet.';
+  $('szRn').textContent=par?'Exams such as MRCP, FRCS or FRCA alongside work. Enter your own fees; the app has no built-in figures.':'Fees paid, full pay and allowances on study leave, 48 months. You then owe 7 years of government service, or RM350,000 in damages if you break the agreement (KKM Master\'s guideline 2025). The running total assumes you stay.';
   const o={scheme:$('szS').value,bishA:$('szB').value,oc:+$('szC1').value||0,ocTrain:$('szC2').value,ocSP:$('szC3').value,trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value,fees:par?+$('szF').value||0:0,
-    promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value}};
+    promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value},ud15After:+$('simP15').value||null,khasC:+$('simK7').value||null,khasB:+$('simK6').value||null};
   const R=MRSim.specialise(o,nowIdx());
   if(R.errors){$('szHero').innerHTML=`<p class="sub">${esc(R.errors[0])}</p>`;$('szT').innerHTML='';$('szStats').innerHTML='';return}
   const gz=+o.trainAt+ +o.trainYears+ +o.gazettingYears,last=R.rows.length-1,at=k=>R.rows[Math.min(k,last)];
   const be=R.breakEven,ahead=R.worstGap>=0;
   $('szHero').innerHTML=`<div class="top2"><span class="lab">Specialising adds, after tax, by age 60</span><span class="chip">Estimate</span></div><span class="big">${tw('szg',Math.max(0,R.endGap),'rmc')}</span><p class="sub">${ahead?`Never behind a career MO in this setting${+o.fees?'':': no fees, and more calls during training'}.`:be!==null?`Behind by up to ${RM(-R.worstGap)} during training, level again in year ${be+1} of service.`:`Behind by up to ${RM(-R.worstGap)} and never level again before 60.`}</p>`;
-  const d20=at(20);
-  $('szStats').innerHTML=`<div class="stat"><small>Gazetted</small><span class="v">Year ${gz%1?gz.toFixed(1):gz}</span><span class="s">After ${o.trainYears} years training and ${o.gazettingYears} gazetting</span></div><div class="stat"><small>Extra a month at 20 years</small><span class="v">${RM(d20.sp.m_takeHome-d20.mo.m_takeHome)}</span><span class="s">Specialist minus career MO</span></div>`;
-  const row=(k)=>{const x=at(k);return `<div class="row"><div class="lab">After ${k} years<small>${x.sp.lastGrade} ${DES[x.sp.lastStatus]||''} vs ${x.mo.lastGrade} MO</small></div><div class="val"><i>Career MO a month</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Specialist a month</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>Ahead so far</i>${n((x.gap<0?'−':'+')+RMc(Math.abs(x.gap)))}</div></div>`};
+  const d20=at(20),bondEnd=+o.trainAt+ +o.trainYears+7;
+  $('szStats').innerHTML=`<div class="stat"><small>Gazetted</small><span class="v">Year ${gz%1?gz.toFixed(1):gz}</span><span class="s">After ${o.trainYears} years training and ${o.gazettingYears} gazetting</span></div>${SZ.route==='hlp'?`<div class="stat"><small>Training bond</small><span class="v">To year ${bondEnd%1?bondEnd.toFixed(1):bondEnd}</span><span class="s">7 years after training, or RM350,000</span></div>`:''}<div class="stat"><small>Extra a month at 20 years</small><span class="v">${RM(d20.sp.m_takeHome-d20.mo.m_takeHome)}</span><span class="s">Specialist minus career MO</span></div>`;
+  const row=(k)=>{const x=at(k);return `<div class="row"><div class="lab">After ${k} years<small>${x.sp.lastGrade} ${DES[x.sp.lastDesig]||DES[x.sp.lastStatus]||''} vs ${x.mo.lastGrade} MO</small></div><div class="val"><i>Career MO a month</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Specialist a month</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>Ahead so far</i>${n((x.gap<0?'−':'+')+RMc(Math.abs(x.gap)))}</div></div>`};
   $('szT').innerHTML=`<div class="row hd"><span></span><span>Career MO a month</span><span>Specialist a month</span><span>Ahead so far</span></div>`+[5,10,15,20,25,30].filter(k=>k<=last).map(row).join('');
-  $('szNote').textContent=`Same doctor on both paths: appointed this month at UD9, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees. Not included: the service bond, tax relief on fees, unpaid leave, and private income after training. Becoming a specialist depends on admission to and completion of training.`;
+  $('szNote').textContent=`Same doctor on both paths: appointed this month at UD9, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees. Not included: HLP study allowances, tax relief on fees, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
   // chart
   const el=$('szC'),W=el.clientWidth||326,H=140,N=R.rows.length,g=R.rows.map(x=>x.gap),hi=Math.max(0,...g),lo=Math.min(0,...g),span=(hi-lo)||1;
   const X=k=>k/(N-1)*(W-40),Y=v=>H-(v-lo)/span*H;
@@ -1206,7 +1212,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'1.3.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:94},UPD={asked:false};
+const APP={ver:'1.4.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:100},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

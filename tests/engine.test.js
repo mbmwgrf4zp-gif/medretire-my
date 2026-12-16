@@ -175,10 +175,36 @@ test('payslip Dec 2026: EPF EE RM1,650 with BIP and BISH as KWSP wages, BIPK exc
   assert.equal(M.kwspContrib(wage).ee, 1650);
 });
 
-test('Consultant status is treated as a gazetted specialist', () => {
-  const v = base({ status: 'CON', gaz: '' });
-  assert.equal(M.statusAt(v, CUR), 'SP');
-  assert.equal(M.doctorAllow('UD14', CUR, v).inc, M.doctorAllow('UD14', CUR, base({ gaz: '' })).inc);
+test('designation: gazetted specialist is not a consultant after 10 years without recognition', () => {
+  const v = base({ gaz: '2014-01' });
+  assert.equal(M.consEligibleFrom(v), I(2024, 1));
+  assert.equal(M.designation(v, CUR), 'SP');
+});
+test('designation: consultant from the MDAC recognition date, no pay change', () => {
+  const v = base({ gaz: '2014-01', consRoute: 'mdac', consDate: '2027-03' });
+  assert.equal(M.designation(v, I(2027, 2)), 'SP');
+  assert.equal(M.designation(v, I(2027, 3)), 'CON');
+  const a = M.doctorAllow('UD14', I(2027, 3), v), b = M.doctorAllow('UD14', I(2027, 3), base({ gaz: '2014-01' }));
+  assert.equal(a.sum, b.sum);
+  const r1 = M.project(v, 'pencen', 5.75, CUR), r2 = M.project(base({ gaz: '2014-01' }), 'pencen', 5.75, CUR);
+  assert.equal(r1.pension, r2.pension);
+});
+test('designation: DG appointment with no date counts from now; MDAC before 10 years is warned', () => {
+  assert.equal(M.designation(base({ consRoute: 'dg', consDate: '' }), CUR), 'CON');
+  assert.ok(M.validate(base({ gaz: '2021-06', consRoute: 'mdac', consDate: '2026-01' }), CUR).some(w => w.msg.includes('more than 10 years')));
+});
+test('designation: Gred Khas C is consultant, Khas B and above senior consultant; HO, MO, gazetting unchanged', () => {
+  assert.equal(M.designation(base(), CUR, 'VK7'), 'CON');
+  assert.equal(M.designation(base(), CUR, 'VU6'), 'SCON');
+  assert.equal(M.designation(base({ status: 'MO', gaz: '' }), CUR), 'MO');
+  assert.equal(M.designation(base({ status: 'SWE', swe: '2025-08', gaz: '' }), CUR), 'SWE');
+});
+test('senior grade table matches MOF Lampiran A 2026', () => {
+  const S = Object.fromEntries(M.SENIOR.map(x => [x.code, x]));
+  assert.deepEqual([S.VK7.min, S.VK7.max, S.VK7.kgm], [7990, 22040, 437.63]);
+  assert.deepEqual([S.VK2.min, S.VK2.max], [12240, 33950]);
+  assert.deepEqual([S.VU2.min, S.VU2.max, S.VU2.kgm], [12410, 34360, 661.04]);
+  assert.equal(M.SENIOR.length, 12);
 });
 
 // ---------- Backdated promotion ----------

@@ -1,9 +1,15 @@
 # Changelog
 
-## 1.0.1
-- Career titles follow MOH usage: Houseman (HO), Medical officer (MO), Gazetting, Gazetted specialist, Consultant. "Specialist trainee" removed; saved profiles with it become Medical officer, keeping their gazetting and gazettement dates.
-- Consultant is calculated as a gazetted specialist (BIP by grade). Setup offers Gazetting (UD13, BIPPW from this month) and Consultant (UD15).
-- 78 tests.
+## 1.1.0 (review branch, not deployed)
+Designations and senior grades. Includes 1.0.1.
+
+- Role and grade are now separate. Roles: House officer (HO), Medical officer (MO), Gazetting specialist, Gazetted specialist. "Specialist trainee" removed: doctors in postgraduate training are medical officers. Saved trainee profiles become MO and keep their gazetting and gazettement dates.
+- Consultant recognition (Surat Pekeliling KPK Bil. 24/2022): new fields for route (MDAC assessment after more than 10 years gazetted, or Director-General appointment) and date. Shown as Consultant from that date; Gred Khas or Utama C shows Consultant and B and above Senior consultant. Eligibility date shown in Your details and on the career timeline; never automatic; no change to pay.
+- Career timeline adds gazetting, gazettement and consultant milestones.
+- Explore lists grades with the usual role as an assumption, plus Gred Khas C, B and A salary ranges (MOF Lampiran A 2026), not yet projected.
+- Reference: consultant recognition topic (routes, MDAC process, ten assessment areas) and the Gred Khas and Gred Utama table.
+- Not done yet: Gred Khas and Utama projections (9% increment method under PP 2/2024 and senior allowances not yet verified) and the senior-doctor comparison.
+- 82 tests.
 
 ## 1.0.0
 Visual upgrade, phases 2 and 3.

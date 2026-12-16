@@ -62,5 +62,9 @@ Status key: **Verified** means the source text was opened and read on the date s
 
 | 53 | KWSP wage composition default: basic, fixed allowances, BIP and BISH count; BIPK excluded | User's Dec 2026 payslip, EPF EE 1,650 (band 14,900.01–15,000). Keraian exclusion would give the same figure; JPA guidance says wages include allowances | payslip | Inferred, user can change | 16 Dec 2026 |
 
+| 54 | Gred Khas VK7–VK2 and Gred Utama VU7–VU2 minimum, maximum, KGT 9%, KGM | MOF Lampiran A, Buku Senarai Perjawatan 2026 | belanjawan.mof.gov.my/pdf/belanjawan2026/sp/LAMPIRAN-A.pdf | Verified (reference only; 9% increment method under PP 2/2024 not verified, not projected) | 16 Dec 2026 |
+| 55 | Consultant: Gred Khas/Utama C, or gazetted more than 10 years (assessed by MDAC, appointed by hospital director or programme head), or appointed by the DG. Senior consultant: Gred Khas/Utama B and above. Ten assessment criteria. Procedure not applicable to Gred Khas/Utama C and above | Surat Pekeliling KPK Bil. 24/2022, 22 Nov 2022, paras 6–18 | portal.appshtaa.moh.gov.my (PDF) | Verified | 16 Dec 2026 |
+| 56 | Senior-grade allowances (ITK, ITP, ITJU, BIP for VK/VU), BIPK and BISH eligibility above UD15 | JPA MyPPSM, UTM BSM page (per third-party audit) | — | **Unverified**, not used | 16 Dec 2026 |
+
 ## Not modelled
 Survivor pension, special rules for medical retirement, contract gratuity, JUSA and Gred Khas, regional allowances (Bayaran Imbuhan Wilayah and others), study leave, Akaun Fleksibel withdrawals, income tax, MyPPSM register amendments after Lampiran E (October 2026) not yet reviewed line by line.

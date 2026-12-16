@@ -519,3 +519,35 @@ test('Gred Utama is a separate pathway with the same pay table; mixing pathways 
   assert.deepEqual([M.G.VU7.min, M.G.VU7.max], [M.G.VK7.min, M.G.VK7.max]);
   assert.ok(M.validate(base({ p_VK7: '2030-01', p_VU6: '2033-01' }), CUR).some(w => w.msg.includes('separate pathways')));
 });
+
+test('bond: an agreed settlement of RM0 overrides damages; blank does not', () => {
+  const b = { start: '2023-06', years: 7, damages: 350000, prorate: false };
+  const leave = M.idxOf('2026-06');
+  assert.equal(M.bondDamages([{ ...b, settle: '' }], leave).total, 350000);
+  assert.equal(M.bondDamages([{ ...b, settle: '0' }], leave).total, 0);
+  assert.equal(M.bondDamages([{ ...b, settle: 0 }], leave).rows[0].how, 'settlement');
+});
+
+test('bond: halfway reduction, 5 of 7 years served on RM350,000 gives RM100,000', () => {
+  const r = M.bondDamages([{ start: '2020-01', years: 7, damages: 350000, prorate: true, settle: '' }], M.idxOf('2025-01'));
+  assert.equal(r.total, 100000);
+});
+
+test('KWSP: Akaun Fleksibel counts as accessible before 55 only when entered', () => {
+  const base = { dob: '1986-05-16', start: '2011-09-01', retAge: 45, retType: 'letak', appt: 'tetap', scheme: 'kwsp', grade: 'UD14', sal: 10197.26, tpg: '0', epf: 500000, inf: 3, house: 'full' };
+  const cur = M.idxOf('2026-12');
+  const a = M.project({ ...base }, 'kwsp', 5.75, cur), b = M.project({ ...base, epfFlex: 20000 }, 'kwsp', 5.75, cur);
+  assert.equal(a.accessNow, 0);
+  assert.ok(b.accessNow > 20000, 'grows with dividends and 10% of new contributions');
+  assert.ok(b.accessNow < 20000 + 0.1 * b.emp * 3 + 20000, 'bounded');
+  assert.equal(Math.round(a.bal), Math.round(b.bal), 'total unchanged');
+});
+
+test('tax: year-to-date income from payslips replaces the first-year estimate', () => {
+  const T = require('../tax.js');
+  const v = { dob: '1986-05-16', start: '2011-09-01', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'kwsp', grade: 'UD14', sal: 10197.26, tpg: '0', epf: 0, inf: 3, house: 'full' };
+  const r = M.project(v, 'kwsp', 5.75, M.idxOf('2026-06'));
+  const est = T.byYear(r.ledger, v)[0], act = T.byYear(r.ledger, { ...v, ytdInc: '50000', ytdEe: '5500' })[0];
+  assert.ok(!est.priorActual && act.priorActual);
+  assert.equal(act.tax.priorEstimate, 50000);
+});

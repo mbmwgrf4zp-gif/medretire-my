@@ -104,7 +104,7 @@
       const end = s + n, served = Math.max(0, Math.min(n, leaveI - s));
       let owe = 0, how = 'none';
       if (leaveI < end) {
-        if (pos(b.settle) > 0) { owe = pos(b.settle); how = 'settlement'; }
+        if (b.settle !== '' && b.settle != null && !isNaN(+b.settle) && +b.settle >= 0) { owe = pos(b.settle); how = 'settlement'; } // an agreed RM0 counts too
         else if (b.prorate && served >= n / 2) { owe = r2(d * (n - served) / n); how = 'prorated'; }
         else { owe = d; how = 'full'; }
       }
@@ -301,7 +301,9 @@
     const kup = pos(v.kup), tpg0 = num(v.tpg, 0);
     const lastInc0 = pos(v.lastInc) || kup || kgtOf(v.grade, pos(v.sal));
     const ev = [];
-    let st = { sal: pos(v.sal), grade: v.grade, kup, tpg: tpg0, incYear: monOf(cur) >= tpg0 ? yearOf(cur) : yearOf(cur) - 1, lastInc: lastInc0 };
+    // First TPG after appointment is in the following year (Second Schedule, reg. 27 [67]): no increment in the appointment year.
+    const startI = idxOf(String(v.start || '').slice(0, 7));
+    let st = { sal: pos(v.sal), grade: v.grade, kup, tpg: tpg0, incYear: Math.max(monOf(cur) >= tpg0 ? yearOf(cur) : yearOf(cur) - 1, startI !== null ? yearOf(startI) : -1e9), lastInc: lastInc0 };
 
     // Backdated, pending promotions: both paths rebuilt month by month
     let arrears = 0, arrFrom = null;
@@ -324,6 +326,9 @@
     // KWSP buckets [36]: pre = savings that become Akaun 55; emas = contributions from age 55, locked to 60
     const pts = [{ i: cur, s: st.sal }], ledger = [];
     let pre = pos(v.epf), emas = pos(v.epfEmas), accP = 0, accE = 0;
+    // Akaun Fleksibel [68]: only what the member enters is counted (never assumed from the total); 10% of new contributions before 55 go to it.
+    const flexOn = v.epfFlex !== '' && v.epfFlex != null && !isNaN(+v.epfFlex);
+    let flex = flexOn ? Math.min(pos(v.epfFlex), pre) : 0, accF = 0;
     let earn = 0, take = 0, ocSum = 0, emp = 0, er = 0, volSum = 0;
     const monthRow = (i, frac, evs, basicOverride) => {
       const fx = fixedAllow(st.grade, v, i), dc = doctorAllow(st.grade, i, v), ex = extrasAt(v, i);
@@ -333,10 +338,11 @@
       const wage = basic + fixedSum + (dc.kw + ex.kw) * frac;
       const c = scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 };
       const vol = pos(v.vol);
-      if (i >= i55) emas += c.ee + c.er + vol; else pre += c.ee + c.er + vol;
+      if (i >= i55) emas += c.ee + c.er + vol; else { pre += c.ee + c.er + vol; if (flexOn) flex += 0.1 * (c.ee + c.er + vol); }
+      if (flexOn) accF += flex * r / 12;
       accP += pre * r / 12; accE += emas * r / 12; // simplified dividend: monthly accrual, credited each December
       let divC = 0;
-      if (monOf(i) === 11) { divC = accP + accE; pre += accP; emas += accE; accP = accE = 0; }
+      if (monOf(i) === 11) { divC = accP + accE; pre += accP; emas += accE; accP = accE = 0; flex += accF; accF = 0; }
       earn += gross; take += gross - c.ee - vol; ocSum += oc; emp += c.ee; er += c.er; volSum += vol;
       ledger.push({
         i, grade: st.grade, status: dc.st, tpg: st.tpg, basic: r2(basic),
@@ -369,7 +375,7 @@
     // Days served in the retirement month = birthday - 1. The brought-forward increment counts only for the last of them.
     const served = dobDay - 1, dim = daysIn(ret), frac = served / dim;
     if (served > 0) monthRow(ret, frac, finEv, finEv.length ? r2((oldSal * (served - 1) + st.sal) / dim) : undefined);
-    pre += accP; emas += accE; accP = accE = 0;
+    pre += accP; emas += accE; accP = accE = 0; flex += accF; accF = 0;
     pts.push({ i: ret, s: st.sal });
     if (arrears > 0 && ledger.length) ledger[0].arrears = r2(arrears); // assumed paid in the first projected month; taxable
 
@@ -407,7 +413,8 @@
     let accessNow, accessNote;
     if (ra >= 60) { accessNow = bal; accessNote = 'All KWSP savings available at retirement.'; }
     else if (ra >= 55) { accessNow = pre; accessNote = `Akaun 55 available on leaving. Akaun Emas of about RM${Math.round(emas).toLocaleString('en-MY')}, from contributions after 55, is locked until 60.`; }
-    else { accessNow = 0; accessNote = `KWSP is locked until 55, apart from limited Akaun Fleksibel withdrawals (not modelled). About RM${Math.round(growTo(bal, ret, i55)).toLocaleString('en-MY')} by 55 at this dividend.`; }
+    else if (flexOn) { accessNow = r2(flex); accessNote = `Akaun Fleksibel of about RM${Math.round(flex).toLocaleString('en-MY')} can be withdrawn; Persaraan and Sejahtera stay locked until 55 (Sejahtera allows limited withdrawals). About RM${Math.round(growTo(bal - flex, ret, i55)).toLocaleString('en-MY')} by 55 at this dividend.`; }
+    else { accessNow = 0; accessNote = `KWSP is locked until 55, apart from Akaun Fleksibel withdrawals: enter your Fleksibel balance to include them. About RM${Math.round(growTo(bal, ret, i55)).toLocaleString('en-MY')} by 55 at this dividend.`; }
     if (ra < 60 && bal > 0) notes.push(accessNote);
     const at60 = growTo(bal, ret, Math.max(ret, i60));
 
@@ -423,13 +430,15 @@
     const kwspPV = ra >= 60 ? bal * pv(ret) : ra >= 55 ? pre * pv(ret) + growTo(emas, ret, i60) * pv(i60) : growTo(pre, ret, i55) * pv(i55) + growTo(emas, ret, i60) * pv(i60);
     const lumpNom = grat + gcr + bal, lumpPV = (grat + gcr) * pv(ret) + kwspPV;
     const earnPV = ledger.reduce((t, x) => t + (x.gross + x.oncall - x.ee - x.vol) * pv(x.i), 0); // take-home before tax, incl. separate pay
+    // Backdated promotion arrears: paid once (assumed first projected month), counted in earnings as they are in tax.
+    const arrPV = arrears > 0 && ledger.length ? arrears * pv(ledger[0].i) : 0;
     const dStart = Math.max(ret, i60), n = Math.max(1, pEnd - dStart), mr = r / 12;
     const draw = mr > 0 ? at60 * mr / (1 - Math.pow(1 + mr, -n)) : at60 / n;
 
     return {
       cur, ret, dob, months, fin, grade: st.grade, tpg: st.tpg, startSal, arrears: r2(arrears), arrFrom,
       pension, grat, gcr, gcrDays, pensionOk, minApplied, payFrom, bal, pre, emas, accessNow, accessNote, at60, emp, er, volSum,
-      earn, take, ocSum, totalIncome: earn + ocSum, earnPV, paid, paidPV, lumpNom, lumpPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
+      earn: earn + r2(arrears), take: take + r2(arrears), ocSum, totalIncome: earn + r2(arrears) + ocSum, earnPV: earnPV + arrPV, paid, paidPV, lumpNom, lumpPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
       pensionPV: pension * pv(p0), finDoc: doctorAllow(st.grade, ret - 1, v), finOc: onCall(ret - 1, v, ageAt)
     };
   }

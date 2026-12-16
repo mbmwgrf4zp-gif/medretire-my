@@ -100,3 +100,34 @@ test('explorer: Gred Khas C on the specialist path from the year given; 9% incre
   assert.ok(r[24].m_basic > r[23].m_basic * 1.07);
   assert.equal(S.profile(base({ khasC: 22 }), CUR).v.p_VK7, '');
 });
+
+test('first annual increment: appointment in each of the 12 months waits for the following year (reg. 27)', () => {
+  const MRSim = require('../sim.js');
+  for (let m = 0; m < 12; m++) {
+    const start = 2027 * 12 + m, q = m - (m % 3); // TPG month = start of the appointment quarter
+    const r = MRSim.simulate({ path: 'MO', oc: 0, scheme: 'pencen' }, start);
+    assert.ok(!r.errors, 'no errors');
+    // Every month in the first 12 must be at RM3,130 until the first TPG in the following year
+    const firstInc = 2028 * 12 + q, monthsAtStart = firstInc - start;
+    const n = Math.min(12, monthsAtStart);
+    assert.equal(r.years[0].basic, 3130 * n + 3355 * (12 - n), `appointed month ${m + 1}: first-year basic`);
+  }
+});
+
+test('specialise: education relief on qualifying fees lowers tax; off by default', () => {
+  const MRSim = require('../sim.js');
+  const base = { scheme: 'pencen', oc: 4, trainAt: 5, trainYears: 4, gazettingYears: 1, fees: 60000 };
+  const a = MRSim.specialise(base, 2027 * 12), b = MRSim.specialise({ ...base, feesRelief: true }, 2027 * 12);
+  const tax = r => r.sp.years.reduce((t, y) => t + y.tax, 0);
+  assert.ok(tax(b) < tax(a), 'relief lowers specialist tax');
+  assert.ok(Math.abs(tax(a) - tax(b)) <= 7000 * 0.3 * 5, 'bounded by cap');
+  assert.equal(tax(MRSim.specialise({ ...base, fees: 0 }, 2027 * 12)) , tax(MRSim.specialise({ ...base, fees: 0, feesRelief: true }, 2027 * 12)));
+});
+
+test('specialise: break-even is after the last year behind, and the end gap can be negative', () => {
+  const MRSim = require('../sim.js');
+  const r = MRSim.specialise({ scheme: 'pencen', oc: 4, trainAt: 5, trainYears: 4, gazettingYears: 1, fees: 900000 }, 2027 * 12);
+  const neg = r.rows.map((x, k) => x.gap < 0 ? k : -1).filter(k => k >= 0);
+  if (r.breakEven !== null) assert.ok(r.rows.slice(r.breakEven).every(x => x.gap >= 0));
+  if (neg.length && neg[neg.length - 1] === r.rows.length - 1) { assert.equal(r.breakEven, null); assert.ok(r.endGap < 0); }
+});

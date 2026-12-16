@@ -42,11 +42,11 @@ h1,h2,h3,p{margin:0}
 .top .in{max-width:1240px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{font-weight:600;font-size:17px;line-height:1;white-space:nowrap}
 @media(max-width:599px){.meta .x{display:none}}
-.brand span{color:var(--mute);font-weight:500}
+.brand .wm{position:relative;font-weight:600}.brand .wm span{position:absolute;right:-2px;top:-11px;padding:2px 4px;border-radius:4px;background:var(--amber);color:#2B1A00;font:700 8px/1 var(--sans);letter-spacing:.04em}
 .meta{font:500 12px/16px var(--mono);color:var(--mute);text-align:right}
 </style>
 <header class="top"><div class="in">
-  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#00A88F"/><path d="M14 46 H24 V38 H34 V30 H44 V20" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="18" r="5" fill="#FFAA1F"/></svg></i>MedRetire <span>MY</span></a>
+  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#00A88F"/><path d="M14 46 H24 V38 H34 V30 H44 V20" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="18" r="5" fill="#FFAA1F"/></svg></i><b class="wm">MedRetire<span>MY</span></b></a>
   <a href="#profile" class="pbtn" id="pbtn" aria-label="Your details" title="Your details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></a>
 </div></header>
 <style>
@@ -359,6 +359,12 @@ input[type=range]{height:32px;padding:0;background:transparent;box-shadow:none;a
 @media(max-width:360px){.hero{padding:16px}.hero .chip{display:none}.cmp3 .row{gap:4px 8px}.cmp3 .num,.cmp .num{font-size:13px}.stat .v{font-size:20px}.stats{gap:8px}.app{padding-left:12px;padding-right:12px}}
 .srch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--hair)}.srch svg{flex:none;width:18px;height:18px;color:var(--mute)}.srch input{height:44px;padding:0;background:transparent;box-shadow:none;font-size:16px}.srch input:focus-visible{outline:0}.srch:focus-within{box-shadow:0 0 0 2px var(--acc)}
 mark{background:var(--accSoft);color:inherit;border-radius:3px}
+.fbtns{display:flex;gap:8px;align-items:center}
+.shbtn{position:relative;overflow:visible}.shbtn .plane{width:16px;height:16px}.shbtn.fly .plane{animation:fly .8s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes fly{0%{transform:none;opacity:1}25%{transform:translate(-2px,2px) rotate(-8deg)}100%{transform:translate(90px,-70px) rotate(12deg) scale(.6);opacity:0}}
+.shbtn i.cf{position:absolute;left:14px;top:12px;width:5px;height:7px;border-radius:1px;pointer-events:none;animation:shc .8s ease-out forwards}
+@keyframes shc{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){.shbtn.fly .plane,.shbtn i.cf{animation:none;opacity:0}}
 .appfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding:16px 4px 0;border-top:1px solid var(--hair);font-size:13px;line-height:18px;color:var(--sec)}
 .appfoot small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
 .appfoot .btn.spin svg{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
@@ -542,6 +548,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <label>GCR days at retirement<input type="number" id="gcr" min="0" value="180" inputmode="numeric"><span class="help">Up to 180 in total</span></label>
       <label>Retirement money goal, RM<input type="number" id="retGoal" min="0" step="10000" placeholder="Not set" inputmode="decimal"><span class="help">Fills the pink ring on Home: lump sums, KWSP and pension to your plan-to age</span></label>
       <label>KWSP today, RM<input type="number" id="epf" value="20000" inputmode="decimal"></label>
+      <label>Of which Akaun Fleksibel, RM<input type="number" id="epfFlex" min="0" inputmode="decimal" placeholder="Optional"><span class="help">From your KWSP app. Counted as money you can withdraw if you leave before 55.</span></label>
     </div>
     <div class="kwc"><b>Service bonds</b><span class="help">From your own agreement. KKM Master's with HLP: 7 years after training, RM350,000 damages. Leave empty if none.</span>
       <div class="two"><label>Bond 1 starts<input type="month" id="b1s"></label><label>Years<input type="number" id="b1y" min="0" max="15" step="0.5" inputmode="decimal"></label></div>
@@ -587,6 +594,8 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <div class="two">
       <label>SOCSO, RM/yr<input type="number" id="tx_socso" inputmode="decimal"></label>
       <label>Zakat paid, RM/yr<input type="number" id="tx_zakat" inputmode="decimal"></label>
+      <label>Earned so far this year, RM<input type="number" id="ytdInc" min="0" inputmode="decimal" placeholder="Optional"><span class="help">Gross income from January to last month, from your payslips. Replaces the app's estimate.</span></label>
+      <label>KWSP paid so far this year, RM<input type="number" id="ytdEe" min="0" inputmode="decimal" placeholder="Optional"><span class="help">Your own share, January to last month</span></label>
     </div>
     <label>Your own Master's or doctorate fees, RM/yr<input type="number" id="tx_edu" inputmode="decimal"><span class="help">Education relief, up to RM7,000</span></label>
     <label>Other reliefs you have checked, RM/yr<input type="number" id="tx_other" inputmode="decimal"><span class="help">Parents' medical, disability, education fees and the like. Enter the claimable amount.</span></label>
@@ -748,6 +757,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <div class="two">
       <label>Gazetting lasts, years<input type="number" id="szG" min="0" max="3" step="0.5" value="1" inputmode="decimal"><span class="help">Supervised work after training, before gazettement</span></label>
       <label id="szFl" hidden>Exam and course fees, RM total<input type="number" id="szF" min="0" step="100" placeholder="0" inputmode="decimal"><span class="help">Spread over the training years, paid from take-home</span></label>
+      <label class="chk" id="szRl" hidden><input type="checkbox" id="szR"><span><b>Claim fees as education tax relief</b><span class="help">Only if the course qualifies with LHDN, for example a Master's or doctorate. Up to RM7,000 a year.</span></span></label>
     </div>
     <h3 style="margin-top:20px;font-size:15px;font-weight:600">Active weekday calls a month</h3>
     <div class="ocg3"><label>As MO<input type="number" id="szC1" min="0" max="15" value="4" inputmode="numeric"></label><label>In training<input type="number" id="szC2" min="0" max="15" value="6" inputmode="numeric"></label><label>As specialist<input type="number" id="szC3" min="0" max="15" value="4" inputmode="numeric"></label></div>
@@ -844,7 +854,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 </section>
 <p class="disc">Independent estimation tool, not a JPA, KKM, KWAP or KWSP service. Promotions, pay revisions and dividends are assumptions. Your inputs stay on this device.</p>
 </section>
-<footer class="appfoot"><span><span id="verL"></span><small id="chkL"></small></span><button type="button" class="btn" id="chkUp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>Check for updates</button></footer>
+<footer class="appfoot"><span><span id="verL"></span><small id="chkL"></small></span><span class="fbtns"><button type="button" class="btn shbtn" id="shareApp" aria-label="Share the app"><svg class="plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span>Share</span></button><button type="button" class="btn" id="chkUp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>Check for updates</button></span></footer>
 </main>
 <style>
 #updbar{position:fixed;left:16px;right:16px;bottom:16px;max-width:420px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;font-weight:500;text-align:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.12)}
@@ -858,7 +868,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={ringsCfg:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1346,14 +1356,15 @@ function renderTax(v,ys,cur){
   const y=cashYear(ys);if(!y){$('tax').innerHTML='';return}
   const t=y.tax,rl=t.reliefs,it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
   $('taxHero').innerHTML=`<div class="top2"><span class="lab">Estimated tax for the year</span><span class="chip">YA ${y.year}</span></div><span class="big">${tw('tax',t.payable)}</span><p class="sub">${(t.effective*100).toFixed(1)}% of income · top rate ${t.marginal}% · about ${RM(t.monthly)} a month</p>`;
-  $('taxStats').innerHTML=`<div class="stat"><small>Total income</small><span class="v">${RM(t.income)}</span><span class="s">Gaji and on-call${y.arrears?`, ${RM(y.arrears)} promotion arrears`:''}${t.priorEstimate?`, ${RM(t.priorEstimate)} earned earlier this year (estimate)`:''}</span></div><div class="stat"><small>Chargeable</small><span class="v">${RM(t.chargeable)}</span><span class="s">After reliefs</span></div>`;
+  $('taxStats').innerHTML=`<div class="stat"><small>Total income</small><span class="v">${RM(t.income)}</span><span class="s">Gaji and on-call${y.arrears?`, ${RM(y.arrears)} promotion arrears`:''}${t.priorEstimate?`, ${RM(t.priorEstimate)} earned earlier this year (${y.priorActual?'from your payslips':'estimate'})`:''}</span></div><div class="stat"><small>Chargeable</small><span class="v">${RM(t.chargeable)}</span><span class="s">After reliefs</span></div>`;
   const L=[['self','Individual relief'],['epf','KWSP and voluntary KWSP'],['lifeVol','Life insurance'],['medEduIns','Medical and education insurance'],['spouse','Spouse'],['children','Children'],['lifestyle','Lifestyle'],['sports','Sports'],['prs','PRS'],['sspn','SSPN'],['socso','SOCSO'],['edu','Education fees'],['other','Other reliefs']].filter(([k])=>rl[k]>0);
   $('tax').innerHTML=L.map(([k,l])=>it(l,'',RM(rl[k]))).join('')+(t.rebates?it('Rebates','Including zakat','−'+RM(t.rebates)):'')+it('Total reliefs','',RM(rl.total),'tot');
   $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='published proposal'?'LHDN rates published for Budget 2027, pending final law':'current LHDN rates'}. All income for the year is taxed together, once.${y.arrears?' Promotion arrears are assumed paid early in the year and taxed then; LHDN may assess arrears in the year they relate to.':''} This is an estimate of the year's tax, not your PCB.`;
 }
 function renderLeave(v,cur){
   const bonds=[1,2].map(k=>({start:v['b'+k+'s'],years:v['b'+k+'y'],damages:v['b'+k+'d'],settle:v['b'+k+'t'],prorate:v['b'+k+'p']})).filter(b=>MR.idxOf(b.start)!==null&&+b.years>0),be=bonds.length?1:null;
-  const dmg=(x,r)=>!x.o.retAge||!bonds.length?0:MR.bondDamages(bonds,r.ret).total;
+  // Stay: compulsory retirement before a bond ends is not treated as a breach (flagged instead); an optional retirement age is.
+  const stayW=(v.retType||'wajib')==='wajib',dmg=(x,r)=>!bonds.length||(!x.o.retAge&&stayW)?0:MR.bondDamages(bonds,r.ret).total;
   const GV=r=>r.earnPV-r.taxPV+r.lumpPV+r.paidPV-(r.dmgPV||0);
   const dob=MR.idxOf(String(v.dob).slice(0,7)),age=Math.floor((cur-dob)/12);
   const el=$('leaveAge');let A=+el.value;
@@ -1373,7 +1384,8 @@ function renderLeave(v,cur){
    row('KWSP you can withdraw then','Locked until 55, Akaun Emas until 60',r=>RM(r.accessNow))+
    (be!==null?row('Bond damages','Leaving before a service bond ends, from your agreement',r=>r.dmg?'−'+RM(r.dmg):'–'):'')+
    row('Government money, today\'s value','Take-home after tax to leaving, plus lump sums, KWSP and pension to your plan-to age'+(be!==null?', less bond damages':''),r=>RM(GV(r)),1)+
-   (res.some(z=>z.na)?`<p class="note" style="padding-top:12px">${res.filter(z=>z.na).map(z=>`${z.x.t}: ${esc(z.na)}`).join('<br>')}</p>`:'');
+   (res.some(z=>z.na)?`<p class="note" style="padding-top:12px">${res.filter(z=>z.na).map(z=>`${z.x.t}: ${esc(z.na)}`).join('<br>')}</p>`:'')+
+   (stayW&&res[0].r&&bonds.some(b=>MR.idxOf(b.start)+Math.round(12*+b.years)>res[0].r.ret)?`<p class="note" style="padding-top:12px">A service bond runs past your compulsory retirement date. Damages are not counted for compulsory retirement; check your agreement with HR.</p>`:'');
   const st=res[0],rs=res[2];
   $('slHero').innerHTML=st.r&&rs.r?`<div class="top2"><span class="lab">Work after resigning at ${A} would need to make up</span><span class="chip">Today's money</span></div><span class="big">${tw('sl',Math.max(0,GV(st.r)-GV(rs.r)),'rmc')}</span><p class="sub">Government money from staying to ${esc(v.retAge)}: ${RM(GV(st.r))}. From resigning at ${A}: ${RM(GV(rs.r))}. Take-home after tax, lump sums, KWSP and pension, discounted at ${esc(v.inf)}% inflation.</p>`:`<div class="top2"><span class="lab">Stay or leave</span></div><p class="sub">Choose a leaving age below your retirement age.</p>`;
   requestAnimationFrame(tween);
@@ -1420,20 +1432,20 @@ let simT0=0;$('p-ex').addEventListener('input',e=>{if(!e.target.closest('.simc')
 addEventListener('resize',()=>{if(!$('p-ex').hidden)renderSim()});
 const SZ={route:'hlp'};
 function renderSz(){
-  const par=SZ.route==='par';$('szFl').hidden=!par;
+  const par=SZ.route==='par';$('szFl').hidden=!par;$('szRl').hidden=!par;
   $('szRn').textContent=par?'Exams such as MRCP, FRCS or FRCA alongside work. Enter your own fees; the app has no built-in figures.':'Fees paid, full pay and allowances on study leave, 48 months. You then owe 7 years of government service, or RM350,000 in damages if you break the agreement (KKM Master\'s guideline 2025). The running total assumes you stay.';
-  const o={scheme:$('szS').value,bishA:$('szB').value,oc:+$('szC1').value||0,ocTrain:$('szC2').value,ocSP:$('szC3').value,trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value,fees:par?+$('szF').value||0:0,
+  const o={scheme:$('szS').value,bishA:$('szB').value,oc:+$('szC1').value||0,ocTrain:$('szC2').value,ocSP:$('szC3').value,trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value,fees:par?+$('szF').value||0:0,feesRelief:par&&$('szR').checked,
     promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value},promoSP:Object.assign({},$('simS13').value?{UD13:$('simS13').value}:{},$('simS14').value?{UD14:$('simS14').value}:{}),ud15After:+$('simP15').value||null,khasC:+$('simK7').value||null,khasB:+$('simK6').value||null};
   const R=MRSim.specialise(o,nowIdx());
   if(R.errors){$('szHero').innerHTML=`<p class="sub">${esc(R.errors[0])}</p>`;$('szT').innerHTML='';$('szStats').innerHTML='';return}
   const gz=+o.trainAt+ +o.trainYears+ +o.gazettingYears,last=R.rows.length-1,at=k=>R.rows[Math.min(k,last)];
   const be=R.breakEven,ahead=R.worstGap>=0;
-  $('szHero').innerHTML=`<div class="top2"><span class="lab">Specialising adds, after tax, by age 60</span><span class="chip">Estimate</span></div><span class="big">${tw('szg',Math.max(0,R.endGap),'rmc')}</span><p class="sub">${ahead?`Never behind a career MO in this setting${+o.fees?'':': no fees, and more calls during training'}.`:be!==null?`Behind by up to ${RM(-R.worstGap)} during training, level again in year ${be+1} of service.`:`Behind by up to ${RM(-R.worstGap)} and never level again before 60.`}</p>`;
+  $('szHero').innerHTML=`<div class="top2"><span class="lab">${R.endGap<0?'Specialising costs':'Specialising adds'}, after tax, by age 60</span><span class="chip">Estimate</span></div><span class="big">${R.endGap<0?'−':''}${tw('szg',Math.abs(R.endGap),'rmc')}</span><p class="sub">${ahead?`Never behind a career MO in this setting${+o.fees?'':': no fees, and more calls during training'}.`:be!==null?`Behind by up to ${RM(-R.worstGap)} during training, level again in year ${be+1} of service.`:`Behind by up to ${RM(-R.worstGap)} and never level again before 60.`}</p>`;
   const d20=at(20),bondEnd=+o.trainAt+ +o.trainYears+7;
   $('szStats').innerHTML=`<div class="stat"><small>Gazetted</small><span class="v">Year ${gz%1?gz.toFixed(1):gz}</span><span class="s">After ${o.trainYears} years training and ${o.gazettingYears} gazetting</span></div>${SZ.route==='hlp'?`<div class="stat"><small>Training bond</small><span class="v">To year ${bondEnd%1?bondEnd.toFixed(1):bondEnd}</span><span class="s">7 years after training, or RM350,000</span></div>`:''}<div class="stat"><small>Extra a month at 20 years</small><span class="v">${RM(d20.sp.m_takeHome-d20.mo.m_takeHome)}</span><span class="s">Specialist minus career MO</span></div>`;
   const row=(k)=>{const x=at(k);return `<div class="row"><div class="lab">After ${k} years<small>${x.sp.lastGrade} ${DES[x.sp.lastDesig]||DES[x.sp.lastStatus]||''} vs ${x.mo.lastGrade} MO</small></div><div class="val"><i>Career MO a month</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Specialist a month</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>Ahead so far</i>${n((x.gap<0?'−':'+')+RMc(Math.abs(x.gap)))}</div></div>`};
   $('szT').innerHTML=`<div class="row hd"><span></span><span>Career MO a month</span><span>Specialist a month</span><span>Ahead so far</span></div>`+[5,10,15,20,25,30].filter(k=>k<=last).map(row).join('');
-  $('szNote').textContent=`Same doctor on both paths: appointed this month at UD9, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees. Not included: HLP study allowances, tax relief on fees, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
+  $('szNote').textContent=`Same doctor on both paths: appointed this month at UD9, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees. Not included: HLP study allowances, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
   // chart
   const el=$('szC'),W=el.clientWidth||326,H=140,N=R.rows.length,g=R.rows.map(x=>x.gap),hi=Math.max(0,...g),lo=Math.min(0,...g),span=(hi-lo)||1;
   const X=k=>k/(N-1)*(W-40),Y=v=>H-(v-lo)/span*H;
@@ -1525,8 +1537,15 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.3.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
+const APP={ver:'2.5.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
+$('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
+  bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());
+  bt.insertAdjacentHTML('beforeend',Array.from({length:10},(_,k)=>{const a=Math.random()*Math.PI*2,d=18+Math.random()*26;return `<i class="cf" style="background:${col[k%5]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-10}px;--r:${Math.random()*360}deg"></i>`}).join(''));
+  const url=location.origin+location.pathname,text='My stethoscope buddy tracks my pension. Get yours.',l=bt.querySelector('span');
+  let msg='';try{if(navigator.share){await new Promise(res=>setTimeout(res,350));await navigator.share({title:'MedRetire MY',text,url})}else{await navigator.clipboard.writeText(text+' '+url);msg='Copied'}}catch(e){}
+  if(msg){l.textContent=msg;setTimeout(()=>l.textContent='Share',2000)}
+  setTimeout(()=>{bt.classList.remove('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove())},900)});
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}
   if(!t){$('chkL').textContent='';return}const d=new Date(+t),now=new Date(),same=d.toDateString()===now.toDateString();

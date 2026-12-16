@@ -88,6 +88,9 @@
       if (a === first && a.months < 12 && a !== last) {
         const x0 = ledger[0], before = x0.i % 12;
         prior = before * (x0.gross + x0.oncall); priorEe = before * x0.ee;
+        // Actual year-to-date figures from payslips, when entered, replace the estimate.
+        if (v.ytdInc !== '' && v.ytdInc != null && !isNaN(+v.ytdInc) && +v.ytdInc >= 0) { prior = +v.ytdInc; a.priorActual = true; }
+        if (v.ytdEe !== '' && v.ytdEe != null && !isNaN(+v.ytdEe) && +v.ytdEe >= 0) priorEe = +v.ytdEe;
       }
       const tAll = assess(v, Math.max(2026, a.year), proj + prior, a.ee + priorEe, a.vol);
       const share = prior > 0 ? proj / (proj + prior) : 1;

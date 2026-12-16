@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.0 (branch v2.4-share): third audit fixes, plus share card
+- Fixed: a new appointee no longer gets an annual increment in the appointment year; the first one comes on the TPG of the following year (reg. 27). Tested for all 12 appointment months
+- Fixed: an agreed bond settlement of RM0 now counts (blank still means no agreement)
+- Stay or leave: an optional retirement before a bond ends now counts damages; compulsory retirement before a bond ends shows a note instead
+- Stay or leave: promotion arrears now count in earnings as well as in tax
+- Should I specialise: a negative result now shows as a cost, not RM0; break-even is the year after the last year behind; fees can be claimed as education relief when the course qualifies (opt-in)
+- KWSP: optional Akaun Fleksibel balance, counted as money you can withdraw if you leave before 55; 10% of new contributions added to it
+- Tax: optional income and KWSP paid so far this year replace the first-year estimate
+## 2.4.0
+- Share: a small button in the footer on every tab; a paper plane flies off with a little confetti, then the share sheet opens (or the link is copied)
+- Header: "MY" is a small orange badge sitting above the "re" of MedRetire
+
 ## 2.3.0 (branch v2.3-alive)
 - Ring buttons: Share and Customise are now two small icon buttons side by side in the rings header
 - Mascot comes alive: blinks, breathes, earpieces sway; reduce-motion keeps it still

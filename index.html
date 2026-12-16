@@ -1171,11 +1171,24 @@ const RING_TYPES={
   vol:{t:'Voluntary KWSP',goal:true,unit:'RM',d:'Voluntary top-ups this year, against a target you set'},
   promo:{t:'Next promotion',cd:true,d:'Fills as your next entered promotion date approaches'},
   consult:{t:'Consultant eligibility',cd:true,d:'Fills over the 10 years from gazettement to MDAC eligibility'},
-  bond:{t:'Bond ends',cd:true,d:'Fills as your service bond runs out'}};
+  bond:{t:'Bond ends',cd:true,d:'Fills as your service bond runs out'},
+  inc:{t:'Next increment',grp:'c',cd:true,d:'Fills through the year to your next yearly increment'},
+  gaz:{t:'Gazettement',grp:'c',cd:true,d:'Fills from gazetting to gazettement, using the dates in Your details'},
+  days:{t:'Next 1,000 days',grp:'c',d:'Fills toward your next 1,000-day mark in service'},
+  ho:{t:'Housemanship',grp:'c',cd:true,d:'Fills from your first day to the end of housemanship'},
+  save:{t:'Savings goal',grp:'m',goal:true,unit:'RM',inp:[['nm','What for','text','e.g. House deposit'],['x','Saved so far, RM','number','0']],d:'Your own goal: what you have saved against the amount you need'},
+  emerg:{t:'Emergency fund',grp:'m',inp:[['x','Saved so far, RM','number','0'],['g','Months of take-home to keep','number','6']],d:'Savings against a number of months of your take-home pay'},
+  grat:{t:'Gratuity and GCR',grp:'m',d:'How much of your projected gratuity and GCR you have built up so far, by service'},
+  relief:{t:'Tax relief used',grp:'m',d:'Reliefs entered for this year, against what you could still claim for lifestyle, sports, PRS and insurance'},
+  leave:{t:'Annual leave used',grp:'l',inp:[['x','Days taken this year','number','0'],['g','Your yearly entitlement, days','number','e.g. 25']],d:'Days taken this year against your entitlement. Starts again each January'},
+  oc:{t:'On-call this month',grp:'l',inp:[['x','Calls done this month','number','0'],['g','Your usual number','number','']],d:'Calls done this month against your usual number. Starts again each month'},
+  cpd:{t:'CPD points',grp:'l',inp:[['x','Points this year','number','0'],['g','Yearly target','number','e.g. 20']],d:'CPD points this year against your target, for example what you need for your APC. Starts again each January'},
+  cd:{t:'Countdown',grp:'l',cd:true,inp:[['nm','What for','text','e.g. MRCP Part 1'],['dt','Date','date','']],d:'Any date you choose: an exam, a wedding, a holiday'}};
+const RGRP={c:'Career and pay',m:'Money',l:'Life'};
 const RCOL=['pink','blue','amber','green','purple','teal'];
 function ringDefaults(v,mine,cur){
   const st=MR.statusAt(v,cur),senior=st==='SP'||(cur-mine.dob)/12>=45,hasPro=mine.ev.some(e=>e.k==='pro'&&e.i>cur),gz=MR.idxOf(v.gaz);
-  const L=senior?['money','pension',gz!==null&&!v.consRoute&&MR.consEligibleFrom(v)>cur?'consult':'grade']:['year','grade',hasPro?'promo':'pension'];
+  const L=senior?['money','pension',gz!==null&&!v.consRoute&&MR.consEligibleFrom(v)>cur?'consult':'grade']:st==='HO'?['ho','year',hasPro?'promo':'grade']:['year','grade',hasPro?'promo':'pension'];
   return L.map((t,k)=>({t,col:RCOL[k],g:t==='money'?(+v.retGoal||''):''}));
 }
 function ringCfg(v,mine,cur){let c=null;try{c=JSON.parse(v.ringsCfg||'null')}catch(e){}return Array.isArray(c)&&c.length?c.slice(0,4):ringDefaults(v,mine,cur)}
@@ -1200,6 +1213,19 @@ function ringsFor(v,mine,cur,ys){
     else if(c.t==='promo'){const e=mine.ev.find(e=>e.k==='pro'&&e.i>cur);if(e){const a=prevStop();o.p=(cur-a)/Math.max(1,e.i-a);o.s=`${e.g} in ${span(cur,e.i)} · ${MON[e.i%12]} ${Math.floor(e.i/12)}`;o.end=e.i}else{o.p=0;o.s='No future promotion entered';o.need=true}}
     else if(c.t==='consult'){const gz=MR.idxOf(v.gaz),el=MR.consEligibleFrom(v);if(v.consRoute){o.p=1;o.s='Recognised as consultant'}else if(gz!==null){o.p=(cur-gz)/120;o.s=el>cur?`Eligible ${MON[el%12]} ${Math.floor(el/12)} · ${span(cur,el)} to go`:'Eligible for MDAC assessment now';o.end=el}else{o.p=0;o.s='Needs a gazettement date';o.need=true}}
     else if(c.t==='bond'){const bs=[1,2].map(k=>({s:MR.idxOf(v['b'+k+'s']),n:Math.round(12*(+v['b'+k+'y']||0))})).filter(b=>b.s!==null&&b.n>0).map(b=>({s:b.s,e:b.s+b.n})).sort((a,b)=>a.e-b.e),b=bs.find(b=>b.e>cur)||bs[bs.length-1];if(b){o.p=(cur-b.s)/(b.e-b.s);o.s=b.e>cur?`Ends ${MON[b.e%12]} ${Math.floor(b.e/12)} · ${span(cur,b.e)} to go`:'Bond completed';o.end=b.e}else{o.p=0;o.s='No bond entered';o.need=true}}
+    else if(c.t==='inc'){const e=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k));if(e){const a=e.i-12;o.p=(cur-a+d.getDate()/dim)/12;o.s=`+${RM(e.a)} on 1 ${MON[e.i%12]} ${Math.floor(e.i/12)} · ${span(cur,e.i)} to go`;o.end=e.i}else{o.p=1;o.s='At the top of the scale: no more yearly increments'}}
+    else if(c.t==='gaz'){const gz=MR.idxOf(v.gaz),sw=MR.idxOf(v.swe);if(gz===null){o.p=0;o.s='Add your gazettement date in Your details';o.need=true}else if(gz<=cur){o.p=1;o.s=`Gazetted since ${MON[gz%12]} ${Math.floor(gz/12)}`}else{const a=sw!==null&&sw<gz?sw:gz-12;o.p=(cur-a)/Math.max(1,gz-a);o.s=`Gazettement ${MON[gz%12]} ${Math.floor(gz/12)} · ${span(cur,gz)} to go`;o.end=gz}}
+    else if(c.t==='days'){const D=dayCount(v)||0,nx=(Math.floor(D/1000)+1)*1000;o.p=(D%1000)/1000;o.s=`Day ${fmtD(D)} · ${fmtD(nx-D)} days to Day ${fmtD(nx)}`}
+    else if(c.t==='ho'){const s0=MR.idxOf(String(v.start).slice(0,7)),he=MR.idxOf(v.hoEnd)??(s0===null?null:s0+24);if(he===null){o.p=0;o.s='Add your first day in Your details'}else if(he<=cur){o.p=1;o.s=`Housemanship done, ${MON[he%12]} ${Math.floor(he/12)}`}else{o.p=(cur-s0+d.getDate()/dim)/Math.max(1,he-s0);o.s=`Ends ${MON[he%12]} ${Math.floor(he/12)} · ${span(cur,he)} to go`;o.end=he}}
+    else if(c.t==='save'){const x=+c.x||0;o.p=o.g?x/o.g:0;o.s=o.g?`${RMc(x)} of ${RMc(o.g)}${c.nm?' for '+c.nm:''}`:'Tap to set your goal';o.need=!o.g;o.goal=true}
+    else if(c.t==='emerg'){const x=+c.x||0,mo=+c.g||6,L0=mine.ledger[0],th=L0?L0.gross+L0.oncall-L0.ee-(L0.vol||0)-(y1?y1.tax.payable/12:0):0,tg=mo*th;o.p=tg?x/tg:0;o.s=`${RMc(x)} of ${RMc(tg)}, ${mo} months of take-home`;o.need=!c.x;o.goal=true}
+    else if(c.t==='grat'){const s0=MR.idxOf(String(v.start).slice(0,7)),tot=Math.max(1,mine.ret-s0),so=Math.max(0,cur-s0),f=Math.min(1,so/tot),isP=v.scheme==='pencen',all=(isP?mine.grat||0:0)+(mine.gcr||0);o.p=f;o.s=`About ${RMc(all*f)} of ${RMc(all)} ${isP?'gratuity and GCR':'GCR'} built up`}
+    else if(c.t==='relief'){const yr=Math.floor(cur/12),yy=ys.find(x=>x.year===yr)||y1,rl=yy?yy.tax.reliefs:{total:0},C=MRTax.CAPS,more=['lifestyle','sports','prs','medEduIns','lifeVol'].reduce((t,k)=>t+Math.max(0,(C[k]||0)-(rl[k]||0)),0);o.p=rl.total/Math.max(1,rl.total+more);o.s=`${RM(rl.total)} claimed · up to ${RM(more)} more you could claim`}
+    else if(['leave','oc','cpd'].includes(c.t)){const d0=new Date(),fresh=c.t==='oc'?(+c.yr===d0.getFullYear()&&+c.mo===d0.getMonth()):(+c.yr===d0.getFullYear()),x=fresh?+c.x||0:0;
+      let g=+c.g||0;if(c.t==='oc'&&!g)g=OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0);o.g=g;o.p=g?x/g:0;o.goal=true;o.need=!g;
+      o.s=!g?'Tap to set your number':c.t==='leave'?`${x} of ${g} days taken in ${d0.getFullYear()}`:c.t==='oc'?`${x} of ${g} calls in ${MONL[d0.getMonth()]}`:`${x} of ${g} points in ${d0.getFullYear()}`}
+    else if(c.t==='cd'){const t1=c.dt?new Date(c.dt+'T00:00:00'):null,t0=new Date((c.from||new Date().toISOString().slice(0,10))+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);
+      if(!t1||isNaN(t1)){o.p=0;o.s='Tap to choose a date';o.need=true;o.goal=true}else{const left=Math.round((t1-now)/864e5);o.p=left<=0?1:(now-t0)/Math.max(1,t1-t0);o.t=c.nm?esc(c.nm):'Countdown';o.s=left>0?`${fmtD(left)} day${left===1?'':'s'} to go · ${t1.getDate()} ${MON[t1.getMonth()]} ${t1.getFullYear()}`:left===0?'Today!':'Done'}}
     o.p=Math.max(0,o.p||0);return o});
 }
 function renderDash(v,mine,P,K,cur,ys){
@@ -1243,19 +1269,20 @@ function ringEditor(focusK){
   const bk=document.createElement('div');bk.className='sheetb';
   const draw=()=>{bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Edit rings"><div class="grab"></div><h2 style="font-size:22px;font-weight:700">Your rings</h2><p class="sub" style="margin-top:4px;color:var(--sec);font-size:14px">Up to four. The first is the outside ring.</p>
     ${cfg.map((c,k)=>{const T=RING_TYPES[c.t];return `<div style="padding:14px 0;border-bottom:1px solid var(--hair)">
-      <div style="display:flex;gap:8px;align-items:center"><select data-k="${k}" data-f="t" aria-label="Ring ${k+1} type" style="flex:1">${Object.entries(RING_TYPES).map(([id,t])=>`<option value="${id}"${id===c.t?' selected':''}>${t.t}</option>`).join('')}</select>
+      <div style="display:flex;gap:8px;align-items:center"><select data-k="${k}" data-f="t" aria-label="Ring ${k+1} type" style="flex:1">${['c','m','l'].map(gk=>`<optgroup label="${RGRP[gk]}">${Object.entries(RING_TYPES).filter(([id,t])=>(t.grp||(['money','kwsp','vol','month'].includes(id)?'m':'c'))===gk).map(([id,t])=>`<option value="${id}"${id===c.t?' selected':''}>${t.t}</option>`).join('')}</optgroup>`).join('')}</select>
       <button type="button" class="btn" data-k="${k}" data-a="up" aria-label="Move up" ${k?'':'disabled'} style="width:40px;padding:0;justify-content:center">↑</button><button type="button" class="btn" data-k="${k}" data-a="rm" aria-label="Remove" ${cfg.length>1?'':'disabled'} style="width:40px;padding:0;justify-content:center">✕</button></div>
       <div style="display:flex;gap:8px;margin-top:10px" role="radiogroup" aria-label="Colour">${RCOL.map(col=>`<button type="button" data-k="${k}" data-col="${col}" role="radio" aria-checked="${c.col===col}" aria-label="${col}" style="width:32px;height:32px;border-radius:16px;border:0;background:${RC[col]};cursor:pointer;box-shadow:${c.col===col?`0 0 0 3px var(--card),0 0 0 5px ${RC[col]}`:'none'}"></button>`).join('')}</div>
       ${T.goal?`<label style="margin-top:10px">${c.t==='money'?'Goal':'Target'}, RM<input type="number" data-k="${k}" data-f="g" value="${esc(c.g||'')}" min="0" step="${c.t==='month'?100:1000}" inputmode="decimal"></label>`:''}
+      ${(T.inp||[]).map(([f,l,ty,ph])=>`<label style="margin-top:10px">${l}<input type="${ty}" data-k="${k}" data-f="${f}" value="${esc(c[f]??'')}"${ty==='number'?' min="0" inputmode="decimal"':''} placeholder="${esc(ph)}"></label>`).join('')}
       <p class="help" style="margin-top:6px">${T.d}</p></div>`}).join('')}
     ${cfg.length<4?`<button type="button" class="btn" data-a="add" style="margin-top:12px;width:100%;justify-content:center">Add a ring</button>`:''}
     <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="reset" style="background:var(--raised);color:var(--ink)">Use defaults</button><button type="button" class="bigbtn" data-a="save" style="background:var(--bright);color:#fff;box-shadow:0 4px 0 #00806C">Save</button></div></div>`};
   draw();
-  bk.addEventListener('input',e=>{const k=+e.target.dataset.k,f=e.target.dataset.f;if(f==='g')cfg[k].g=e.target.value;if(f==='t'){cfg[k].t=e.target.value;cfg[k].g='';draw()}});
+  bk.addEventListener('input',e=>{const k=+e.target.dataset.k,f=e.target.dataset.f;if(!f)return;if(f==='t'){cfg[k]={t:e.target.value,col:cfg[k].col,g:'',from:new Date().toISOString().slice(0,10)};draw();return}cfg[k][f]=e.target.value;if(['x','g'].includes(f)){const d=new Date();cfg[k].yr=d.getFullYear();cfg[k].mo=d.getMonth()}});
   bk.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target===bk){bk.remove();return}if(!t)return;const k=+t.dataset.k;
     if(t.dataset.col){cfg[k].col=t.dataset.col;draw();return}
     const a=t.dataset.a;if(a==='up'&&k){[cfg[k-1],cfg[k]]=[cfg[k],cfg[k-1]];draw()}if(a==='rm'){cfg.splice(k,1);draw()}
-    if(a==='add'){const used=cfg.map(c=>c.t),t2=Object.keys(RING_TYPES).find(x=>!used.includes(x))||'grade',c2=RCOL.find(c=>!cfg.some(x=>x.col===c))||'teal';cfg.push({t:t2,col:c2,g:''});draw()}
+    if(a==='add'){const used=cfg.map(c=>c.t),t2=Object.keys(RING_TYPES).find(x=>!used.includes(x))||'grade',c2=RCOL.find(c=>!cfg.some(x=>x.col===c))||'teal';cfg.push({t:t2,col:c2,g:'',from:new Date().toISOString().slice(0,10)});draw()}
     if(a==='reset'){$('ringsCfg').value='';bk.remove();run(true)}if(a==='save'){bk.remove();saveRings(cfg)}});
   document.body.appendChild(bk);const f=bk.querySelector(focusK!=null?`[data-k="${focusK}"][data-f="g"]`:'select');if(f)f.focus();
 }
@@ -1715,7 +1742,7 @@ $('f').addEventListener('input',e=>{if(['grade','autoPromo','gradeFrom','nqM','s
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.12.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:135},UPD={asked:false};
+const APP={ver:'2.13.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:135},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

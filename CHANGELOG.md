@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.8.1 (review branch, not deployed)
+## 0.9.0 (review branch, not deployed)
+Redesign around retirement money.
+
+- Setup interview: five questions, one per screen, with the retirement figure updating at the top. Replaces the full form as the first step for new users; the full form stays in Your details.
+- Home: retirement figure first, then basic salary to retirement as a step line with the pending or next promotion badge, then next increment, arrears, take-home and drawdown.
+- Income: this month's pay shown as a payslip. EPF check: confirm it matches, or enter the payslip figure and the app works out which allowances KWSP counts and offers to apply them.
+- Grade badge used on Home; bottom tabs hidden during setup.
+- Engine, tax and figures unchanged. 77 tests.
+
+## 0.8.1
 - KWSP wage defaults now match a real payslip: BIP/BIPPW/admin allowance and BISH count, BIPK does not (EPF EE RM1,650 on gross gaji RM15,747.26). Saved profiles are moved to the new defaults once; each box can still be changed.
 - Personal deductions (PCB, PTPTN, Tabung Haji) deliberately not modelled: the app is for public use.
 - 77 tests.

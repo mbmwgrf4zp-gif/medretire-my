@@ -1,0 +1,23 @@
+// Offline cache. Bump CACHE when any file changes so phones pick up the new version.
+const PREFIX = "medretire-my-";
+const CACHE = PREFIX + "v0.2.0";
+const FILES = ["./", "index.html", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"})))));
+  self.skipWaiting();
+});
+// Remove only MedRetire's own older caches. Other apps on the same github.io address (e.g. Induction Card) keep theirs.
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))));
+  self.clients.claim();
+});
+// Answer from the stored copy straight away, refresh it in the background.
+self.addEventListener("fetch", e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  e.respondWith(caches.open(CACHE).then(c => c.match(e.request, {ignoreSearch: true}).then(hit => {
+    const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    return net.catch(() => c.match("index.html"));
+  })));
+});

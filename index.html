@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedRetire MY</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffd84a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="A pension and KWSP estimator for Malaysian government medical officers under the SSPA salary system. You enter your grade, salary, dates and promotion plans, and it projects your salary month by month, then estimates monthly pension, service gratuity, GCR cash award and KWSP savings side by side. Clean white mobile layout with a salary chart and a scheme comparison table. Also known as a civil servant retirement calculator or kalkulator pencen doktor.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e6ea,#26303a);--panel:light-dark(#f5f6f8,#171e25);--y:#ffd84a;--yk:#101418;--warn:light-dark(#9a3b00,#ffb37a);--ok:light-dark(#0b6b4f,#6fd3ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}h2{font-size:24px;margin:0 0 12px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+small,.note{color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 8px}
+header h1{font-size:clamp(32px,6vw,48px);font-weight:800;letter-spacing:-.02em}
+header p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+</style>
+<header><div class="wrap">
+<h1>MedRetire MY</h1>
+<p>Estimate your pension, gratuity, GCR and KWSP as an MOH doctor (UD9–UD15) under SSPA. These are projections, not official entitlements.</p>
+</div></header>
+
+<style>
+.hero{background:var(--y);color:var(--yk);margin:16px 0 0}
+.hero .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px 16px;padding-block:20px}
+.k b{display:block;font-size:clamp(24px,5vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.k span{font-size:14px;font-weight:600}
+.k em{display:block;font-style:normal;font-size:13px;opacity:.75}
+</style>
+<section class="hero" aria-live="polite"><div class="wrap" id="hero"></div></section>
+<div class="wrap" id="warns"></div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:24px 0}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,380px) minmax(0,1fr)}}
+form fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0}
+legend{font-weight:800;font-size:17px;padding:0}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;margin-top:10px}
+label small{font-weight:400}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tag{justify-self:start;display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--y);color:var(--yk);margin-left:4px;vertical-align:1px}
+.tag.law{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+.warn{border-left:4px solid var(--warn);padding:8px 12px;margin:12px 0 0;background:var(--panel);font-size:14px}
+</style>
+<div class="wrap grid">
+<form id="f" autocomplete="off">
+  <fieldset><legend>About you</legend>
+    <div class="two">
+      <label>Date of birth<input type="date" id="dob" value="1990-06-15"></label>
+      <label>Retirement age<input type="number" id="retAge" min="40" max="60" value="60"></label>
+    </div>
+    <label>Retirement type
+      <select id="retType"><option value="wajib">Compulsory (at retirement age)</option><option value="pilihan">Optional retirement (age 40+, 10+ yrs)</option></select>
+    </label>
+    <label>Retirement scheme you actually hold <span class="tag law">Confirm in your service record</span>
+      <select id="scheme"><option value="pencen">Pension (taraf berpencen granted)</option><option value="kwsp">KWSP scheme / contract</option></select>
+      <small>Your appointment type doesn't decide this. Check your Buku Perkhidmatan or HR.</small>
+    </label>
+  </fieldset>
+
+  <fieldset><legend>Service</legend>
+    <label>Reckonable service start<input type="date" id="start" value="2016-03-01"><small>Usually your first permanent appointment date. Ask HR if you had contract or KWSP service before pensionable status.</small></label>
+    <label>Non-reckonable months<input type="number" id="nonrec" min="0" value="0"><small>E.g. unpaid leave</small></label>
+  </fieldset>
+
+  <fieldset><legend>Salary today</legend>
+    <div class="two">
+      <label>Current grade<select id="grade"></select></label>
+      <label>Basic salary (RM)<input type="number" id="sal" step="0.01" value="8200"></label>
+    </div>
+    <div class="two">
+      <label>Annual increment month (TPG)<select id="tpg"><option value="0">1 January</option><option value="3">1 April</option><option value="6" selected>1 July</option><option value="9">1 October</option></select></label>
+      <label>KUP increment (RM)<input type="number" id="kup" step="0.01" placeholder="blank = standard"><small>Only if your payslip shows a higher KUP rate</small></label>
+    </div>
+    <label>Housing
+      <select id="house"><option value="full">Not in government quarters (full ITP)</option><option value="q">In government quarters (25% ITP)</option></select>
+    </label>
+    <p class="note" id="itNote" style="margin:6px 0 0"></p>
+    <label>Other fixed allowances (RM/month)<input type="number" id="allow" value="0"><small>Only add things like a higher KUP ITKA rate shown on your payslip. On-call, BIPP and other variable pay don't count.</small></label>
+    <p class="note">Enter your salary as it is now, after SSPA Phase 1 (Dec 2024) and Phase 2 (Jan 2026). The app won't add those again.</p>
+  </fieldset>
+
+  <fieldset><legend>Promotions you expect <span class="tag">Your assumption</span></legend>
+    <p class="note" style="margin:4px 0 0">Promotions depend on vacancies, performance and gazettement. Leave a grade blank if you don't expect it.</p>
+    <div id="promos"></div>
+  </fieldset>
+
+  <fieldset><legend>Leave & savings</legend>
+    <div class="two">
+      <label>GCR days at retirement<input type="number" id="gcr" min="0" value="150"><small>Max 150 counted</small></label>
+      <label>KWSP balance today (RM)<input type="number" id="epf" value="20000"></label>
+    </div>
+    <label>Voluntary KWSP top-up (RM/month)<input type="number" id="vol" value="0"></label>
+  </fieldset>
+
+  <fieldset><legend>Projection assumptions <span class="tag">Editable</span></legend>
+    <div class="two">
+      <label>KWSP dividend low %<input type="number" id="dLo" step="0.05" value="5"></label>
+      <label>KWSP dividend mid %<input type="number" id="dMid" step="0.05" value="5.75"></label>
+    </div>
+    <div class="two">
+      <label>KWSP dividend high %<input type="number" id="dHi" step="0.05" value="6.3"></label>
+      <label>Inflation %<input type="number" id="inf" step="0.1" value="3"></label>
+    </div>
+    <div class="two">
+      <label>Future pay revision %<input type="number" id="rev" step="0.5" value="0"><small>Applied every N years</small></label>
+      <label>Every N years<input type="number" id="revN" min="1" value="8"></label>
+    </div>
+    <div class="two">
+      <label>Pension growth after retiring %/yr<input type="number" id="pg" step="0.1" value="0"><small>Now tied to future pay revisions</small></label>
+      <label>Plan to age<input type="number" id="life" min="60" max="100" value="80"></label>
+    </div>
+    <label style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" id="lastPgt" checked style="width:22px;min-height:22px">Give final-year increment before compulsory retirement if TPG falls after it</label>
+  </fieldset>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="reset" class="ghost">Reset to sample</button></div>
+  <p class="note">The starting figures are a sample profile. Replace them with your own.</p>
+</form>
+
+<div>
+<style>
+.chart{width:100%;height:260px;display:block}
+.chart text{font:12px system-ui,sans-serif;fill:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mute);font-weight:700}
+tr.big td{font-weight:800;font-size:17px}
+td .note{display:block}
+.mark{background:var(--y);color:var(--yk);padding:0 4px;border-radius:4px}
+section.out{margin-bottom:32px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{font-weight:800;cursor:pointer;min-height:32px}
+</style>
+<section class="out"><h2 id="chartTitle">Your basic salary to retirement</h2>
+  <svg class="chart" id="chart" role="img" aria-label="Projected basic salary by age"></svg>
+  <p class="note" id="chartNote"></p>
+</section>
+
+<section class="out"><h2>Pension scheme vs KWSP scheme</h2>
+  <p class="note">Same career, two schemes. The column for the scheme you hold is the one that applies to you.</p>
+  <div class="scroll"><table id="cmp"></table></div>
+</section>
+
+<section class="out"><h2>Career timeline</h2>
+  <div class="scroll"><table class="stack" id="tl"></table></div>
+</section>
+
+<section class="out"><h2>How it's worked out</h2>
+<details open><summary>Salary (SSPA)</summary>
+<p>Grade ranges and increments come from Lampiran D1, Pekeliling Perkhidmatan Bil. 1/2024 (from 1 Dec 2024). Each year on your TPG you get one KGT. If you're within one KGT of the grade maximum, you get the KGM rate instead, and your salary can go past the maximum (Lampiran D3-8, D3-9). On promotion your new salary is your current salary plus one KGT of the new grade, or the new grade's minimum if higher. Your TPG stays the same (D3-7). If increment and promotion fall on the same date, the increment is given first. UD9 entry salary is RM3,130 (Lampiran B11-163).</p>
+<div class="scroll"><table id="jgmm"></table></div>
+</details>
+<details><summary>Fixed allowances (Lampiran E)</summary>
+<p>Fixed allowances are set by grade and change automatically when you're promoted. ITP is paid at 25% if you live in government quarters.</p>
+<div class="scroll"><table id="itTab"></table></div>
+<p>They count towards GCR and KWSP contributions. They don't count towards pension or gratuity, which use final basic salary only.</p>
+</details>
+<details><summary>Pension, gratuity and GCR (Act 227)</summary>
+<p>From the JPA/KWAP retiree guide:</p>
+<ul>
+<li>Monthly pension = final basic × min(months, 360) / 600, so at most 60% of final basic</li>
+<li>Service gratuity = 7.5% × reckonable months × final basic. There's no 360-month cap in the published formula.</li>
+<li>GCR = min(days, 150) / 30 × (final basic + fixed allowances)</li>
+</ul>
+<p>Optional retirement needs age 40+ and at least 10 years of reckonable service. For officers appointed on or after 12 Apr 1991, the pension starts at 55. The fixed 2% yearly pension increase has been replaced by adjustments that follow civil-service pay revisions, so growth after retirement is left as your assumption.</p>
+</details>
+<details><summary>KWSP</summary>
+<p>For the KWSP scheme, the employee pays 11% and the government pays 13% (wages up to RM5,000) or 12% (above), on basic plus fixed allowances. On-call and other variable pay are not included. Pension-scheme officers get no government KWSP share, so their balance grows only from what's already there plus voluntary top-ups. Dividends are credited each December. For reference, recent dividends were 5.50% (2023), 6.30% (2024) and 6.15% (2025). Future rates aren't known.</p>
+</details>
+<details><summary>Sources</summary>
+<ul>
+<li><a href="https://docs.jpa.gov.my/docs/sspa/PP_SSPA_INDUK_COMBINED.pdf">JPA Pekeliling Perkhidmatan Bil. 1/2024 (SSPA)</a>: paras 48–67, Lampiran B11-163</li>
+<li><a href="https://docs.jpa.gov.my/docs/sspa/SSPA_LAMPIRAN_D.pdf">SSPA Lampiran D</a>: D1 salary table, D3 worked examples</li>
+<li><a href="https://docs.jpa.gov.my/docs/sspa/SSPA_LAMPIRAN_E.pdf">SSPA Lampiran E</a>: Jadual E4-U89 (Keraian), E4-U90 (ITKA), E4-U91 (ITP), pp. 182–191</li>
+<li><a href="https://www.kwap.gov.my/documents/publications/others/Panduan_Umum_Untuk_Pesara_Kerajaan_Malaysia.pdf">KWAP/JPA, Panduan Umum Untuk Pesara Kerajaan Malaysia</a>: benefit formulas</li>
+<li><a href="https://www.kwsp.gov.my/ms/majikan/tanggungjawab/caruman-wajib">KWSP mandatory contribution rates</a></li>
+</ul>
+<p class="note">Rules last checked 16 Dec 2026 · v0.2</p>
+</details>
+<p class="warn">This is an independent estimation tool. It is not a JPA, KKM, KWAP or KWSP service. Promotions, pay revisions and dividends are assumptions, not guarantees. Your actual award is decided by JPA under the Pensions Act 1980.</p>
+</section>
+</div>
+</div>
+
+<script>
+{
+const G={UD9:{min:2250,max:11110,kgt:225,kgm:262.68,n:'UD9 Medical officer'},UD10:{min:3840,max:12150,kgt:250,kgm:286.80,n:'UD10 Medical officer'},UD12:{min:5530,max:13540,kgt:270,kgm:320.25,n:'UD12 Medical officer'},UD13:{min:6210,max:14370,kgt:290,kgm:339.96,n:'UD13 Medical officer'},UD14:{min:6560,max:15360,kgt:320,kgm:362.13,n:'UD14 Medical officer / specialist'},UD15:{min:7030,max:16350,kgt:400,kgm:374.25,n:'Pakar UD15 Specialist'}};
+const ORDER=Object.keys(G);
+const IT={UD9:{itka:300,itk:0,itp:300},UD10:{itka:0,itk:400,itp:400},UD12:{itka:0,itk:550,itp:700},UD13:{itka:0,itk:600,itp:700},UD14:{itka:0,itk:800,itp:900},UD15:{itka:0,itk:2100,itp:1100}};
+const itOf=(g,v)=>{const t=IT[g],itp=t.itp*(v.house==='q'?.25:1);return{itka:t.itka,itk:t.itk,itp,sum:t.itka+t.itk+itp+(+v.allow||0)}};
+const DEF={house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:150,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,lastPgt:true,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const $=id=>document.getElementById(id);
+const RM=v=>'RM'+Math.round(v).toLocaleString('en-MY');
+const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ym=i=>MON[((i%12)+12)%12]+' '+Math.floor(i/12);
+const idxOf=s=>{if(!s)return null;const[y,m]=s.split('-').map(Number);return y*12+m-1};
+
+$('grade').innerHTML=ORDER.map(g=>`<option value="${g}">${G[g].n}</option>`).join('');
+$('itTab').innerHTML='<thead><tr><th>Grade</th><th>ITKA</th><th>Keraian</th><th>ITP</th><th>Total</th></tr></thead><tbody>'+ORDER.map(g=>{const t=IT[g];return`<tr><td>${g}</td><td>${t.itka?RM(t.itka):'–'}</td><td>${t.itk?RM(t.itk):'–'}</td><td>${RM(t.itp)}</td><td>${RM(t.itka+t.itk+t.itp)}</td></tr>`}).join('')+'</tbody>';
+$('jgmm').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th></tr></thead><tbody>'+ORDER.map(g=>`<tr><td>${g}</td><td>${RM(G[g].min)}</td><td>${RM(G[g].max)}</td><td>${RM(G[g].kgt)}</td><td>${RM2(G[g].kgm)}</td></tr>`).join('')+'</tbody>';
+
+function renderPromos(vals){
+  const cur=ORDER.indexOf($('grade').value);
+  $('promos').innerHTML=ORDER.slice(cur+1).map(g=>`<label>Promoted to ${g}${g==='UD15'?' <small>(needs gazettement as specialist)</small>':''}<input type="month" id="p_${g}" value="${vals['p_'+g]??''}"></label>`).join('')||'<p class="note">You are at the top medical-officer grade. For JUSA/VK grades, use a pay revision assumption.</p>';
+}
+function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}')}catch(e){}return{...DEF,...s}}
+function fill(v){for(const k in v){const el=$(k);if(!el||k.startsWith('p_'))continue;if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]}renderPromos(v)}
+function read(){const v={};for(const k in DEF){const el=$(k);if(k.startsWith('p_')){v[k]=el?el.value:'';continue}v[k]=el.type==='checkbox'?el.checked:el.value}ORDER.forEach(g=>{const el=$('p_'+g);if(el)v['p_'+g]=el.value});return v}
+
+function project(v,scheme,div){
+  const now=new Date(),cur=now.getFullYear()*12+now.getMonth();
+  const dob=idxOf(v.dob.slice(0,7)),ret=dob+(+v.retAge)*12;
+  const tpg=+v.tpg,kup=parseFloat(v.kup);
+  const promos=ORDER.map(g=>({g,i:idxOf(v['p_'+g])})).filter(p=>p.i!==null&&ORDER.indexOf(p.g)>ORDER.indexOf(v.grade)).sort((a,b)=>a.i-b.i);
+  let grade=v.grade,sal=+v.sal,bal=+v.epf||0,acc=0,earn=0,emp=0,er=0,useKup=!isNaN(kup)&&kup>0;
+  const ev=[],pts=[{i:cur,s:sal}];const r=div/100;let lastInc=-1;
+  const inc=i=>{const g=G[grade],k=useKup?kup:g.kgt;const atMax=g.max-sal<k;const add=atMax?g.kgm:k;sal+=add;lastInc=Math.floor(i/12);ev.push({i,t:`Annual increment ${atMax?'(KGM rate)':useKup?'(KUP rate)':'(KGT)'} +${RM2(add)}`,s:sal,g:grade})};
+  for(let i=cur+1;i<ret;i++){
+    const m=((i%12)+12)%12;
+    if(+v.rev>0&&m===0&&(Math.floor(i/12)-Math.floor(cur/12))%(+v.revN||8)===0){sal*=1+v.rev/100;ev.push({i,t:`Assumed pay revision +${v.rev}%`,s:sal,g:grade})}
+    if(m===tpg)inc(i);
+    for(const p of promos)if(p.i===i){const ng=G[p.g];const ns=Math.max(ng.min,sal+ng.kgt);ev.push({i,t:`Promotion to ${p.g}: ${RM2(sal)} + one ${p.g} KGT`,s:ns,g:p.g});sal=ns;grade=p.g;useKup=false}
+    const allow=itOf(grade,v).sum,wage=sal+allow;earn+=wage;
+    const ee=scheme==='kwsp'?wage*.11:0,erc=scheme==='kwsp'?wage*(wage<=5000?.13:.12):0;
+    emp+=ee;er+=erc;bal+=ee+erc+(+v.vol||0);acc+=bal*r/12;
+    if(m===11){bal+=acc;acc=0}
+    if(m===tpg||m===0)pts.push({i,s:sal});
+  }
+  if(v.lastPgt&&v.retType==='wajib'&&lastInc<Math.floor(ret/12)&&((ret%12)<=tpg)){inc(ret-1)}
+  bal+=acc;pts.push({i:ret,s:sal});
+  const start=idxOf(v.start.slice(0,7));
+  const months=Math.max(0,ret-start-(+v.nonrec||0));
+  const fin=sal;
+  const pension=scheme==='pencen'?fin*Math.min(months,360)/600:0;
+  const grat=scheme==='pencen'?.075*months*fin:0;
+  const finAllow=itOf(grade,v).sum;const gcr=Math.min(+v.gcr||0,150)/30*(fin+finAllow);
+  const payFrom=v.retType==='pilihan'?Math.max(55,+v.retAge):+v.retAge;
+  let paid=0,pm=pension;for(let a=payFrom;a<+v.life;a++){paid+=pm*12;pm*=1+v.pg/100}
+  const n=Math.max(1,(+v.life-(+v.retAge))*12),mr=r/12;
+  const draw=mr>0?bal*mr/(1-Math.pow(1+mr,-n)):bal/n;
+  const yrs=(ret-cur)/12,defl=Math.pow(1+v.inf/100,yrs);
+  return{finAllow,cur,ret,fin,grade,months,pension,grat,gcr,bal,emp,er,earn,paid,payFrom,draw,defl,ev,pts}
+}
+
+function warnings(v,a){
+  const w=[];const g=G[v.grade];
+  if(+v.sal<g.min)w.push(`Your salary is below the ${v.grade} minimum (${RM(g.min)}). Please check your grade.`);
+  if(+v.sal>g.max)w.push(`Your salary is above the ${v.grade} maximum. That's possible under KGM/KUP, and increments will use the KGM rate.`);
+  if(a.ret<=a.cur)w.push('Your retirement date is in the past. Check your date of birth and retirement age.');
+  if(v.scheme==='pencen'&&a.months<120)w.push(`Reckonable service is only ${a.months} months. Pension eligibility under Act 227 must be confirmed with JPA, so the figures below are formula results only.`);
+  if(v.retType==='pilihan'&&(+v.retAge<40||a.months<120))w.push('Optional retirement needs age 40+ and at least 10 years of reckonable service.');
+  if(+v.retAge>60)w.push('Compulsory retirement age is 60 for officers appointed from 2012.');
+  if(+v.gcr>150)w.push('GCR is capped at 150 days, so only 150 are counted.');
+  if(v.scheme==='kwsp')w.push('KWSP-scheme officers get no monthly pension or service gratuity. Your retirement money is your KWSP balance plus GCR.');
+  $('warns').innerHTML=w.map(x=>`<p class="warn">${x}</p>`).join('');
+}
+
+function chart(a){
+  const svg=$('chart'),W=svg.clientWidth||600,H=260,p={l:52,r:12,t:12,b:28};
+  const pts=a.pts,x0=pts[0].i,x1=pts[pts.length-1].i,ymax=Math.max(...pts.map(q=>q.s))*1.08;
+  const X=i=>p.l+(i-x0)/(x1-x0||1)*(W-p.l-p.r),Y=s=>H-p.b-s/ymax*(H-p.t-p.b);
+  const step=Math.ceil(ymax/4/1000)*1000;let g='';
+  for(let s=0;s<=ymax;s+=step)g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${Y(s)}" y2="${Y(s)}" stroke="currentColor" opacity=".1"/><text x="${p.l-6}" y="${Y(s)+4}" text-anchor="end">${s/1000}k</text>`;
+  const y0=Math.floor(x0/12),y1=Math.floor(x1/12),ys=Math.max(1,Math.ceil((y1-y0)/6));
+  for(let y=y0;y<=y1;y+=ys){const xi=X(y*12);if(xi>=p.l)g+=`<text x="${xi}" y="${H-8}" text-anchor="middle">${y}</text>`}
+  const path=pts.map((q,k)=>(k?'L':'M')+X(q.i).toFixed(1)+' '+Y(q.s).toFixed(1)).join(' ');
+  const pr=a.ev.filter(e=>e.t.startsWith('Promotion')).map(e=>`<circle cx="${X(e.i)}" cy="${Y(e.s)}" r="5" fill="#ffd84a" stroke="#101418" stroke-width="2"/><text x="${X(e.i)+7}" y="${Y(e.s)-8}" style="fill:var(--ink);font-weight:700">${e.g}</text>`).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=g+`<path d="${path}" fill="none" stroke="currentColor" stroke-width="2.5"/>`+pr;
+  $('chartTitle').textContent=`Your basic salary reaches ${RM(a.fin)} by ${ym(a.ret)}`;
+  $('chartNote').textContent='Yellow dots are your assumed promotions. Only increments are projected, so your actual pay may differ.';
+}
+
+function run(){
+  const v=read();try{localStorage.setItem('medretire',JSON.stringify(v))}catch(e){}
+  const mine=project(v,v.scheme,+v.dMid),P=project(v,'pencen',+v.dMid),K=project(v,'kwsp',+v.dMid);
+  const Klo=project(v,'kwsp',+v.dLo),Khi=project(v,'kwsp',+v.dHi),Plo=project(v,'pencen',+v.dLo),Phi=project(v,'pencen',+v.dHi);
+  warnings(v,mine);chart(mine);
+  {const a=itOf(v.grade,v),b=itOf(mine.grade,v);const f=x=>[x.itka?`ITKA ${RM(x.itka)}`:'',x.itk?`Keraian ${RM(x.itk)}`:'',`ITP ${RM(x.itp)}`].filter(Boolean).join(' + ');
+  $('itNote').innerHTML=`Fixed allowances now (${v.grade}): ${f(a)} = <b>${RM(a.sum)}</b>/month.<br>At retirement (${mine.grade}): <b>${RM(b.sum)}</b>/month. Rates from SSPA Lampiran E.`}
+  const isP=v.scheme==='pencen';
+  $('hero').innerHTML=isP?
+    `<div class="k"><span>Monthly pension</span><b>${RM(P.pension)}</b><em>${(Math.min(P.months,360)/6).toFixed(1)}% of final basic · from age ${P.payFrom}</em></div>
+     <div class="k"><span>Service gratuity (lump sum)</span><b>${RM(P.grat)}</b><em>${P.months} reckonable months</em></div>
+     <div class="k"><span>GCR cash award</span><b>${RM(P.gcr)}</b><em>${Math.min(+v.gcr,150)} days · incl. ${RM(P.finAllow)} allowances</em></div>
+     <div class="k"><span>KWSP at retirement</span><b>${RM(P.bal)}</b><em>${RM(Plo.bal)} – ${RM(Phi.bal)} range</em></div>`:
+    `<div class="k"><span>KWSP at retirement</span><b>${RM(K.bal)}</b><em>${RM(Klo.bal)} – ${RM(Khi.bal)} (low–high dividend)</em></div>
+     <div class="k"><span>Monthly if drawn down to age ${v.life}</span><b>${RM(K.draw)}</b><em>runs out at ${v.life}</em></div>
+     <div class="k"><span>GCR cash award</span><b>${RM(K.gcr)}</b><em>${Math.min(+v.gcr,150)} days</em></div>
+     <div class="k"><span>Final basic salary</span><b>${RM(K.fin)}</b><em>${K.grade} · ${ym(K.ret)}</em></div>`;
+  const row=(l,a,b,n='',big)=>`<tr${big?' class="big"':''}><td>${l}${n?`<span class="note">${n}</span>`:''}</td><td>${a}</td><td>${b}</td></tr>`;
+  const hp=isP?' <span class="mark">yours</span>':'',hk=isP?'':' <span class="mark">yours</span>';
+  $('cmp').innerHTML=`<thead><tr><th></th><th>Pension${hp}</th><th>KWSP${hk}</th></tr></thead><tbody>`+
+   row('Final basic salary',RM(P.fin),RM(K.fin),`${P.grade}, ${ym(P.ret)}`)+
+   row('Monthly pension',RM(P.pension),'–',`Paid from age ${P.payFrom}, for life`,1)+
+   row('Service gratuity',RM(P.grat),'–')+
+   row('GCR',RM(P.gcr),RM(K.gcr),`(final basic + ${RM(P.finAllow)} fixed allowances) × days ÷ 30`)+
+   row('KWSP balance (mid)',RM(P.bal),RM(K.bal),`${v.dMid}% dividend`,1)+
+   row('KWSP range (low–high)',`${RM(Plo.bal)} – ${RM(Phi.bal)}`,`${RM(Klo.bal)} – ${RM(Khi.bal)}`)+
+   row('Your contributions from now','–',RM(K.emp),'11% employee share')+
+   row('Government KWSP share from now','–',RM(K.er),'12–13% employer share')+
+   row(`Pension paid to age ${v.life}`,RM(P.paid),'–',`${v.pg}% growth a year`)+
+   row(`Lump sums + pension to age ${v.life}`,RM(P.grat+P.gcr+P.bal+P.paid),RM(K.gcr+K.bal),'Not adjusted for inflation')+
+   row('Same in today\'s money',RM((P.grat+P.gcr+P.bal)/P.defl+P.paid/P.defl),RM((K.gcr+K.bal)/K.defl),`At ${v.inf}% inflation (deflated to retirement date)`)+
+   row('Monthly pension in today\'s money',RM(P.pension/P.defl),'–')+
+   row('Gross pay from now to retirement',RM(P.earn),RM(K.earn),'Basic + fixed allowances')+
+   '</tbody>';
+  const ev=mine.ev.filter(e=>!e.t.startsWith('Annual')||true);
+  const keep=ev.filter((e,k)=>e.t.startsWith('Promotion')||e.t.startsWith('Assumed')||k===ev.length-1||(e.i/12|0)%3===0);
+  $('tl').innerHTML='<thead><tr><th>Date</th><th>Event</th><th>Grade</th><th>Basic after</th></tr></thead><tbody>'+
+    keep.map(e=>`<tr><td>${ym(e.i)}</td><td>${e.t}</td><td>${e.g}</td><td>${RM2(e.s)}</td></tr>`).join('')+
+    `<tr><td>${ym(mine.ret)}</td><td><b>Retirement</b> (${mine.months} reckonable months)</td><td>${mine.grade}</td><td><b>${RM2(mine.fin)}</b></td></tr></tbody>`;
+}
+fill(load());run();
+$('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read())}run()});
+$('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run()});
+const ro=new ResizeObserver(()=>run());ro.observe($('chart'));
+}
+</script>
+<div id="updbar" hidden style="position:fixed;left:12px;right:12px;bottom:12px;background:#101418;color:#fff;padding:12px 16px;border-radius:12px;font-weight:700;text-align:center;cursor:pointer" role="button" tabindex="0">New version ready. Tap to update.</div>
+<script>
+{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+const had=!!navigator.serviceWorker.controller,bar=document.getElementById("updbar");
+navigator.serviceWorker.register("sw.js").catch(()=>{});
+navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)bar.hidden=false});
+bar.addEventListener("click",()=>location.reload())}}
+</script>
+</body>
+</html>

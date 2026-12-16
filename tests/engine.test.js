@@ -175,6 +175,12 @@ test('payslip Dec 2026: EPF EE RM1,650 with BIP and BISH as KWSP wages, BIPK exc
   assert.equal(M.kwspContrib(wage).ee, 1650);
 });
 
+test('Consultant status is treated as a gazetted specialist', () => {
+  const v = base({ status: 'CON', gaz: '' });
+  assert.equal(M.statusAt(v, CUR), 'SP');
+  assert.equal(M.doctorAllow('UD14', CUR, v).inc, M.doctorAllow('UD14', CUR, base({ gaz: '' })).inc);
+});
+
 // ---------- Backdated promotion ----------
 test('backdated UD15 from Jun 2026, TPG January: arrears 7 × RM2,100', () => {
   const r = M.project(base({ p_UD15: '2026-06' }), 'kwsp', 5.75, CUR);

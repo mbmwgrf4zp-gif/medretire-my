@@ -76,10 +76,10 @@
     const gz = idxOf(v.gaz), sw = idxOf(v.swe);
     if (gz !== null && i >= gz) return 'SP';
     if (sw !== null && i >= sw) return 'SWE';
-    if (v.status === 'SP' && gz !== null) return 'TR';
+    if ((v.status === 'SP' || v.status === 'CON') && gz !== null) return 'TR';
     if (v.status === 'SWE' && sw !== null) return 'TR';
     if (v.status === 'HO') { const he = idxOf(v.hoEnd); return he !== null && i >= he ? 'MO' : 'HO'; }
-    return v.status || 'MO';
+    return v.status === 'CON' ? 'SP' : v.status || 'MO';
   }
   function fixedAllow(grade, v, i) { // imbuhan tetap, counts for GCR [12]
     const t = IT[grade], itp = t.itp * (inQuarters(v.house) ? 0.25 : 1);
@@ -206,8 +206,8 @@
       last = i; lastG = gg;
       if (gg === 'UD15' && statusAt(v, i) !== 'SP') add('error', 'UD15 needs gazettement as a specialist on or before the promotion date. Set status and gazettement date.');
     }
-    if (v.status === 'SP' && idxOf(v.gaz) === null) add('info', 'Gazetted specialist with no gazettement date: treated as gazetted throughout.');
-    if (v.c_bipp && idxOf(v.gaz) === null && v.status !== 'SP') add('warn', 'BIPP is only for gazetted specialists.');
+    if ((v.status === 'SP' || v.status === 'CON') && idxOf(v.gaz) === null) add('info', 'Gazetted specialist with no gazettement date: treated as gazetted throughout.');
+    if (v.c_bipp && idxOf(v.gaz) === null && v.status !== 'SP' && v.status !== 'CON') add('warn', 'BIPP is only for gazetted specialists.');
     const early = num(v.gcrEarly);
     if (early > GCR_EARLY_MAX) add('error', `Early GCR encashment is limited to ${GCR_EARLY_MAX} days, once.`);
     if (num(v.gcr) + early > GCR_MAX) add('info', `GCR is limited to ${GCR_MAX} days in total including early encashment. The excess is not paid.`);

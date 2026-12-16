@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+- Career titles follow MOH usage: Houseman (HO), Medical officer (MO), Gazetting, Gazetted specialist, Consultant. "Specialist trainee" removed; saved profiles with it become Medical officer, keeping their gazetting and gazettement dates.
+- Consultant is calculated as a gazetted specialist (BIP by grade). Setup offers Gazetting (UD13, BIPPW from this month) and Consultant (UD15).
+- 78 tests.
+
 ## 1.0.0
 Visual upgrade, phases 2 and 3.
 

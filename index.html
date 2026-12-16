@@ -411,8 +411,8 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <details class="grp"><summary><span><b>Career status</b><small id="gs3"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Career status</legend>
     <label>Status today
-      <select id="status"><option value="HO">Houseman</option><option value="MO">Medical officer</option><option value="TR">Specialist trainee</option><option value="SWE">Supervised work experience, pre-warta</option><option value="SP">Gazetted specialist</option></select>
-      <span class="help">Sets BIP, BIPPW and on-call rates. Separate from the allowance tick boxes.</span>
+      <select id="status"><option value="HO">Houseman (HO)</option><option value="MO">Medical officer (MO)</option><option value="SWE">Gazetting</option><option value="SP">Gazetted specialist</option><option value="CON">Consultant</option></select>
+      <span class="help">Gazetting is supervised work experience before gazettement. Status sets BIP, BIPPW and on-call rates. An MO who will gazette later stays MO here and adds the dates below.</span>
     </label>
     <div class="two">
       <label>SWE start<input type="month" id="swe"><span class="help">Past or expected</span></label>
@@ -574,7 +574,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <div class="hero" id="exHero"></div>
   <div class="sh"><h2>Career stages</h2><span class="note">Grade minimums</span></div>
   <section class="card lst" id="explore"></section>
-  <p class="note" style="padding:0 4px">Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar or houseman allowance where they apply. On-call is extra. Grade minimums are not promotion salaries: on promotion you keep your salary plus an increment.</p>
+  <p class="note" style="padding:0 4px">Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar, BIPPW while gazetting, or houseman allowance where they apply. On-call is extra. Grade minimums are not promotion salaries: on promotion you keep your salary plus an increment.</p>
   <a class="go" href="#setup" id="exGo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span><b>See your own path</b><small>Five questions, nothing leaves your phone</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 </div>
 <div class="pnl needs" id="p-mp" hidden>
@@ -703,7 +703,8 @@ const tag=g=>`<span class="g">${g}</span>`;
 const n=s=>`<span class="num">${s}</span>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nowIdx=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
-const STN={HO:'Houseman',MO:'Medical officer',TR:'Specialist trainee',SWE:'SWE, pre-warta',SP:'Gazetted specialist'};
+const STN={HO:'Houseman',MO:'Medical officer',TR:'Medical officer',SWE:'Gazetting',SP:'Gazetted specialist',CON:'Consultant'};
+const stName=(v,st)=>st==='SP'&&v.status==='CON'?'Consultant':STN[st];
 
 $('grade').innerHTML=ORDER.map(g=>`<option value="${g}">${LBL[g]||g}</option>`).join('');
 $('jgmm').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th></tr></thead><tbody>'+ORDER.map(g=>`<tr><td>${tag(g)}</td><td>${n(RM(G[g].min))}</td><td>${n(RM(G[g].max))}</td><td>${n(RM(G[g].kgt))}</td><td>${n(RM2(G[g].kgm))}</td></tr>`).join('')+'</tbody>';
@@ -719,6 +720,7 @@ function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}
   if(s&&s.house==='q')s.house='qn';
   if(s&&s.kwspInc){for(const k of MR.KW_KEYS)s['kw_'+k]=true}
   if(s&&s.kwspInc!==undefined)delete s.kwspInc;
+  if(s&&s.status==='TR')s.status='MO';
   if(s&&Object.keys(s).length&&s.kwV!==2){s.kw_inc=true;s.kw_bish=true;s.kw_bipk=false;s.kwV=2}
   if(s&&!Array.isArray(s.ex))s.ex=[];
   if(s&&s.scheme==='kwsp'&&s.appt===undefined)s.appt='tetap';
@@ -838,7 +840,7 @@ function run(save){
    $('payNote').textContent=isP?(P.pensionOk?`At retirement your pension would replace ${Math.round(P.pension/fg*100)}% of your final gross gaji of ${RM(fg)}.`:`Final gross gaji ${RM(fg)} a month.`):`Final gross gaji ${RM(fg)} a month. KWSP-scheme officers receive no monthly pension.`;
    const st=MR.statusAt(v,cur),Rr=MR.etapRates(st,cur);
    $('ocNote').textContent=`${st==='SP'?'Specialist':'Medical officer'} rates now: active RM${Rr.aw}/${Rr.ae}, passive called 4h+ RM${Rr.p4w}/${Rr.p4e}, under 4h RM${Rr.pw}/${Rr.pe} a night`;
-   $('stNote').textContent=`Today: ${STN[st]}${A.inc?`, ${A.incL} ${RM(A.inc)}`:''}. At retirement: ${STN[MR.statusAt(v,mine.ret-1)]}.`;
+   $('stNote').textContent=`Today: ${stName(v,st)}${A.inc?`, ${A.incL} ${RM(A.inc)}`:''}. At retirement: ${stName(v,MR.statusAt(v,mine.ret-1))}.`;
    $('itNote').innerHTML=`Fixed allowances at ${v.grade}: ${[fa.itka?`ITKA ${RM(fa.itka)}`:'',fa.itk?`Keraian ${RM(fa.itk)}`:'',`ITP ${RM(fa.itp)}`].filter(Boolean).join(' + ')} = ${n(RM(fa.sum))} a month<br>At retirement, ${mine.grade}: ${n(RM(fb.sum))} a month`;
    for(const id of ['c_oc','c_bipp','c_bipk','c_bish'])$(id).closest('.opt').classList.toggle('on',$(id).checked)}
 }
@@ -884,7 +886,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   const statOther=senior?`<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',th)}</span><span class="s">Monthly average</span></a>`
     :`<a class="stat" href="#career"><small>${isP&&P.pensionOk?'Pension at '+P.payFrom:'KWSP at '+esc(v.retAge)}</small><span class="v">${ret.stat}</span><span class="s">${isP&&P.pensionOk?'A month, estimate':'Estimate, '+esc(v.dMid)+'% dividend'}</span></a>`;
-  $('dash').innerHTML=`<div class="vh" style="margin-bottom:16px"><h1>${MONL[cur%12]} ${Math.floor(cur/12)}</h1><p>${esc(v.grade)} · ${STN[st]} · ${isP?'Pension':'KWSP'} scheme</p></div>
+  $('dash').innerHTML=`<div class="vh" style="margin-bottom:16px"><h1>${MONL[cur%12]} ${Math.floor(cur/12)}</h1><p>${esc(v.grade)} · ${stName(v,st)} · ${isP?'Pension':'KWSP'} scheme</p></div>
   <div class="cols"><div style="display:grid;gap:16px">
   <div class="hero">${senior?heroRet:heroTake}</div>
   <div class="stats">${statInc}${statOther}</div>
@@ -901,7 +903,7 @@ let LM=null;addEventListener('resize',()=>{if(LM&&$('cline'))careerLine($('cline
 addEventListener('hashchange',()=>requestAnimationFrame(()=>{if(LM&&$('cline'))careerLine($('cline'),LM)}));
 function renderIncome(v,mine,ys,cur){
   const y1=cashYear(ys);if(!y1)return;const g=(y1.gaji+y1.separate)/12,tx=y1.tax.payable/12,kw=(y1.ee+y1.vol)/12,th=y1.takeHome/12;
-  $('incSub').textContent=`${MONL[cur%12]} ${Math.floor(cur/12)} · ${v.grade} · ${STN[MR.statusAt(v,cur)]}`;
+  $('incSub').textContent=`${MONL[cur%12]} ${Math.floor(cur/12)} · ${v.grade} · ${stName(v,MR.statusAt(v,cur))}`;
   $('incHero').innerHTML=`<div class="top2"><span class="lab">Average cash after estimated tax</span><span class="chip">${y1.year}</span></div><span class="big">${tw('ith',th)}</span><p class="sub">Gross cash ${RM(g)} · tax ${RM(tx)}${kw?` · KWSP ${RM(kw)}`:''} a month</p><div class="bar" aria-hidden="true"><i style="flex:${th};background:var(--mint)"></i>${kw?`<i style="flex:${kw};background:rgba(255,255,255,.45)"></i>`:''}<i style="flex:${tx};background:var(--sand)"></i></div>`;
   const oc=MR.onCall(cur,v,i=>(i-mine.dob)/12),ex=MR.extrasAt(v,cur),nights=OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0);
   const it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
@@ -968,7 +970,7 @@ function renderLeave(v,cur){
 }
 function renderExplore(){
   const base={house:'full',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',allow:0};
-  const ROWS=[['UD9','House officer','HO'],['UD10','Medical officer','MO'],['UD12','Senior medical officer or trainee','MO'],['UD13','Specialist trainee','TR'],['UD14','Gazetted specialist','SP'],['UD15','Senior specialist','SP']];
+  const ROWS=[['UD9','Houseman','HO'],['UD10','Medical officer','MO'],['UD12','Medical officer','MO'],['UD13','Gazetting','SWE'],['UD14','Gazetted specialist','SP'],['UD15','Gazetted specialist or consultant','SP']];
   const gr=ROWS.map(([g,t,st])=>{const vv={...base,status:st},G=MR.G[g],min=g==='UD9'?3130:G.min,gross=min+MR.fixedAllow(g,vv).sum+MR.doctorAllow(g,0,vv).sum;return{g,t,G,min,gross}});
   const ho=gr[0],sp=gr[4];
   $('exHero').innerHTML=`<div class="top2"><span class="lab">Gazetted specialist, UD14, gross from</span><span class="chip">SSPA 2024</span></div><span class="big">${RM(sp.gross)}</span><p class="sub">A month before on-call. A new houseman starts from ${RM(ho.gross)} gross.</p>`;
@@ -996,7 +998,7 @@ $('epfChk').addEventListener('input',e=>{if(e.target.id!=='epfIn')return;const t
 
 // ---------- Setup interview ----------
 const WZ={k:0,a:{}};
-const ROLE=[['HO','Houseman','UD9'],['MO','Medical officer','UD10'],['TR','Specialist trainee','UD12'],['SP','Gazetted specialist','UD14']];
+const ROLE=[['HO','Houseman','UD9'],['MO','Medical officer','UD10'],['SWE','Gazetting','UD13'],['SP','Gazetted specialist','UD14'],['CON','Consultant','UD15']];
 const STEPS=[
  {t:'What is your role and grade?',s:'Grade is on your payslip and appointment letter',ok:a=>a.status&&a.grade,why:'Grade sets your salary scale, allowances and the promotions ahead of you.',
   h:a=>`<div class="pick">${ROLE.map(([k,l,g])=>`<button type="button" data-role="${k}" aria-pressed="${a.status===k}">${l}<small>Usually ${g}</small></button>`).join('')}</div><label>Grade<select id="wzGrade">${ORDER.map(g=>`<option${a.grade===g?' selected':''}>${g}</option>`).join('')}</select></label>`},
@@ -1012,7 +1014,7 @@ function wzVals(){const v=read(),a=WZ.a,o={...v};
   if(a.status)o.status=a.status;if(a.grade)o.grade=a.grade;if(a.dob)o.dob=a.dob;if(a.start)o.start=a.start+'-01';if(a.scheme)o.scheme=a.scheme;if(+a.sal>0)o.sal=+a.sal;
   else if(a.grade)o.sal=a.grade==='UD9'?3130:MR.G[a.grade].min;
   const cur=nowIdx();o.retAge=60;o.retType='wajib';o.appt='tetap';o.lastInc='';o.kup='';o.kwOk='';
-  if(o.status==='SP'){o.gaz='';o.swe=''}else if(o.status==='TR'){}else{o.gaz='';o.swe=''}
+  o.gaz='';o.swe='';if(o.status==='SWE'){const c=nowIdx();o.swe=`${Math.floor(c/12)}-${String(c%12+1).padStart(2,'0')}`}
   if(o.status==='HO'){const s=MR.idxOf(o.start);o.hoEnd=s===null?'':`${Math.floor((s+24)/12)}-${String((s+24)%12+1).padStart(2,'0')}`}else o.hoEnd='';
   ORDER.forEach(g=>o['p_'+g]='');
   return o}
@@ -1049,7 +1051,7 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'1.0.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:77},UPD={asked:false};
+const APP={ver:'1.0.1',date:'16 Dec 2026',rules:'16 Dec 2026',tests:78},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

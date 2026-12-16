@@ -46,3 +46,8 @@ Any error hides all results. Errors: negative money, missing dates, retirement i
 
 ## 8. Ledger
 One row per month from next month to the retirement month: grade, status, increment month, basic, increment, promotion adjustment, each allowance, other payslip lines, gross, on-call, KWSP wage, employee and employer KWSP, voluntary, dividend credited, closing balance. Exported as CSV.
+
+## 9. App structure (0.7)
+- Views by hash: #home, #profile, #income, #career, #compare, #reference. One profile object in localStorage key `medretire`, migrated from earlier versions on load.
+- Without a saved profile every view shows the sample profile with a banner; the profile is saved only after the user changes an input.
+- Stay or leave: for a chosen age A, the engine runs three variants of the profile: as entered; retType optional at A (permanent pension-scheme officers only); resignation at A. A variant with validation errors shows the first error instead of figures. Government money today = present value of take-home before tax to leaving, plus lump sums and KWSP at leaving, plus pension to the plan-to age.

@@ -49,5 +49,10 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 42 | Elaun Tugas Bius is paid to Penolong Pegawai Perubatan, not doctors | Lampiran E | Lampiran E | Verified; not added | 16 Dec 2026 |
 | 43 | Locum, elective surgery, pedalaman, wilayah and air-service payments vary by hour, posting or location | Lampiran E entries | Lampiran E | Verified; entered by the user as payslip lines, not hard-coded | 16 Dec 2026 |
 
+| 44 | Resident tax rates YA 2026: 0, 1, 3, 6, 11, 19, 25 (to 400k), 26, 28 (to 2m), 30 | LHDN kadar cukai page; PCB 2027 specification "Current Position" | hasil.gov.my | Verified (not yet used in the app) | 16 Dec 2026 |
+| 45 | Resident tax rates YA 2027: 18% (70–100k), 24% (100–150k), 25% (150–400k), 26%, 28% (600k–1m), 30% above 1m; self relief RM12,000 | LHDN PCB 2027 specification, labelled "Proposal", effective YA 2027 | hasil.gov.my | Verified as published proposal (not yet used) | 16 Dec 2026 |
+| 46 | EPF relief and life insurance / voluntary EPF relief caps | LHDN e-Newsletter 3/2026 | hasil.gov.my | **Unverified**: newsletter layout unreadable; check Public Ruling 5/2026 | 16 Dec 2026 |
+| 47 | Officers appointed from 1 Jan 2012 retire compulsorily at 60 | Public Service Retirement Age Act 2012 (as commonly summarised) | — | **Partly verified** | 16 Dec 2026 |
+
 ## Not modelled
 Survivor pension, special rules for medical retirement, contract gratuity, JUSA and Gred Khas, regional allowances (Bayaran Imbuhan Wilayah and others), study leave, Akaun Fleksibel withdrawals, income tax, MyPPSM register amendments after Lampiran E (October 2026) not yet reviewed line by line.

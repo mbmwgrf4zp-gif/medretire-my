@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MedRetire MY</title>
-<meta name="claude:search" content="A pension and KWSP estimator for Malaysian government medical officers under the SSPA salary system. You enter your grade, salary, dates and expected promotions; it projects salary month by month and estimates monthly pension, service gratuity, GCR and KWSP side by side. Quiet grey interface with a benefit statement card, a stepped salary chart and ledger-style tables. Also known as a kalkulator pencen doktor.">
+<meta name="claude:search" content="A money and career guide for Malaysian government doctors, from housemanship to retirement. Five tabs cover monthly pay and payslip lines, career timeline with pension and KWSP, stay-or-leave comparisons and official references; a career explorer works without a profile. Quiet grey mobile app with a bottom tab bar. Also known as a kalkulator gaji dan pencen doktor.">
 <meta name="description" content="Estimate pension, gratuity, GCR and KWSP for Malaysian government doctors under SSPA. Works offline.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
@@ -25,6 +25,7 @@
 --ease:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/22px var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 h1,h2,h3,p{margin:0}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum';font-weight:500;white-space:nowrap}
@@ -34,7 +35,6 @@ h1,h2,h3,p{margin:0}
 </style>
 </head>
 <body>
-
 <style>
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--hair)}
 .top .in{max-width:1240px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -44,20 +44,39 @@ h1,h2,h3,p{margin:0}
 .meta{font:500 12px/16px var(--mono);color:var(--mute);text-align:right}
 </style>
 <header class="top"><div class="in">
-  <div class="brand">MedRetire <span>MY</span></div>
-  <div class="meta">SSPA 2024<span class="x"> · rules checked 16 Dec 2026</span></div>
+  <a href="#home" class="brand" style="color:inherit;text-decoration:none">MedRetire <span>MY</span></a>
+  <a href="#profile" class="pbtn" id="pbtn">Your details</a>
 </div></header>
-
 <style>
-.app{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"sum" "form" "out"}
-@media(min-width:960px){.app{padding:32px 24px 64px;gap:24px;grid-template-columns:360px minmax(0,1fr);grid-template-areas:"form sum" "form out";align-items:start}.formcol{position:sticky;top:80px;max-height:calc(100dvh - 96px);overflow:auto;scrollbar-width:thin}}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--hair);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;font-size:11px;line-height:14px;color:var(--sec);text-decoration:none}
+.tabs a[aria-current=page]{color:var(--acc);font-weight:500}
+.tabs svg{width:20px;height:20px}
+@media(min-width:960px){.tabs{position:sticky;top:56px;bottom:auto;display:flex;justify-content:center;gap:8px;padding:0;border-top:0;border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.tabs a{flex-direction:row;height:44px;padding:0 14px;font-size:14px;gap:8px}.tabs svg{width:16px;height:16px}}
+.pbtn{font:500 13px/20px var(--sans);height:32px;padding:0 12px;border-radius:8px;color:var(--ink);background:var(--raised);box-shadow:inset 0 0 0 1px var(--hair);text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+</style>
+<nav class="tabs" aria-label="Main">
+<a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+<a href="#income" data-v="income"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Income</a>
+<a href="#career" data-v="career"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Career</a>
+<a href="#compare" data-v="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8l-3 6h6z"/><path d="M19 8l-3 6h6z"/><path d="M5 8h14"/></svg>Compare</a>
+<a href="#reference" data-v="reference"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/></svg>Reference</a>
+</nav>
+<style>
+.app{max-width:1240px;margin:0 auto;padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
+@media(min-width:960px){.app{padding:32px 24px 64px}}
+.view{display:grid;gap:16px}.view[hidden]{display:none}
+@media(min-width:960px){.view{gap:24px}}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}
+.vh h1{font-size:24px;line-height:32px;font-weight:600}.vh p{margin-top:4px;font-size:14px;line-height:20px;color:var(--sec)}
+.samp{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:var(--accSoft);font-size:13px;line-height:20px;color:var(--sec)}
+.samp a{color:var(--acc);font-weight:500;white-space:nowrap}
+.app.blocked .needs{display:none}.app:not(.blocked) #errp{display:none}
 .card{background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(0,0,0,.04)}
-.sum{grid-area:sum;padding:20px}
-.errp{grid-area:sum;padding:20px}.errp h1{font-size:17px;line-height:24px;font-weight:600}
-.app.blocked .sum,.app.blocked .out{display:none}
-.formcol{grid-area:form}
-.out{grid-area:out;display:grid;gap:16px}
-@media(min-width:960px){.sum{padding:24px}.out{gap:24px}}
+.sum{padding:20px}
+.errp{padding:20px}.errp h1{font-size:17px;line-height:24px;font-weight:600}
+@media(min-width:960px){.sum{padding:24px}}
 .sum .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .sum .hd h1{font-size:14px;line-height:20px;font-weight:500;color:var(--sec)}
 .big{margin-top:16px;padding-bottom:20px;border-bottom:1px solid var(--hair)}
@@ -74,19 +93,6 @@ h1,h2,h3,p{margin:0}
 .ledger .r.tot .num{font-weight:600}
 .foot{margin-top:16px;font-size:12px;line-height:16px;color:var(--mute)}
 </style>
-<main class="app">
-<section class="card errp" id="errp" hidden aria-live="assertive">
-  <h1>Fix these to see your figures</h1>
-  <div id="errs"></div>
-  <p class="foot">Results are hidden so that no figures appear from invalid inputs.</p>
-</section>
-<section class="card sum" aria-live="polite">
-  <div class="hd"><h1>Estimated retirement benefits</h1><span class="g" id="schemeTag">Pension</span></div>
-  <div id="hero"></div>
-  <div id="warns"></div>
-  <p class="foot">A projection from your inputs and assumptions, not an official award. JPA decides the final amount under the Pensions Act 1980.</p>
-</section>
-
 <style>
 form{padding:4px 20px 20px}
 fieldset{border:0;margin:0;padding:20px 0;border-bottom:1px solid var(--hair);display:grid;gap:12px}
@@ -133,138 +139,6 @@ input::placeholder{color:var(--mute)}
 .btn svg{width:16px;height:16px;color:var(--mute)}
 .formfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px}
 </style>
-<div class="card formcol">
-<form id="f" autocomplete="off">
-  <fieldset><legend>About you</legend>
-    <div class="two">
-      <label>Date of birth<input type="date" id="dob" value="1990-06-15"></label>
-      <label>Leaving age<input type="number" id="retAge" min="18" max="60" value="60" inputmode="numeric"></label>
-    </div>
-    <label>Appointment
-      <select id="appt"><option value="tetap">Permanent</option><option value="kontrak">Contract of service</option><option value="interim">Interim contract</option></select>
-    </label>
-    <label>Retirement scheme you hold
-      <select id="scheme"><option value="pencen">Pension, taraf berpencen granted</option><option value="kwsp">KWSP scheme</option></select>
-      <span class="help">Your appointment type doesn't decide this. Check your Buku Perkhidmatan or ask HR.</span>
-    </label>
-    <label>How you leave service
-      <select id="retType"><option value="wajib">Compulsory retirement</option><option value="pilihan">Optional retirement, age 40+ with 10+ years</option><option value="letak">Resignation</option><option value="tamat">End of contract</option><option value="kesihatan">Medical grounds, not supported</option></select>
-    </label>
-  </fieldset>
-
-  <fieldset><legend>Service</legend>
-    <label>Reckonable service start<input type="date" id="start" value="2016-03-01"><span class="help">Usually your first permanent appointment date</span></label>
-    <label>Non-reckonable months<input type="number" id="nonrec" min="0" value="0" inputmode="numeric"><span class="help">For example, unpaid leave</span></label>
-  </fieldset>
-
-  <fieldset><legend>Salary today</legend>
-    <div class="two">
-      <label>Grade<select id="grade"></select></label>
-      <label>Basic salary, RM<input type="number" id="sal" step="0.01" value="8200" inputmode="decimal"></label>
-    </div>
-    <div class="two">
-      <label>Increment date<select id="tpg"><option value="0">1 January</option><option value="3">1 April</option><option value="6" selected>1 July</option><option value="9">1 October</option></select></label>
-      <label>KUP increment, RM<input type="number" id="kup" step="0.01" placeholder="Standard" inputmode="decimal"></label>
-    </div>
-    <label>Last increment received, RM<input type="number" id="lastInc" step="0.01" placeholder="Standard KGT" inputmode="decimal"><span class="help">From your last increment letter. Used when you're promoted.</span></label>
-    <label>Housing
-      <select id="house"><option value="full">Not in government quarters</option><option value="qn">Quarters within 25 km of work</option><option value="qf">Quarters more than 25 km from work</option></select>
-      <span class="help">Quarters: ITP 25%. BISH is halved only within 25 km.</span>
-    </label>
-    <div class="itbox" id="itNote"></div>
-    <div class="two">
-      <label>Other fixed allowances, RM/month<input type="number" id="allow" value="0" inputmode="decimal"></label>
-      <label>Paid until<input type="month" id="allowTo"></label>
-    </div>
-    <p class="help" style="margin-top:-6px">Only imbuhan tetap such as a higher KUP ITKA rate. Blank date means until retirement.</p>
-    <p class="note">Enter today's salary, after SSPA Phase 1 and Phase 2. They aren't added again.</p>
-  </fieldset>
-
-  <fieldset><legend>Career status</legend>
-    <label>Status today
-      <select id="status"><option value="HO">Houseman</option><option value="MO">Medical officer</option><option value="TR">Specialist trainee</option><option value="SWE">Supervised work experience, pre-warta</option><option value="SP">Gazetted specialist</option></select>
-      <span class="help">Sets BIP, BIPPW and on-call rates. Separate from the allowance tick boxes.</span>
-    </label>
-    <div class="two">
-      <label>SWE start<input type="month" id="swe"><span class="help">Past or expected</span></label>
-      <label>Gazettement<input type="month" id="gaz"><span class="help">Past or expected</span></label>
-    </div>
-    <p class="help" id="stNote"></p>
-  </fieldset>
-
-  <fieldset id="docfs"><legend>Doctor allowances <span class="tagq">Tick what applies</span></legend>
-    <p class="note">These add to your monthly pay. They don't count towards pension, gratuity or GCR.</p>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_bipk"><span><b>Critical service incentive, BIPK</b><span class="help">Payslip code 1500. Fixed RM750 for Pegawai Perubatan (E4-U43).</span></span></label>
-      <div class="more"><label>Amount on your payslip, RM<input type="number" id="bipkAmt" inputmode="decimal"></label></div></div>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_bish"><span><b>Cost of living, BISH</b><span class="help">Payslip code 1362. By local council area (E4-U4).</span></span></label>
-      <div class="more"><label>Workplace area<select id="bishA"><option value="A">Kawasan A, RM300: KL, Putrajaya, Penang, JB, Seremban, Klang Valley councils</option><option value="B">Kawasan B, RM250: e.g. Ipoh, Kota Bharu, Kuantan, Melaka, Alor Star</option><option value="L">Kawasan lain, RM150</option></select><span class="help">Half rate if you live in government quarters within 25 km of work</span></label></div></div>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_oc"><span><b>On-call allowance, ETAP</b><span class="help">Paid separately and varies month to month, so it isn't part of your gaji. Enter a typical month. Rates from 1 Oct 2025.</span></span></label>
-      <div class="more"><div class="ocg"><span></span><span>Weekday</span><span>Weekend, PH</span>
-        <span>Active, 15h+</span><input type="number" id="oc_aw" min="0" inputmode="numeric" aria-label="Active weekday nights"><input type="number" id="oc_ae" min="0" inputmode="numeric" aria-label="Active weekend nights">
-        <span>Passive, called 4h+</span><input type="number" id="oc_p4w" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekday"><input type="number" id="oc_p4e" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekend">
-        <span>Passive, under 4h</span><input type="number" id="oc_pw" min="0" inputmode="numeric" aria-label="Passive under 4 hours weekday"><input type="number" id="oc_pe" min="0" inputmode="numeric" aria-label="Passive under 4 hours weekend">
-      </div><label>Stop on-call at age<input type="number" id="ocEnd" min="25" max="60" inputmode="numeric"><span class="help">On-call usually tapers with seniority</span></label><p class="help" id="ocNote"></p></div></div>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_bipp"><span><b>BIPP, Sabah, Sarawak or Labuan</b><span class="help">Specialists UD12 and above (E4-U32)</span></span></label>
-      <div class="more"><label>Facility area<select id="area"><option value="u">Bandar, city or municipal council</option><option value="r">Luar bandar, district council</option></select></label></div></div>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_adm"><span><b>Hospital administration allowance</b><span class="help">Paid instead of BIP if higher, not both</span></span></label></div>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_pkd"><span><b>PKD incentive, non-specialist</b><span class="help">RM250 a month (E4-U27)</span></span></label></div>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_hs"><span><b>Houseman flexi allowance</b><span class="help">RM600 a month while UD9 in housemanship</span></span></label></div>
-    <div class="opt on" style="gap:8px"><b style="font-size:14px;font-weight:500">Other payslip lines</b>
-      <span class="help">Locum, elective surgery, pedalaman, wilayah and similar. Enter amounts from your payslip, with dates.</span>
-      <div id="exList" class="exl"></div>
-      <datalist id="exNames"><option value="Elaun Bertugas Selepas Waktu Pejabat (locum)"><option value="Elaun Pembedahan Elektif"><option value="Bayaran Insentif Pedalaman"><option value="Bayaran Insentif Mengikut Lokasi dan Tahap Kesusahan"><option value="Bayaran Imbuhan Wilayah"><option value="Bayaran Imbuhan Perumahan Wilayah"><option value="Bayaran Insentif Perkhidmatan Kesihatan Udara"></datalist>
-      <button type="button" class="btn" id="exAdd" style="justify-self:start">Add a line</button>
-    </div>
-  </fieldset>
-
-  <fieldset><legend>Expected promotions <span class="tagq">Assumption</span></legend>
-    <p class="note">Depends on vacancies, performance and gazettement. Leave blank if you don't expect it.</p>
-    <div id="promos" style="display:grid;gap:12px"></div>
-  </fieldset>
-
-  <fieldset><legend>Leave and savings</legend>
-    <div class="two">
-      <label>GCR days at retirement<input type="number" id="gcr" min="0" value="180" inputmode="numeric"><span class="help">Up to 180 in total</span></label>
-      <label>KWSP today, RM<input type="number" id="epf" value="20000" inputmode="decimal"></label>
-    </div>
-    <label>GCR days already paid early<input type="number" id="gcrEarly" min="0" max="90" value="0" inputmode="numeric"><span class="help">Early encashment, up to 90 days, once. Counts toward the 180.</span></label>
-    <div class="kwc"><b>Which payments count as KWSP wages</b><span class="help">Basic and fixed allowances always count. Tick others only if your payslip KWSP deduction shows they do.</span>
-      <label class="chk"><input type="checkbox" id="kw_inc"><span>BIP, BIPPW or hospital admin allowance</span></label>
-      <label class="chk"><input type="checkbox" id="kw_bipk"><span>BIPK</span></label>
-      <label class="chk"><input type="checkbox" id="kw_bish"><span>BISH</span></label>
-      <label class="chk"><input type="checkbox" id="kw_bipp"><span>BIPP</span></label>
-      <label class="chk"><input type="checkbox" id="kw_pkd"><span>PKD incentive</span></label>
-      <label class="chk"><input type="checkbox" id="kw_hs"><span>Houseman flexi</span></label>
-    </div>
-    <label>Voluntary KWSP top-up, RM/month<input type="number" id="vol" value="0" inputmode="decimal"></label>
-  </fieldset>
-
-  <fieldset><legend>Assumptions <span class="tagq">Editable</span></legend>
-    <div class="two">
-      <label>Dividend low, %<input type="number" id="dLo" step="0.05" value="5" inputmode="decimal"></label>
-      <label>Dividend mid, %<input type="number" id="dMid" step="0.05" value="5.75" inputmode="decimal"></label>
-    </div>
-    <div class="two">
-      <label>Dividend high, %<input type="number" id="dHi" step="0.05" value="6.3" inputmode="decimal"></label>
-      <label>Inflation, %<input type="number" id="inf" step="0.1" value="3" inputmode="decimal"></label>
-    </div>
-    <div class="two">
-      <label>Pay revision, %<input type="number" id="rev" step="0.5" value="0" inputmode="decimal"></label>
-      <label>Every N years<input type="number" id="revN" min="1" value="8" inputmode="numeric"></label>
-    </div>
-    <div class="two">
-      <label>Pension growth, %/yr<input type="number" id="pg" step="0.1" value="0" inputmode="decimal"></label>
-      <label>Plan to age<input type="number" id="life" min="60" max="100" value="80" inputmode="numeric"></label>
-    </div>
-
-  </fieldset>
-  <div class="formfoot">
-    <span class="note">Sample profile. Replace with yours.</span>
-    <button type="button" id="reset" class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
-  </div>
-</form>
-</div>
-
 <style>
 .sec{padding:20px}
 @media(min-width:960px){.sec{padding:24px}}
@@ -321,31 +195,6 @@ tbody tr:last-child td{border-bottom:0}
 .tl li.pr .e{color:var(--ink);font-weight:500}
 .tl li.end .num{font-weight:600}
 </style>
-<div class="out">
-<section class="card sec">
-  <h2>Monthly pay</h2>
-  <p class="sub" id="payNote"></p>
-  <div class="cmp" id="pay"></div>
-</section>
-
-<section class="card sec">
-  <h2 id="chartTitle">Basic salary to retirement</h2>
-  <p class="sub" id="chartNote"></p>
-  <svg class="chart" id="chart" role="img" aria-label="Projected basic salary by year"></svg>
-</section>
-
-<section class="card sec">
-  <h2>Pension scheme vs KWSP scheme</h2>
-  <p class="sub">The same career under each scheme. Only the one you hold applies to you.</p>
-  <div class="cmp" id="cmp"></div>
-</section>
-
-<section class="card sec">
-  <h2>Career timeline</h2>
-  <p class="sub">Key salary changes. Increments are given on your increment date each year.</p>
-  <ul class="tl" id="tl"></ul>
-</section>
-
 <style>
 .ledg{margin-top:12px;border-top:1px solid var(--hair)}
 .ledg summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
@@ -368,13 +217,259 @@ tbody tr:last-child td{border-bottom:0}
 .warn{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;margin-top:12px;padding:12px;border-radius:8px;background:var(--raised);font-size:13px;line-height:20px;color:var(--sec)}
 .warn svg{width:16px;height:16px;margin-top:2px;color:var(--warn)}
 </style>
+<main class="app">
+<section class="card errp" id="errp" aria-live="assertive">
+  <h1>Fix these to see your figures</h1>
+  <div id="errs"></div>
+  <p class="foot">Results are hidden so that no figures appear from invalid inputs. <a href="#profile" style="color:var(--acc)">Edit your details</a></p>
+</section>
+<style>
+.welcome h1{font-size:clamp(28px,7vw,40px);line-height:1.15;font-weight:600;letter-spacing:-.01em}
+.welcome>p{margin-top:8px;font-size:15px;line-height:22px;color:var(--sec);max-width:56ch}
+.entries{display:grid;gap:12px;margin-top:20px}
+@media(min-width:960px){.entries{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--hair);color:var(--ink);text-decoration:none;min-height:76px;transition:background-color .15s var(--ease)}
+.entry:hover{background:var(--raised)}
+.entry.pri{background:var(--acc);color:light-dark(#fff,#0b1f1d);box-shadow:none}.entry.pri small{color:light-dark(rgba(255,255,255,.85),rgba(11,31,29,.8))}
+.entry b{display:block;font-size:16px;line-height:22px;font-weight:500}.entry small{display:block;font-size:13px;line-height:18px;color:var(--mute);margin-top:2px}
+.entry svg{width:18px;height:18px;flex:none}
+.qs a{display:block;padding:12px 0;border-bottom:1px solid var(--hair);font-size:14px;color:var(--ink);text-decoration:none}.qs a:last-child{border-bottom:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{padding:16px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--hair);color:var(--ink);text-decoration:none;min-height:88px}
+.tile b{display:block;font-size:14px;font-weight:500}.tile small{display:block;margin-top:4px;font-size:12px;line-height:16px;color:var(--mute)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--hair)}
+.mini small{display:block;font-size:12px;color:var(--mute)}.mini .num{font-size:15px}
+</style>
+<section class="view" id="v-home" hidden>
+<div class="welcome" id="welcome">
+  <h1>Money and career for Malaysian government doctors</h1>
+  <p>From housemanship to retirement. No sign-up, and nothing leaves your phone.</p>
+  <div class="entries">
+    <a class="entry pri" href="#career"><span><b>I'm starting my medical career</b><small>Housemanship, MO pay, specialist grades</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="entry" href="#profile"><span><b>I'm already a government doctor</b><small>Salary, allowances, promotions, retirement</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="entry" href="#compare"><span><b>I'm thinking of leaving</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+  </div>
+</div>
+<div id="dash" class="needs" hidden></div>
+<section class="card sec qs"><h2>Common questions</h2><div style="margin-top:8px">
+  <a href="#career">What does each grade pay?</a>
+  <a href="#income">Does my payslip match the rules?</a>
+  <a href="#career">What will my pension or KWSP be?</a>
+  <a href="#compare">What do I lose if I resign at 45?</a>
+  <a href="#reference">Where do these numbers come from?</a>
+</div></section>
+</section>
+<section class="view" id="v-profile" hidden>
+<div class="vh"><h1>Your details</h1><p>Saved only on this device. Everything else in the app uses them.</p></div>
+<div class="card formcol" style="max-width:760px;width:100%">
+<form id="f" autocomplete="off">
+  <fieldset><legend>About you</legend>
+    <div class="two">
+      <label>Date of birth<input type="date" id="dob" value="1990-06-15"></label>
+      <label>Leaving age<input type="number" id="retAge" min="18" max="60" value="60" inputmode="numeric"></label>
+    </div>
+    <label>Appointment
+      <select id="appt"><option value="tetap">Permanent</option><option value="kontrak">Contract of service</option><option value="interim">Interim contract</option></select>
+    </label>
+    <label>Retirement scheme you hold
+      <select id="scheme"><option value="pencen">Pension, taraf berpencen granted</option><option value="kwsp">KWSP scheme</option></select>
+      <span class="help">Your appointment type doesn't decide this. Check your Buku Perkhidmatan or ask HR.</span>
+    </label>
+    <label>How you leave service
+      <select id="retType"><option value="wajib">Compulsory retirement</option><option value="pilihan">Optional retirement, age 40+ with 10+ years</option><option value="letak">Resignation</option><option value="tamat">End of contract</option><option value="kesihatan">Medical grounds, not supported</option></select>
+    </label>
+  </fieldset>
+
+  <fieldset><legend>Service</legend>
+    <label>Reckonable service start<input type="date" id="start" value="2016-03-01"><span class="help">Usually your first permanent appointment date</span></label>
+    <label>Non-reckonable months<input type="number" id="nonrec" min="0" value="0" inputmode="numeric"><span class="help">For example, unpaid leave</span></label>
+  </fieldset>
+
+  <fieldset><legend>Salary today</legend>
+    <div class="two">
+      <label>Grade<select id="grade"></select></label>
+      <label>Basic salary, RM<input type="number" id="sal" step="0.01" value="8200" inputmode="decimal"></label>
+    </div>
+    <div class="two">
+      <label>Increment date<select id="tpg"><option value="0">1 January</option><option value="3">1 April</option><option value="6" selected>1 July</option><option value="9">1 October</option></select></label>
+      <label>KUP increment, RM<input type="number" id="kup" step="0.01" placeholder="Standard" inputmode="decimal"></label>
+    </div>
+    <label>Last increment received, RM<input type="number" id="lastInc" step="0.01" placeholder="Standard KGT" inputmode="decimal"><span class="help">From your last increment letter. Used when you're promoted.</span></label>
+    <label>Housing
+      <select id="house"><option value="full">Not in government quarters</option><option value="qn">Quarters within 25 km of work</option><option value="qf">Quarters more than 25 km from work</option></select>
+      <span class="help">Quarters: ITP 25%. BISH is halved only within 25 km.</span>
+    </label>
+    <div class="itbox" id="itNote"></div>
+    <div class="two">
+      <label>Other fixed allowances, RM/month<input type="number" id="allow" value="0" inputmode="decimal"></label>
+      <label>Paid until<input type="month" id="allowTo"></label>
+    </div>
+    <p class="help" style="margin-top:-6px">Only imbuhan tetap such as a higher KUP ITKA rate. Blank date means until retirement.</p>
+    <p class="note">Enter today's salary, after SSPA Phase 1 and Phase 2. They aren't added again.</p>
+  </fieldset>
+
+  <fieldset><legend>Career status</legend>
+    <label>Status today
+      <select id="status"><option value="HO">Houseman</option><option value="MO">Medical officer</option><option value="TR">Specialist trainee</option><option value="SWE">Supervised work experience, pre-warta</option><option value="SP">Gazetted specialist</option></select>
+      <span class="help">Sets BIP, BIPPW and on-call rates. Separate from the allowance tick boxes.</span>
+    </label>
+    <div class="two">
+      <label>SWE start<input type="month" id="swe"><span class="help">Past or expected</span></label>
+      <label>Gazettement<input type="month" id="gaz"><span class="help">Past or expected</span></label>
+    </div>
+    <label>Housemanship ends<input type="month" id="hoEnd"><span class="help">For housemen: after this, medical officer rules apply</span></label>
+    <p class="help" id="stNote"></p>
+  </fieldset>
+
+  <fieldset id="docfs"><legend>Doctor allowances <span class="tagq">Tick what applies</span></legend>
+    <p class="note">These add to your monthly pay. They don't count towards pension, gratuity or GCR.</p>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bipk"><span><b>Critical service incentive, BIPK</b><span class="help">Payslip code 1500. Fixed RM750 for Pegawai Perubatan (E4-U43).</span></span></label>
+      <div class="more"><label>Amount on your payslip, RM<input type="number" id="bipkAmt" inputmode="decimal"></label></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bish"><span><b>Cost of living, BISH</b><span class="help">Payslip code 1362. By local council area (E4-U4).</span></span></label>
+      <div class="more"><label>Workplace area<select id="bishA"><option value="A">Kawasan A, RM300: KL, Putrajaya, Penang, JB, Seremban, Klang Valley councils</option><option value="B">Kawasan B, RM250: e.g. Ipoh, Kota Bharu, Kuantan, Melaka, Alor Star</option><option value="L">Kawasan lain, RM150</option></select><span class="help">Half rate if you live in government quarters within 25 km of work</span></label></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_oc"><span><b>On-call allowance, ETAP</b><span class="help">Paid separately and varies month to month, so it isn't part of your gaji. Enter a typical month. Rates from 1 Oct 2025.</span></span></label>
+      <div class="more"><div class="ocg"><span></span><span>Weekday</span><span>Weekend, PH</span>
+        <span>Active, 15h+</span><input type="number" id="oc_aw" min="0" inputmode="numeric" aria-label="Active weekday nights"><input type="number" id="oc_ae" min="0" inputmode="numeric" aria-label="Active weekend nights">
+        <span>Passive, called 4h+</span><input type="number" id="oc_p4w" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekday"><input type="number" id="oc_p4e" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekend">
+        <span>Passive, under 4h</span><input type="number" id="oc_pw" min="0" inputmode="numeric" aria-label="Passive under 4 hours weekday"><input type="number" id="oc_pe" min="0" inputmode="numeric" aria-label="Passive under 4 hours weekend">
+      </div><label>Stop on-call at age<input type="number" id="ocEnd" min="25" max="60" inputmode="numeric"><span class="help">On-call usually tapers with seniority</span></label><p class="help" id="ocNote"></p></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bipp"><span><b>BIPP, Sabah, Sarawak or Labuan</b><span class="help">Specialists UD12 and above (E4-U32)</span></span></label>
+      <div class="more"><label>Facility area<select id="area"><option value="u">Bandar, city or municipal council</option><option value="r">Luar bandar, district council</option></select></label></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_adm"><span><b>Hospital administration allowance</b><span class="help">Paid instead of BIP if higher, not both</span></span></label></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_pkd"><span><b>PKD incentive, non-specialist</b><span class="help">RM250 a month (E4-U27)</span></span></label></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_hs"><span><b>Houseman flexi allowance</b><span class="help">RM600 a month while UD9 in housemanship</span></span></label></div>
+    <div class="opt on" style="gap:8px"><b style="font-size:14px;font-weight:500">Other payslip lines</b>
+      <span class="help">Locum, elective surgery, pedalaman, wilayah and similar. Enter amounts from your payslip, with dates.</span>
+      <div id="exList" class="exl"></div>
+      <datalist id="exNames"><option value="Elaun Bertugas Selepas Waktu Pejabat (locum)"><option value="Elaun Pembedahan Elektif"><option value="Bayaran Insentif Pedalaman"><option value="Bayaran Insentif Mengikut Lokasi dan Tahap Kesusahan"><option value="Bayaran Imbuhan Wilayah"><option value="Bayaran Imbuhan Perumahan Wilayah"><option value="Bayaran Insentif Perkhidmatan Kesihatan Udara"></datalist>
+      <button type="button" class="btn" id="exAdd" style="justify-self:start">Add a line</button>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Expected promotions <span class="tagq">Assumption</span></legend>
+    <p class="note">Depends on vacancies, performance and gazettement. Leave blank if you don't expect it.</p>
+    <div id="promos" style="display:grid;gap:12px"></div>
+  </fieldset>
+
+  <fieldset><legend>Leave and savings</legend>
+    <div class="two">
+      <label>GCR days at retirement<input type="number" id="gcr" min="0" value="180" inputmode="numeric"><span class="help">Up to 180 in total</span></label>
+      <label>KWSP today, RM<input type="number" id="epf" value="20000" inputmode="decimal"></label>
+    </div>
+    <label>GCR days already paid early<input type="number" id="gcrEarly" min="0" max="90" value="0" inputmode="numeric"><span class="help">Early encashment, up to 90 days, once. Counts toward the 180.</span></label>
+    <div class="kwc"><b>Which payments count as KWSP wages</b><span class="help">Basic and fixed allowances always count. Tick others only if your payslip KWSP deduction shows they do.</span>
+      <label class="chk"><input type="checkbox" id="kw_inc"><span>BIP, BIPPW or hospital admin allowance</span></label>
+      <label class="chk"><input type="checkbox" id="kw_bipk"><span>BIPK</span></label>
+      <label class="chk"><input type="checkbox" id="kw_bish"><span>BISH</span></label>
+      <label class="chk"><input type="checkbox" id="kw_bipp"><span>BIPP</span></label>
+      <label class="chk"><input type="checkbox" id="kw_pkd"><span>PKD incentive</span></label>
+      <label class="chk"><input type="checkbox" id="kw_hs"><span>Houseman flexi</span></label>
+    </div>
+    <label>Akaun Emas today, RM<input type="number" id="epfEmas" inputmode="decimal" placeholder="Only if you are 55 or over"><span class="help">Contributions since 55. Enter your Akaun 55 balance as KWSP today.</span></label>
+    <label>Voluntary KWSP top-up, RM/month<input type="number" id="vol" value="0" inputmode="decimal"></label>
+  </fieldset>
+
+  <fieldset><legend>Assumptions <span class="tagq">Editable</span></legend>
+    <div class="two">
+      <label>Dividend low, %<input type="number" id="dLo" step="0.05" value="5" inputmode="decimal"></label>
+      <label>Dividend mid, %<input type="number" id="dMid" step="0.05" value="5.75" inputmode="decimal"></label>
+    </div>
+    <div class="two">
+      <label>Dividend high, %<input type="number" id="dHi" step="0.05" value="6.3" inputmode="decimal"></label>
+      <label>Inflation, %<input type="number" id="inf" step="0.1" value="3" inputmode="decimal"></label>
+    </div>
+    <div class="two">
+      <label>Pay revision, %<input type="number" id="rev" step="0.5" value="0" inputmode="decimal"></label>
+      <label>Every N years<input type="number" id="revN" min="1" value="8" inputmode="numeric"></label>
+    </div>
+    <div class="two">
+      <label>Pension growth, %/yr<input type="number" id="pg" step="0.1" value="0" inputmode="decimal"></label>
+      <label>Plan to age<input type="number" id="life" min="60" max="100" value="80" inputmode="numeric"></label>
+    </div>
+
+  </fieldset>
+  <div class="formfoot">
+    <span class="note">Sample profile. Replace with yours.</span>
+    <button type="button" id="reset" class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+  </div>
+</form>
+</div>
+<a href="#home" class="btn" style="justify-self:start;height:44px;background:var(--acc);color:light-dark(#fff,#0b1f1d);box-shadow:none;text-decoration:none">See my figures</a>
+</section>
+<section class="view" id="v-income" hidden>
+<div class="vh"><h1>Income</h1><p>Your pay as it appears on the payslip, plus what is paid separately.</p></div>
+<p class="samp needs" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
+<div class="cols needs">
+<div style="display:grid;gap:16px">
+<section class="card sec">
+  <h2>Monthly pay</h2>
+  <p class="sub" id="payNote"></p>
+  <div class="cmp" id="pay"></div>
+</section>
+<section class="card sec needs"><h2>Income tax</h2><p class="sub">Coming in the next version. LHDN's YA 2026 and YA 2027 rate tables are already checked; tax reliefs are being verified against the Public Ruling before any tax figure appears here.</p></section>
+</div>
 <section class="card sec">
   <h2>Monthly calculation ledger</h2>
   <p class="sub">Every month from now to leaving, so you can check the figures against your payslips.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button type="button" class="btn" id="csvDl">Download CSV</button><button type="button" class="btn" id="csvCp">Copy CSV</button><span class="note" id="csvMsg" style="align-self:center"></span></div>
   <details class="ledg" id="ledgD"><summary>Show ledger</summary><div class="scroll ledw"><table class="ledt" id="ledT"></table></div></details>
 </section>
-
+</div>
+</section>
+<section class="view" id="v-career" hidden>
+<div class="vh"><h1>Career</h1><p>Your path from today to retirement, and what each grade pays.</p></div>
+<p class="samp needs" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
+<div class="cols">
+<div style="display:grid;gap:16px">
+<div class="needs"><section class="card sum" aria-live="polite">
+  <div class="hd"><h1>Estimated retirement benefits</h1><span class="g" id="schemeTag">Pension</span></div>
+  <div id="hero"></div>
+  <div id="warns"></div>
+  <p class="foot">A projection from your inputs and assumptions, not an official award. JPA decides the final amount under the Pensions Act 1980.</p>
+</section></div>
+<section class="card sec needs">
+  <h2>Career timeline</h2>
+  <p class="sub">Key salary changes. Increments are given on your increment date each year.</p>
+  <ul class="tl" id="tl"></ul>
+</section>
+</div>
+<div style="display:grid;gap:16px">
+<section class="card sec needs">
+  <h2 id="chartTitle">Basic salary to retirement</h2>
+  <p class="sub" id="chartNote"></p>
+  <svg class="chart" id="chart" role="img" aria-label="Projected basic salary by year"></svg>
+</section>
+<section class="card sec"><h2>Pay by grade</h2><p class="sub">Official SSPA basic salary ranges. Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar or houseman flexi where they apply. On-call is extra.</p><div id="explore" style="margin-top:12px"></div></section>
+</div>
+</div>
+</section>
+<section class="view" id="v-compare" hidden>
+<div class="vh"><h1>Compare</h1><p>Your options side by side. A private-offer comparison comes later.</p></div>
+<p class="samp needs" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
+<style>
+.cmp3{margin-top:16px;font-size:14px;line-height:20px}
+.cmp3 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.cmp3 .row:last-child{border-bottom:0}
+.cmp3 .lab{grid-column:1/-1}.cmp3 .lab small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.cmp3 .val{display:flex;flex-direction:column}.cmp3 .val i{font-style:normal;font-size:11px;line-height:14px;color:var(--mute)}
+.cmp3 .hd{display:none}.cmp3 .k .num{font-weight:600}
+@media(min-width:600px){.cmp3 .row{grid-template-columns:minmax(0,1fr) 132px 132px 132px;align-items:baseline}.cmp3 .lab{grid-column:auto}.cmp3 .val{text-align:right}.cmp3 .val i{display:none}.cmp3 .hd{display:grid;font-size:12px;line-height:16px;color:var(--mute);padding-top:0}.cmp3 .hd span{text-align:right}}
+</style>
+<section class="card sec needs">
+  <h2>Stay or leave</h2>
+  <p class="sub">What you keep from government service if you stay, retire early with approval, or resign. Income you earn after leaving isn't included yet.</p>
+  <div class="two" style="margin-top:16px;max-width:360px"><label>Leave at age<input type="number" id="leaveAge" min="25" max="59" inputmode="numeric"></label></div>
+  <div class="cmp3" id="leave"></div>
+</section>
+<section class="card sec needs">
+  <h2>Pension scheme vs KWSP scheme</h2>
+  <p class="sub">The same career under each scheme. Only the one you hold applies to you.</p>
+  <div class="cmp" id="cmp"></div>
+</section>
+<section class="card sec"><h2>Private practice offer</h2><p class="sub">Planned: enter the terms of a real offer, including hospital share, practice costs, indemnity and time to build a practice, and see what it must pay to match staying. No private salary benchmarks will be built in.</p></section>
+</section>
+<section class="view" id="v-reference" hidden>
+<div class="vh"><h1>Reference</h1><p>The rules behind every figure, with the official sources and the date each was checked.</p></div>
 <section class="card sec meth">
   <h2>Method and sources</h2>
   <details><summary>Salary under SSPA<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
@@ -413,13 +508,12 @@ tbody tr:last-child td{border-bottom:0}
       <li>KKM, BIPPW during SWE, 14 Jul 2025</li>
       <li>Full register with verification status: SOURCES.md in the GitHub repo</li>
     </ul>
-    <p class="note">Version 0.6 · rules checked 16 Dec 2026 · 55 automated tests</p>
+    <p class="note">Version 0.7 · rules checked 16 Dec 2026 · 63 automated tests</p>
   </div></details>
 </section>
 <p class="disc">Independent estimation tool, not a JPA, KKM, KWAP or KWSP service. Promotions, pay revisions and dividends are assumptions. Your inputs stay on this device.</p>
-</div>
+</section>
 </main>
-
 <style>
 #updbar{position:fixed;left:16px;right:16px;bottom:16px;max-width:420px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;font-weight:500;text-align:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 </style>
@@ -430,7 +524,7 @@ tbody tr:last-child td{border-bottom:0}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={appt:'tetap',lastInc:'',allowTo:'',kw_inc:false,kw_bipk:false,kw_bish:false,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kw_inc:false,kw_bipk:false,kw_bish:false,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>'RM'+Math.round(v).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -494,8 +588,12 @@ function chart(a){
 }
 
 
-function run(){
-  const v=read();try{localStorage.setItem('medretire',JSON.stringify(v))}catch(e){}
+function hasProfile(){try{return localStorage.getItem('medretire')!==null}catch(e){return false}}
+function run(save){
+  const v=read();if(save){try{localStorage.setItem('medretire',JSON.stringify(v))}catch(e){}}
+  const prof=hasProfile();
+  document.querySelectorAll('[data-samp]').forEach(el=>el.hidden=prof);
+  $('welcome').hidden=prof;$('dash').hidden=!prof;$('pbtn').textContent=prof?'Your details':'Add your details';
   const cur=nowIdx();
   const val=MR.validate(v,cur),errs=val.filter(w=>w.lvl==='error');
   $('errp').hidden=!errs.length;document.querySelector('.app').classList.toggle('blocked',!!errs.length);
@@ -505,6 +603,7 @@ function run(){
   const flags=mine.ev.flatMap(e=>e.flags||[]);
   warnings([...val.map(w=>w.msg),...mine.notes,...flags]);
   lastLedger=mine.ledger;if($('ledgD').open)renderLedger();
+  renderDash(v,mine,P,K,cur);renderLeave(v,cur);
   chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});
   const isP=v.scheme==='pencen';
   $('schemeTag').textContent=isP?'Pension scheme':'KWSP scheme';
@@ -561,17 +660,68 @@ function run(){
    for(const id of ['c_oc','c_bipp','c_bipk','c_bish'])$(id).closest('.opt').classList.toggle('on',$(id).checked)}
 }
 let lastLedger=null;
+const SVGR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;color:var(--mute)"><path d="m9 6 6 6-6 6"/></svg>';
+function renderDash(v,mine,P,K,cur){
+  const fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),gross=+v.sal+fa.sum+A.sum;
+  const wage=+v.sal+fa.sum+(A.kw||0),ee=v.scheme==='kwsp'?MR.kwspContrib(wage).ee:0,oc=MR.onCall(cur,v,i=>(i-mine.dob)/12);
+  const nx=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k));
+  const pro=mine.ev.find(e=>e.k==='pro'&&e.t.includes('backdated'));
+  const isP=v.scheme==='pencen';
+  const row=(href,l,s,val)=>`<a href="${href}" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none"><span><span style="display:block;font-size:14px">${l}</span><span style="font-size:12px;line-height:16px;color:var(--mute)">${s}</span></span>${n(val)}</a>`;
+  const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('dash').innerHTML=`<div class="vh" style="margin-bottom:16px"><h1>${MONL[cur%12]} ${Math.floor(cur/12)}</h1></div>
+  <div class="cols"><div style="display:grid;gap:16px">
+  <section class="card sum"><div class="big" style="margin-top:0"><div class="l">Gross gaji this month</div><span class="v">${RM(gross)}</span><p class="s">Before tax${oc?` · on-call about ${RM(oc)} paid separately`:''}</p></div>
+  <div class="mini"><div><small>Your KWSP</small>${n(ee?'−'+RM(ee):'–')}</div><div><small>After KWSP</small>${n(RM(gross-ee))}</div><div><small>Income tax</small><span class="num" style="color:var(--mute)">Next version</span></div></div></section>
+  <section class="card sec" style="padding-top:8px;padding-bottom:8px">
+  ${pro?row('#income',`${esc(pro.t.replace(', backdated',''))}, pending`,`Arrears about ${RM(mine.arrears)} once approved`,'+'+RM(mine.startSal-+v.sal)+' basic'):''}
+  ${nx?row('#career','Next increment',`${ym(nx.i)} · ${nx.g}`,'+'+RM2(nx.a)):''}
+  ${isP&&P.pensionOk?row('#career','Pension at retirement',`From age ${P.payFrom}, ${ym(P.ret)}`,RM(P.pension)+'/mo'):row('#career','KWSP at retirement',`Estimate, ${ym(K.ret)}, ${esc(v.dMid)}% dividend`,RM(K.bal))}
+  ${row('#career','GCR at retirement',`${mine.gcrDays} days`,RM(mine.gcr))}
+  </section></div>
+  <div class="tiles" style="align-content:start"><a class="tile" href="#compare"><b>Stay or leave</b><small>What resigning or retiring early costs you</small></a><a class="tile" href="#income"><b>Check a payslip</b><small>Every line against the rules, month by month</small></a><a class="tile" href="#career"><b>Career timeline</b><small>Promotions and increments to retirement</small></a><a class="tile" href="#reference"><b>Where figures come from</b><small>Official circulars and dates checked</small></a></div></div>`;
+}
+function renderLeave(v,cur){
+  const dob=MR.idxOf(String(v.dob).slice(0,7)),age=Math.floor((cur-dob)/12);
+  const el=$('leaveAge');let A=+el.value;
+  if(!A||A<=age||A>=+v.retAge){A=Math.min(age+5,+v.retAge-1);el.value=A}
+  const isP=v.scheme==='pencen',perm=v.appt==='tetap';
+  const opts=[{t:`Stay to ${v.retAge}`,o:{}},{t:`Retire early at ${A}`,o:{retType:'pilihan',retAge:A},legal:isP&&perm},{t:`Resign at ${A}`,o:{retType:perm?'letak':'letak',retAge:A}}];
+  const res=opts.map(x=>{const vv={...v,...x.o};const er=MR.validate(vv,cur).filter(w=>w.lvl==='error');if(x.legal===false)return{x,na:'Only for permanent pension-scheme officers'};if(er.length)return{x,na:er[0].msg};return{x,r:MR.project(vv,v.scheme,+v.dMid,cur)}});
+  const cell=(z,f)=>z.na?'<span class="num" style="color:var(--mute)">–</span>':n(f(z.r));
+  const row=(l,s,f,k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div>${res.map(z=>`<div class="val"><i>${z.x.t}</i>${cell(z,f)}</div>`).join('')}</div>`;
+  $('leave').innerHTML=`<div class="row hd"><span></span>${res.map(z=>`<span>${z.x.t}</span>`).join('')}</div>`+
+   row('Gross gaji from now','Basic, fixed and doctor allowances',r=>RM(r.earn))+
+   row('Monthly pension','From the age shown',r=>r.pensionOk?RM(r.pension)+' from '+r.payFrom:'–',1)+
+   row('Service gratuity','',r=>RM(r.grat))+
+   row('GCR','',r=>RM(r.gcr))+
+   row('KWSP when you leave','Total balance',r=>RM(r.bal))+
+   row('KWSP you can withdraw then','Locked until 55, Akaun Emas until 60',r=>RM(r.accessNow))+
+   row('Government money, today\'s value','Take-home before tax to leaving, plus lump sums, KWSP and pension to your plan-to age',r=>RM(r.earnPV+r.lumpPV+r.paidPV),1)+
+   (res.some(z=>z.na)?`<p class="note" style="padding-top:12px">${res.filter(z=>z.na).map(z=>`${z.x.t}: ${esc(z.na)}`).join('<br>')}</p>`:'');
+}
+function renderExplore(){
+  const base={house:'full',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',allow:0};
+  const ROWS=[['UD9','Houseman','HO'],['UD10','Medical officer','MO'],['UD12','Medical officer or trainee','MO'],['UD13','Specialist trainee','TR'],['UD14','Gazetted specialist','SP'],['UD15','Senior specialist','SP']];
+  const M=MR.G.UD15.max;
+  $('explore').innerHTML=ROWS.map(([g,t,st])=>{const vv={...base,status:st},G=MR.G[g],gross=G.min+MR.fixedAllow(g,vv).sum+MR.doctorAllow(g,0,vv).sum;
+    return `<div style="display:grid;grid-template-columns:48px minmax(0,1fr) 84px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)">${tag(g)}<div><div style="font-size:14px;line-height:20px">${t}</div><div style="font-size:12px;color:var(--mute)">${RM(G.min)} to ${RM(G.max)} basic</div><div style="position:relative;height:6px;border-radius:3px;background:var(--raised);margin-top:6px"><div style="position:absolute;left:${(G.min/M*100).toFixed(1)}%;width:${((G.max-G.min)/M*100).toFixed(1)}%;top:0;bottom:0;border-radius:3px;background:var(--acc);opacity:.75"></div></div></div><div style="text-align:right">${n(RM(gross))}<div style="font-size:11px;color:var(--mute)">gross from</div></div></div>`}).join('')+'<p class="note" style="padding-top:12px">Houseman entry salary is RM3,130 (Lampiran B11-163), above the UD9 minimum.</p>';
+}
+const VIEWS=['home','profile','income','career','compare','reference'];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
 const LC=[['Month',x=>ym(x.i)],['Grade',x=>x.grade],['Status',x=>x.status],['TPG',x=>MON[x.tpg]],['Basic',x=>x.basic],['Increment',x=>x.inc],['Promotion',x=>x.promo],['Fixed',x=>x.itp+x.itk+x.itka+x.otherFixed],['Doctor',x=>x.bip+x.bipk+x.bish+x.bipp+x.pkdHs],['Other lines',x=>x.extras],['Gross gaji',x=>x.gross],['On-call',x=>x.oncall],['KWSP wage',x=>x.wage],['Employee',x=>x.ee],['Employer',x=>x.er],['Voluntary',x=>x.vol],['Dividend',x=>x.div],['Balance',x=>x.bal]];
 function renderLedger(){if(!lastLedger)return;const f=v=>typeof v==='number'?v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
   $('ledT').innerHTML='<thead><tr>'+LC.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+lastLedger.map(x=>'<tr>'+LC.map(c=>`<td>${f(c[1](x))}</td>`).join('')+'</tr>').join('')+'</tbody>'}
 $('ledgD').addEventListener('toggle',()=>{if($('ledgD').open)renderLedger()});
 $('csvDl').addEventListener('click',()=>{if(!lastLedger)return;try{const b=new Blob([MR.ledgerCSV(lastLedger)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='medretire-ledger.csv';document.body.appendChild(a);a.click();a.remove();$('csvMsg').textContent='Downloaded'}catch(e){$('csvMsg').textContent='Download blocked here. Use Copy CSV.'}});
 $('csvCp').addEventListener('click',async()=>{if(!lastLedger)return;try{await navigator.clipboard.writeText(MR.ledgerCSV(lastLedger));$('csvMsg').textContent='Copied. Paste into a spreadsheet.'}catch(e){$('csvMsg').textContent='Copy blocked here.'}});
-$('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run()});
-$('exList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const l=readEx();l.splice(+d.dataset.del,1);renderEx(l);run()});
-fill(load());run();
-$('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read())}run()});
-$('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run()});
+$('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run(true)});
+$('exList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const l=readEx();l.splice(+d.dataset.del,1);renderEx(l);run(true)});
+fill(load());renderExplore();run();route();
+$('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read())}run(true)});
+$('leaveAge').addEventListener('input',()=>run());
+$('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
   const had=!!navigator.serviceWorker.controller,bar=$('updbar');

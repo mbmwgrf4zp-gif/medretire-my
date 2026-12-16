@@ -1,4 +1,4 @@
-/* MedRetire MY calculation engine, v0.6.
+/* MedRetire MY calculation engine, v0.7.
  * Pure functions, no DOM. Loaded by index.html (window.MR) and by the tests (require).
  * Every rule cites its row in SOURCES.md as [n]. Month indexes are year*12 + (month-1).
  */
@@ -78,6 +78,7 @@
     if (sw !== null && i >= sw) return 'SWE';
     if (v.status === 'SP' && gz !== null) return 'TR';
     if (v.status === 'SWE' && sw !== null) return 'TR';
+    if (v.status === 'HO') { const he = idxOf(v.hoEnd); return he !== null && i >= he ? 'MO' : 'HO'; }
     return v.status || 'MO';
   }
   function fixedAllow(grade, v, i) { // imbuhan tetap, counts for GCR [12]
@@ -145,7 +146,7 @@
       }
       const ps = promotionSalary(state.sal, state.grade, p.g, state.lastInc);
       const newTpg = quarterStart(m); // [40]
-      ev && ev.push({ i, k: 'pro', t: `Promotion to ${p.g}`, d: `${state.sal.toFixed(2)} + ${ps.add.toFixed(2)} (higher of ${p.g} KGT or last increment). Next increment 1 ${['Jan', 'Apr', 'Jul', 'Oct'][newTpg / 3]} ${y + 1}.`, a: r2(ps.sal - state.sal), s: ps.sal, g: p.g, flags: ps.flags, tpg: newTpg });
+      ev && ev.push({ i, k: 'pro', jpa: ps.flags.length > 0, t: `Promotion to ${p.g}`, d: `${state.sal.toFixed(2)} + ${ps.add.toFixed(2)} (higher of ${p.g} KGT or last increment). Next increment 1 ${['Jan', 'Apr', 'Jul', 'Oct'][newTpg / 3]} ${y + 1}.`, a: r2(ps.sal - state.sal), s: ps.sal, g: p.g, flags: ps.flags, tpg: newTpg });
       state.sal = ps.sal; state.grade = p.g; state.kup = 0; state.tpg = newTpg; state.incYear = y;
     }
     if (m === state.tpg && state.incYear < y) {
@@ -183,6 +184,9 @@
     const ra = num(v.retAge), type = v.retType || 'wajib', appt = v.appt || 'tetap';
     if (type === 'wajib' && !WAJIB_AGES.includes(ra)) add('error', `Compulsory retirement age must be ${WAJIB_AGES.join(', ')}. Officers appointed from 2012 retire at 60.`);
     if (ra < 18 || ra > 60) add('error', 'Leaving age must be between 18 and 60.');
+    if (type === 'wajib' && start !== null && start >= 2012 * 12 && ra !== 60) add('error', 'Officers appointed from 1 January 2012 retire compulsorily at 60.');
+    if (v.status === 'HO' && idxOf(v.hoEnd) === null) add('info', 'Add your housemanship end date so later months use medical officer rules.');
+    if (num(v.epfEmas) > 0 && dob !== null && cur < dob + 55 * 12) add('warn', 'Akaun Emas only exists from age 55. Check the balance you entered.');
     const ret = dob === null ? null : dob + ra * 12;
     if (ret !== null && ret <= cur) add('error', 'That leaving date is in the past. Check date of birth and age.');
     if (num(v.life) <= ra) add('error', 'Plan-to age must be above the leaving age.');
@@ -252,12 +256,12 @@
 
     // KWSP buckets [36]: pre = savings that become Akaun 55; emas = contributions from age 55, locked to 60
     const pts = [{ i: cur, s: st.sal }], ledger = [];
-    let pre = pos(v.epf), emas = 0, accP = 0, accE = 0;
+    let pre = pos(v.epf), emas = pos(v.epfEmas), accP = 0, accE = 0;
     let earn = 0, take = 0, ocSum = 0, emp = 0, er = 0, volSum = 0;
-    const monthRow = (i, frac, evs) => {
+    const monthRow = (i, frac, evs, basicOverride) => {
       const fx = fixedAllow(st.grade, v, i), dc = doctorAllow(st.grade, i, v), ex = extrasAt(v, i);
       const oc = onCall(i, v, ageAt) * frac + ex.sep * frac;
-      const basic = st.sal * frac, fixedSum = fx.sum * frac, docSum = dc.sum * frac, exG = ex.gaji * frac;
+      const basic = basicOverride !== undefined ? basicOverride : st.sal * frac, fixedSum = fx.sum * frac, docSum = dc.sum * frac, exG = ex.gaji * frac;
       const gross = basic + fixedSum + docSum + exG;
       const wage = basic + fixedSum + (dc.kw + ex.kw) * frac;
       const c = scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 };
@@ -289,14 +293,15 @@
     }
     // Retirement month [11][41]: increment brought forward for the day before compulsory retirement;
     // pay in that month prorated to the days served before the birthday.
-    const finEv = [];
+    const finEv = [], oldSal = st.sal;
     if (type === 'wajib' && st.incYear < yearOf(ret) && (monOf(ret) < st.tpg || (monOf(ret) === st.tpg && dobDay > 1))) {
       const a = increment(st.grade, st.sal, st.kup); st.sal = r2(st.sal + a.add); st.incYear = yearOf(ret); st.lastInc = a.add;
       const e = { i: ret, k: 'fin', t: 'Final increment, day before compulsory retirement', a: a.add, s: st.sal, g: st.grade, tpg: st.tpg };
       ev.push(e); finEv.push(e);
     }
-    const frac = (dobDay - 1) / daysIn(ret);
-    if (frac > 0) monthRow(ret, frac, finEv);
+    // Days served in the retirement month = birthday - 1. The brought-forward increment counts only for the last of them.
+    const served = dobDay - 1, dim = daysIn(ret), frac = served / dim;
+    if (served > 0) monthRow(ret, frac, finEv, finEv.length ? r2((oldSal * (served - 1) + st.sal) / dim) : undefined);
     pre += accP; emas += accE; accP = accE = 0;
     pts.push({ i: ret, s: st.sal });
 
@@ -319,6 +324,8 @@
       }
       notes.push('Survivor pension is not modelled.');
     }
+    if (type === 'pilihan') notes.push('Optional retirement needs approval from your appointing authority. Resigning is not the same and loses pension, gratuity and GCR.');
+    if (ev.some(e => e.jpa)) notes.push('A promotion salary here is above a grade maximum. JPA determines that salary; the figure shown is only a placeholder estimate.');
     let gcrDays = 0;
     if (appt !== 'tetap') notes.push('GCR and gratuity for contract officers depend on contract terms and are not modelled.');
     else if (type === 'letak') notes.push('GCR is not paid on resignation.');
@@ -345,13 +352,14 @@
       paid += pm; paidPV += pm * pv(i);
     }
     const lumpNom = grat + gcr + bal, lumpPV = (grat + gcr + bal) * pv(ret);
+    const earnPV = ledger.reduce((t, x) => t + (x.gross + x.oncall - x.ee - x.vol) * pv(x.i), 0); // take-home before tax, incl. separate pay
     const dStart = Math.max(ret, i60), n = Math.max(1, pEnd - dStart), mr = r / 12;
     const draw = mr > 0 ? at60 * mr / (1 - Math.pow(1 + mr, -n)) : at60 / n;
 
     return {
       cur, ret, dob, months, fin, grade: st.grade, tpg: st.tpg, startSal, arrears: r2(arrears), arrFrom,
       pension, grat, gcr, gcrDays, pensionOk, minApplied, payFrom, bal, pre, emas, accessNow, accessNote, at60, emp, er, volSum,
-      earn, take, ocSum, paid, paidPV, lumpNom, lumpPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
+      earn, take, ocSum, totalIncome: earn + ocSum, earnPV, paid, paidPV, lumpNom, lumpPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
       pensionPV: pension * pv(p0), finDoc: doctorAllow(st.grade, ret - 1, v), finOc: onCall(ret - 1, v, ageAt)
     };
   }

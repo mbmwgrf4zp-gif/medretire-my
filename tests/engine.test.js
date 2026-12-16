@@ -323,3 +323,55 @@ test('ledger: one row per month and a CSV with matching rows', () => {
   assert.ok(csv[0].startsWith('Month,Grade,Status,TPG,Basic'));
   near(r.ledger.reduce((t, x) => t + x.ee, 0), r.emp);
 });
+
+// ================= v0.7 additions =================
+test('housemanship ends on the completion date, then MO rules apply', () => {
+  const v = base({ status: 'HO', hoEnd: '2027-06', gaz: '', grade: 'UD9', sal: 3130, c_oc: true, oc_aw: 4 });
+  assert.equal(M.statusAt(v, I(2027, 5)), 'HO'); assert.equal(M.statusAt(v, I(2027, 6)), 'MO');
+  assert.equal(M.onCall(I(2027, 5), v, () => 25), 0);
+  assert.equal(M.onCall(I(2027, 6), v, () => 25), 4 * 280);
+  assert.equal(M.doctorAllow('UD9', I(2027, 6), v).hs, 0, 'no flexi allowance after housemanship');
+});
+test('existing Akaun Emas balance carried for doctors over 55', () => {
+  const r = M.project(base({ dob: '1969-03-10', start: '2000-01-01', epf: 500000, epfEmas: 40000 }), 'kwsp', 0, CUR);
+  assert.ok(r.emas >= 40000); near(r.pre, 500000);
+});
+test('retirement month: brought-forward increment counts for one day only', () => {
+  const r = M.project(base(), 'kwsp', 5.75, CUR); // born 16 May: 15 days served in May 2046
+  const fin = r.ev.find(e => e.k === 'fin');
+  if (fin) {
+    const old = r.fin - fin.a, last = r.ledger[r.ledger.length - 1];
+    near(last.basic, Math.round((old * 14 + r.fin) / 31 * 100) / 100);
+  } else assert.ok(true);
+});
+test('final increment in the retirement month uses the effective day (TPG after birthday month)', () => {
+  const r = M.project(base({ tpg: '9' }), 'kwsp', 5.75, CUR); // TPG October, retires May
+  const fin = r.ev.find(e => e.k === 'fin'); assert.ok(fin);
+  const last = r.ledger[r.ledger.length - 1], old = r.fin - fin.a;
+  near(last.basic, Math.round((old * 14 + r.fin) / 31 * 100) / 100);
+});
+test('appointed from 2012: compulsory retirement only at 60', () => {
+  const err = v => M.validate(base(v), CUR).filter(w => w.lvl === 'error').map(w => w.msg).join(' | ');
+  assert.match(err({ start: '2013-01-01', retAge: 58 }), /from 1 January 2012/);
+  assert.equal(err({ start: '2005-01-01', dob: '1980-01-01', retAge: 58 }), '');
+});
+test('optional retirement is not resignation', () => {
+  const a = M.project(base({ retType: 'pilihan', retAge: 50, scheme: 'pencen' }), 'pencen', 5.75, CUR);
+  const b = M.project(base({ retType: 'letak', retAge: 50, scheme: 'pencen' }), 'pencen', 5.75, CUR);
+  assert.ok(a.pension > 0 && a.gcr > 0); assert.equal(b.pension, 0); assert.equal(b.gcr, 0);
+  assert.ok(a.notes.some(n => n.includes('approval')));
+});
+test('above-maximum promotion is marked as JPA-determined', () => {
+  const r = M.project(base({ grade: 'UD14', sal: 15500, p_UD15: '2030-01' }), 'kwsp', 5.75, CUR);
+  assert.ok(r.ev.some(e => e.k === 'pro' && e.jpa)); assert.ok(r.notes.some(n => n.includes('JPA determines')));
+});
+test('total income includes on-call and separately paid lines', () => {
+  const r = M.project(base({ c_oc: true, oc_aw: 4, ex: [{ name: 'Locum', amt: 1000, sep: true }] }), 'kwsp', 5.75, CUR);
+  near(r.totalIncome, r.earn + r.ocSum); assert.ok(r.ocSum > 0);
+});
+
+test('present value of pay: each month discounted from its own date', () => {
+  const r = M.project(base({ inf: 3 }), 'kwsp', 5.75, CUR);
+  let e = 0; for (const x of r.ledger) e += (x.gross + x.oncall - x.ee - x.vol) * Math.pow(1.03, -(x.i - CUR) / 12);
+  near(r.earnPV, e); assert.ok(r.earnPV < r.take + r.ocSum);
+});

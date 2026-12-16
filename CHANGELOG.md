@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.7.0 (review branch, not deployed)
+New structure, chosen from three mock-ups: question-led home for new visitors, personal dashboard once details are entered, career timeline in the Career tab.
+
+Changed
+- Five tabs: Home, Income, Career, Compare, Reference, with hash routes (#income and so on). Bottom tab bar on phones, tab row under the header on desktop.
+- Your details moved to their own screen (#profile). One shared profile for every tab; saved only when you change something, so first-time visitors see a sample and a clear "sample doctor" banner.
+- Home: three entry points and common questions without a profile; with a profile, a dashboard of this month's gross gaji, your KWSP, pending promotion and arrears, next increment, retirement and GCR.
+- Compare: new Stay or leave table for any age, comparing staying, approved optional retirement and resignation, with government money in today's value. Private-offer comparison planned.
+- Career: retirement benefits, timeline, salary chart and a pay-by-grade explorer that needs no profile.
+- Reference: method and source notes.
+
+Fixed
+- Housemanship ends on a date you enter; medical officer rules apply after it, including on-call and no flexi allowance.
+- Existing Akaun Emas balance can be entered for doctors aged 55 and over.
+- Retirement month: the brought-forward increment counts only for the day before retirement.
+- Officers appointed from 1 January 2012 can only retire compulsorily at 60.
+- Optional retirement carries a note that it needs approval and differs from resignation.
+- Promotion salaries above a grade maximum are marked as JPA-determined placeholders.
+- Totals include on-call and separately paid lines; present value of pay added.
+
+Tax
+- The supplied tax starter was reviewed. Its YA 2026 and YA 2027 rate tables match LHDN. Relief caps could not be confirmed from LHDN's newsletter, so tax is not yet shown in the app.
+
+Tests: 64.
+
+
 ## 0.6.0 (review branch, not deployed)
 Second audit. Each finding checked against sources first (SOURCES.md rows 7, 10, 26, 32–43).
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.0 (branch v2.9-warm)
+- Warm theme to sit with the orange logo: warm off-white background in light mode, warm charcoal in dark mode
+- Orange as a brand accent only: a short bar under page titles, an underline on the selected tab, a dot over the current bottom tab. Teal stays for buttons and links; hero cards stay dark teal
+
 ## 2.8.0 (branch v2.8-stories)
 - Explain first, then show, on every main page: Specialise, Stay or leave, Pension or KWSP, Income, Tax and the career path; plus a plain line on the Home rings
 - Stories play as you scroll: each step slides in, career bars grow by age, money columns fill and count up, and the stethoscope moves to each step with a matching face (worried at a bond, sad at tax, cheering at a win)

@@ -338,7 +338,7 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 @keyframes flow{from{background-position:0 0}to{background-position:0 -16px}}
 .mf .amt{font:700 15px/20px var(--sans);font-variant-numeric:tabular-nums}.mf .who{font:500 12px/16px var(--sans);color:var(--sec);text-align:center}
 .mf .gap{font:700 13px/18px var(--sans);color:var(--acc,#00A88F);opacity:0;transition:opacity .4s 1s}.st.on .mf .gap{opacity:1}
-@media(prefers-reduced-motion:reduce){.story .st,.tl .bar,.mf .bk,.tl .mk,.mf .gap{transition:none!important;transform:none!important;opacity:1!important}.mf .bk::after{animation:none}.story .narr{transition:none}}
+@media(prefers-reduced-motion:reduce){.stop,.slab{opacity:1!important;transform:none!important}.story .st,.tl .bar,.mf .bk,.tl .mk,.mf .gap{transition:none!important;transform:none!important;opacity:1!important}.mf .bk::after{animation:none}.story .narr{transition:none}}
 .story h2{font-size:18px;line-height:24px;margin:0 0 6px}.story p{margin:0 0 12px;font-size:15px;line-height:22px;color:var(--sec)}.story p b{color:var(--ink,inherit);font-weight:600}
 .story svg{width:100%;height:auto;display:block;margin-top:4px}.story svg text{font:500 11px var(--sans);fill:var(--sec)}.story svg .lane{font:600 12px var(--sans);fill:var(--ink,currentColor)}.story svg .seg{font:600 10.5px var(--sans);fill:#fff}
 .story .key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--sec)}.story .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -1004,6 +1004,7 @@ function run(save){
    const pr=ORDER.filter(g=>v['p_'+g]).map(g=>`${g} ${ymS(v['p_'+g])}`);const txn=Object.keys(v).filter(k=>k.startsWith('tx_')&&k!=='tx_spouse'&&+v[k]>0).length+(v.tx_spouse?1:0);
    const S=[`Born ${ymS(v.dob)} · leaves at ${esc(v.retAge)} · ${v.scheme==='pencen'?'pension':'KWSP'} scheme`,`From ${ymS(v.start)}${+v.nonrec?` · ${esc(v.nonrec)} months not counted`:''}`,`${v.grade} · ${RM2(+v.sal)} · increments in ${MONL[+v.tpg]}`,(DES[MR.designation(v,nowIdx())]||STN[v.status]||'')+(v.consRoute?'':(MR.consEligibleFrom(v)!==null&&v.status==='SP'?` · consultant assessment from ${ym(MR.consEligibleFrom(v))}`:'')),al.length?al.join(', '):'None ticked',pr.length?pr.join(', '):'None assumed',`KWSP ${RM(+v.epf||0)} today · GCR ${esc(v.gcr)} days`,txn?`${txn} entered`:'Self and KWSP only',`${esc(v.dMid)}% dividend · ${esc(v.inf)}% inflation`];
    S.forEach((t,k)=>{const el=$('gs'+k);if(el)el.textContent=t})}
+  STETH=lvAt(v,mine,cur);STV=v;
   renderDash(v,mine,P,K,cur,TM.ys);if(!$('p-mp').hidden)renderPath(v,mine,cur);else PS=pathStops(v,mine,cur);setTimeout(()=>celeCheck(v,mine,cur),900);setTimeout(()=>{if(document.querySelector('.cele'))return;['p-ov','p-tx','p-rt','p-sl','pay','tl','szNote','snrT'].forEach(id=>glossify($(id)));document.querySelectorAll('.meth .body').forEach(glossify);if(!$('v-home').hidden&&!sessionStorage.getItem('mr-greet')){const W=whatChanged(v,mine,cur,lastRings),G=homeGuide(v,mine,cur,lastRings);try{sessionStorage.setItem('mr-greet','1')}catch(e){}if(W){say('Since your last visit',W.join('; ').replace(/^./,c=>c.toUpperCase())+'.',G.H.length?'What\'s coming':null,'surprised',true);if(G.H.length){let k=0;GQ=()=>{const h=G.H[k%G.H.length];say('Coming up',h,G.H.length>1?'Next':null,moodFor(h));k++}}}else if(G.H.length){let k=0;GQ=()=>{const h=G.H[k%G.H.length];say('Coming up',h,G.H.length>1?'Next':null,moodFor(h),k===0);k++};GQ()}}else if(!sessionStorage.getItem('mr-greet'))whatChanged(v,mine,cur,lastRings)},1700);renderSlip(v,mine,cur);renderIncome(v,mine,TM.ys,cur);renderLeave(v,cur);
   chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});requestAnimationFrame(tween);
   const isP=v.scheme==='pencen';
@@ -1114,7 +1115,25 @@ const FACES={
   cheer:'<path d="M30 64 q4 -5 8 0 M42 64 q4 -5 8 0" stroke="#10201D" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 67 q8 11 16 0 z" fill="#10201D"/><path d="M36 71 q4 3 8 0" fill="#FF5C8A"/>',
   worried:'<path d="M30 61 l7 -3 M50 61 l-7 -3" stroke="#10201D" stroke-width="2.2" stroke-linecap="round"/><g class="eyes"><circle cx="34" cy="64" r="2.6"/><circle cx="46" cy="64" r="2.6"/></g><path d="M33 71 q3.5 -3 7 0 q3.5 3 7 0" stroke="#10201D" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
   sad:'<path d="M31 60 l6 -1 M49 60 l-6 -1" stroke="#10201D" stroke-width="2.2" stroke-linecap="round"/><g class="eyes"><circle cx="34" cy="65" r="2.6"/><circle cx="46" cy="65" r="2.6"/></g><path d="M34 72 q6 -5 12 0" stroke="#10201D" stroke-width="3" fill="none" stroke-linecap="round"/>'};
-const CHR=(cls,mood)=>`<svg class="mz ${cls}" data-mood="${mood||'happy'}" viewBox="0 0 80 100" aria-hidden="true"><g class="body"><g class="ears"><path d="M22 8 v14 q0 18 18 22 q18 -4 18 -22 v-14" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="22" cy="7" r="5" fill="#FFAA1F"/><circle cx="58" cy="7" r="5" fill="#FFAA1F"/></g><path d="M40 44 v6" stroke="#0E7A6B" stroke-width="5"/><circle cx="40" cy="70" r="22" fill="#00A88F"/><circle cx="40" cy="70" r="16" fill="#E9FFF9"/><circle cx="29" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><circle cx="51" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><g class="face" fill="#10201D">${FACES[mood||'happy']}</g><g class="arm"><path d="M61 64 q8 -4 10 -16" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="71.5" cy="45" r="4.5" fill="#0E7A6B"/></g></g></svg>`;
+const CHR=(cls,mood,lv)=>`<svg class="mz ${cls}" data-mood="${mood||'happy'}" viewBox="0 0 80 100" aria-hidden="true"><g class="body"><g class="lvr">${lvRing(lv||STETH)}</g><g class="ears"><path d="M22 8 v14 q0 18 18 22 q18 -4 18 -22 v-14" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="22" cy="7" r="5" fill="#FFAA1F"/><circle cx="58" cy="7" r="5" fill="#FFAA1F"/></g><path d="M40 44 v6" stroke="#0E7A6B" stroke-width="5"/><circle cx="40" cy="70" r="22" fill="#00A88F"/><circle cx="40" cy="70" r="16" fill="#E9FFF9"/><circle cx="29" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><circle cx="51" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><g class="face" fill="#10201D">${FACES[mood||'happy']}</g><g class="arm"><path d="M61 64 q8 -4 10 -16" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="71.5" cy="45" r="4.5" fill="#0E7A6B"/></g><g class="acc">${lvAcc(lv||STETH)}</g></g></svg>`;
+// ---------- Steth levels up with your career (v2.11) ----------
+// Stage outfit: HO lanyard, MO white coat collar, gazetting purple ring, specialist scrub cap, consultant gold badge. Name tag shows the grade.
+const LV={HO:{c:'#8FA39F',n:'House officer'},MO:{c:'#4C7DFF',n:'Medical officer'},TR:{c:'#4C7DFF',n:'Medical officer'},SWE:{c:'#A66BFF',n:'Gazetting specialist'},SP:{c:'#00A88F',n:'Gazetted specialist'},CON:{c:'#F2B705',n:'Consultant'},SCON:{c:'#F2B705',n:'Senior consultant'}};
+let STETH=null,STV=null;
+function lvAt(v,mine,i){const row=(mine&&mine.ledger||[]).find(x=>x.i>=i)||{};const g=row.grade||v.grade;return{st:MR.designation(v,i,g),g}}
+function lvRing(lv){if(!lv)return'';const c=(LV[lv.st]||LV.MO).c;return`<circle cx="40" cy="70" r="26.5" fill="none" stroke="${c}" stroke-width="2.6"/>`}
+function lvAcc(lv){if(!lv)return'';const st=lv.st,c=(LV[st]||LV.MO).c;let a='';
+  if(st==='HO')a+=`<path d="M31 47 Q22 66 26 80" stroke="#4C7DFF" stroke-width="2.4" fill="none"/><rect x="18" y="78" width="13" height="10" rx="2" fill="#fff" stroke="#4C7DFF" stroke-width="1.6"/><rect x="21" y="81" width="7" height="2" fill="#4C7DFF"/>`;
+  if(st==='MO'||st==='TR'||st==='SWE')a+=`<path d="M27 53 L40 61 L35 47 Z M53 53 L40 61 L45 47 Z" fill="#fff" stroke="#C9D6D2" stroke-width="1"/>`;
+  if(st==='SP'||st==='CON'||st==='SCON')a+=`<path d="M23 61 Q40 38 57 61 Q40 55 23 61 Z" fill="#6C4CCF"/><circle cx="33" cy="53" r="1.4" fill="#fff"/><circle cx="40" cy="50" r="1.4" fill="#fff"/><circle cx="47" cy="53" r="1.4" fill="#fff"/>`;
+  if(st==='CON'||st==='SCON')a+=`<path d="M60 76 l2.6 5.3 5.8 .8 -4.2 4.1 1 5.8 -5.2 -2.7 -5.2 2.7 1 -5.8 -4.2 -4.1 5.8 -.8 Z" fill="#F2B705" stroke="#B88700" stroke-width=".8"/>`;
+  if(lv.g)a+=`<rect x="25" y="87" width="30" height="11" rx="3" fill="#fff" stroke="${c}" stroke-width="1.4"/><text x="40" y="95.2" text-anchor="middle" font-size="7.5" font-weight="700" font-family="IBM Plex Sans,sans-serif" fill="#1B2422">${String(lv.g).replace(/^V([KU])/,'$1')}</text>`;
+  return a}
+// Level shown at a career-path stop: what you were then (past) or would be (future preview).
+function lvStop(x){const cur=nowIdx();if(x.state==='now')return STETH;if(x.lab==='HO')return{st:'HO',g:'UD9'};
+  const row=x.i>=cur&&lastMine?lastMine.ledger.find(r=>r.i>=x.i)||lastMine.ledger[lastMine.ledger.length-1]:null,g=x.pro?x.pro.g:row?row.grade:'';
+  let st=MR.designation(STV,x.i,g||STV.grade);if(st==='TR')st='MO';if(/consultant/i.test(x.t||''))st='CON';return{st,g}}
+function dress(el,lv){const sv=el&&el.querySelector?el.querySelector('svg.mz')||el:el;if(!sv||!sv.querySelector)return;const r=sv.querySelector('.lvr'),a=sv.querySelector('.acc');if(r)r.innerHTML=lvRing(lv);if(a)a.innerHTML=lvAcc(lv)}
 function moodFor(t){return /damages|bond|repay/i.test(t)?'worried':/\btax\b|lose|lower|drops?\b|less\b/i.test(t)?'sad':'thinking'}
 function mood(el,m){const sv=el&&el.querySelector?el.querySelector('svg.mz')||el:el;if(!sv||!FACES[m])return;sv.dataset.mood=m;sv.querySelector('.face').innerHTML=FACES[m]}
 function react(el,kind,ms){const sv=el&&el.querySelector?el.querySelector('svg.mz')||el:el;if(!sv)return;sv.classList.remove('r-hop','r-wave','r-nod','r-cheer','r-shake');void sv.getBoundingClientRect();sv.classList.add('r-'+kind);clearTimeout(sv._t);sv._t=setTimeout(()=>sv.classList.remove('r-'+kind),ms||1200)}
@@ -1174,7 +1193,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   lastRings=R;
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
-  <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your rings</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask the guide about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
+  <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your rings</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
   ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:${RC[x.col]}"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:${RC[x.col]}">${x.need&&x.goal?'Set':pct(x)}</span></button>`).join('')}
   <div class="nudge" style="background:color-mix(in srgb, ${RC[nc]} 14%, transparent)"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="color-mix(in srgb, ${RC[nc]} 25%, transparent)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="${RC[nc]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
   <div style="display:grid;gap:16px;align-content:start">
@@ -1293,7 +1312,7 @@ function renderPath(v,mine,cur){
   const H=top+(S.length-1)*gap+60;el.style.height=H+'px';
   el.innerHTML=`<svg class="pl" height="${H}" viewBox="0 0 ${W} ${H}"><path id="pall" d="${d}" fill="none" stroke="var(--raised)" stroke-width="14" stroke-linecap="round"/><path id="pdone" d="${dd}" fill="none" stroke="var(--bright)" stroke-width="14" stroke-linecap="round"/></svg>`+
    S.map((x,k)=>{const sz=x.state==='now'?66:56,p=P[k],left=p.x>W*.6;return `<button type="button" class="stop ${x.state}" data-k="${k}" style="left:${p.x-sz/2}px;top:${p.y-sz/2}px;width:${sz}px;height:${sz}px;font-size:${x.lab.length>2?14:18}px" aria-label="${esc(x.t)}, ${ym(x.i)}">${esc(x.lab)}</button><div class="slab" data-k="${k}" style="${left?`right:${W-p.x+sz/2+12}px;text-align:right`:`left:${p.x+sz/2+12}px`};top:${p.y-22}px"><div class="y" style="color:${x.state==='done'?'var(--mute)':x.state==='now'?'light-dark(#9A5E00,var(--amber))':x.state==='end'?'var(--pink)':'var(--blue)'}">${x.i>cur&&x.maybe?'From ':''}${MON[x.i%12]} ${Math.floor(x.i/12)}</div><div class="t">${esc(x.t)}</div><div class="s">${x.state==='now'?'You are here · ':''}${esc(x.s)}</div></div>`}).join('')+
-   `<button type="button" class="chrb walker" id="mascotP" aria-label="Ask the guide about this stop" style="left:${P[0].x}px;top:${P[0].y}px">${CHR('','happy')}</button>`;
+   `<button type="button" class="chrb walker" id="mascotP" aria-label="Ask Steth about this stop" style="left:${P[0].x}px;top:${P[0].y}px">${CHR('','happy')}</button>`;
   const pd=$('pdone');if(pd){const L=pd.getTotalLength();pd.style.strokeDasharray=L;pd.style.strokeDashoffset=L;pd.dataset.len=L}
   const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
   el.querySelectorAll('.stop,.slab').forEach(n=>io.observe(n));
@@ -1310,7 +1329,7 @@ function pathScroll(){const pd=$('pdone'),pa=$('pall'),el=$('path'),w=$('mascotP
   const ty=innerHeight*.55-r.top;let near=RED?stops.find(x=>x.b.classList.contains('now'))||stops[0]:stops.reduce((m,x)=>Math.abs(x.y-ty)<Math.abs(m.y-ty)?x:m,stops[0]);
   const pt={x:near.x,y:near.y-near.b.offsetHeight/2+6};if(w._at===near.b.dataset.k)return;w._at=near.b.dataset.k;
   w.style.left=pt.x+'px';w.style.top=pt.y+'px';
-  const sv=w.querySelector('svg.mz');if(!RED){w.classList.add('walking');clearTimeout(WK);WK=setTimeout(()=>{w.classList.remove('walking');if(near){const k=+near.b.dataset.k,st=PS&&PS[k]&&PS[k].state;mood(w,st==='now'?'surprised':st==='end'?'happy':st==='maybe'?'thinking':st==='done'?'happy':'thinking');react(w,st==='now'?'hop':'nod',900)}},700)}
+  const sv=w.querySelector('svg.mz');if(!RED){w.classList.add('walking');clearTimeout(WK);WK=setTimeout(()=>{w.classList.remove('walking');if(near){const k=+near.b.dataset.k,st=PS&&PS[k]&&PS[k].state;if(STV&&PS&&PS[k])dress(w,lvStop(PS[k]));mood(w,st==='now'?'surprised':st==='end'?'happy':st==='maybe'?'thinking':st==='done'?'happy':'thinking');react(w,st==='now'?'hop':'nod',900)}},700)}
 }
 addEventListener('scroll',pathScroll,{passive:true});
 $('path').addEventListener('click',e=>{const b=e.target.closest('.stop');if(b)openStop(+b.dataset.k)});
@@ -1337,18 +1356,18 @@ let GQ=null;
 function say(kicker,html,more,md,peek){
   document.querySelectorAll('.guide').forEach(x=>x.remove());
   const g=document.createElement('div');g.className='guide'+(peek?' peek':'');g.setAttribute('role','status');
-  g.innerHTML=`${CHR('g',md||'happy')}<div class="gt"><span class="gk">${esc(kicker)}</span>${html}${more?`<div class="gb"><button type="button" data-g="more">${esc(more)}</button></div>`:''}</div><button type="button" class="gx" aria-label="Close">×</button>`;
+  g.innerHTML=`${CHR('g',md||'happy')}<div class="gt"><span class="gk">Steth · ${esc(kicker)}</span>${html}${more?`<div class="gb"><button type="button" data-g="more">${esc(more)}</button></div>`:''}</div><button type="button" class="gx" aria-label="Close">×</button>`;
   g.addEventListener('click',e=>{if(e.target.closest('.gx')){g.remove();GQ=null}if(e.target.dataset.g==='more'&&GQ){GQ()}});
   document.body.appendChild(g);clearTimeout(say.t);say.t=setTimeout(()=>{if(g.isConnected&&!g.matches(':hover'))g.remove()},14000);
 }
 let HEADS={dot:false};
 function headsUp(v,mine,cur){
   const H=[],nx=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k)),pr=mine.ev.find(e=>e.k==='pro'&&e.i>cur);
-  if(nx&&nx.i-cur<=1)H.push(`Your increment lands on <b>1 ${MONL[nx.i%12]}</b>: <b>+${RM(nx.a)}</b> basic.`);
-  if(pr&&pr.i-cur<=3)H.push(`Your ${esc(pr.g)} promotion date is <b>${MONL[pr.i%12]} ${Math.floor(pr.i/12)}</b>.`);
-  for(const k of [1,2]){const bs=MR.idxOf(v['b'+k+'s']),n=Math.round(12*(+v['b'+k+'y']||0));if(bs!==null&&n>0){const e=bs+n;if(e>cur&&e-cur<=12)H.push(`Your service bond ends in <b>${span(cur,e)}</b>. Leaving before then means damages.`)}}
-  const el=MR.consEligibleFrom(v);if(el!==null&&!v.consRoute&&el>cur&&el-cur<=12)H.push(`You can be assessed as a consultant from <b>${MONL[el%12]} ${Math.floor(el/12)}</b>.`);
-  if(mine.ret-cur<=12&&mine.ret>cur)H.push(`Retirement is <b>${span(cur,mine.ret)}</b> away. Check your GCR days and KWSP plans.`);
+  if(nx&&nx.i-cur<=1)H.push(`Steady lah, your increment lands on <b>1 ${MONL[nx.i%12]}</b>: <b>+${RM(nx.a)}</b> basic.`);
+  if(pr&&pr.i-cur<=3)H.push(`Wah, ${esc(pr.g)} coming soon: <b>${MONL[pr.i%12]} ${Math.floor(pr.i/12)}</b>${pr.auto?', if approved on time':''}.`);
+  for(const k of [1,2]){const bs=MR.idxOf(v['b'+k+'s']),n=Math.round(12*(+v['b'+k+'y']||0));if(bs!==null&&n>0){const e=bs+n;if(e>cur&&e-cur<=12)H.push(`Careful ah, your service bond ends in <b>${span(cur,e)}</b>. Leaving before then means damages.`)}}
+  const el=MR.consEligibleFrom(v);if(el!==null&&!v.consRoute&&el>cur&&el-cur<=12)H.push(`Not long now: you can be assessed as a consultant from <b>${MONL[el%12]} ${Math.floor(el/12)}</b>.`);
+  if(mine.ret-cur<=12&&mine.ret>cur)H.push(`Almost there! Retirement is <b>${span(cur,mine.ret)}</b> away. Check your GCR days and KWSP plans, ya.`);
   return H;
 }
 function whatChanged(v,mine,cur,R){
@@ -1369,7 +1388,7 @@ function homeGuide(v,mine,cur,R){
 }
 function pathGuide(){
   if(!PS)return;const now=PS.findIndex(x=>x.state==='now'),a=PS[now],b=PS[now+1],cur=nowIdx();
-  const tips=[];if(a)tips.push(['You are here',`<b>${esc(a.t)}</b> since ${MONL[a.i%12]} ${Math.floor(a.i/12)}. ${esc(a.s)}.`]);
+  const tips=[];if(a)tips.push(['You are here',`Here lah: <b>${esc(a.t)}</b> since ${MONL[a.i%12]} ${Math.floor(a.i/12)}. ${esc(a.s)}.`]);
   if(b)tips.push(['Next stop',`<b>${esc(b.t)}</b> in ${span(cur,b.i)}. ${esc(b.s)}. Tap the stop for that month's pay.`]);
   tips.push(['Your path','Filled stops are behind you, outlined ones ahead, dashed ones possible but not certain.']);
   let k=0;GQ=()=>{const t=tips[k%tips.length];k++;say(t[0],t[1],'Next tip',t[0]==='Next stop'?'thinking':'happy')};GQ();
@@ -1401,6 +1420,7 @@ function celeCheck(v,mine,cur){
   for(const e of mine.ev.filter(e=>e.k==='pro'&&!e.auto&&e.i<=cur+1)){const key=`pro:${e.g}:${e.i}`;if(!done[key]){done[key]=1;add.push({kicker:e.t.includes('backdated')?'Promotion entered':'Promotion',title:`You're ${GN[e.g]?GN[e.g].replace(/ \(.*/,''):e.g}`,sub:e.t.includes('backdated')?`Backdated to ${MONL[e.i%12]} ${Math.floor(e.i/12)}. ${e.tpg!=null?`Your increment date becomes 1 ${MONL[e.tpg]}.`:''}`:'Congratulations on the new grade.',tiles:[{l:'Basic',v:'+'+RM(e.a),c:'#1ED6A6'},...(mine.arrears&&e.t.includes('backdated')?[{l:'Arrears on the way',v:RM(mine.arrears),c:'#FFAA1F'}]:[])]})}}
   const seen=+done.seen||cur,gz=MR.idxOf(v.gaz);if(gz!==null&&gz>seen&&gz<=cur&&!done['gaz:'+gz]){done['gaz:'+gz]=1;add.push({kicker:'Milestone',title:'Gazetted specialist',sub:'Specialist allowance and specialist on-call rates now apply.'})}
   for(const x of (lastRings||[]))if(x.cd&&x.end!=null&&x.end>seen&&x.end<=cur&&!done['ring:'+x.type+':'+x.end]){done['ring:'+x.type+':'+x.end]=1;add.push({kicker:'Ring closed',title:x.t,sub:x.s})}
+  {const L=STETH&&STETH.st,cmp=x=>(['HO','MO','TR','SWE','SP','CON','SCON'].indexOf(x));if(L){if(done.lv&&done.lv!==L&&cmp(L)>cmp(done.lv)&&!(done.lv==='MO'&&L==='TR')){add.push({kicker:'Steth levelled up',title:LV[L].n,sub:L==='MO'||L==='TR'?'New white coat. Housemanship done, well done!':L==='SWE'?'Purple ring on: you are gazetting now.':L==='SP'?'Scrub cap on: gazetted specialist. Syabas!':'Gold badge on. Consultant level, steady!'})}done.lv=L}}
   done.seen=cur;
   const g=+v.retGoal,m=(mine.lumpNom||0)+(mine.paid||0);if(g&&m>=g&&!done['goal:'+g]){done['goal:'+g]=1;add.push({kicker:'Ring closed',title:'Retirement goal reached',sub:`Your projected ${RMc(m)} meets your ${RMc(g)} goal.`})}
   try{localStorage.setItem('medretire-cel',JSON.stringify(done))}catch(e){}
@@ -1662,7 +1682,7 @@ $('f').addEventListener('input',e=>{if(['grade','autoPromo','gradeFrom','nqM','s
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.10.2',date:'17 Dec 2026',rules:'17 Dec 2026',tests:135},UPD={asked:false};
+const APP={ver:'2.11.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:135},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

@@ -675,3 +675,69 @@ test('logged calls: paid the month after, at that month\'s rate; months without 
   const a = T.byYear(M.project(v, 'kwsp', 5.75, cur).ledger, v)[0], b = T.byYear(M.project(v, 'kwsp', 5.75, cur).ledger, { ...v, ytdOc: 0 })[0];
   assert.ok(a.tax.priorEstimate > b.tax.priorEstimate, 'year-to-date on-call from the log replaces the estimate');
 });
+
+// ---------- v2.17 accuracy audit ----------
+const T17 = require('../tax.js');
+const cv = (o = {}) => ({ gcr: 0, dob: '1996-01-15', start: '2024-01-01', cStart: '2024-01', cEnd: '2027-06', grade: 'UD10', sal: 5530, tpg: '0', status: 'MO', retAge: 32, retType: 'tamat', appt: 'kontrak', scheme: 'kwsp', epf: 20000, inf: 3, house: 'full', ...o });
+test('contract gratuity is tax-exempt (Sch. 6 para 25B): in take-home, not in taxable income', () => {
+  const cur = M.idxOf('2026-12'), r = M.project(cv(), 'kwsp', 5.75, cur), ys = T17.byYear(r.ledger, cv());
+  const y = ys.find(x => x.exempt > 0);
+  assert.ok(y && y.exempt === r.cg.amount);
+  assert.equal(y.arrears, 0, 'not treated as arrears');
+  const r0 = M.project(cv({ retType: 'letak', cReason: 'resign' }), 'kwsp', 5.75, cur);
+  assert.equal(r0.cg.amount, 0);
+});
+test('contract ends on its expiry date, not on a birthday', () => {
+  const cur = M.idxOf('2026-12');
+  assert.equal(M.project(cv(), 'kwsp', 5.75, cur).ret, M.idxOf('2027-06'));
+  assert.equal(M.project(cv({ dob: '1990-03-15' }), 'kwsp', 5.75, cur).ret, M.idxOf('2027-06'));
+  assert.equal(M.project(cv({ cNq: 6 }), 'kwsp', 5.75, cur).cg.M, M.idxOf('2027-06') - M.idxOf('2024-01') - 6, 'non-qualifying months come off');
+});
+test('contract leave encashment: min(8, 1/4 entitlement), 75-day lifetime cap, days/30 x (basic + fixed)', () => {
+  assert.equal(M.contractLeaveCash({ M: 24, ent: 25, unused: 10, sal: 6000, fixed: 1250 }).days, 6, '25/4 = 6.25 rounds to 6');
+  assert.equal(M.contractLeaveCash({ M: 24, ent: 40, unused: 10, sal: 6000, fixed: 1250 }).days, 8);
+  assert.equal(M.contractLeaveCash({ M: 24, ent: 40, unused: 7, sal: 6000, fixed: 1250 }).amount, 1691.67);
+  assert.equal(M.contractLeaveCash({ M: 24, ent: 40, unused: 8, prior: 70 }).days, 5, 'lifetime 75');
+  assert.equal(M.contractLeaveCash({ M: 11, ent: 40, unused: 8 }).days, 0, 'under one year');
+  assert.equal(M.contractLeaveCash({ M: 24, ent: 40, unused: 8, reason: 'resign' }).days, 0);
+});
+test('earlier contracts: received gratuity not counted again; confirmed one keeps its payment date', () => {
+  const h = M.pastContracts({ ch: [{ from: '2020-01', to: '2022-01', sal: 5000, reason: 'complete', status: 'recv', amt: 5400 }, { from: '2022-01', to: '2024-01', sal: 5530, reason: 'complete', status: 'conf', amt: 7000, payOn: '2027-02' }] }, 5.75);
+  assert.equal(h.received, 5400); assert.equal(h.outstanding, 7000); assert.equal(h.rows[1].payOn, M.idxOf('2027-02'));
+});
+test('pensionable service counts from its own date; contract years not assumed pensionable', () => {
+  const p = { gcr: 0, dob: '1966-06-15', start: '1988-01-01', reckStart: '1991-01-01', grade: 'UD14', sal: 15000, tpg: '0', status: 'MO', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'pencen', epf: 0, inf: 3, house: 'full', autoPromo: false };
+  const a = M.project(p, 'pencen', 5.75, M.idxOf('2026-01')), b = M.project({ ...p, reckStart: '' }, 'pencen', 5.75, M.idxOf('2026-01'));
+  assert.equal(b.months - a.months, 36);
+});
+test('optional retirement eligibility takes off unpaid leave logged in My service', () => {
+  const v = { dob: '1981-01-15', start: '2016-01-01', grade: 'UD12', sal: 7000, tpg: '0', status: 'MO', retAge: 45, retType: 'pilihan', appt: 'tetap', scheme: 'pencen', epf: 0, inf: 3, house: 'full' };
+  const cur = M.idxOf('2026-01');
+  assert.ok(!M.validate(v, cur).some(w => /10 years/.test(w.msg)));
+  assert.ok(M.validate({ ...v, nonrecLog: 2 }, cur).some(w => /10 years/.test(w.msg)));
+});
+test('partial calendar year: monthly tax shares add up to the year\'s tax, and year-to-date is kept when the projection ends in the same year', () => {
+  const cur = M.idxOf('2027-02'), v = cv({ cEnd: '2027-09' }), r = M.project(v, 'kwsp', 5.75, cur), ys = T17.byYear(r.ledger, v);
+  assert.equal(ys.length, 1); assert.ok(ys[0].tax.priorEstimate > 0, 'Jan and Feb counted even though the projection ends in 2027');
+});
+test('on-call: a confirmed zero-call month pays nothing; a received claim is paid when received', () => {
+  const v = { gcr: 0, dob: '1990-01-15', start: '2016-01-01', grade: 'UD12', sal: 7000, tpg: '0', status: 'MO', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'kwsp', epf: 0, inf: 3, house: 'full', c_oc: true, oc_aw: 4 };
+  const m = M.idxOf('2027-03');
+  assert.equal(M.onCall(m + 1, { ...v, ocLog: { [m]: {} } }), 0);
+  const w = { ...v, ocLog: { [m]: { aw: 5 } }, ocRecv: { [m]: { amt: 999, pay: m + 2 } } };
+  assert.equal(M.onCall(m + 1, w), 0, 'not paid in the usual month');
+  assert.equal(M.onCall(m + 2, w), 999 + 4 * M.etapRates('MO', m + 1).aw, 'received amount plus the usual estimate for the next month');
+});
+test('gazetted without a gazettement date: told the standard pathway is used; overdue eligibility flagged', () => {
+  const v = { dob: '1990-01-15', start: '2014-01-01', grade: 'UD12', sal: 7000, tpg: '0', status: 'SP', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'kwsp', epf: 1000, inf: 3, house: 'full', gradeFrom: '2019-01' };
+  const w = M.validate(v, M.idxOf('2026-12'));
+  assert.ok(w.some(x => /no gazettement date/.test(x.msg)));
+  assert.ok(w.some(x => /eligibility has already passed/.test(x.msg)));
+});
+test('confirmed outstanding gratuity from an earlier contract is paid once, exempt, on its date', () => {
+  const v = { gcr: 0, dob: '1990-01-15', start: '2024-01-01', grade: 'UD10', sal: 5530, tpg: '0', status: 'MO', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'kwsp', epf: 0, inf: 3, house: 'full',
+    ch: [{ from: '2021-01', to: '2024-01', sal: 5000, reason: 'complete', status: 'conf', amt: 6000, payOn: '2027-03' }] };
+  const r = M.project(v, 'kwsp', 5.75, M.idxOf('2026-12'));
+  assert.equal(r.chDue, 6000); assert.equal(r.ledger.find(x => x.i === M.idxOf('2027-03')).lump, 6000);
+  assert.equal(require('../tax.js').byYear(r.ledger, v)[0].exempt, 6000);
+});

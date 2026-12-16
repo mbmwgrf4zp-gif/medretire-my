@@ -78,14 +78,14 @@
     const ys = {};
     for (const x of ledger) {
       const y = Math.floor(x.i / 12);
-      const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, arrears: 0, ee: 0, vol: 0 });
-      a.months++; a.is.push(x.i); a.gaji += x.gross; a.separate += x.oncall; a.arrears += (x.arrears || 0) + (x.lump || 0); a.ee += x.ee; a.vol += x.vol;
+      const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, arrears: 0, exempt: 0, ee: 0, vol: 0 });
+      a.months++; a.is.push(x.i); a.gaji += x.gross; a.separate += x.oncall; a.arrears += (x.arrears || 0) + (x.lenc || 0); a.exempt += x.lump || 0; a.ee += x.ee; a.vol += x.vol; // contract gratuity: exempt cash, not taxed
     }
     const list = Object.values(ys).sort((p, q) => p.year - q.year), first = list[0], last = list[list.length - 1];
     return list.map(a => {
       const proj = a.gaji + a.separate + a.arrears;
       let prior = 0, priorEe = 0;
-      if (a === first && a.months < 12 && a !== last) {
+      if (a === first && a.months < 12) { // also when the projection starts and ends in the same year
         // Months already worked this calendar year: from January, or from the start of service if that came later.
         const x0 = ledger[0], sI = v && v.start ? (+String(v.start).slice(0, 4)) * 12 + (+String(v.start).slice(5, 7)) - 1 : NaN;
         const before = Math.max(0, Math.min(x0.i % 12, isNaN(sI) ? 12 : x0.i - sI));
@@ -97,7 +97,7 @@
       const tAll = assess(v, Math.max(2026, a.year), proj + prior, a.ee + priorEe, a.vol);
       const share = prior > 0 ? proj / (proj + prior) : 1;
       const t = Object.assign({}, tAll, { payable: r2(tAll.payable * share), zakat: r2(tAll.zakat * share), yearPayable: tAll.payable, priorEstimate: r2(prior) });
-      return Object.assign(a, { tax: t, takeHome: r2(proj - a.ee - a.vol - t.payable - t.zakat) });
+      return Object.assign(a, { tax: t, takeHome: r2(proj + a.exempt - a.ee - a.vol - t.payable - t.zakat) });
     });
   }
   // Present value of tax paid, spread evenly over each year's months

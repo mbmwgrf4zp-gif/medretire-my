@@ -1,6 +1,16 @@
 # Changelog
 
-## 1.1.0 (review branch, not deployed)
+## 1.2.0 (review branch, not deployed)
+Career earnings explorer.
+
+- Career > Explore opens on "How much will I earn?": a slider from 0 to 34 completed years of service, side by side for a career MO and a specialist pathway. No profile needed. Home links to it.
+- sim.js builds a hypothetical doctor appointed this month at UD9 RM3,130 and runs the existing salary, allowance, on-call, KWSP and tax engines (no separate calculator). Each service year is averaged and taxed as one year of assessment.
+- Shows grade and role, basic, fixed allowances, specialist allowance (BIPPW while gazetting, then BIP), BIPK and BISH, gross, on-call, KWSP both shares for KWSP-scheme officers, tax, take-home, take-home to date, pension or KWSP and GCR at 60, and a year-by-year chart.
+- Editable assumptions: gazettement year (gazetting 6 months before), active weekday calls, scheme, BISH area, promotion years (defaults UD10 at 2, UD12 at 5, UD13 at 9, UD14 at 12; UD15 only if entered, specialists only). Labelled as assumptions, not entitlements.
+- Today's pay rules throughout; no pay revisions; Gred Khas not projected.
+- 7 new tests (90 in total).
+
+## 1.1.0
 Designations and senior grades. Includes 1.0.1.
 
 - Role and grade are now separate. Roles: House officer (HO), Medical officer (MO), Gazetting specialist, Gazetted specialist. "Specialist trainee" removed: doctors in postgraduate training are medical officers. Saved trainee profiles become MO and keep their gazetting and gazettement dates.

@@ -281,6 +281,12 @@ body.insetup .tabs{display:none}
 .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .priv{display:flex;gap:8px;align-items:center;font-size:12px;line-height:16px;color:var(--mute);padding:0 4px}.priv svg{width:14px;height:14px}
 .pnl{display:grid;gap:16px}
+.simh{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.simh b{display:block;font:600 clamp(26px,8vw,36px)/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.simh small{display:block;margin-top:4px;font-size:13px;line-height:18px;color:rgba(255,255,255,.82)}.simh>div>span{font-size:13px;color:rgba(255,255,255,.82)}
+.rngl{display:grid;gap:8px}.rngl>span{display:flex;justify-content:space-between;align-items:baseline}.rngl b{font-size:15px;font-weight:600}.rngl output{font:600 20px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--acc)}
+input[type=range]{height:32px;padding:0;background:transparent;box-shadow:none;accent-color:var(--acc);-webkit-appearance:auto;appearance:auto}
+.sim2 .row{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:600px){.sim2 .row{grid-template-columns:minmax(0,1fr) 140px 140px}}
+.lg{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:3px;margin-right:4px}
+#simC .mo{fill:none;stroke:var(--sec);stroke-width:1.5;stroke-dasharray:4 3}#simC .sp{fill:none;stroke:var(--acc);stroke-width:2}#simC .mk{stroke:var(--hair2);stroke-width:1}
 @media(max-width:360px){.hero{padding:16px}.hero .chip{display:none}.cmp3 .row{gap:4px 8px}.cmp3 .num,.cmp .num{font-size:13px}.stat .v{font-size:20px}.stats{gap:8px}.app{padding-left:12px;padding-right:12px}}
 .srch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--hair)}.srch svg{flex:none;width:18px;height:18px;color:var(--mute)}.srch input{height:44px;padding:0;background:transparent;box-shadow:none;font-size:16px}.srch input:focus-visible{outline:0}.srch:focus-within{box-shadow:0 0 0 2px var(--acc)}
 mark{background:var(--accSoft);color:inherit;border-radius:3px}
@@ -344,7 +350,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <a class="cta" href="#career">Explore doctor salaries <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>
   <div class="sh"><h2>Choose your journey</h2></div>
   <div style="display:grid;gap:10px">
-    <a class="go" href="#career"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.5V15c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg></span><span><b>Starting medicine</b><small>Housemanship, MO and specialist pay</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="go" href="#earn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.5V15c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg></span><span><b>How much will I earn?</b><small>Take-home after 5, 10 or 20 years, MO or specialist</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="go" href="#setup"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span><b>Already in government</b><small>Your pay, tax and retirement in five questions</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
     <a class="go" href="#compare"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg></span><span><b>Thinking of leaving</b><small>What resigning or retiring early costs you</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div>
@@ -576,8 +582,32 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="vh"><h1>Your career</h1><p>What each grade pays, your path from today, and what you leave with</p></div>
 <div class="seg" role="tablist" aria-label="Career sections" id="carSeg"><button type="button" role="tab" aria-selected="true" data-p="ex">Explore</button><button type="button" role="tab" aria-selected="false" data-p="mp">My path</button><button type="button" role="tab" aria-selected="false" data-p="rt">Retirement</button></div>
 <div class="pnl" id="p-ex">
-  <div class="hero" id="exHero"></div>
-  <div class="sh"><h2>Career stages</h2><span class="note">Grade minimums</span></div>
+  <div class="hero" id="simHero" aria-live="polite"></div>
+  <section class="card sec simc">
+    <label class="rngl"><span><b>Years of government service</b><output id="simYo"></output></span><input type="range" id="simY" min="0" max="34" step="1" value="5" aria-describedby="simYn"></label>
+    <p class="note" id="simYn"></p>
+    <div class="two" style="margin-top:12px">
+      <label>Gazetted after, years<input type="number" id="simG" min="6" max="25" step="0.5" value="10" inputmode="decimal"><span class="help">Specialist pathway. Gazetting starts 6 months before.</span></label>
+      <label>Active weekday calls a month<input type="number" id="simOc" min="0" max="15" value="4" inputmode="numeric"><span class="help">None during housemanship</span></label>
+    </div>
+    <div class="two">
+      <label>Retirement scheme<select id="simS"><option value="pencen">Pension</option><option value="kwsp">KWSP</option></select></label>
+      <label>Council area for BISH<select id="simA"><option value="A">Kawasan A, RM300</option><option value="B">Kawasan B, RM250</option><option value="L">Other, RM150</option></select></label>
+    </div>
+    <details class="grp" style="border:0"><summary><span><b>Promotion timing</b><small id="simPs"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div style="display:grid;gap:12px;padding-bottom:8px">
+      <p class="help">Years of service when each promotion takes effect. These are assumptions: promotion needs a vacancy, performance and approval. KKM has said UD9 to UD14 can take 9 to 12 years.</p>
+      <div class="two"><label>UD10<input type="number" id="simP10" min="1" max="30" step="0.5" value="2" inputmode="decimal"></label><label>UD12<input type="number" id="simP12" min="1" max="30" step="0.5" value="5" inputmode="decimal"></label></div>
+      <div class="two"><label>UD13<input type="number" id="simP13" min="1" max="30" step="0.5" value="9" inputmode="decimal"></label><label>UD14<input type="number" id="simP14" min="1" max="34" step="0.5" value="12" inputmode="decimal"></label></div>
+      <label>Pakar UD15, specialists only<input type="number" id="simP15" min="1" max="34" step="0.5" placeholder="Not assumed" inputmode="decimal"></label>
+      </div></details>
+  </section>
+  <div class="sh"><h2 id="simBt">Your month at 5 years</h2></div>
+  <section class="card sec"><div class="cmp3 sim2" id="simT"></div></section>
+  <section class="card cl"><div class="hd"><span>Monthly take-home by year of service</span></div><svg id="simC" role="img" aria-label="Monthly take-home by year of service"></svg><div class="ft"><span><i class="lg" style="background:var(--sec)"></i>Career MO <i class="lg" style="background:var(--acc);margin-left:8px"></i>Specialist</span><span>Today's pay rules</span></div></section>
+  <p class="note" style="padding:0 4px">A doctor appointed this month at UD9 (RM3,130), aged 25, Kawasan A rates, not in quarters. Calculated with the app's own salary, allowance, on-call, KWSP and tax rules. Promotions, gazettement and on-call are assumptions, not entitlements; becoming a specialist depends on admission to and completion of training. Tax uses self and KWSP relief only.</p>
+  <div class="hero" id="exHero" hidden></div>
+  <div class="sh"><h2>Pay by grade</h2><span class="note">Grade minimums</span></div>
   <section class="card lst" id="explore"></section>
   <p class="note" style="padding:0 4px">Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar, BIPPW while gazetting, or houseman allowance where they apply. On-call is extra. Grade minimums are not promotion salaries: on promotion you keep your salary plus an increment. Role and grade are separate: the role shown is only the usual one for that grade.</p>
   <div class="sh"><h2>Gred Khas</h2><a href="#reference">Details</a></div>
@@ -707,6 +737,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 
 <script src="engine.js"></script>
 <script src="tax.js"></script>
+<script src="sim.js"></script>
 <script>
 {
 const {G,ORDER,IT,OCK}=MR;
@@ -1004,8 +1035,39 @@ function renderExplore(){
   $('exHero').innerHTML=`<div class="top2"><span class="lab">Gazetted specialist, UD14, gross from</span><span class="chip">SSPA 2024</span></div><span class="big">${RM(sp.gross)}</span><p class="sub">A month before on-call. A new houseman starts from ${RM(ho.gross)} gross.</p>`;
   $('explore').innerHTML=gr.map((x,k)=>`<div class="it" style="align-items:center"><span style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:28px;height:28px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font:600 13px var(--sans)">${k+1}</span><span>Gred ${x.g}<small>Basic ${RM(x.min)} to ${RM(x.G.max)} · as ${x.t.toLowerCase()}</small></span></span><span style="text-align:right">${n(RM(x.gross))}<small>gross from</small></span></div>`).join('');
 }
+function renderSim(){
+  const Y=+$('simY').value,o={gazAfter:+$('simG').value||10,scheme:$('simS').value,oc:+$('simOc').value||0,bishA:$('simA').value,promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value}};
+  const ud15=+$('simP15').value||null,cur=nowIdx();
+  const A=MRSim.simulate({...o,path:'MO'},cur),B=MRSim.simulate({...o,path:'SP',ud15After:ud15},cur);
+  $('simYo').textContent=Y+(Y===1?' year':' years');
+  $('simPs').textContent=`UD10 at ${o.promo.UD10||'–'}, UD12 at ${o.promo.UD12||'–'}, UD13 at ${o.promo.UD13||'–'}, UD14 at ${o.promo.UD14||'–'} years${ud15?`, UD15 at ${ud15}`:''}`;
+  if(A.errors||B.errors){$('simHero').innerHTML=`<p class="sub">${esc((A.errors||B.errors)[0])}</p>`;$('simT').innerHTML='';return}
+  const a=A.years[Math.min(Y,A.years.length-1)],b=B.years[Math.min(Y,B.years.length-1)];
+  const role=y=>`${y.lastGrade} · ${DES[y.lastStatus]||y.lastStatus}`;
+  $('simYn').textContent=Y<2?'Housemanship: about two years, no on-call projected.':b.lastStatus==='SP'?'Gazetted on the specialist pathway.':b.lastStatus==='SWE'?'Gazetting on the specialist pathway.':o.gazAfter>Y?`Specialist pathway still an MO until about year ${o.gazAfter}.`:'';
+  $('simHero').innerHTML=`<div class="top2"><span class="lab">Monthly take-home after ${Y} year${Y===1?"":"s"} of service</span><span class="chip">Estimate</span></div><div class="simh"><div><span>Career MO</span><b>${tw('sma',a.m_takeHome)}</b><small>${role(a)}</small></div><div><span>Specialist pathway</span><b>${tw('smb',b.m_takeHome)}</b><small>${role(b)}</small></div></div><p class="sub" style="margin-top:12px">Average month that year, on-call included, after tax${o.scheme==='kwsp'?' and KWSP':''}.</p>`;
+  $('simBt').textContent=`An average month in year ${Y+1}`;
+  const row=(l,s2,f,k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s2?`<small>${s2}</small>`:''}</div><div class="val"><i>Career MO</i>${n(f(a,A))}</div><div class="val"><i>Specialist</i>${n(f(b,B))}</div></div>`;
+  const m=k=>y=>RM(y['m_'+k]),isP=o.scheme==='pencen';
+  $('simT').innerHTML=`<div class="row hd"><span></span><span>Career MO</span><span>Specialist</span></div>`+
+   `<div class="row"><div class="lab">Grade and role</div><div class="val"><i>Career MO</i><span style="font-weight:500">${role(a)}</span></div><div class="val"><i>Specialist</i><span style="font-weight:500">${role(b)}</span></div></div>`+row('Basic salary','',m('basic'))+row('Fixed allowances','Keraian, housing',m('fixed'))+row('Specialist allowance','BIPPW while gazetting, then BIP',m('bip'))+row('BIPK and BISH','',y=>RM(y.m_bipk+y.m_bish))+(a.m_other||b.m_other?row('Houseman allowance','',m('other')):'')+
+   row('Gross gaji','',m('gross'),1)+row('On-call','Paid separately',m('oncall'))+(isP?'':row('Your KWSP','11% of KWSP wages',y=>'−'+RM(y.m_ee))+row('Government KWSP','Into your account',m('er')))+
+   row('Income tax','That year, spread monthly',y=>'−'+RM(y.m_tax))+row('Take-home','',m('takeHome'),1)+
+   row('Take-home to date',`Years 1 to ${Y+1} added up`,y=>RMc(y.cum),1)+
+   (isP?row('Pension at 60','If still in service',(y,R)=>R.ret.pension?RM(R.ret.pension)+'/mo':'–'):row('KWSP at 60','5.75% dividend',(y,R)=>RMc(R.ret.bal)))+row('GCR at 60','',(y,R)=>RM(R.ret.gcr));
+  // chart
+  const el=$('simC'),W=el.clientWidth||326,H=150,N=Math.max(A.years.length,B.years.length),all=[...A.years,...B.years].map(y=>y.m_takeHome),mx=Math.ceil(Math.max(...all)*1.08/5000)*5000;
+  const X=k=>k/(N-1)*(W-34),Yp=vv=>H-vv/mx*H,line=R=>R.years.map((y,k)=>`${k?'L':'M'}${X(k).toFixed(1)},${Yp(y.m_takeHome).toFixed(1)}`).join(' ');
+  let g='';for(let v2=5000;v2<=mx;v2+=5000)g+=`<line x1="0" x2="${W-34}" y1="${Yp(v2)}" y2="${Yp(v2)}" stroke="var(--hair)"/><text x="${W}" y="${Yp(v2)+4}" text-anchor="end">${v2/1000}k</text>`;
+  for(const k of [0,10,20,30])if(k<N)g+=`<text x="${X(k)}" y="${H+16}" text-anchor="middle">${k}</text>`;
+  el.setAttribute('viewBox',`0 -4 ${W} ${H+26}`);
+  el.innerHTML=g+`<line class="mk" x1="${X(Y)}" x2="${X(Y)}" y1="0" y2="${H}"/><path class="mo" d="${line(A)}"/><path class="sp" d="${line(B)}"/><circle cx="${X(Y)}" cy="${Yp(b.m_takeHome)}" r="4" fill="var(--acc)"/><circle cx="${X(Y)}" cy="${Yp(a.m_takeHome)}" r="3.5" fill="var(--card)" stroke="var(--sec)" stroke-width="1.5"/>`;
+  requestAnimationFrame(tween);
+}
+let simT0=0;$('p-ex').addEventListener('input',e=>{if(!e.target.closest('.simc'))return;clearTimeout(simT0);if(e.target.id==='simY'){renderSim()}else simT0=setTimeout(renderSim,150)});
+addEventListener('resize',()=>{if(!$('p-ex').hidden)renderSim()});
 const VIEWS=['home','setup','profile','income','career','compare','reference'];
-function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
+function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 function segSel(id,p){const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
 ['incSeg','carSeg','cmpSeg'].forEach(id=>{const sg=$(id);
@@ -1075,12 +1137,12 @@ $('csvDl').addEventListener('click',()=>{if(!lastLedger)return;try{const b=new B
 $('csvCp').addEventListener('click',async()=>{if(!lastLedger)return;try{await navigator.clipboard.writeText(MR.ledgerCSV(lastLedger));$('csvMsg').textContent='Copied. Paste into a spreadsheet.'}catch(e){$('csvMsg').textContent='Copy blocked here.'}});
 $('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run(true)});
 $('exList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const l=readEx();l.splice(+d.dataset.del,1);renderEx(l);run(true)});
-fill(load());renderExplore();run();route();segSel('carSeg',hasProfile()?'mp':'ex');if(!hasProfile()){const f=document.querySelector('.grp[data-first]');if(f)f.open=true}
+fill(load());renderExplore();renderSim();run();route();segSel('carSeg',hasProfile()?'mp':'ex');if(!hasProfile()){const f=document.querySelector('.grp[data-first]');if(f)f.open=true}
 $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read())}run(true)});
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'1.1.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:83},UPD={asked:false};
+const APP={ver:'1.2.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:90},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

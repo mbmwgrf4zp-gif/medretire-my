@@ -551,3 +551,60 @@ test('tax: year-to-date income from payslips replaces the first-year estimate', 
   assert.ok(!est.priorActual && act.priorActual);
   assert.equal(act.tax.priorEstimate, 50000);
 });
+
+// ---------- KKM time-based promotion [69] ----------
+const tbBase = (o = {}) => ({ gcr: 180, dob: '1999-01-15', start: '2025-01-01', grade: 'UD9', sal: 3130, tpg: '0', status: 'HO', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'pencen', epf: 0, inf: 3, house: 'full', ...o });
+const at = (v, cur) => Object.fromEntries(M.timeBased(v, cur).map(t => [t.g, t.i - M.idxOf(v.start)]));
+const C0 = M.idxOf('2025-01');
+
+test('time-based: non-specialist reaches UD14 after 12 qualifying years (2+3+4+3)', () => {
+  assert.deepEqual(at(tbBase(), C0), { UD10: 24, UD12: 60, UD13: 108, UD14: 144 });
+});
+test('time-based: gazetted specialist is accelerated to UD14 in 9 years', () => {
+  assert.deepEqual(at(tbBase({ gaz: '2030-01' }), C0), { UD10: 24, UD12: 60, UD13: 84, UD14: 108 });
+});
+test('time-based: no acceleration before gazettement; late gazettement gives the standard path', () => {
+  assert.deepEqual(at(tbBase({ gaz: '2038-06' }), C0), { UD10: 24, UD12: 60, UD13: 108, UD14: 144 });
+  const mid = at(tbBase({ gaz: '2033-01' }), C0); // gazetted at 8 years, while in UD12
+  assert.deepEqual(mid, { UD10: 24, UD12: 60, UD13: 96, UD14: 120 });
+});
+test('time-based: UD10 to UD12 at gazettement if that comes before 3 years', () => {
+  assert.equal(at(tbBase({ gaz: '2028-07' }), C0).UD12, 42);
+});
+test('time-based: extended housemanship and non-qualifying months push later steps', () => {
+  assert.deepEqual(at(tbBase({ hoEnd: '2027-07' }), C0), { UD10: 30, UD12: 66, UD13: 114, UD14: 150 });
+  assert.deepEqual(at(tbBase({ nqM: 6 }), C0), { UD10: 30, UD12: 66, UD13: 114, UD14: 150 });
+});
+test('time-based: a manual (approved or delayed) date wins and later steps count from it', () => {
+  const r = at(tbBase({ p_UD12: '2031-01' }), C0);
+  assert.deepEqual(r, { UD10: 24, UD12: 72, UD13: 120, UD14: 156 });
+});
+test('time-based: counts from the effective date of the current grade', () => {
+  const v = tbBase({ grade: 'UD12', sal: 5530, status: 'MO', start: '2015-01-01', gradeFrom: '2025-07' });
+  const t = M.timeBased(v, M.idxOf('2026-12'));
+  assert.deepEqual(t.map(x => [x.g, x.i]), [['UD13', M.idxOf('2029-07')], ['UD14', M.idxOf('2032-07')]]);
+});
+test('time-based: an eligibility date already passed is placed next month, never backdated, so no arrears', () => {
+  const cur = M.idxOf('2026-12'), v = tbBase({ grade: 'UD12', sal: 5530, status: 'MO', start: '2010-01-01', gradeFrom: '2015-01' });
+  const t = M.timeBased(v, cur);
+  assert.equal(t[0].kind, 'due'); assert.equal(t[0].i, cur + 1);
+  assert.equal(M.project(v, 'pencen', 5.75, cur).arrears, 0);
+});
+test('time-based: stops at UD14; never schedules UD15, Gred Khas or JUSA', () => {
+  const v = tbBase({ grade: 'UD14', sal: 10000, status: 'SP', gaz: '2021-06', start: '2011-09-01' });
+  assert.equal(M.timeBased(v, M.idxOf('2026-12')).length, 0);
+  const w = M.withPromos(tbBase({ grade: 'UD13', sal: 8000, status: 'SP', gaz: '2024-01', start: '2014-01-01', gradeFrom: '2024-01' }), M.idxOf('2026-12'));
+  assert.ok(w.p_UD14 && !w.p_UD15 && !w.p_VK7 && !w.p_VU7);
+});
+test('time-based: applies to contract appointments too; can be switched off', () => {
+  assert.deepEqual(at(tbBase({ appt: 'kontrak', scheme: 'kwsp' }), C0), { UD10: 24, UD12: 60, UD13: 108, UD14: 144 });
+  assert.equal(M.timeBased(tbBase({ autoPromo: false }), C0).length, 0);
+});
+test('time-based: flows into salary, KWSP, pension, gratuity and GCR', () => {
+  const on = M.project(tbBase(), 'pencen', 5.75, C0), off = M.project(tbBase({ autoPromo: false }), 'pencen', 5.75, C0);
+  assert.equal(on.grade, 'UD14'); assert.equal(off.grade, 'UD9');
+  assert.ok(on.fin > off.fin && on.pension > off.pension && on.grat > off.grat && on.gcr > off.gcr);
+  const k = M.project(tbBase({ scheme: 'kwsp' }), 'kwsp', 5.75, C0), k0 = M.project(tbBase({ scheme: 'kwsp', autoPromo: false }), 'kwsp', 5.75, C0);
+  assert.ok(k.bal > k0.bal);
+  assert.ok(on.ev.some(e => e.k === 'pro' && e.auto && /projected eligibility/.test(e.t)));
+});

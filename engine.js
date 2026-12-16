@@ -195,6 +195,45 @@
     return { ee: ceilDiv(c * 11, 10000), er: ceilDiv(c * 12, 10000) };
   }
 
+  // ---------- KKM time-based promotion (laluan kerjaya) [69] ----------
+  // Medical officers move UD9 -> UD14 on qualifying service, performance and approval, not on a vacancy.
+  // [next grade, months for non-specialists, months once gazetted ('gaz' = gazettement date, if earlier)]
+  const ym = i => `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`;
+  const TB = { UD9: ['UD10', 24, 24], UD10: ['UD12', 36, 'gaz'], UD12: ['UD13', 48, 24], UD13: ['UD14', 36, 24] };
+  const TB_CUM = { UD9: 0, UD10: 24, UD12: 60, UD13: 108, UD14: 144 }; // standard months from first appointment
+  // Projected eligibility dates from the current grade. Stops at UD14: UD15, Gred Khas/Utama and JUSA need a post and are never automatic.
+  // A manual date always wins and later steps count from it. An eligibility date already passed is placed next month, never backdated, so no arrears.
+  function timeBased(v, cur) {
+    const out = []; if (v.autoPromo === false || v.autoPromo === 'false') return out;
+    let g = v.grade; if (!TB[g]) return out;
+    const start = idxOf(v.start), gaz = idxOf(v.gaz), hoEnd = idxOf(v.hoEnd);
+    let from = idxOf(v.gradeFrom), est = false;
+    if (from === null) { if (start === null) return out; from = start + TB_CUM[g]; est = TB_CUM[g] > 0; }
+    let extra = Math.max(0, Math.round(num(v.nqM, 0)));
+    while (TB[g]) {
+      const [nx, nsM, spM] = TB[g], manual = idxOf(v['p_' + nx]);
+      let at, kind;
+      if (manual !== null) { at = manual; kind = 'user'; }
+      else {
+        at = from + nsM;
+        if (gaz !== null) at = spM === 'gaz' ? Math.min(at, Math.max(from, gaz)) : Math.min(at, Math.max(from + spM, gaz)); // accelerated only once gazetted
+        if (g === 'UD9' && hoEnd !== null) at = Math.max(at, hoEnd);                                                   // extended housemanship
+        at += extra; extra = 0;
+        kind = 'auto'; if (at <= cur) { at = cur + 1; kind = 'due'; }
+      }
+      out.push({ g: nx, i: at, kind, est });
+      from = at; g = nx;
+    }
+    return out;
+  }
+  // Profile with projected time-based promotions filled in where no date was entered.
+  function withPromos(v, cur) {
+    const tb = timeBased(v, cur); if (!tb.length) return v;
+    const o = Object.assign({}, v); o._tb = {};
+    for (const t of tb) { if (t.kind !== 'user') o['p_' + t.g] = ym(t.i); o._tb[t.g] = t; }
+    return o;
+  }
+
   // ---------- Salary stepper ----------
   // state: {sal, grade, kup, tpg, incYear, lastInc}
   function stepMonth(state, i, v, promos, ev) {
@@ -207,7 +246,7 @@
       }
       const ps = promotionSalary(state.sal, state.grade, p.g, state.lastInc);
       const newTpg = quarterStart(m); // [40]
-      ev && ev.push({ i, k: 'pro', jpa: ps.flags.length > 0, t: `Promotion to ${p.g}`, d: `${state.sal.toFixed(2)} + ${ps.add.toFixed(2)} (higher of ${p.g} KGT or last increment). Next increment 1 ${['Jan', 'Apr', 'Jul', 'Oct'][newTpg / 3]} ${y + 1}.`, a: r2(ps.sal - state.sal), s: ps.sal, g: p.g, flags: ps.flags, tpg: newTpg });
+      ev && ev.push({ i, k: 'pro', auto: !!(v._tb && v._tb[p.g] && v._tb[p.g].kind !== 'user'), jpa: ps.flags.length > 0, t: v._tb && v._tb[p.g] && v._tb[p.g].kind !== 'user' ? `${p.g}, projected eligibility` : `Promotion to ${p.g}`, d: `${state.sal.toFixed(2)} + ${ps.add.toFixed(2)} (higher of ${p.g} KGT or last increment). Next increment 1 ${['Jan', 'Apr', 'Jul', 'Oct'][newTpg / 3]} ${y + 1}.`, a: r2(ps.sal - state.sal), s: ps.sal, g: p.g, flags: ps.flags, tpg: newTpg });
       state.sal = ps.sal; state.grade = p.g; state.kup = 0; state.tpg = newTpg; state.incYear = y;
     }
     if (m === state.tpg && state.incYear < y) {
@@ -230,6 +269,7 @@
   // ---------- Validation ----------
   // 'error' blocks all results; 'warn' and 'info' are shown beside results
   function validate(v, cur) {
+    v = withPromos(v, cur);
     const w = [], add = (lvl, msg) => w.push({ lvl, msg });
     const g = G[v.grade];
     const LBL = { sal: 'Basic salary', allow: 'Other fixed allowances', epf: 'KWSP balance', vol: 'Voluntary top-up', bipkAmt: 'BIPK', gcr: 'GCR days', gcrEarly: 'Early GCR days', nonrec: 'Non-reckonable months', lastInc: 'Last increment', kup: 'KUP increment' };
@@ -289,6 +329,7 @@
 
   // ---------- Projection ----------
   function project(v, scheme, div, cur) {
+    v = withPromos(v, cur);
     const r = num(div) / 100, inf = num(v.inf) / 100;
     const dob = idxOf(String(v.dob).slice(0, 7)), ra = num(v.retAge, 60), ret = dob + ra * 12;
     const dobDay = Number(String(v.dob).slice(8, 10)) || 1;
@@ -454,6 +495,6 @@
   return {
     G, ORDER, IT, BIP, BIPPW_GRADES, ADM, BIPP, BISH, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
-    kwspContrib, stepMonth, salaryBefore, validate, project, ledgerCSV
+    kwspContrib, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos
   };
 });

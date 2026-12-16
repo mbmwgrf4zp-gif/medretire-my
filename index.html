@@ -561,9 +561,12 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     </div>
   </fieldset></details>
 
-<details class="grp"><summary><span><b>Expected promotions</b><small id="gs5"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-  <fieldset><legend>Expected promotions <span class="tagq">Assumption</span></legend>
-    <p class="note">Depends on vacancies, performance and gazettement. Leave blank if you don't expect it.</p>
+<details class="grp"><summary><span><b>Promotions</b><small id="gs5"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+  <fieldset><legend>Promotions</legend>
+    <p class="note">KKM time-based career progression from UD9 to UD14, subject to qualifying service, performance, eligibility and formal approval. Gazetted specialists move faster. UD15, Gred Khas and JUSA need a post and approval, so they are never added for you.</p>
+    <label class="chk"><input type="checkbox" id="autoPromo"><span><b>Project my time-based promotions</b><span class="help">Blank dates below are filled with your projected eligibility. A date you enter always wins.</span></span></label>
+    <div class="two"><label>In my current grade since<input type="month" id="gradeFrom"><span class="help">Effective date on your promotion letter. Blank: estimated from your first appointment.</span></label>
+    <label>Months that don't count<input type="number" id="nqM" min="0" max="120" step="1" inputmode="numeric" placeholder="0"><span class="help">Unpaid leave or other non-qualifying service in this grade</span></label></div>
     <div id="promos" style="display:grid;gap:12px"></div>
   </fieldset></details>
 
@@ -713,10 +716,10 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     </div>
     <details class="grp" style="border:0"><summary><span><b>Promotion timing</b><small id="simPs"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div style="display:grid;gap:12px;padding-bottom:8px">
-      <p class="help">Years of service when each promotion takes effect. These are assumptions: promotion needs a vacancy, performance and approval. KKM has said UD9 to UD14 can take 9 to 12 years.</p>
-      <div class="two"><label>UD10<input type="number" id="simP10" min="1" max="30" step="0.5" value="2" inputmode="decimal"></label><label>UD12<input type="number" id="simP12" min="1" max="30" step="0.5" value="5" inputmode="decimal"></label></div>
-      <div class="two"><label>UD13<input type="number" id="simP13" min="1" max="30" step="0.5" value="9" inputmode="decimal"></label><label>UD14<input type="number" id="simP14" min="1" max="34" step="0.5" value="12" inputmode="decimal"></label></div>
-      <div class="two"><label>UD13, specialist path<input type="number" id="simS13" min="1" max="30" step="0.5" placeholder="Same" inputmode="decimal"></label><label>UD14, specialist path<input type="number" id="simS14" min="1" max="34" step="0.5" placeholder="Same" inputmode="decimal"></label></div>
+      <p class="help">Blank uses KKM's time-based pathway: UD10 at 2 years, UD12 at 5, UD13 at 9, UD14 at 12, faster once gazetted (9 years). It is subject to qualifying service, performance and formal approval. Enter years to override.</p>
+      <div class="two"><label>UD10<input type="number" id="simP10" min="1" max="30" step="0.5" inputmode="decimal" placeholder="Auto, 2"></label><label>UD12<input type="number" id="simP12" min="1" max="30" step="0.5" inputmode="decimal" placeholder="Auto, 5"></label></div>
+      <div class="two"><label>UD13<input type="number" id="simP13" min="1" max="30" step="0.5" inputmode="decimal" placeholder="Auto, 9"></label><label>UD14<input type="number" id="simP14" min="1" max="34" step="0.5" inputmode="decimal" placeholder="Auto, 12"></label></div>
+      <div class="two"><label>UD13, specialist path<input type="number" id="simS13" min="1" max="30" step="0.5" inputmode="decimal" placeholder="Auto, faster once gazetted"></label><label>UD14, specialist path<input type="number" id="simS14" min="1" max="34" step="0.5" inputmode="decimal" placeholder="Auto, faster once gazetted"></label></div>
       <label>Pakar UD15, specialists only<input type="number" id="simP15" min="1" max="34" step="0.5" placeholder="Not assumed" inputmode="decimal"></label>
       <div class="two"><label>Gred Khas C, specialists<input type="number" id="simK7" min="5" max="34" step="0.5" placeholder="Not assumed" inputmode="decimal"></label><label>Gred Khas B<input type="number" id="simK6" min="5" max="34" step="0.5" placeholder="Not assumed" inputmode="decimal"></label></div>
       </div></details>
@@ -830,6 +833,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <details><summary>Salary under SSPA<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <p>Grade ranges and increments are from Lampiran D1, Pekeliling Perkhidmatan Bil. 1/2024, effective 1 Dec 2024. On your increment date you receive one KGT. Near the maximum, paragraph 54 applies: if the gap to the maximum is less than the KGM rate you receive KGM and salary passes the maximum; if the gap is between KGM and KGT you receive the gap, up to the maximum; once at the maximum you receive KGM (Lampiran D3-9).</p>
     <p>On promotion, salary becomes your final salary plus the higher of the new grade's KGT or the last annual increment you actually received, or the new grade minimum if higher (P.U. (A) 163/2017, reg. 4(2)). If promotion falls on or before your increment date that year, the old-grade increment is given first (reg. 4(3), Lampiran D3-7). The increment date then moves by the promotion quarter: January to March gives 1 January, April to June 1 April, July to September 1 July, October to December 1 October, starting the following year (P.U. (A) 1/2012). Promotions above a grade maximum are flagged for JPA. In the final year before compulsory retirement, an increment due after the retirement date is given for the day before retirement (paras 56 and 58). UD9 entry salary is RM3,130 (Lampiran B11-163).</p>
+    <p>Promotions from UD9 to UD14 follow KKM's time-based career pathway (laluan kerjaya, from 2010), for permanent and contract medical officers: about 2 years to UD10, 3 more to UD12, 4 more to UD13 and 3 more to UD14, so 12 years in all. Gazetted specialists move faster, about 9 years in all. It is subject to qualifying service, performance, eligibility and formal approval, so the app shows these as projected eligibility. Time-based promotion stops at UD14: UD15 needs a specialist post, and Gred Khas, Utama and JUSA need a vacancy and approval (Laporan Jawatankuasa Pilihan Khas Kesihatan, DR.15/2025).</p>
     <div class="scroll"><table id="jgmm"></table></div>
     <p>Gred Khas (VK) and Gred Utama (VU): salary from MOF Lampiran A 2026; Keraian, Housing and BI Pakar from JPA's PPSM allowance tables (SR.8.1.2). The UD scheme (Lampiran B11-163) allows promotion from UD14 or Pakar UD15 into a vacant Kumpulan Pengurusan Tertinggi post for outstanding ability; UD15 itself is only for gazetted specialists. BIPK and BISH eligibility lists name only the Pengurusan dan Profesional and Pelaksana groups. Annual increment is 9% of current salary; near the maximum the paragraph 54 rule applies with that 9%; on promotion into Gred Khas the salary rises by 9% of the new grade minimum (KKM SSPA briefing, simulations 8, 9 and 13). Not used: Imbuhan Tetap Jawatan Utama.</p>
     <div class="scroll"><table id="snrT"></table></div>
@@ -899,7 +903,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
+const DEF={autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'2028-07',p_UD14:'2032-07',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -920,8 +924,11 @@ $('itTab').innerHTML='<thead><tr><th>Grade</th><th>ITKA</th><th>Keraian</th><th>
 
 const GN={VK7:'Gred Khas C (VK7)',VK6:'Gred Khas B (VK6)',VK5:'Gred Khas A (VK5)',VU7:'Gred Utama C (VU7)',VU6:'Gred Utama B (VU6)',VU5:'Gred Utama A (VU5)'};
 function renderPromos(vals){
-  const cur=ORDER.indexOf($('grade').value);
-  $('promos').innerHTML=ORDER.slice(cur+1).map(g=>`<label>Promotion to ${GN[g]||g}${g==='UD15'?' <span class="help">needs gazettement first</span>':MR.G[g].kpt?' <span class="help">vacant post, outstanding ability</span>':''}<input type="month" id="p_${g}" value="${esc(vals['p_'+g]??'')}"></label>`).join('')+(cur<ORDER.length-1?'<p class="help">A past date means approved but not yet in your payslip. The app applies it now and estimates the arrears.</p>':'<p class="note">You are at the top medical officer grade. For JUSA grades, use a pay revision assumption.</p>');
+  const cur=ORDER.indexOf($('grade').value),now=nowIdx(),tb={};
+  try{MR.timeBased({...vals,grade:$('grade').value,autoPromo:$('autoPromo')?$('autoPromo').checked:vals.autoPromo},now).forEach(t=>tb[t.g]=t)}catch(e){}
+  const lab=g=>{const t=tb[g];if(t&&t.kind!=='user')return ` <span class="help">${t.kind==='due'?'Eligible now: projected from next month':'Projected eligibility '+ym(t.i)}${t.est?', estimated':''}</span>`;
+    return g==='UD15'?' <span class="help">needs gazettement and a specialist post</span>':MR.G[g].kpt?' <span class="help">needs a vacant post and approval</span>':'';};
+  $('promos').innerHTML=ORDER.slice(cur+1).map(g=>`<label>Promotion to ${GN[g]||g}${lab(g)}<input type="month" id="p_${g}" value="${esc(vals['p_'+g]??'')}"${tb[g]&&tb[g].kind!=='user'?` placeholder="${ym(tb[g].i)}"`:''}></label>`).join('')+(cur<ORDER.length-1?'<p class="help">Enter a date only if you have it in writing or expect a different one. A past date means approved but not yet in your payslip: the app applies it and estimates the arrears. Projected dates never create arrears.</p>':'<p class="note">You are at the top medical officer grade. For JUSA grades, use a pay revision assumption.</p>');
 }
 function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}')}catch(e){}
   if(s&&s.status===undefined&&('c_bip' in s)){s.status=s.c_bip&&s.gaz?((MR.idxOf(s.gaz)??1e9)<=nowIdx()?'SP':'TR'):'MO'}
@@ -968,7 +975,7 @@ function chart(a){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.innerHTML=g+`<path class="ar" d="${area}"/><path class="ln" d="${d}"/>`+pr+`<circle cx="${lx}" cy="${ly}" r="3" fill="currentColor" style="color:var(--ink)"/><text class="fv" x="${lx-6}" y="${ly-10}" text-anchor="end">${RM(last.s)}</text>`;
   $('chartTitle').textContent=`Basic salary ${RM(a.start)} today, ${RM(a.fin)} at retirement`;
-  $('chartNote').textContent=`Retiring ${ym(a.ret)} at grade ${a.grade}. Marked grades are your assumed promotions.`;
+  $('chartNote').textContent=`Retiring ${ym(a.ret)} at grade ${a.grade}. Marked grades are promotions: KKM time-based projections up to UD14, and any dates you entered.`;
 }
 
 
@@ -1256,7 +1263,7 @@ function pathStops(v,mine,cur){
   if(mo!==null&&(v.status!=='HO'||he!==null))S.push({i:mo,lab:'MO',t:'Medical officer',s:he!==null?'Housemanship ends':'About 2 years after starting'});
   if(sw!==null)S.push({i:sw,lab:'G',t:'Gazetting specialist',s:'BIPPW at the specialist rate'});
   if(gz!==null)S.push({i:gz,lab:'★',t:'Gazetted specialist',s:'BIP and specialist on-call rates'});
-  for(const e of mine.ev.filter(e=>e.k==='pro'))S.push({i:e.i,lab:e.g.replace('UD','').replace('VK','K').replace('VU','U'),t:`${GN[e.g]||e.g} promotion`,s:e.t.includes('backdated')?'Pending approval, backdated':'Assumed date',maybe:MR.G[e.g].kpt,pro:e});
+  for(const e of mine.ev.filter(e=>e.k==='pro'))S.push({i:e.i,lab:e.g.replace('UD','').replace('VK','K').replace('VU','U'),t:`${GN[e.g]||e.g} promotion`,s:e.t.includes('backdated')?'Pending approval, backdated':e.auto?'Projected eligibility, KKM time-based':'Your date',maybe:MR.G[e.g].kpt,pro:e});
   if(v.consRoute&&cd!==null)S.push({i:cd,lab:'C',t:'Consultant',s:'Recognised. Title only, no pay change'});
   else if(!v.consRoute&&el!==null&&el<mine.ret&&(v.status==='SP'||gz!==null))S.push({i:el,lab:'C',t:'Consultant eligible',s:'MDAC can assess you; not automatic',maybe:true});
   S.push({i:mine.ret,lab:String(Math.round((mine.ret-mine.dob)/12)),t:'Retirement',s:`${MONL[mine.ret%12]} ${Math.floor(mine.ret/12)}`,end:true});
@@ -1381,7 +1388,7 @@ function celebrate(c){
 function celeCheck(v,mine,cur){
   if(!hasProfile())return;let done={};try{done=JSON.parse(localStorage.getItem('medretire-cel')||'{}')}catch(e){}
   const first=!Object.keys(done).length,add=[];
-  for(const e of mine.ev.filter(e=>e.k==='pro'&&e.i<=cur+1)){const key=`pro:${e.g}:${e.i}`;if(!done[key]){done[key]=1;add.push({kicker:e.t.includes('backdated')?'Promotion entered':'Promotion',title:`You're ${GN[e.g]?GN[e.g].replace(/ \(.*/,''):e.g}`,sub:e.t.includes('backdated')?`Backdated to ${MONL[e.i%12]} ${Math.floor(e.i/12)}. ${e.tpg!=null?`Your increment date becomes 1 ${MONL[e.tpg]}.`:''}`:'Congratulations on the new grade.',tiles:[{l:'Basic',v:'+'+RM(e.a),c:'#1ED6A6'},...(mine.arrears&&e.t.includes('backdated')?[{l:'Arrears on the way',v:RM(mine.arrears),c:'#FFAA1F'}]:[])]})}}
+  for(const e of mine.ev.filter(e=>e.k==='pro'&&!e.auto&&e.i<=cur+1)){const key=`pro:${e.g}:${e.i}`;if(!done[key]){done[key]=1;add.push({kicker:e.t.includes('backdated')?'Promotion entered':'Promotion',title:`You're ${GN[e.g]?GN[e.g].replace(/ \(.*/,''):e.g}`,sub:e.t.includes('backdated')?`Backdated to ${MONL[e.i%12]} ${Math.floor(e.i/12)}. ${e.tpg!=null?`Your increment date becomes 1 ${MONL[e.tpg]}.`:''}`:'Congratulations on the new grade.',tiles:[{l:'Basic',v:'+'+RM(e.a),c:'#1ED6A6'},...(mine.arrears&&e.t.includes('backdated')?[{l:'Arrears on the way',v:RM(mine.arrears),c:'#FFAA1F'}]:[])]})}}
   const seen=+done.seen||cur,gz=MR.idxOf(v.gaz);if(gz!==null&&gz>seen&&gz<=cur&&!done['gaz:'+gz]){done['gaz:'+gz]=1;add.push({kicker:'Milestone',title:'Gazetted specialist',sub:'Specialist allowance and specialist on-call rates now apply.'})}
   for(const x of (lastRings||[]))if(x.cd&&x.end!=null&&x.end>seen&&x.end<=cur&&!done['ring:'+x.type+':'+x.end]){done['ring:'+x.type+':'+x.end]=1;add.push({kicker:'Ring closed',title:x.t,sub:x.s})}
   done.seen=cur;
@@ -1493,7 +1500,7 @@ function renderSim(){
   const ud15=+$('simP15').value||null,cur=nowIdx();o.promoSP={};if($('simS13').value)o.promoSP.UD13=$('simS13').value;if($('simS14').value)o.promoSP.UD14=$('simS14').value;o.khasC=+$('simK7').value||null;o.khasB=+$('simK6').value||null;
   const A=MRSim.simulate({...o,path:'MO'},cur),B=MRSim.simulate({...o,path:'SP',ud15After:ud15},cur);
   $('simYo').textContent=Y+(Y===1?' year':' years');
-  $('simPs').textContent=`UD10 at ${o.promo.UD10||'–'}, UD12 at ${o.promo.UD12||'–'}, UD13 at ${o.promo.UD13||'–'}, UD14 at ${o.promo.UD14||'–'} years${ud15?`, UD15 at ${ud15}`:''}${o.khasC?`, Khas C at ${o.khasC}`:''}${o.khasB?`, Khas B at ${o.khasB}`:''}`;
+  $('simPs').textContent=`${['UD10','UD12','UD13','UD14'].some(g=>o.promo[g])?`UD10 at ${o.promo.UD10||'auto'}, UD12 at ${o.promo.UD12||'auto'}, UD13 at ${o.promo.UD13||'auto'}, UD14 at ${o.promo.UD14||'auto'} years`:'KKM time-based: UD14 at 12 years, 9 once gazetted'}${ud15?`, UD15 at ${ud15}`:''}${o.khasC?`, Khas C at ${o.khasC}`:''}${o.khasB?`, Khas B at ${o.khasB}`:''}`;
   if(A.errors||B.errors){$('simHero').innerHTML=`<p class="sub">${esc((A.errors||B.errors)[0])}</p>`;$('simT').innerHTML='';return}
   const a=A.years[Math.min(Y,A.years.length-1)],b=B.years[Math.min(Y,B.years.length-1)];
   const role=y=>`${y.lastGrade} · ${DES[y.lastDesig]||DES[y.lastStatus]||y.lastStatus}`;
@@ -1589,7 +1596,7 @@ const WZ={k:0,a:{}};
 const ROLE=[['HO','House officer (HO)','UD9'],['MO','Medical officer (MO)','UD10'],['SWE','Gazetting specialist','UD13'],['SP','Gazetted specialist','UD14'],['CONR','Consultant','UD15']];
 const STEPS=[
  {t:'What is your role and grade?',s:'Grade is on your payslip and appointment letter',ok:a=>a.status&&a.grade,why:'Role and grade are separate. Role sets the specialist payments and on-call rates; grade sets your salary scale and fixed allowances.',
-  h:a=>`<div class="pick">${ROLE.map(([k,l,g])=>`<button type="button" data-role="${k}" aria-pressed="${a.status===k}">${l}<small>Often ${g}${k==='MO'?', including doctors in training':''}${k==='CONR'?', recognised after MDAC assessment':''}</small></button>`).join('')}</div><label>Grade<select id="wzGrade">${ORDER.map(g=>`<option${a.grade===g?' selected':''}>${g}</option>`).join('')}</select></label>`},
+  h:a=>`<div class="pick">${ROLE.map(([k,l,g])=>`<button type="button" data-role="${k}" aria-pressed="${a.status===k}">${l}<small>Often ${g}${k==='MO'?', including doctors in training':''}${k==='CONR'?', recognised after MDAC assessment':''}</small></button>`).join('')}</div><label>Grade<select id="wzGrade">${ORDER.map(g=>`<option${a.grade===g?' selected':''}>${g}</option>`).join('')}</select></label><label>In this grade since <span class="help">optional, from your promotion letter</span><input type="month" id="wzGf" value="${esc(a.gradeFrom||'')}"></label><p class="help">Your next promotions are projected from KKM's time-based pathway. You can change them later.</p>`},
  {t:'When were you born?',s:'Compulsory retirement is at 60',ok:a=>MR.idxOf(String(a.dob||'').slice(0,7))!==null,why:'Your date of birth fixes your retirement month and when KWSP can be withdrawn.',
   h:a=>`<label>Date of birth<input type="date" id="wzDob" value="${esc(a.dob||'')}"></label>`},
  {t:'When did you join government service?',s:'Your first appointment, housemanship included',ok:a=>MR.idxOf(a.start)!==null,why:'Years of service set your pension, or how long KWSP grows. Housemanship counts.',
@@ -1605,7 +1612,10 @@ function wzVals(){const v=read(),a=WZ.a,o={...v};
   o.consRoute='';o.consDate='';if(o.status==='CONR'){o.status='SP';o.consRoute='mdac'}
   o.gaz='';o.swe='';if(o.status==='SWE'){const c=nowIdx();o.swe=`${Math.floor(c/12)}-${String(c%12+1).padStart(2,'0')}`}
   if(o.status==='HO'){const s=MR.idxOf(o.start);o.hoEnd=s===null?'':`${Math.floor((s+24)/12)}-${String((s+24)%12+1).padStart(2,'0')}`}else o.hoEnd='';
-  ORDER.forEach(g=>o['p_'+g]='');
+  // Keep dates the user entered for this grade path; blank ones become KKM time-based projections.
+  if(a.grade&&a.grade!==v.grade)ORDER.forEach(g=>o['p_'+g]='');
+  if(a.gradeFrom!==undefined)o.gradeFrom=a.gradeFrom;else if(a.grade&&a.grade!==v.grade)o.gradeFrom='';
+  o.autoPromo=true;
   return o}
 function wzMeter(){const o=wzVals(),cur=nowIdx();let txt='–',lab=o.scheme==='pencen'?'Pension at 60, so far':'KWSP at 60, so far';
   try{if(!MR.validate(o,cur).some(w=>w.lvl==='error')){const r=MR.project(o,o.scheme,+o.dMid,cur);txt=o.scheme==='pencen'?(r.pensionOk?RM(r.pension)+'/mo':'–'):RMc(r.bal)}}catch(e){}
@@ -1621,7 +1631,7 @@ $('v-setup').addEventListener('click',e=>{const a=WZ.a,b=e.target.closest('butto
   else if(b.dataset.sch){a.scheme=b.dataset.sch;wzRender()}
   else if(b.id==='wzMin'){a.sal=a.grade==='UD9'?3130:MR.G[a.grade||'UD10'].min;wzRender()}});
 $('v-setup').addEventListener('input',e=>{const a=WZ.a,t=e.target;
-  if(t.id==='wzGrade')a.grade=t.value;else if(t.id==='wzDob')a.dob=t.value;else if(t.id==='wzStart')a.start=t.value;else if(t.id==='wzSal')a.sal=t.value;else return;
+  if(t.id==='wzGrade')a.grade=t.value;else if(t.id==='wzGf')a.gradeFrom=t.value;else if(t.id==='wzDob')a.dob=t.value;else if(t.id==='wzStart')a.start=t.value;else if(t.id==='wzSal')a.sal=t.value;else return;
   $('wzNext').disabled=!STEPS[WZ.k].ok(a);wzMeter()});
 $('wzNext').addEventListener('click',()=>{if(WZ.k<STEPS.length-1){WZ.k++;wzRender();return}
   const o=wzVals();fill(o);renderPromos(o);run(true);location.hash='#home'});
@@ -1637,11 +1647,11 @@ $('csvCp').addEventListener('click',async()=>{if(!lastLedger)return;try{await na
 $('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run(true)});
 $('exList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const l=readEx();l.splice(+d.dataset.del,1);renderEx(l);run(true)});
 fill(load());renderExplore();renderSim();run();route();segSel('carSeg',hasProfile()?'mp':'ex');segSel('cmpSeg',hasProfile()?'sl':'sz');if(!hasProfile()){const f=document.querySelector('.grp[data-first]');if(f)f.open=true}
-$('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read())}run(true)});
+$('f').addEventListener('input',e=>{if(['grade','autoPromo','gradeFrom','nqM','start','gaz','hoEnd'].includes(e.target.id)){renderPromos(read())}run(true)});
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.9.1',date:'16 Dec 2026',rules:'16 Dec 2026',tests:116},UPD={asked:false};
+const APP={ver:'2.10.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:134},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

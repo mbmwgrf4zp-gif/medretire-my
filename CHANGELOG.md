@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.10.0 (branch v2.10-timebased): KKM time-based promotion by default
+- Promotions UD9 to UD14 now follow KKM's time-based career pathway automatically: 2 + 3 + 4 + 3 years (12), or faster once gazetted (9). Shown as "projected eligibility"
+- Counts from the effective date of your current grade (new field), plus extended housemanship and months that don't count
+- A date you enter always wins, and later steps count from it. A missed eligibility date is placed next month, never backdated, so it never creates arrears
+- Stops at UD14: UD15, Gred Khas, Utama and JUSA are never added automatically
+- Fixed: the setup wizard cleared all promotion dates, leaving a junior doctor at the same grade until 60. Now blank means projected, and dates are kept unless the grade changes
+- Career explorer and Should I specialise use the same engine; the specialist path now gets the faster pathway after gazettement
+- Wording: "depends on vacancies" replaced with "subject to qualifying service, performance, eligibility and formal approval"; vacancy warnings kept for UD15 and senior grades
+- 11 new tests (134 in all)
+
 ## 2.9.1 (branch v2.9.1-bars)
 - Fixed: money columns in the stories are now drawn to scale. The "+RM… for B" label was squeezing the taller column, so RM5.50m looked shorter than RM4.79m
 

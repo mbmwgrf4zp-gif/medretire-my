@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.0 (review branch, not deployed)
+## 0.9.1 (review branch, not deployed)
+- Footer on every screen: date and version of the app, when it last checked for updates, and a Check for updates button. A new version found this way loads straight away; offline it says the saved version is in use.
+
+## 0.9.0
 Redesign around retirement money.
 
 - Setup interview: five questions, one per screen, with the retirement figure updating at the top. Replaces the full form as the first step for new users; the full form stays in Your details.

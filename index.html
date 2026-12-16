@@ -243,6 +243,10 @@ tbody tr:last-child td{border-bottom:0}
 .stamp{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1.5px solid var(--acc);border-radius:4px;font:500 11px/1 var(--mono);color:var(--acc);white-space:nowrap}
 .stamp.pend{border-style:dashed}
 body.insetup .tabs{display:none}
+.appfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding:16px 4px 0;border-top:1px solid var(--hair);font-size:13px;line-height:18px;color:var(--sec)}
+.appfoot small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.appfoot .btn.spin svg{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.appfoot .btn.spin svg{animation:none}}
 .hero2 .l{font-size:14px;line-height:20px;color:var(--sec)}
 .hero2 .v{display:block;margin-top:4px;font:500 clamp(40px,12vw,52px)/1.1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
 .hero2 .s{font-size:14px;line-height:20px;color:var(--sec)}.hero2 .s b{font-weight:500;color:var(--ink)}
@@ -594,11 +598,12 @@ body.insetup .tabs{display:none}
       <li>KKM, BIPPW during SWE, 14 Jul 2025</li>
       <li>Full register with verification status: SOURCES.md in the GitHub repo</li>
     </ul>
-    <p class="note">Version 0.9 · rules checked 16 Dec 2026 · 77 automated tests</p>
+    <p class="note" id="verRef"></p>
   </div></details>
 </section>
 <p class="disc">Independent estimation tool, not a JPA, KKM, KWAP or KWSP service. Promotions, pay revisions and dividends are assumptions. Your inputs stay on this device.</p>
 </section>
+<footer class="appfoot"><span><span id="verL"></span><small id="chkL"></small></span><button type="button" class="btn" id="chkUp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>Check for updates</button></footer>
 </main>
 <style>
 #updbar{position:fixed;left:16px;right:16px;bottom:16px;max-width:420px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;font-weight:500;text-align:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.12)}
@@ -919,10 +924,26 @@ $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read(
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
+const APP={ver:'0.9.1',date:'16 Dec 2026',rules:'16 Dec 2026',tests:77},UPD={asked:false};
+$('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
+$('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
+function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}
+  if(!t){$('chkL').textContent='';return}const d=new Date(+t),now=new Date(),same=d.toDateString()===now.toDateString();
+  $('chkL').textContent='Last checked '+(same?'today':d.toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'}))+', '+d.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}
+chkShow();
+$('chkUp').addEventListener('click',async()=>{const b=$('chkUp'),L=$('chkL');b.disabled=true;b.classList.add('spin');
+  const done=msg=>{b.disabled=false;b.classList.remove('spin');if(msg)L.textContent=msg};
+  if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller){location.reload();return}
+  if(!navigator.onLine){done('Offline. Showing the saved version.');return}
+  try{const reg=await navigator.serviceWorker.getRegistration();UPD.asked=true;await reg.update();
+    try{localStorage.setItem('medretire-checked',Date.now())}catch(e){}
+    if(reg.installing||reg.waiting){L.textContent='New version found. Reloading…';return}
+    UPD.asked=false;chkShow();done();L.textContent+=' · you have the latest version'}
+  catch(e){UPD.asked=false;done('Could not reach the server. Try again when online.')}});
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
   const had=!!navigator.serviceWorker.controller,bar=$('updbar');
   navigator.serviceWorker.register("sw.js").catch(()=>{});
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)bar.hidden=false});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(UPD.asked)location.reload();else if(had)bar.hidden=false});
   bar.addEventListener("click",()=>location.reload());
 }
 }

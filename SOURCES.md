@@ -69,5 +69,7 @@ Status key: **Verified** means the source text was opened and read on the date s
 | 58 | KPT annual increment 9%: worked example multiplies current salary by 9% (SSM era) | UTM BSM slide (secondary) | registrar.utm.my | **Not verified** against an official circular; projections off | 16 Dec 2026 |
 | 59 | UD scheme: UD15 only for gazetted specialists; UD14 or UD15 of outstanding ability may be promoted to a vacant KPT post, UD14 without passing UD15 | PP 1/2024 Lampiran B11-163 paras 10–11 | docs.jpa.gov.my/docs/sspa/PP_SSPA_INDUK_COMBINED.pdf | Verified | 16 Dec 2026 |
 
+| 60 | Promotion timing defaults (UD10 at 2, UD12 at 5, UD13 at 9, UD14 at 12 years) | Third-party audit table; Health Minister (Parliament, 2025, reported by Malaysiakini): UD9 to UD14 in 9 to 12 years | malaysiakini.com/news/751599 | **Assumption**, editable; per-grade timings not verified against a KKM circular | 16 Dec 2026 |
+
 ## Not modelled
 Survivor pension, special rules for medical retirement, contract gratuity, JUSA and Gred Khas, regional allowances (Bayaran Imbuhan Wilayah and others), study leave, Akaun Fleksibel withdrawals, income tax, MyPPSM register amendments after Lampiran E (October 2026) not yet reviewed line by line.

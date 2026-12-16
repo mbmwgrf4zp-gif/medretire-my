@@ -7,3 +7,5 @@
 - No personal identifiers (NRIC, staff number). Inputs stay in the browser's localStorage. No analytics.
 - Bump `CACHE` in `sw.js` on every release so installed apps update.
 - Tax: rules must be versioned by year of assessment. Aggregate all income streams once a year; never tax streams separately.
+
+- sim.js (career earnings explorer) must only call engine.js and tax.js; never duplicate pay rules there. Tests in tests/sim.test.js.

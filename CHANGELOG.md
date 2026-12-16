@@ -1,6 +1,9 @@
 # Changelog
 
-## 2.1.0 (review branch, not deployed)
+## 2.1.1 (review branch, not deployed)
+- Ring card has a clear "Your rings" header with a Customise button at the top; Share renamed "Share my rings".
+
+## 2.1.0
 Personalised rings.
 
 - Edit rings: choose 1 to 4 rings, their order (first is outside) and colour from a palette of six, and goals or targets where a ring needs one.

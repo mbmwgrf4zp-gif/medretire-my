@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.10.0 (review branch, not deployed)
+## 1.0.0
+Visual upgrade, phases 2 and 3.
+
+- Career split into Explore, My path and Retirement. Explore works without a profile: UD14 gross-from summary and six career stages with basic range and gross from (grade minimums, not promotion salaries). My path: salary chart and timeline. Retirement: pension or KWSP summary card, GCR and gratuity or drawdown, lump sums.
+- Your details in collapsible sections, each with a one-line summary of what is entered. All fields and validation kept.
+- Compare split into Stay or leave and Pension or KWSP. Summary card: government money that work after resigning would need to make up, in today's money. Private offer and break-even stay hidden until built.
+- Reference: search across topics and sources.
+- Narrow screens (320 px) checked on every view.
+- Engine, tax and figures unchanged. 77 tests.
+
+## 0.10.0
 Visual upgrade, phase 1 of 3: design system, Home and Income.
 
 - New tokens: soft green-grey background, deep teal summary cards with a subtle tone shift, mint and sand bar colours. Light and dark.

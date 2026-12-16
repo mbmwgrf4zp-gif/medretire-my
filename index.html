@@ -97,7 +97,12 @@ h1,h2,h3,p{margin:0}
 </style>
 <style>
 form{padding:4px 20px 20px}
-fieldset{border:0;margin:0;padding:20px 0;border-bottom:1px solid var(--hair);display:grid;gap:12px}
+fieldset{border:0;margin:0;padding:4px 0 20px;display:grid;gap:12px}
+.grp{border-bottom:1px solid var(--hair)}.grp:last-of-type{border-bottom:0}
+.grp>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:12px 0;cursor:pointer}.grp>summary::-webkit-details-marker{display:none}
+.grp>summary b{display:block;font-size:15px;line-height:22px;font-weight:600}.grp>summary small{display:block;font-size:13px;line-height:18px;color:var(--sec)}
+.grp>summary svg{flex:none;width:18px;height:18px;color:var(--mute);transition:transform .18s var(--ease)}.grp[open]>summary svg{transform:rotate(180deg)}
+.grp fieldset>legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 fieldset:last-of-type{border-bottom:0}
 legend{float:left;width:100%;padding:0;margin-bottom:4px;font-size:15px;line-height:22px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
 legend+*{clear:both}
@@ -276,6 +281,9 @@ body.insetup .tabs{display:none}
 .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .priv{display:flex;gap:8px;align-items:center;font-size:12px;line-height:16px;color:var(--mute);padding:0 4px}.priv svg{width:14px;height:14px}
 .pnl{display:grid;gap:16px}
+@media(max-width:360px){.hero{padding:16px}.hero .chip{display:none}.cmp3 .row{gap:4px 8px}.cmp3 .num,.cmp .num{font-size:13px}.stat .v{font-size:20px}.stats{gap:8px}.app{padding-left:12px;padding-right:12px}}
+.srch{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--hair)}.srch svg{flex:none;width:18px;height:18px;color:var(--mute)}.srch input{height:44px;padding:0;background:transparent;box-shadow:none;font-size:16px}.srch input:focus-visible{outline:0}.srch:focus-within{box-shadow:0 0 0 2px var(--acc)}
+mark{background:var(--accSoft);color:inherit;border-radius:3px}
 .appfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding:16px 4px 0;border-top:1px solid var(--hair);font-size:13px;line-height:18px;color:var(--sec)}
 .appfoot small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
 .appfoot .btn.spin svg{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
@@ -352,6 +360,7 @@ body.insetup .tabs{display:none}
 <div class="card formcol" style="max-width:760px;width:100%">
 <form id="f" autocomplete="off">
   <input type="hidden" id="kwOk">
+<details class="grp" data-first><summary><span><b>About you</b><small id="gs0"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>About you</legend>
     <div class="two">
       <label>Date of birth<input type="date" id="dob" value="1990-06-15"></label>
@@ -367,13 +376,15 @@ body.insetup .tabs{display:none}
     <label>How you leave service
       <select id="retType"><option value="wajib">Compulsory retirement</option><option value="pilihan">Optional retirement, age 40+ with 10+ years</option><option value="letak">Resignation</option><option value="tamat">End of contract</option><option value="kesihatan">Medical grounds, not supported</option></select>
     </label>
-  </fieldset>
+  </fieldset></details>
 
+<details class="grp"><summary><span><b>Service</b><small id="gs1"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Service</legend>
     <label>Reckonable service start<input type="date" id="start" value="2016-03-01"><span class="help">Usually your first permanent appointment date</span></label>
     <label>Non-reckonable months<input type="number" id="nonrec" min="0" value="0" inputmode="numeric"><span class="help">For example, unpaid leave</span></label>
-  </fieldset>
+  </fieldset></details>
 
+<details class="grp"><summary><span><b>Salary today</b><small id="gs2"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Salary today</legend>
     <div class="two">
       <label>Grade<select id="grade"></select></label>
@@ -395,8 +406,9 @@ body.insetup .tabs{display:none}
     </div>
     <p class="help" style="margin-top:-6px">Only imbuhan tetap such as a higher KUP ITKA rate. Blank date means until retirement.</p>
     <p class="note">Enter today's salary, after SSPA Phase 1 and Phase 2. They aren't added again.</p>
-  </fieldset>
+  </fieldset></details>
 
+<details class="grp"><summary><span><b>Career status</b><small id="gs3"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Career status</legend>
     <label>Status today
       <select id="status"><option value="HO">Houseman</option><option value="MO">Medical officer</option><option value="TR">Specialist trainee</option><option value="SWE">Supervised work experience, pre-warta</option><option value="SP">Gazetted specialist</option></select>
@@ -408,8 +420,9 @@ body.insetup .tabs{display:none}
     </div>
     <label>Housemanship ends<input type="month" id="hoEnd"><span class="help">For housemen: after this, medical officer rules apply</span></label>
     <p class="help" id="stNote"></p>
-  </fieldset>
+  </fieldset></details>
 
+<details class="grp"><summary><span><b>Doctor allowances</b><small id="gs4"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset id="docfs"><legend>Doctor allowances <span class="tagq">Tick what applies</span></legend>
     <p class="note">These add to your monthly pay. They don't count towards pension, gratuity or GCR.</p>
     <div class="opt"><label class="chk"><input type="checkbox" id="c_bipk"><span><b>Critical service incentive, BIPK</b><span class="help">Payslip code 1500. Fixed RM750 for Pegawai Perubatan (E4-U43).</span></span></label>
@@ -433,13 +446,15 @@ body.insetup .tabs{display:none}
       <datalist id="exNames"><option value="Elaun Bertugas Selepas Waktu Pejabat (locum)"><option value="Elaun Pembedahan Elektif"><option value="Bayaran Insentif Pedalaman"><option value="Bayaran Insentif Mengikut Lokasi dan Tahap Kesusahan"><option value="Bayaran Imbuhan Wilayah"><option value="Bayaran Imbuhan Perumahan Wilayah"><option value="Bayaran Insentif Perkhidmatan Kesihatan Udara"></datalist>
       <button type="button" class="btn" id="exAdd" style="justify-self:start">Add a line</button>
     </div>
-  </fieldset>
+  </fieldset></details>
 
+<details class="grp"><summary><span><b>Expected promotions</b><small id="gs5"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Expected promotions <span class="tagq">Assumption</span></legend>
     <p class="note">Depends on vacancies, performance and gazettement. Leave blank if you don't expect it.</p>
     <div id="promos" style="display:grid;gap:12px"></div>
-  </fieldset>
+  </fieldset></details>
 
+<details class="grp"><summary><span><b>Leave and savings</b><small id="gs6"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Leave and savings</legend>
     <div class="two">
       <label>GCR days at retirement<input type="number" id="gcr" min="0" value="180" inputmode="numeric"><span class="help">Up to 180 in total</span></label>
@@ -456,8 +471,9 @@ body.insetup .tabs{display:none}
     </div>
     <label>Akaun Emas today, RM<input type="number" id="epfEmas" inputmode="decimal" placeholder="Only if you are 55 or over"><span class="help">Contributions since 55. Enter your Akaun 55 balance as KWSP today.</span></label>
     <label>Voluntary KWSP top-up, RM/month<input type="number" id="vol" value="0" inputmode="decimal"></label>
-  </fieldset>
+  </fieldset></details>
 
+<details class="grp"><summary><span><b>Tax reliefs</b><small id="gs7"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Tax reliefs <span class="tagq">Optional</span></legend>
     <p class="note">Enter what you actually pay in a year. Self relief and KWSP relief are added for you. Each amount is capped at LHDN's limit.</p>
     <label class="chk"><input type="checkbox" id="tx_spouse"><span>Spouse with no income, or joint assessment not chosen<span class="help">RM4,000 spouse relief</span></span></label>
@@ -482,8 +498,9 @@ body.insetup .tabs{display:none}
       <label>Zakat paid, RM/yr<input type="number" id="tx_zakat" inputmode="decimal"></label>
     </div>
     <label>Other reliefs you have checked, RM/yr<input type="number" id="tx_other" inputmode="decimal"><span class="help">Parents' medical, disability, education fees and the like. Enter the claimable amount.</span></label>
-  </fieldset>
+  </fieldset></details>
 
+<details class="grp"><summary><span><b>Assumptions</b><small id="gs8"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Assumptions <span class="tagq">Editable</span></legend>
     <div class="two">
       <label>Dividend low, %<input type="number" id="dLo" step="0.05" value="5" inputmode="decimal"></label>
@@ -502,7 +519,7 @@ body.insetup .tabs{display:none}
       <label>Plan to age<input type="number" id="life" min="60" max="100" value="80" inputmode="numeric"></label>
     </div>
 
-  </fieldset>
+  </fieldset></details>
   <div class="formfoot">
     <span class="note">Sample profile. Replace with yours.</span>
     <button type="button" id="reset" class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
@@ -551,34 +568,38 @@ body.insetup .tabs{display:none}
 </div>
 </section>
 <section class="view" id="v-career" hidden>
-<div class="vh"><h1>Career</h1><p>Your path from today to retirement, and what each grade pays.</p></div>
-<p class="samp needs" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
-<div class="cols">
-<div style="display:grid;gap:16px">
-<div class="needs"><section class="card sum" aria-live="polite">
-  <div class="hd"><h1>Estimated retirement benefits</h1><span class="g" id="schemeTag">Pension</span></div>
-  <div id="hero"></div>
-  <div id="warns"></div>
-  <p class="foot">A projection from your inputs and assumptions, not an official award. JPA decides the final amount under the Pensions Act 1980.</p>
-</section></div>
-<section class="card sec needs">
+<div class="vh"><h1>Your career</h1><p>What each grade pays, your path from today, and what you leave with</p></div>
+<div class="seg" role="tablist" aria-label="Career sections" id="carSeg"><button type="button" role="tab" aria-selected="true" data-p="ex">Explore</button><button type="button" role="tab" aria-selected="false" data-p="mp">My path</button><button type="button" role="tab" aria-selected="false" data-p="rt">Retirement</button></div>
+<div class="pnl" id="p-ex">
+  <div class="hero" id="exHero"></div>
+  <div class="sh"><h2>Career stages</h2><span class="note">Grade minimums</span></div>
+  <section class="card lst" id="explore"></section>
+  <p class="note" style="padding:0 4px">Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar or houseman allowance where they apply. On-call is extra. Grade minimums are not promotion salaries: on promotion you keep your salary plus an increment.</p>
+  <a class="go" href="#setup" id="exGo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span><b>See your own path</b><small>Five questions, nothing leaves your phone</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+</div>
+<div class="pnl needs" id="p-mp" hidden>
+<p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#setup">Add your details</a></p>
+<div class="cols"><section class="card cl">
+  <div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)" id="chartTitle">Basic salary to retirement</span><span class="big2" style="display:block" id="mpFin"></span></span></div>
+  <svg class="chart" id="chart" role="img" aria-label="Projected basic salary by year" style="width:100%;height:220px"></svg>
+  <p class="note" id="chartNote" style="margin-top:8px"></p>
+</section>
+<section class="card sec">
   <h2>Career timeline</h2>
   <p class="sub">Key salary changes. Increments are given on your increment date each year.</p>
   <ul class="tl" id="tl"></ul>
-</section>
+</section></div>
 </div>
-<div style="display:grid;gap:16px">
-<section class="card sec needs">
-  <h2 id="chartTitle">Basic salary to retirement</h2>
-  <p class="sub" id="chartNote"></p>
-  <svg class="chart" id="chart" role="img" aria-label="Projected basic salary by year"></svg>
-</section>
-<section class="card sec"><h2>Pay by grade</h2><p class="sub">Official SSPA basic salary ranges. Gross from = grade minimum plus fixed allowances, BIPK, BISH Kawasan A, and BI Pakar or houseman flexi where they apply. On-call is extra.</p><div id="explore" style="margin-top:12px"></div></section>
-</div>
+<div class="pnl needs" id="p-rt" hidden>
+<p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#setup">Add your details</a></p>
+<div class="cols"><div style="display:grid;gap:16px" id="hero" aria-live="polite"></div>
+<div style="display:grid;gap:16px"><div id="warns"></div>
+<a class="go" href="#compare"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg></span><span><b>Pension or KWSP, stay or leave</b><small>Compare the options side by side</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<p class="note" style="padding:0 4px">A projection from your inputs and assumptions, not an official award. JPA decides the final amount under the Pensions Act 1980. <span id="schemeTag"></span></p></div></div>
 </div>
 </section>
 <section class="view" id="v-compare" hidden>
-<div class="vh"><h1>Compare</h1><p>Your options side by side. A private-offer comparison comes later.</p></div>
+<div class="vh"><h1>Stay or go?</h1><p>What staying, retiring early or resigning is worth to you</p></div>
 <p class="samp needs" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
 <style>
 .cmp3{margin-top:16px;font-size:14px;line-height:20px}
@@ -589,23 +610,28 @@ body.insetup .tabs{display:none}
 .cmp3 .hd{display:none}.cmp3 .k .num{font-weight:600}
 @media(min-width:600px){.cmp3 .row{grid-template-columns:minmax(0,1fr) 132px 132px 132px;align-items:baseline}.cmp3 .lab{grid-column:auto}.cmp3 .val{text-align:right}.cmp3 .val i{display:none}.cmp3 .hd{display:grid;font-size:12px;line-height:16px;color:var(--mute);padding-top:0}.cmp3 .hd span{text-align:right}}
 </style>
-<section class="card sec needs">
-  <h2>Stay or leave</h2>
-  <p class="sub">What you keep from government service if you stay, retire early with approval, or resign. Income you earn after leaving isn't included yet.</p>
-  <div class="two" style="margin-top:16px;max-width:360px"><label>Leave at age<input type="number" id="leaveAge" min="25" max="59" inputmode="numeric"></label></div>
+<div class="seg" role="tablist" aria-label="Compare sections" id="cmpSeg"><button type="button" role="tab" aria-selected="true" data-p="sl">Stay or leave</button><button type="button" role="tab" aria-selected="false" data-p="pk">Pension or KWSP</button></div>
+<div class="pnl needs" id="p-sl">
+  <div class="hero" id="slHero"></div>
+  <section class="card sec">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Stay, retire early or resign</h2><p class="sub">Government money only. Income you earn after leaving isn't included.</p></div><label style="width:140px">Leave at age<input type="number" id="leaveAge" min="25" max="59" inputmode="numeric"></label></div>
   <div class="cmp3" id="leave"></div>
-</section>
-<section class="card sec needs">
+  </section>
+</div>
+<div class="pnl needs" id="p-pk" hidden>
+<section class="card sec">
   <h2>Pension scheme vs KWSP scheme</h2>
   <p class="sub">The same career under each scheme. Only the one you hold applies to you.</p>
   <div class="cmp" id="cmp"></div>
 </section>
-<section class="card sec"><h2>Private practice offer</h2><p class="sub">Planned: enter the terms of a real offer, including hospital share, practice costs, indemnity and time to build a practice, and see what it must pay to match staying. No private salary benchmarks will be built in.</p></section>
+</div>
 </section>
 <section class="view" id="v-reference" hidden>
-<div class="vh"><h1>Reference</h1><p>The rules behind every figure, with the official sources and the date each was checked.</p></div>
+<div class="vh"><h1>The rules behind your pay</h1><p>Official sources, effective dates and the date each was checked</p></div>
+<label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="refQ" placeholder="Search salary, pension, ETAP, tax" aria-label="Search the reference"></label>
+<p class="note" id="refN" style="padding:0 4px" hidden></p>
 <section class="card sec meth">
-  <h2>Method and sources</h2>
+  <h2>Browse topics</h2>
   <details><summary>Salary under SSPA<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <p>Grade ranges and increments are from Lampiran D1, Pekeliling Perkhidmatan Bil. 1/2024, effective 1 Dec 2024. On your increment date you receive one KGT. Near the maximum, paragraph 54 applies: if the gap to the maximum is less than the KGM rate you receive KGM and salary passes the maximum; if the gap is between KGM and KGT you receive the gap, up to the maximum; once at the maximum you receive KGM (Lampiran D3-9).</p>
     <p>On promotion, salary becomes your final salary plus the higher of the new grade's KGT or the last annual increment you actually received, or the new grade minimum if higher (P.U. (A) 163/2017, reg. 4(2)). If promotion falls on or before your increment date that year, the old-grade increment is given first (reg. 4(3), Lampiran D3-7). The increment date then moves by the promotion quarter: January to March gives 1 January, April to June 1 April, July to September 1 July, October to December 1 October, starting the following year (P.U. (A) 1/2012). Promotions above a grade maximum are flagged for JPA. In the final year before compulsory retirement, an increment due after the retirement date is given for the day before retirement (paras 56 and 58). UD9 entry salary is RM3,130 (Lampiran B11-163).</p>
@@ -751,17 +777,25 @@ function run(save){
   renderTax(v,TM.ys,cur);
   warnings([...val.map(w=>w.msg),...mine.notes,...flags]);
   lastLedger=mine.ledger;if($('ledgD').open)renderLedger();
+  {const ymS=x=>{const i=MR.idxOf(String(x||'').slice(0,7));return i===null?'':ym(i)};const al=[v.c_bipk&&'BIPK',v.c_bish&&'BISH',v.c_bipp&&'BIPP',v.c_adm&&'admin allowance',v.c_pkd&&'PKD',v.c_oc&&`on-call ${OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0)} nights`].filter(Boolean);
+   const pr=ORDER.filter(g=>v['p_'+g]).map(g=>`${g} ${ymS(v['p_'+g])}`);const txn=Object.keys(v).filter(k=>k.startsWith('tx_')&&k!=='tx_spouse'&&+v[k]>0).length+(v.tx_spouse?1:0);
+   const S=[`Born ${ymS(v.dob)} · leaves at ${esc(v.retAge)} · ${v.scheme==='pencen'?'pension':'KWSP'} scheme`,`From ${ymS(v.start)}${+v.nonrec?` · ${esc(v.nonrec)} months not counted`:''}`,`${v.grade} · ${RM2(+v.sal)} · increments in ${MONL[+v.tpg]}`,STN[v.status]||'',al.length?al.join(', '):'None ticked',pr.length?pr.join(', '):'None assumed',`KWSP ${RM(+v.epf||0)} today · GCR ${esc(v.gcr)} days`,txn?`${txn} entered`:'Self and KWSP only',`${esc(v.dMid)}% dividend · ${esc(v.inf)}% inflation`];
+   S.forEach((t,k)=>{const el=$('gs'+k);if(el)el.textContent=t})}
   renderDash(v,mine,P,K,cur,TM.ys);renderSlip(v,mine,cur);renderIncome(v,mine,TM.ys,cur);renderLeave(v,cur);
   chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});requestAnimationFrame(tween);
   const isP=v.scheme==='pencen';
-  $('schemeTag').textContent=isP?'Pension scheme':'KWSP scheme';
+  $('schemeTag').textContent='';
   const R=(l,s,val,c='')=>`<div class="r ${c}"><b>${l}</b>${n(val)}${s?`<small>${s}</small>`:''}</div>`;
   const gd=`${mine.gcrDays} days, includes ${RM(mine.finAllow)} fixed allowances`;
+  const it=(l,s2,val,c='')=>`<div class="it ${c}"><span>${l}${s2?`<small>${s2}</small>`:''}</span>${n(val)}</div>`;
+  $('mpFin').innerHTML=tw('mpf',mine.fin);
   $('hero').innerHTML=isP?
-    `<div class="big"><div class="l">Monthly pension${P.pensionOk?`, from age ${P.payFrom}`:''}</div><span class="v">${P.pensionOk?RM(P.pension):'Not payable'}</span><p class="s">${P.pensionOk?`${(Math.min(P.months,360)/6).toFixed(1)}% of final basic ${RM(P.fin)} · ${P.months} reckonable months · ${RM(P.pensionPV)} in today's money`:'See the notes below'}</p></div>
-     <div class="ledger">${R('Service gratuity','Lump sum, 7.5% × months × final basic',RM(P.grat))}${R('GCR cash award',gd,RM(P.gcr))}${R('KWSP balance',`${RM(Plo.bal)} to ${RM(Phi.bal)} across dividend range`,RM(P.bal))}${R('Lump sums at retirement','',RM(P.lumpNom),'tot')}</div>`:
-    `<div class="big"><div class="l">KWSP balance at retirement</div><span class="v">${RM(K.bal)}</span><p class="s">${RM(Klo.bal)} to ${RM(Khi.bal)} across dividend range · ${RM(K.bal*Math.pow(1+v.inf/100,-(K.ret-cur)/12))} in today's money</p></div>
-     <div class="ledger">${R('Available when you leave',K.drawFrom>+v.retAge?esc(K.accessNote):'Retiring at 60, all of it is available',RM(K.accessNow))}${R(`Monthly if drawn from ${K.drawFrom} to ${esc(v.life)}`,`At ${esc(v.dMid)}% dividend, balance reaches zero at ${esc(v.life)}`,RM(K.draw))}${R('GCR cash award',gd,RM(K.gcr))}${R('Final basic salary',`${K.grade}, ${ym(K.ret)}`,RM2(K.fin))}${R('Lump sums at retirement','',RM(K.lumpNom),'tot')}</div>`;
+    `<div class="hero"><div class="top2"><span class="lab">${P.pensionOk?`Monthly pension from ${P.payFrom}`:'Monthly pension'}</span><span class="chip">Pension scheme</span></div><span class="big">${P.pensionOk?tw('rp',P.pension)+'<small> a month</small>':'Not payable'}</span><p class="sub">${P.pensionOk?`${(Math.min(P.months,360)/6).toFixed(1)}% of final basic ${RM(P.fin)} · ${P.months} reckonable months · ${RM(P.pensionPV)} in today's money`:'See the notes'}</p></div>
+     <div class="stats"><div class="stat"><small>Gratuity</small><span class="v">${tw('rg',P.grat)}</span><span class="s">7.5% × months × final basic</span></div><div class="stat"><small>GCR</small><span class="v">${tw('rc',P.gcr)}</span><span class="s">${P.gcrDays} days</span></div></div>
+     <div class="sh"><h2>Lump sums at retirement</h2></div><section class="card lst">${it('Gratuity','',RM(P.grat))}${it('GCR cash award',gd,RM(P.gcr))}${it('KWSP balance',`${RM(Plo.bal)} to ${RM(Phi.bal)} across dividend range`,RM(P.bal))}${it('Total','',RM(P.lumpNom),'tot')}</section>`:
+    `<div class="hero"><div class="top2"><span class="lab">KWSP balance at retirement</span><span class="chip">KWSP scheme</span></div><span class="big">${tw('rk',K.bal,'rmc')}</span><p class="sub">${RM(Klo.bal)} to ${RM(Khi.bal)} across dividend range · ${RM(K.bal*Math.pow(1+v.inf/100,-(K.ret-cur)/12))} in today's money</p></div>
+     <div class="stats"><div class="stat"><small>GCR</small><span class="v">${tw('rc',K.gcr)}</span><span class="s">${K.gcrDays} days</span></div><div class="stat"><small>Monthly from ${K.drawFrom}</small><span class="v">${tw('rd',K.draw)}</span><span class="s">Drawn evenly to ${esc(v.life)}</span></div></div>
+     <div class="sh"><h2>At retirement</h2></div><section class="card lst">${it('Available when you leave',K.drawFrom>+v.retAge?esc(K.accessNote):'Retiring at 60, all of it is available',RM(K.accessNow))}${it('GCR cash award',gd,RM(K.gcr))}${it('Final basic salary',`${K.grade}, ${ym(K.ret)}`,RM2(K.fin))}${it('Lump sums','',RM(K.lumpNom),'tot')}</section>`;
   const hp=v.appt!=='tetap'?'Pension, not available':isP?'<span class="dot"></span><span class="cur">Pension</span>':'Pension, hypothetical',hk=isP?'KWSP, hypothetical':'<span class="dot"></span><span class="cur">KWSP</span>';
   const row=(l,a,b,s='',k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div><div class="val${isP?' on':''}"><i>${hp}</i>${n(a)}</div><div class="val${isP?'':' on'}"><i>${hk}</i>${n(b)}</div></div>`;
   $('cmp').innerHTML=`<div class="row hd"><span></span><span>${hp}</span><span>${hk}</span></div>`+
@@ -909,6 +943,7 @@ function renderTax(v,ys,cur){
   $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='published proposal'?'LHDN rates published for Budget 2027, pending final law':'current LHDN rates'}. All income for the year is taxed together, once.`;
 }
 function renderLeave(v,cur){
+  const GV=r=>r.earnPV-r.taxPV+r.lumpPV+r.paidPV;
   const dob=MR.idxOf(String(v.dob).slice(0,7)),age=Math.floor((cur-dob)/12);
   const el=$('leaveAge');let A=+el.value;
   if(!A||A<=age||A>=+v.retAge){A=Math.min(age+5,+v.retAge-1);el.value=A}
@@ -927,19 +962,29 @@ function renderLeave(v,cur){
    row('KWSP you can withdraw then','Locked until 55, Akaun Emas until 60',r=>RM(r.accessNow))+
    row('Government money, today\'s value','Take-home after tax to leaving, plus lump sums, KWSP and pension to your plan-to age',r=>RM(r.earnPV-r.taxPV+r.lumpPV+r.paidPV),1)+
    (res.some(z=>z.na)?`<p class="note" style="padding-top:12px">${res.filter(z=>z.na).map(z=>`${z.x.t}: ${esc(z.na)}`).join('<br>')}</p>`:'');
+  const st=res[0],rs=res[2];
+  $('slHero').innerHTML=st.r&&rs.r?`<div class="top2"><span class="lab">Work after resigning at ${A} would need to make up</span><span class="chip">Today's money</span></div><span class="big">${tw('sl',Math.max(0,GV(st.r)-GV(rs.r)),'rmc')}</span><p class="sub">Government money from staying to ${esc(v.retAge)}: ${RM(GV(st.r))}. From resigning at ${A}: ${RM(GV(rs.r))}. Take-home after tax, lump sums, KWSP and pension, discounted at ${esc(v.inf)}% inflation.</p>`:`<div class="top2"><span class="lab">Stay or leave</span></div><p class="sub">Choose a leaving age below your retirement age.</p>`;
+  requestAnimationFrame(tween);
 }
 function renderExplore(){
   const base={house:'full',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',allow:0};
-  const ROWS=[['UD9','Houseman','HO'],['UD10','Medical officer','MO'],['UD12','Medical officer or trainee','MO'],['UD13','Specialist trainee','TR'],['UD14','Gazetted specialist','SP'],['UD15','Senior specialist','SP']];
-  const M=MR.G.UD15.max;
-  $('explore').innerHTML=ROWS.map(([g,t,st])=>{const vv={...base,status:st},G=MR.G[g],gross=G.min+MR.fixedAllow(g,vv).sum+MR.doctorAllow(g,0,vv).sum;
-    return `<div style="display:grid;grid-template-columns:48px minmax(0,1fr) 84px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)">${tag(g)}<div><div style="font-size:14px;line-height:20px">${t}</div><div style="font-size:12px;color:var(--mute)">${RM(G.min)} to ${RM(G.max)} basic</div><div style="position:relative;height:6px;border-radius:3px;background:var(--raised);margin-top:6px"><div style="position:absolute;left:${(G.min/M*100).toFixed(1)}%;width:${((G.max-G.min)/M*100).toFixed(1)}%;top:0;bottom:0;border-radius:3px;background:var(--acc);opacity:.75"></div></div></div><div style="text-align:right">${n(RM(gross))}<div style="font-size:11px;color:var(--mute)">gross from</div></div></div>`}).join('')+'<p class="note" style="padding-top:12px">Houseman entry salary is RM3,130 (Lampiran B11-163), above the UD9 minimum.</p>';
+  const ROWS=[['UD9','House officer','HO'],['UD10','Medical officer','MO'],['UD12','Senior medical officer or trainee','MO'],['UD13','Specialist trainee','TR'],['UD14','Gazetted specialist','SP'],['UD15','Senior specialist','SP']];
+  const gr=ROWS.map(([g,t,st])=>{const vv={...base,status:st},G=MR.G[g],min=g==='UD9'?3130:G.min,gross=min+MR.fixedAllow(g,vv).sum+MR.doctorAllow(g,0,vv).sum;return{g,t,G,min,gross}});
+  const ho=gr[0],sp=gr[4];
+  $('exHero').innerHTML=`<div class="top2"><span class="lab">Gazetted specialist, UD14, gross from</span><span class="chip">SSPA 2024</span></div><span class="big">${RM(sp.gross)}</span><p class="sub">A month before on-call. A new houseman starts from ${RM(ho.gross)} gross.</p>`;
+  $('explore').innerHTML=gr.map((x,k)=>`<div class="it" style="align-items:center"><span style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:28px;height:28px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font:600 13px var(--sans)">${k+1}</span><span>${x.t}<small>${x.g} · basic ${RM(x.min)} to ${RM(x.G.max)}</small></span></span><span style="text-align:right">${n(RM(x.gross))}<small>gross from</small></span></div>`).join('');
 }
 const VIEWS=['home','setup','profile','income','career','compare','reference'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
-$('incSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('incSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));['ov','tx','lg'].forEach(k=>$('p-'+k).hidden=k!==b.dataset.p)});
-$('incSeg').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...$('incSeg').querySelectorAll('button')],i=bs.findIndex(x=>x.getAttribute('aria-selected')==='true'),j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;bs[j].click();bs[j].focus()});
+function segSel(id,p){const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
+['incSeg','carSeg','cmpSeg'].forEach(id=>{const sg=$(id);
+  sg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)segSel(id,b.dataset.p)});
+  sg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...sg.querySelectorAll('button')],i=bs.findIndex(x=>x.getAttribute('aria-selected')==='true'),j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;segSel(id,bs[j].dataset.p);bs[j].focus()})});
+{const det=[...document.querySelectorAll('.meth details')];det.forEach(d=>d.dataset.t=d.textContent.toLowerCase());
+ $('refQ').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),N=$('refN');let c=0;
+  det.forEach(d=>{const hit=!q||d.dataset.t.includes(q);d.hidden=!hit;if(hit)c++;if(q&&hit)d.open=true;else if(!q)d.open=false});
+  N.hidden=!q;N.textContent=c?`${c} topic${c>1?'s':''} mention “${e.target.value.trim()}”`:'No topics match. Try ETAP, BIP, GCR, KWSP or tax.'})}
 $('epfChk').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const v=read(),cur=nowIdx(),fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ex=MR.extrasAt(v,cur),ee=MR.kwspContrib(+v.sal+fa.sum+A.kw+ex.kw).ee;
   if(b.dataset.k==='yes'){$('kwOk').value=ee;run(true)}else if(b.dataset.k==='ask'){$('kwOk').value='';run(true)}else if(b.dataset.k==='no'){$('epfNo').hidden=false;$('epfIn').focus()}
   else if(b.dataset.k==='apply'){const fx=epfFix(v,+$('epfIn').value);if(fx){fx.keys.forEach(k=>$('kw_'+k).checked=fx.on.includes(k));$('kwOk').value=+$('epfIn').value;run(true)}}});
@@ -999,12 +1044,12 @@ $('csvDl').addEventListener('click',()=>{if(!lastLedger)return;try{const b=new B
 $('csvCp').addEventListener('click',async()=>{if(!lastLedger)return;try{await navigator.clipboard.writeText(MR.ledgerCSV(lastLedger));$('csvMsg').textContent='Copied. Paste into a spreadsheet.'}catch(e){$('csvMsg').textContent='Copy blocked here.'}});
 $('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run(true)});
 $('exList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const l=readEx();l.splice(+d.dataset.del,1);renderEx(l);run(true)});
-fill(load());renderExplore();run();route();
+fill(load());renderExplore();run();route();segSel('carSeg',hasProfile()?'mp':'ex');if(!hasProfile()){const f=document.querySelector('.grp[data-first]');if(f)f.open=true}
 $('f').addEventListener('input',e=>{if(e.target.id==='grade'){renderPromos(read())}run(true)});
 $('leaveAge').addEventListener('input',()=>run());
 $('reset').addEventListener('click',()=>{try{localStorage.removeItem('medretire')}catch(e){}fill(DEF);run();location.hash='#home'});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'0.10.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:77},UPD={asked:false};
+const APP={ver:'1.0.0',date:'16 Dec 2026',rules:'16 Dec 2026',tests:77},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}

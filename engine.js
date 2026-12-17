@@ -655,6 +655,25 @@
     };
   }
 
+  // ---------- Setup suggestions (v2.20) ----------
+  // From where you work and where you are from, which allowances are likely on your payslip. Suggestions only: you confirm each one.
+  // Regions follow BIW: Semenanjung, Sabah, Sarawak, Labuan (Labuan as its own region is an assumption) [82].
+  const STATES = { KUL: ['WP Kuala Lumpur', 'sem'], PJY: ['WP Putrajaya', 'sem'], LBN: ['WP Labuan', 'lbn'], SGR: ['Selangor', 'sem'], JHR: ['Johor', 'sem'], PNG: ['Pulau Pinang', 'sem'], PRK: ['Perak', 'sem'],
+    NSN: ['Negeri Sembilan', 'sem'], MLK: ['Melaka', 'sem'], KDH: ['Kedah', 'sem'], PLS: ['Perlis', 'sem'], PHG: ['Pahang', 'sem'], TRG: ['Terengganu', 'sem'], KTN: ['Kelantan', 'sem'], SBH: ['Sabah', 'sbh'], SWK: ['Sarawak', 'swk'] };
+  const BIPW_ST = { KL: ['KUL', 'PJY', 'SGR'], PNG: ['PNG'], SEL: ['SGR'], SPR: ['PNG'], JB: ['JHR'], JHR: ['JHR'], IPH: ['PRK'], PRK: ['PRK'], SRB: ['NSN'], NS: ['NSN'], MLK: ['MLK'], MLO: ['MLK'],
+    LGK: ['KDH'], AST: ['KDH'], KDH: ['KDH'], KGR: ['PLS'], PLS: ['PLS'], KTN: ['PHG'], PHG: ['PHG'], KT: ['TRG'], TRG: ['TRG'], KB: ['KTN'], KTN2: ['KTN'], KK: ['SBH', 'LBN'], SDK: ['SBH'], SBH: ['SBH'], KCH: ['SWK'], SWK: ['SWK'] };
+  const bipwLocsFor = st => Object.keys(BIPW_ST).filter(k => BIPW_ST[k].includes(st));
+  function suggestAllow(a) { // a: { status, grade, workState, homeRegion, quarters }
+    const g = G[a.grade], kpt = !!(g && g.kpt), work = STATES[a.workState] ? STATES[a.workState][1] : null, home = a.homeRegion || work;
+    const east = r => r === 'sbh' || r === 'swk' || r === 'lbn', moved = !!(work && home && work !== home);
+    const o = { c_bipk: !kpt, bipkAmt: 750, c_bish: !kpt, c_hs: a.status === 'HO' && a.grade === 'UD9', c_pkd: false, c_adm: false,
+      c_bipp: (a.status === 'SP' || a.status === 'CON') && east(work) && !!BIPP[a.grade], c_biw: moved || (east(home) && work === home),
+      c_bipw: moved && !a.quarters, bipwLoc: '', c_ped: false, bimltk: '' };
+    if (o.c_bipw) o.bipwLoc = bipwLocsFor(a.workState)[0] || '';
+    o.bishA = ['KUL', 'PJY', 'PNG'].includes(a.workState) ? 'A' : '';
+    return o;
+  }
+
   // ---------- Allowance registry ----------
   // One place that says what each allowance is, how it is treated, and how sure we are. The calculations above read the rates;
   // the page reads this to label and explain. status: verified (official text read), secondary, inferred, assumption, manual.
@@ -688,7 +707,7 @@
   }
 
   return {
-    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

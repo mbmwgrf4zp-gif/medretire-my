@@ -140,3 +140,17 @@ test('specialise: HLP Kadar A adds RM51,300 of listed study allowances over four
   assert.equal(st, 51300);
   assert.equal(Math.round(b.endGap - a.endGap), 51300);
 });
+
+test('explorer: KWSP is the default scheme for a new recruit', () => {
+  const r = S.simulate({ path: 'MO', oc: 4 }, CUR);
+  assert.equal(r.v.scheme, 'kwsp');
+  assert.ok(r.years[0].m_ee > 0);
+});
+test('explorer: extended housemanship of 4 years keeps UD9 house officer and delays UD10', () => {
+  const r = S.simulate({ path: 'MO', oc: 4, hoYears: 4 }, CUR);
+  assert.equal(r.years[3].lastStatus, 'HO'); assert.equal(r.years[3].lastGrade, 'UD9');
+  assert.equal(r.years[3].m_oncall, 0);
+  assert.equal(r.years[4].lastGrade, 'UD10');
+  const d = S.simulate({ path: 'MO', oc: 4 }, CUR);
+  assert.equal(d.years[2].lastGrade, 'UD10');
+});

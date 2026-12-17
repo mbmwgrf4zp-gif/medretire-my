@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.23.1 (branch v2.23.1-chips): smaller today buttons
+- On call and On leave are now two slim chips under the rings, not big buttons at the top of Home
+- Once logged, the chip fills and shows a tick with the count ("On call · 3rd this month", "On leave · 5 days this year"); tap it to undo
+
 ## 2.23.0 (branch v2.23-steth-logo): Steth is the logo
 - Header logo is Steth on his own, no box. iPhone and Android home-screen icons (including the maskable icon), browser tab icon and the logo on share images are Steth, happy, in his usual colours on the app's warm off-white
 - The header Steth blinks now and then; the icons are still

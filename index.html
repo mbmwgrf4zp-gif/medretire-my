@@ -317,7 +317,14 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .stop.done{background:var(--bright);color:#fff;box-shadow:0 5px 0 #00806C}.stop.now{background:var(--amber);color:#3A2700;box-shadow:0 5px 0 #C98200}.stop.now.in{animation:popin .55s both,glow 2s .6s infinite}
 .stop.next{background:var(--card);color:var(--blue);box-shadow:inset 0 0 0 3px var(--blue),0 5px 0 light-dark(#D5DEEA,#1D2A44)}.stop.maybe{background:var(--card);color:var(--blue);box-shadow:inset 0 0 0 3px var(--blue);outline:3px dashed light-dark(#fff,#0f1514);outline-offset:-3px}
 .stop.end{background:var(--card);color:var(--pink);box-shadow:inset 0 0 0 3px var(--pink),0 5px 0 light-dark(#F3D3DD,#3A1C26)}
-.slab{position:absolute;width:42%;opacity:0}.slab.in{animation:rise .5s .1s both}.slab .y{font:600 12px/16px var(--sans);font-variant-numeric:tabular-nums}.slab .t{font-size:15px;font-weight:600;line-height:19px}.slab .s{font-size:12px;line-height:16px;color:var(--mute)}
+.gapl{position:absolute;transform:translate(-50%,-50%);padding:1px 7px;border-radius:9px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair2);font:500 11px/16px var(--sans);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+.stop.est{background:color-mix(in srgb,var(--bright) 45%,var(--card));color:#fff;box-shadow:0 5px 0 color-mix(in srgb,#00806C 45%,var(--card));outline:3px dashed var(--card);outline-offset:-5px}
+.stop.due{background:var(--card);color:light-dark(#9A5E00,var(--amber));box-shadow:inset 0 0 0 3px var(--amber),0 5px 0 light-dark(#F3E2C0,#3A2D10)}
+.slab .estt{display:inline-block;padding:0 6px;border-radius:6px;background:var(--raised);font:500 11px/16px var(--sans);color:var(--mute);vertical-align:1px}
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.ph small{display:block;font-size:12px;color:var(--mute)}.ph b{display:block;font-size:18px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums}.ph span{display:block;font-size:12px;line-height:16px;color:var(--sec)}
+.phb{margin-top:14px;height:8px;border-radius:4px;background:var(--raised);overflow:hidden}.phb i{display:block;height:100%;border-radius:4px;background:var(--bright);animation:growx .9s cubic-bezier(.4,0,.2,1) both;transform-origin:left}
+.phk{margin-top:12px;padding:12px;border-radius:12px;background:var(--amberT);font-size:13px;line-height:18px;display:grid;gap:8px}.phk div{display:flex;gap:8px}
+.slab{position:absolute;width:42%;opacity:0}.slab.in{animation:rise .5s .1s both}.slab .y{font:600 12px/16px var(--sans);font-variant-numeric:tabular-nums}.slab .t{font-size:15px;font-weight:600;line-height:19px}.slab .s{font-size:12px;line-height:16px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sheetb{position:fixed;inset:0;z-index:30;background:rgba(7,13,12,.45);display:flex;align-items:flex-end;justify-content:center;animation:rise .25s both}
 .sheet{width:100%;max-width:560px;max-height:86dvh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:14px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:rise .35s cubic-bezier(.22,1,.36,1) both}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--hair2);margin:0 auto 14px}
@@ -512,6 +519,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="card formcol" style="max-width:760px;width:100%">
 <form id="f" autocomplete="off">
   <input type="hidden" id="kwOk">
+  <input type="hidden" id="startOk">
   <input type="hidden" id="ringsCfg">
 <details class="grp" data-first><summary><span><b>About you</b><small id="gs0"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>About you</legend>
@@ -543,12 +551,12 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <details class="grp"><summary><span><b>Service</b><small id="gs1"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Service</legend>
     <label>First day in government service<input type="date" id="start" value="2016-03-01"><span class="help">Your first appointment, contract or permanent. Used for promotions and days in service</span></label>
-    <label>Pensionable service counts from<input type="month" id="reckStart"><span class="help">Blank: same as your first day. Contract service only counts for pension if HR has recognised it</span></label>
+    <label>Pensionable service counts from<input type="date" id="reckStart"><span class="help">Blank: same as your first day. Contract service only counts for pension if HR has recognised it</span></label>
     <details class="sub2"><summary style="cursor:pointer;font-weight:600;font-size:14px">Other service dates <small style="font-weight:400;color:var(--sec)">for your records</small></summary>
       <div class="two" style="margin-top:8px"><label>Permanent appointment<input type="month" id="apptPerm"></label><label>Confirmed in service<input type="month" id="confDate"></label></div>
       <label style="margin-top:8px">Pensionable status granted<input type="month" id="pensDate"><span class="help">Taraf berpencen, from your Buku Perkhidmatan</span></label>
     </details>
-    <label>Non-reckonable months<input type="number" id="nonrec" min="0" value="0" inputmode="numeric"><span class="help">For example, unpaid leave</span></label>
+    <label>Other non-reckonable months<input type="number" id="nonrec" min="0" value="0" inputmode="numeric"><span class="help">Only periods not logged in My service, so nothing is taken off twice. Unpaid leave approved on public-policy grounds still counts (Pension Regulations 1980, reg. 7(a)).</span></label>
     <details class="sub2"><summary style="cursor:pointer;font-weight:600;font-size:14px">Earlier contract service <small id="chSum" style="font-weight:400;color:var(--sec)"></small></summary>
       <p class="help" style="margin:8px 0">Each contract you finished before this appointment. Each has its own gratuity, worked out from its own final basic. Contract service only counts for pension if HR recognises it: enter that through the service start date above.</p>
       <div id="chList" class="exl"></div>
@@ -823,6 +831,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="pnl needs" id="p-mp" hidden>
 <p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#setup">Add your details</a></p>
 <div class="vh" style="margin-top:4px"><p id="pathSub"></p><h1 id="pathTitle" style="font-size:24px;line-height:30px"></h1></div>
+<section class="card sec" id="pathHead"></section>
 <section class="card story" id="pathStory" style="margin-bottom:8px"></section>
 <div class="pathw" id="path"></div>
 <details class="grp" style="border:0"><summary><span><b>Salary chart and timeline</b><small>Every increment and promotion, month by month</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1008,7 +1017,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_reg:false,c_biw:false,biwAmt:'',c_bipw:false,bipwLoc:'KL',bipwAmt:'',c_ped:false,pedAmt:'',bimltk:'',admQ:'q',kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
+const DEF={startOk:'',reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_reg:false,c_biw:false,biwAmt:'',c_bipw:false,bipwLoc:'KL',bipwAmt:'',c_ped:false,pedAmt:'',bimltk:'',admQ:'q',kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1041,6 +1050,7 @@ function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}
   if(s&&s.status===undefined&&('c_bip' in s)){s.status=s.c_bip&&s.gaz?((MR.idxOf(s.gaz)??1e9)<=nowIdx()?'SP':'TR'):'MO'}
   if(s&&+s.gcr===150&&s.gcrEarly===undefined)s.gcr=180;
   if(s&&s.house==='q')s.house='qn';
+  if(s&&/^\d{4}-\d{2}$/.test(s.reckStart||''))s.reckStart+='-01';
   if(s&&s.kwspInc){for(const k of MR.KW_KEYS)s['kw_'+k]=true}
   if(s&&s.kwspInc!==undefined)delete s.kwspInc;
   if(s&&s.status==='TR')s.status='MO';
@@ -1106,7 +1116,7 @@ function chart(a){
 
 
 // ---------- Day counter: days since your first day of service (v2.12) ----------
-function dayCount(v){const s=new Date(String(v.start||'').slice(0,10)+'T00:00:00');if(isNaN(s))return null;const t=new Date();t.setHours(0,0,0,0);return Math.floor((t-s)/864e5)+1}
+function dayCount(v){if(!MR.pd(v.start))return null;const t=new Date();return MR.dayOfService(v.start,{y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()})} // shared date engine: first day is Day 1
 const fmtD=n=>Number(n).toLocaleString('en-MY');
 function dayPill(v){const D=hasProfile()?dayCount(v):null,b=$('dayP');if(!b)return;b.hidden=!(D>0);if(D>0){$('dayN').textContent='Day '+fmtD(D);b.dataset.d=D}}
 function dayTip(){const v=read(),D=dayCount(v);if(!(D>0))return;const s=new Date(String(v.start).slice(0,10)+'T00:00:00'),y=Math.floor((D-1)/365.25);
@@ -1151,7 +1161,7 @@ function withLog(v){const L=loadLog();
   {const cl={};Object.entries(L.clin).forEach(([m,c])=>{if(c&&(+c.xh||+c.ss||+c.air))cl[m]=c});if(Object.keys(cl).length)v.clLog=cl}
   {const rc={};Object.entries(L.claims).forEach(([m,c])=>{if(c&&c.st==='recv'&&+c.amt>=0&&c.on)rc[m]={amt:+c.amt,pay:dIdx(c.on)}});if(Object.keys(rc).length)v.ocRecv=rc}
   // Only approved unpaid leave comes off pensionable service; planned leave is shown but not counted.
-  const up=L.leave.filter(x=>x.t==='unpaid'&&x.ap!==false).reduce((t,x)=>t+(+x.n||0),0);if(up)v.nonrecLog=Math.floor(up/30);
+  const up=L.leave.filter(x=>x.t==='unpaid'&&x.ap!==false&&!x.qp).reduce((t,x)=>t+(+x.n||0),0);if(up)v.nonrecLog=Math.floor(up/30);
   const bk=L.bank.reduce((t,x)=>t+(+x.days||0),0);if(bk)v.gcrBank=Math.min(180,bk);
   return v}
 function svSheet(html,label,after){const bk=document.createElement('div');bk.className='sheetb';bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="grab"></div>${html}</div>`;
@@ -1170,10 +1180,11 @@ function leaveSheet(d){const L=loadLog();
    <div class="two" style="margin-top:12px"><label>From<input type="date" id="slA" value="${d}"></label><label>To<input type="date" id="slB" value="${d}"></label></div>
    <label style="margin-top:12px">Days counted<input type="number" id="slN" min="0" step="0.5" inputmode="decimal" value="${wkDays(d,d)||1}"><span class="help">Weekdays in the range; change it if your roster differs</span></label>
    <label class="chk" style="margin-top:10px"><input type="checkbox" id="slAp" checked><span><b>Approved</b><span class="help">Untick if it is only planned. Planned unpaid leave isn't taken off your pensionable service</span></span></label>
+   <label class="chk" style="margin-top:6px"><input type="checkbox" id="slQp"><span><b>Counts for pension</b><span class="help">Only if HR confirms it was granted on public-policy grounds (Pension Regulations 1980, reg. 7(a))</span></span></label>
    <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Cancel</button><button type="button" class="bigbtn" id="slSave" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7">Save leave</button></div>`,'Log leave',(bk,close)=>{
     bk.querySelector('#slT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bk.querySelectorAll('#slT button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
     const upd=()=>{const a=bk.querySelector('#slA').value,b=bk.querySelector('#slB').value;if(a&&b&&b>=a)bk.querySelector('#slN').value=wkDays(a,b)};bk.querySelector('#slA').addEventListener('change',()=>{const b=bk.querySelector('#slB');if(b.value<bk.querySelector('#slA').value)b.value=bk.querySelector('#slA').value;upd()});bk.querySelector('#slB').addEventListener('change',upd);
-    bk.querySelector('#slSave').addEventListener('click',()=>{const a=bk.querySelector('#slA').value,b=bk.querySelector('#slB').value||a,t=bk.querySelector('#slT [aria-pressed=true]').dataset.k;if(!a||b<a)return;L.leave.push({d:a,to:b,t,n:+bk.querySelector('#slN').value||0,ap:bk.querySelector('#slAp').checked});close();saveLog();buzz(15);NEWD={d:a,to:b,t:'l'};SVM=dIdx(a);renderService();toast(`${LVT[t]} logged. Rest well, doctor.`,'happy')})})}
+    bk.querySelector('#slSave').addEventListener('click',()=>{const a=bk.querySelector('#slA').value,b=bk.querySelector('#slB').value||a,t=bk.querySelector('#slT [aria-pressed=true]').dataset.k;if(!a||b<a)return;L.leave.push({d:a,to:b,t,n:+bk.querySelector('#slN').value||0,ap:bk.querySelector('#slAp').checked,qp:bk.querySelector('#slQp').checked});close();saveLog();buzz(15);NEWD={d:a,to:b,t:'l'};SVM=dIdx(a);renderService();toast(`${LVT[t]} logged. Rest well, doctor.`,'happy')})})}
 function daySheet(d){const L=loadLog(),cs=L.calls.map((c,k)=>[c,k]).filter(([c])=>c.d===d),ls=L.leave.map((x,k)=>[x,k]).filter(([x])=>x.d<=d&&d<=(x.to||x.d)),dt=new Date(d+'T00:00:00');
   svSheet(`<h2 style="font-size:22px;font-weight:700">${dt.getDate()} ${MONL[dt.getMonth()]} ${dt.getFullYear()}</h2>
    <div class="svl">${cs.map(([c,k])=>`<div class="r"><span><b>Call</b><small>${OCL[c.k]}</small></span><button type="button" class="x" data-dc="${k}" aria-label="Remove call">Remove</button></div>`).join('')}${ls.map(([x,k])=>`<div class="r"><span><b>${LVT[x.t]}</b><small>${x.d===x.to?'':x.d+' to '+x.to+', '}${x.n} day${x.n==1?'':'s'}</small></span><button type="button" class="x" data-dl="${k}" aria-label="Remove leave">Remove</button></div>`).join('')}${cs.length||ls.length?'':emptyHTML('Nothing logged on this day.')}</div>
@@ -1212,7 +1223,7 @@ function renderService(){const sv=$('v-service');if(!sv||sv.hidden)return;const 
    <p class="help">Counted as paid the month after, like ETAP (an assumption: the circulars read don't say when). Check that two claims are not for the same hours.</p>`}
   // Leave
   const e=L.ent[yr]||{},ent=+e.ent||0,cf=+e.cf||0,ly=L.leave.filter(x=>String(x.d).slice(0,4)==String(yr)),tk=t=>ly.filter(x=>x.t===t).reduce((s,x)=>s+(+x.n||0),0),al=tk('al'),bal=ent+cf-al;
-  const bank=L.bank.reduce((t,x)=>t+(+x.days||0),0),up=L.leave.filter(x=>x.t==='unpaid'&&x.ap!==false).reduce((t,x)=>t+(+x.n||0),0);
+  const bank=L.bank.reduce((t,x)=>t+(+x.days||0),0),up=L.leave.filter(x=>x.t==='unpaid'&&x.ap!==false&&!x.qp).reduce((t,x)=>t+(+x.n||0),0);
   $('svLv').innerHTML=`<h2>Leave in ${yr}</h2><div class="two" style="margin-top:8px"><label>Entitlement, days<input type="number" id="lvEnt" min="0" step="0.5" inputmode="decimal" value="${e.ent??''}" placeholder="From your leave record"></label><label>Carried forward, days<input type="number" id="lvCf" min="0" step="0.5" inputmode="decimal" value="${e.cf??''}"></label></div>
    <div class="big3"><div><small>Annual taken</small><b>${al}</b></div><div><small>Balance</small><b>${ent?bal:'–'}</b></div><div><small>MC</small><b>${tk('mc')}</b></div></div>
    <div class="svl">${['el','study','unpaid','other'].map(t=>`<div class="r"><span>${LVT[t]}</span><b>${tk(t)} day${tk(t)==1?'':'s'}</b></div>`).join('')}</div>
@@ -1514,7 +1525,7 @@ function ringsFor(v,mine,cur,ys){
       if(from>cur){o.p=0;o.s=`Starts ${MON[from%12]} ${Math.floor(from/12)}`;o.days=0}
       else{const done=(cur-from+dayF)*now1,tot=(cur-from+1)*now1+rest;o.p=tot?done/tot:0;o.s=`About ${RMc(done)} of ${RMc(tot)} take-home in ${yr}${from>yr*12?`, from ${MON[from%12]}`:''}`;o.days=Math.round((1-frac)*365)}}
     else if(c.t==='month'){const x=L,th=x.gross?x.gross+x.oncall-x.ee-(x.tax||0):0;o.p=o.g?th/o.g:0;o.s=o.g?`${RM(th)} of your ${RM(o.g)} target`:'Tap to set a target';o.need=!o.g}
-    else if(c.t==='pension'){const st=MR.idxOf(String(v.start).slice(0,7)),m=Math.max(0,cur-st-(+v.nonrec||0));o.p=m/360;o.s=`${Math.floor(m/12)} years ${m%12} months of 30 years`}
+    else if(c.t==='pension'){const T=new Date(),m=Math.max(0,MR.monthsDone(MR.pd(v.reckStart)||MR.pd(v.start)||{y:T.getFullYear(),m:T.getMonth()+1,d:T.getDate()},{y:T.getFullYear(),m:T.getMonth()+1,d:T.getDate()})-(+v.nonrec||0)-(+v.nonrecLog||0));o.p=m/360;o.s=`${Math.floor(m/12)} years ${m%12} months of 30 years`} // completed months, same as My Path
     else if(c.t==='kwsp'){const b=+v.epf||0;o.p=o.g?b/o.g:0;o.s=o.g?`${RMc(b)} of your ${RMc(o.g)} target`:'Tap to set a target';o.need=!o.g}
     else if(c.t==='vol'){const y=(+v.vol||0)*12;o.p=o.g?y*frac/o.g:0;o.s=o.g?`About ${RM(y*frac)} of ${RM(o.g)} this year`:'Tap to set a target';o.need=!o.g}
     else if(c.t==='promo'){const e=mine.ev.find(e=>e.k==='pro'&&e.i>cur);if(e){const a=prevStop();o.p=(cur-a)/Math.max(1,e.i-a);o.s=`${e.g} in ${span(cur,e.i)} · ${MON[e.i%12]} ${Math.floor(e.i/12)}`;o.end=e.i}else{o.p=0;o.s='No future promotion entered';o.need=true}}
@@ -1644,39 +1655,86 @@ addEventListener('hashchange',()=>requestAnimationFrame(()=>{document.querySelec
 
 // ---------- Career path ----------
 let PS=null;
+// v2.21: one dated record. Every stop has a calendar date, a state, and the age and service at that date.
+// States: done (confirmed), est (estimated history), now (today), next (approved or projected), due (eligible, awaiting approval), maybe (conditional), end.
+const TODAYD=()=>{const t=new Date();return{y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()}};
+const ixD=i=>({y:Math.floor(i/12),m:i%12+1,d:1});
+const END_L={wajib:'Compulsory retirement',pilihan:'Optional retirement',letak:'Resignation',tamat:'Contract ends',kesihatan:'Leaving service'};
 function pathStops(v,mine,cur){
-  const S=[],ix=MR.idxOf,st=ix(String(v.start).slice(0,7)),he=ix(v.hoEnd),sw=ix(v.swe),gz=ix(v.gaz),el=MR.consEligibleFrom(v),cd=ix(v.consDate);
-  if(st!==null)S.push({i:st,lab:'HO',t:'House officer',s:'First appointment'});
-  const mo=he!==null?he:st!==null&&v.status!=='HO'?st+24:null;
-  if(mo!==null&&(v.status!=='HO'||he!==null))S.push({i:mo,lab:'MO',t:'Medical officer',s:he!==null?'Housemanship ends':'About 2 years after starting'});
-  if(sw!==null)S.push({i:sw,lab:'G',t:'Gazetting specialist',s:'BIPPW at the specialist rate'});
-  if(gz!==null)S.push({i:gz,lab:'★',t:'Gazetted specialist',s:'BIP and specialist on-call rates'});
-  for(const e of mine.ev.filter(e=>e.k==='pro'))S.push({i:e.i,lab:e.g.replace('UD','').replace('VK','K').replace('VU','U'),t:`${GN[e.g]||e.g} promotion`,s:e.t.includes('backdated')?'Pending approval, backdated':e.auto?'Projected eligibility, KKM time-based':'Your date',maybe:MR.G[e.g].kpt,pro:e});
-  if(v.consRoute&&cd!==null)S.push({i:cd,lab:'C',t:'Consultant',s:'Recognised. Title only, no pay change'});
-  else if(!v.consRoute&&el!==null&&el<mine.ret&&(v.status==='SP'||gz!==null))S.push({i:el,lab:'C',t:'Consultant eligible',s:'MDAC can assess you; not automatic',maybe:true});
-  S.push({i:mine.ret,lab:String(Math.round((mine.ret-mine.dob)/12)),t:'Retirement',s:`${MONL[mine.ret%12]} ${Math.floor(mine.ret/12)}`,end:true});
-  S.sort((a,b)=>a.i-b.i);
-  let nowK=-1;S.forEach((x,k)=>{if(x.i<=cur)nowK=k});
-  S.forEach((x,k)=>{x.state=x.end?'end':k<nowK?'done':k===nowK?'now':x.maybe?'maybe':'next'});
-  return S;
+  const S=[],ix=MR.idxOf,pd=MR.pd,T=TODAYD(),tI=T.y*12+T.m-1,st0=pd(v.start),he=ix(v.hoEnd),sw=ix(v.swe),gz=ix(v.gaz),el=MR.consEligibleFrom(v),cd=ix(v.consDate),LV=MR.leaveDate(v),ret=mine.ret;
+  const add=(x)=>{if(!x.date)x.date=ixD(x.i);if(x.i==null)x.i=x.date.y*12+x.date.m-1;S.push(x)};
+  const past=i=>i<=tI;
+  if(st0)add({date:st0,exact:String(v.start).length>7,lab:'1',t:'First day in service',s:v.startOk||String(v.start).slice(8,10)!=='01'?'Day 1':'Day 1 · check the day in Your details',state:'done'});
+  // Housemanship
+  const s0=st0?st0.y*12+st0.m-1:null,heI=he!==null?he:s0!==null?s0+24:null;
+  if(heI!==null)add({i:heI,lab:'MO',t:past(heI)?'Housemanship completed':'Housemanship ends',s:he!==null?(past(heI)?'Your date':'Your date. You need to pass to continue as an MO'):'Estimated, about 2 years after starting',state:past(heI)?(he!==null?'done':'est'):(v.status==='HO'?'maybe':'next')});
+  // Earlier grades: estimated from the standard pathway unless you are still in them
+  const gfI=ix(v.gradeFrom),order=['UD10','UD12','UD13','UD14'],gi=MR.ORDER.indexOf(v.grade);
+  if(s0!==null)for(const g of order){const k=MR.ORDER.indexOf(g);if(k<0||k>=gi)continue;const at=Math.max(s0+MR.TB_CUM[g],g==='UD10'?heI??0:0);if(at>tI||(gfI!==null&&at>=gfI))continue;
+    add({i:at,lab:g.replace('UD',''),t:`${g}`,s:'Estimated, standard pathway. Not your record',state:'est'})}
+  if(v.grade!=='UD9'){const est=gfI===null,at=est&&s0!==null?s0+(MR.TB_CUM[v.grade]??0):gfI;if(at!==null&&at<=tI)add({i:at,lab:v.grade.replace('UD','').replace('VK','K').replace('VU','U'),t:`${GN[v.grade]||v.grade}, current grade`,s:est?'Estimated start. Add the date on your promotion letter':'In this grade since',state:est?'est':'done'})}
+  for(const [k,t,s2] of [['apptPerm','Permanent appointment','Lantikan tetap'],['confDate','Confirmed in service','Pengesahan dalam perkhidmatan'],['pensDate','Pensionable status','Taraf berpencen']]){const i=ix(v[k]);if(i!==null)add({i,lab:'✓',t,s:s2,state:past(i)?'done':'next'})}
+  if(sw!==null)add({i:sw,lab:'G',t:'Gazetting specialist',s:'BIPPW at the specialist rate',state:past(sw)?'done':'next'});
+  if(gz!==null)add({i:gz,lab:'★',t:'Gazetted specialist',s:'BIP and specialist on-call rates',state:past(gz)?'done':'next'});
+  if(v.consRoute&&cd!==null)add({i:cd,lab:'C',t:'Consultant',s:'Recognised. Title only, no pay change',state:past(cd)?'done':'next'});
+  else if(!v.consRoute&&el!==null&&(v.status==='SP'||gz!==null))add({i:el,lab:'C',t:'Consultant eligible',s:'MDAC can assess you; not automatic',state:past(el)?'done':'maybe'});
+  // Future promotions from the engine, with their own states
+  for(const e of mine.ev.filter(e=>e.k==='pro')){const tb=e.tb,due=tb&&tb.kind==='due',lab=e.g.replace('UD','').replace('VK','K').replace('VU','U');
+    add({i:e.i,lab,t:`${GN[e.g]||e.g}`,s:due?`Eligible since ${MON[tb.elig%12]} ${Math.floor(tb.elig/12)}, awaiting approval. Pay projected from here`:e.t.includes('backdated')?'Approved, backdated. Arrears pending':e.auto?'Projected eligibility, KKM time-based. Needs approval':'Your approved date',state:due?'due':MR.G[e.g].kpt?'maybe':'next',pro:e})}
+  // Bonds and contracts
+  for(const k of [1,2]){const bs=ix(v['b'+k+'s']),n=Math.round(12*(+v['b'+k+'y']||0));if(bs!==null&&n>0)add({i:bs+n,lab:'B',t:'Service bond ends',s:'Free to leave without damages',state:past(bs+n)?'done':'next'})}
+  if((v.appt||'tetap')!=='tetap'&&(v.retType||'wajib')!=='tamat'){const ce=ix(v.cEnd);if(ce!==null)add({i:ce,lab:'K',t:'Contract expires',s:'Renewal or a permanent post needed to continue',state:'maybe'})}
+  // Pension milestones, reckonable months counted from the pensionable start (completed months, less non-reckonable)
+  if(v.scheme==='pencen'&&(v.appt||'tetap')==='tetap'){const rs=pd(v.reckStart)||st0,nr=(+v.nonrec||0)+(+v.nonrecLog||0),b=pd(v.dob);
+    if(rs){const at=m=>MR.addMonths(rs,m+nr),pD=d=>MR.dnum(d)<=MR.dnum(T);
+      if(b){const a40=MR.addMonths(b,480),r10=at(120),od=MR.dnum(a40)>MR.dnum(r10)?a40:r10;add({date:od,exact:true,lab:'40',t:'Optional retirement possible',s:'Age 40 and 10 years reckonable. Needs approval; pension from 55 or 60 by appointment date',state:pD(od)?'done':'maybe'})}
+      const d300=at(300),d360=at(360);
+      add({date:d300,exact:true,lab:'300',t:'300 reckonable months',s:'Minimum pension rule applies from here (partly verified)',state:pD(d300)?'done':'next'});
+      add({date:d360,exact:true,lab:'360',t:'Maximum pension',s:'360 months: pension stops growing with service. Gratuity keeps growing',state:pD(d360)?'done':'next'})}}
+  if(v.scheme==='kwsp'){const b=pd(v.dob);if(b){const pD=d=>MR.dnum(d)<=MR.dnum(T);
+    for(const [yr,t,s2,c] of [[50,'KWSP age 50','One withdrawal from Akaun Sejahtera, between 50 and 54. Optional','maybe'],[55,'KWSP age 55','Accounts merge into Akaun 55, withdrawable','next'],[60,'KWSP age 60','Akaun Emas withdrawable','next']]){const d=MR.addMonths(b,yr*12);add({date:d,exact:true,lab:String(yr),t,s:s2,state:pD(d)?'done':c})}}}
+  // Keep only what happens before you leave; today is its own stop
+  const L=S.filter(x=>x.i<ret||(x.state==='done'&&x.i<=tI));
+  L.push({date:T,i:tI,exact:true,lab:'Now',t:'Today',s:'',state:'now',today:true});
+  const lt=v.retType||'wajib';L.push({date:LV||ixD(ret),i:ret,exact:!!LV,lab:String(Math.round((ret-mine.dob)/12)),t:END_L[lt]||'Leaving service',s:lt==='tamat'?'Contract gratuity and leave cash are paid':lt==='letak'?'No pension or gratuity on resignation':lt==='pilihan'?'Needs approval':'',state:'end',end:true});
+  // Chronological; today goes after anything earlier on the same date
+  L.sort((a,b)=>MR.dnum(a.date)-MR.dnum(b.date)||(a.today?1:0)-(b.today?1:0)||(a.end?1:0)-(b.end?1:0));
+  const b=pd(v.dob);L.forEach(x=>{x.age=b?MR.span(b,x.date).y:null;x.svc=st0?MR.span(st0,x.date):null});
+  return L;
 }
 function renderPath(v,mine,cur){
   setStory($('pathStory'),`<div class="st" data-mood="happy"><h2>Your career as a road</h2><p>Each stop is a change in your pay: a promotion, gazettement or a new allowance. <b>Filled stops</b> are done, the <b>orange one</b> is where you are now, and <b>dotted ones</b> are possible but not certain. Tap a stop for what changes. Scroll, and the stethoscope walks with you.</p></div>`);
-  const S=PS=pathStops(v,mine,cur),el=$('path'),W=el.clientWidth||358,gap=104,top=50,X=[.5,.8,.5,.2];
-  const yrsIn=Math.max(0,Math.floor((cur-MR.idxOf(String(v.start).slice(0,7)))/12)),toGo=Math.max(0,Math.ceil((mine.ret-cur)/12));
-  $('pathTitle').textContent=`${yrsIn} years in, ${toGo} to go`;$('pathSub').textContent='Your career path';
+  const S=PS=pathStops(v,mine,cur),el=$('path'),W=el.clientWidth||358,gap=150,top=50,X=[.5,.8,.5,.2];
+  pathHead(v,mine);
   const P=S.map((x,k)=>({x:X[k%4]*W,y:top+k*gap}));
   let d=`M${P[0].x},${P[0].y}`;for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k];d+=` C${a.x},${a.y+gap/2} ${b.x},${b.y-gap/2} ${b.x},${b.y}`}
   const nowK=S.findIndex(x=>x.state==='now');let dd=`M${P[0].x},${P[0].y}`;for(let k=1;k<=Math.max(0,nowK);k++){const a=P[k-1],b=P[k];dd+=` C${a.x},${a.y+gap/2} ${b.x},${b.y-gap/2} ${b.x},${b.y}`}
   const H=top+(S.length-1)*gap+60;el.style.height=H+'px';
   el.innerHTML=`<svg class="pl" height="${H}" viewBox="0 0 ${W} ${H}"><path id="pall" d="${d}" fill="none" stroke="var(--raised)" stroke-width="14" stroke-linecap="round"/><path id="pdone" d="${dd}" fill="none" stroke="var(--bright)" stroke-width="14" stroke-linecap="round"/></svg>`+
-   S.map((x,k)=>{const sz=x.state==='now'?66:56,p=P[k],left=p.x>W*.6;return `<button type="button" class="stop ${x.state}" data-k="${k}" style="left:${p.x-sz/2}px;top:${p.y-sz/2}px;width:${sz}px;height:${sz}px;font-size:${x.lab.length>2?14:18}px" aria-label="${esc(x.t)}, ${ym(x.i)}">${esc(x.lab)}</button><div class="slab" data-k="${k}" style="${left?`right:${W-p.x+sz/2+12}px;text-align:right`:`left:${p.x+sz/2+12}px`};top:${p.y-22}px"><div class="y" style="color:${x.state==='done'?'var(--mute)':x.state==='now'?'light-dark(#9A5E00,var(--amber))':x.state==='end'?'var(--pink)':'var(--blue)'}">${x.i>cur&&x.maybe?'From ':''}${MON[x.i%12]} ${Math.floor(x.i/12)}</div><div class="t">${esc(x.t)}</div><div class="s">${x.state==='now'?'You are here · ':''}${esc(x.s)}</div></div>`}).join('')+
+   S.map((x,k)=>{const sz=x.state==='now'?66:56,p=P[k],left=p.x>W*.6;return `<button type="button" class="stop ${x.state}" data-k="${k}" style="left:${p.x-sz/2}px;top:${p.y-sz/2}px;width:${sz}px;height:${sz}px;font-size:${x.lab.length>2?14:18}px" aria-label="${esc(x.t)}, ${ym(x.i)}">${esc(x.lab)}</button><div class="slab" data-k="${k}" style="${left?`right:${W-p.x+sz/2+12}px;text-align:right`:`left:${p.x+sz/2+12}px`};top:${p.y-22}px"><div class="y" style="color:${x.state==='done'||x.state==='est'?'var(--mute)':x.state==='now'?'light-dark(#9A5E00,var(--amber))':x.state==='end'?'var(--pink)':x.state==='due'?'light-dark(#9A5E00,var(--amber))':'var(--blue)'}">${x.state==='maybe'&&!x.today?'From ':''}${dLab(x)}${x.state==='est'?' <span class="estt">estimate</span>':''}</div><div class="t">${esc(x.t)}</div><div class="s">${esc(stopMeta(x))}${x.s?' · '+esc(x.s):''}</div></div>`}).join('')+
+   S.slice(1).map((x,k)=>{const a=P[k],b2=P[k+1],sp=MR.span(S[k].date,x.date);return sp.days>0?`<span class="gapl" style="left:${(a.x+b2.x)/2}px;top:${(a.y+b2.y)/2}px">${MR.spanText({y:sp.y,m:sp.m,d:sp.y?0:sp.d})}</span>`:''}).join('')+
    `<button type="button" class="chrb walker" id="mascotP" aria-label="Ask Steth about this stop" style="left:${P[0].x}px;top:${P[0].y}px">${CHR('','happy')}</button>`;
   const pd=$('pdone');if(pd){const L=pd.getTotalLength();pd.style.strokeDasharray=L;pd.style.strokeDashoffset=L;pd.dataset.len=L}
   const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
   el.querySelectorAll('.stop,.slab').forEach(n=>io.observe(n));
   requestAnimationFrame(pathScroll);
 }
+const dLab=x=>x.exact?`${x.date.d} ${MON[x.date.m-1]} ${x.date.y}`:`${MON[x.date.m-1]} ${x.date.y}`;
+const stopMeta=x=>[x.age!=null?'age '+x.age:'',x.svc&&x.svc.days>0?MR.spanText({y:x.svc.y,m:x.svc.m,d:x.svc.y||x.svc.m?0:x.svc.d})+' in service':''].filter(Boolean).join(' · ');
+function pathHead(v,mine){const T=TODAYD(),st0=MR.pd(v.start),LV=MR.leaveDate(v),b=MR.pd(v.dob),cur=nowIdx();
+  const done=st0?MR.span(st0,T):null,left=LV?MR.span(T,LV):null,tot=st0&&LV?MR.dnum(LV)-MR.dnum(st0):0,pct=tot>0&&done?Math.min(100,done.days/tot*100):0;
+  const gf=MR.pd(v.gradeFrom),inG=gf?MR.span(gf,T):null,age=b?MR.span(b,T):null,D=MR.dayOfService(v.start,T);
+  const lt=v.retType||'wajib',endW=lt==='tamat'?'contract ends':lt==='letak'?'you resign':lt==='pilihan'?'optional retirement':'retirement';
+  $('pathSub').textContent='Your career path';$('pathTitle').textContent=D>0?`Day ${fmtD(D)} · ${pct.toFixed(1)}% of your career`:'Your career path';
+  const rk=v.scheme==='pencen'&&(v.appt||'tetap')==='tetap'?Math.max(0,MR.monthsDone(MR.pd(v.reckStart)||st0||T,T)-(+v.nonrec||0)-(+v.nonrecLog||0)):null;
+  const chk=st0&&String(v.start).slice(8,10)==='01'&&!v.startOk;
+  $('pathHead').innerHTML=`<div class="ph"><div><small>Government service</small><b>${done?MR.spanText(done):'–'}</b></div><div><small>Until ${endW}</small><b>${left?MR.spanText(left):'–'}</b></div>
+   <div><small>Age</small><b>${age?age.y+'y '+age.m+'m':'–'}</b></div><div><small>Current grade</small><b>${esc(v.grade)}</b><span>${inG?MR.spanText({y:inG.y,m:inG.m,d:inG.y||inG.m?0:inG.d})+' in grade':'Add your grade date'}</span></div>
+   ${rk!=null?`<div><small>Reckonable for pension</small><b>${rk} months</b><span>${Math.min(rk,360)} of the 360 that count for pension</span></div>`:''}<div><small>Career done</small><b>${pct.toFixed(1)}%</b><span>${st0?dLab({exact:true,date:st0}):''} to ${LV?dLab({exact:true,date:LV}):''}</span></div></div>
+   <div class="phb"><i style="width:${pct.toFixed(1)}%"></i></div>
+   ${chk?`<div class="phk"><span>Your first day shows as <b>1 ${MONL[st0.m-1]} ${st0.y}</b>. Was it another day?</span><div><button type="button" class="btn" id="stOk">It's correct</button><a class="btn" href="#profile">Correct it</a></div></div>`:''}
+   <p class="help" style="margin-top:10px">Durations are completed years, months and days by calendar date. Your first day is Day 1.${rk!=null?' Reckonable months are completed months from your pensionable start, less non-reckonable months.':''}</p>`;
+  const ok=$('stOk');if(ok)ok.addEventListener('click',()=>{$('startOk').value='1';run(true)})}
 let WK=0;
 function pathScroll(){const pd=$('pdone'),pa=$('pall'),el=$('path'),w=$('mascotP');if(!pd||!pa||$('p-mp').hidden)return;
   const RED=matchMedia('(prefers-reduced-motion: reduce)').matches,L=+pd.dataset.len,LA=pa.getTotalLength(),r=el.getBoundingClientRect(),H=el.offsetHeight;
@@ -1699,9 +1757,10 @@ function openStop(k){
   const mx=Math.max(1,...bars.map(b=>b[1]));
   const col=x.state==='end'?'--pink':x.state==='now'?'--amber':x.state==='done'?'--bright':'--blue';
   const bk=document.createElement('div');bk.className='sheetb';bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(x.t)}"><div class="grab"></div>
-   <div style="display:flex;align-items:center;gap:14px"><div class="stop ${x.state} in" style="position:static;width:56px;height:56px;flex:none;opacity:1;transform:none;cursor:default">${esc(x.lab)}</div><div><div style="font:600 13px var(--sans);color:var(${col})">${MONL[x.i%12]} ${Math.floor(x.i/12)}</div><div style="font-size:22px;font-weight:700;line-height:26px">${esc(x.t)}</div></div></div>
-   <p style="margin-top:12px;font-size:14px;line-height:20px;color:var(--sec)">${esc(x.s)}.${x.pro&&x.pro.d?' '+esc(x.pro.d):''}</p>
-   ${fut?`<div style="margin-top:16px;padding:16px;border-radius:20px;background:var(--blueT)"><div style="font-size:13px;color:var(--sec)">Take-home that month, estimate</div><div class="num" style="font-size:36px;font-weight:700;letter-spacing:-.02em">${RM(mo)}</div><div style="font-size:13px;color:var(--sec)">${mo>=base?'+':''}${RM(mo-base)} a month compared with next month</div></div>`+bars.map((b,j)=>`<div class="sbar"><div class="l"><span>${b[0]}</span><b>${RM(b[1])}</b></div><div class="tr"><i style="width:${(b[1]/mx*100).toFixed(0)}%;background:var(${b[2]});animation-delay:${.15+j*.08}s"></i></div></div>`).join(''):`<p style="margin-top:12px;font-size:13px;color:var(--mute)">${x.i<=cur?'Before the projection starts, so no figures are shown.':'Figures appear for dates inside your projection.'}</p>`}
+   <div style="display:flex;align-items:center;gap:14px"><div class="stop ${x.state} in" style="position:static;width:56px;height:56px;flex:none;opacity:1;transform:none;cursor:default">${esc(x.lab)}</div><div><div style="font:600 13px var(--sans);color:var(${col})">${dLab(x)}</div><div style="font-size:22px;font-weight:700;line-height:26px">${esc(x.t)}</div></div></div>
+   <p style="margin-top:12px;font-size:14px;line-height:20px;color:var(--sec)">${esc(stopMeta(x))}${x.s?'. '+esc(x.s):''}.${x.pro&&x.pro.d?' '+esc(x.pro.d):''}</p>
+   ${x.today?(()=>{const v=read(),nx=(lastMine?lastMine.ev:[]).find(e=>e.k==='pro'&&e.i>cur);return `<div class="ph" style="margin-top:14px"><div><small>Grade</small><b>${esc(v.grade)}</b></div><div><small>Basic salary</small><b>${RM(+v.sal)}</b></div><div><small>Next promotion</small><b>${nx?esc(nx.g):'None projected'}</b><span>${nx?(nx.tb&&nx.tb.kind==='due'?'Eligible now, awaiting approval':span(cur,nx.i)+' away'):''}</span></div></div>`})():''}
+   ${fut?`<div style="margin-top:16px;padding:16px;border-radius:20px;background:var(--blueT)"><div style="font-size:13px;color:var(--sec)">Take-home that month, estimate</div><div class="num" style="font-size:36px;font-weight:700;letter-spacing:-.02em">${RM(mo)}</div><div style="font-size:13px;color:var(--sec)">${mo>=base?'+':''}${RM(mo-base)} a month compared with next month</div></div>`+bars.map((b,j)=>`<div class="sbar"><div class="l"><span>${b[0]}</span><b>${RM(b[1])}</b></div><div class="tr"><i style="width:${(b[1]/mx*100).toFixed(0)}%;background:var(${b[2]});animation-delay:${.15+j*.08}s"></i></div></div>`).join(''):`<p style="margin-top:12px;font-size:13px;color:var(--mute)">${x.today?'':x.i<=cur?'Before the projection starts, so no figures are shown.':'Figures appear for dates inside your projection.'}</p>`}
    <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Close</button><button type="button" class="bigbtn" data-a="next" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7" ${k>=PS.length-1?'disabled':''}>Next stop</button></div></div>`;
   const close=()=>{bk.remove();document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape')close()};
   bk.addEventListener('click',e=>{if(e.target===bk||e.target.dataset.a==='close')close();if(e.target.dataset.a==='next'){close();openStop(k+1)}});
@@ -2040,7 +2099,7 @@ const STEPS=[
  {t:'When were you born?',s:'Compulsory retirement is at 60',ok:a=>MR.idxOf(String(a.dob||'').slice(0,7))!==null,why:'Your date of birth fixes your retirement month and when KWSP can be withdrawn.',
   h:a=>`<label>Date of birth<input type="date" id="wzDob" value="${esc(a.dob||'')}"></label>`},
  {t:'When did you join government service?',s:'Your first appointment, housemanship included',ok:a=>MR.idxOf(a.start)!==null,why:'Years of service set your pension, or how long KWSP grows. Housemanship counts.',
-  h:a=>`<label>Month and year<input type="month" id="wzStart" value="${esc(a.start||'')}"></label>`},
+  h:a=>`<label>Your first day<input type="date" id="wzStart" value="${esc(a.start&&a.start.length===7?a.start+'-01':a.start||'')}"><span class="help">The exact date on your appointment letter. It sets your day count, anniversaries and promotion dates</span></label>`},
  {t:'Which retirement scheme do you hold?',s:'Check your Buku Perkhidmatan or ask HR if unsure',ok:a=>a.scheme,why:'Pension-scheme officers get a monthly pension and gratuity. KWSP-scheme officers get KWSP contributions from the government instead.',
   h:a=>a.appt&&a.appt!=='tetap'?`<p class="note">Contract appointments are on the KWSP scheme, so this is set for you.</p><div class="pick"><button type="button" data-sch="kwsp" aria-pressed="true">KWSP<small>Contract appointments contribute to KWSP</small></button></div>`:`<div class="pick"><button type="button" data-sch="pencen" aria-pressed="${a.scheme==='pencen'}">Pension<small>Taraf berpencen granted</small></button><button type="button" data-sch="kwsp" aria-pressed="${a.scheme==='kwsp'}">KWSP<small>Contribution scheme, no monthly pension</small></button></div>`},
  {t:'What is your basic salary?',s:'Line 0001 Gaji Pokok on your payslip',ok:a=>+a.sal>0&&a.tpg!=null&&a.tpg!=='',why:'Everything grows from your basic: increments, pension, gratuity and KWSP. Your increment month (TPG) decides when each rise lands.',
@@ -2068,7 +2127,7 @@ function wzAl(a){const base=MR.suggestAllow({status:a.status==='CONR'?'SP':a.sta
 function wzOc(a){return `<div class="pick two2" style="margin-top:20px">${[['0','None'],['2','1 to 2'],['4','3 to 4'],['6','5 to 6'],['8','7 or more']].map(([k,l])=>`<button type="button" data-oc="${k}" aria-pressed="${String(a.oc)===k}">${l}<small>${k==='0'?'no on-call':'nights a month'}</small></button>`).join('')}</div>
   ${a.oc&&a.oc!=='0'?`<div class="pick two2" style="margin-top:12px"><button type="button" data-ot="a" aria-pressed="${(a.ot||'a')==='a'}">Mostly active<small>In hospital, 15h+</small></button><button type="button" data-ot="p" aria-pressed="${a.ot==='p'}">Mostly passive<small>From home, called in 4h+</small></button></div>`:''}`}
 function wzVals(){const v=read(),a=WZ.a,o={...v};
-  if(a.status)o.status=a.status;if(a.grade)o.grade=a.grade;if(a.dob)o.dob=a.dob;if(a.start)o.start=a.start+'-01';if(a.scheme)o.scheme=a.scheme;if(+a.sal>0)o.sal=+a.sal;
+  if(a.status)o.status=a.status;if(a.grade)o.grade=a.grade;if(a.dob)o.dob=a.dob;if(a.start){o.start=a.start.length===7?a.start+'-01':a.start;o.startOk=a.start.length>7?'1':''}if(a.scheme)o.scheme=a.scheme;if(+a.sal>0)o.sal=+a.sal;
   else if(a.grade)o.sal=a.grade==='UD9'?3130:MR.G[a.grade].min;
   const cur=nowIdx();o.retAge=60;o.appt=a.appt||'tetap';o.retType=o.appt==='tetap'?'wajib':'tamat';o.cEnd=o.appt==='tetap'?'':(a.cEnd||'');if(o.appt!=='tetap'){o.scheme='kwsp';o.cStart=a.start||''}if(a.tpg!=null&&a.tpg!=='')o.tpg=a.tpg;
   // Balances: only what you told us. Never the sample doctor's.
@@ -2142,7 +2201,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.20.1',date:'17 Dec 2026',rules:'17 Dec 2026',tests:169},UPD={asked:false};
+const APP={ver:'2.21.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:179},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

@@ -729,11 +729,11 @@ test('on-call: a confirmed zero-call month pays nothing; a received claim is pai
   assert.equal(M.onCall(m + 1, w), 0, 'not paid in the usual month');
   assert.equal(M.onCall(m + 2, w), 999 + 4 * M.etapRates('MO', m + 1).aw, 'received amount plus the usual estimate for the next month');
 });
-test('gazetted without a gazettement date: told the standard pathway is used; overdue eligibility flagged', () => {
+test('gazetted without a gazettement date: estimated on the specialist pathway, disclosed; overdue eligibility keeps its original date', () => {
   const v = { dob: '1990-01-15', start: '2014-01-01', grade: 'UD12', sal: 7000, tpg: '0', status: 'SP', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'kwsp', epf: 1000, inf: 3, house: 'full', gradeFrom: '2019-01' };
   const w = M.validate(v, M.idxOf('2026-12'));
   assert.ok(w.some(x => /no gazettement date/.test(x.msg)));
-  assert.ok(w.some(x => /eligibility has already passed/.test(x.msg)));
+  assert.ok(w.some(x => /eligible since Jan 2021, awaiting approval/.test(x.msg)));
 });
 test('confirmed outstanding gratuity from an earlier contract is paid once, exempt, on its date', () => {
   const v = { gcr: 0, dob: '1990-01-15', start: '2024-01-01', grade: 'UD10', sal: 5530, tpg: '0', status: 'MO', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'kwsp', epf: 0, inf: 3, house: 'full',
@@ -829,4 +829,66 @@ test('setup suggestions: Sarawakian in Sarawak gets BIW but not BIPW; Gred Khas 
   const k = M.suggestAllow({ status: 'SP', grade: 'VK7', workState: 'KUL', homeRegion: 'sem' });
   assert.equal(k.c_bipk, false); assert.equal(k.c_bish, false);
   assert.equal(M.suggestAllow({ status: 'HO', grade: 'UD9', workState: 'PRK', homeRegion: 'sem' }).c_hs, true);
+});
+
+
+// ---------- v2.21 service dates (My Path audit) ----------
+const D = s => M.pd(s);
+test('service span: 1 Mar 2016 to 17 Dec 2026 is 10y 9m 16d; to retirement 15 Jun 2050 is 23y 5m 29d', () => {
+  const a = M.span(D('2016-03-01'), D('2026-12-17')); assert.deepEqual([a.y, a.m, a.d], [10, 9, 16]);
+  const b = M.span(D('2026-12-17'), D('2050-06-15')); assert.deepEqual([b.y, b.m, b.d], [23, 5, 29]);
+});
+test('appointed 28 Dec 2021: not five years on 17 Dec 2026; five years on 28 Dec 2026, not the day before', () => {
+  assert.equal(M.span(D('2021-12-28'), D('2026-12-17')).y, 4);
+  assert.equal(M.span(D('2021-12-28'), D('2026-12-27')).y, 4);
+  assert.equal(M.span(D('2021-12-28'), D('2026-12-28')).y, 5);
+  assert.equal(M.span(D('2021-12-28'), D('2026-12-29')).y, 5);
+});
+test('first day of service is Day 1; same-month dates; before the first day is 0', () => {
+  assert.equal(M.dayOfService('2026-12-17', D('2026-12-17')), 1);
+  assert.equal(M.dayOfService('2026-12-03', D('2026-12-17')), 15);
+  assert.equal(M.dayOfService('2026-12-18', D('2026-12-17')), 0);
+  assert.deepEqual(M.span(D('2026-12-03'), D('2026-12-17')), { y: 0, m: 0, d: 14, months: 0, days: 14 });
+});
+test('leap-year and end-of-month appointments: anniversaries fall on the month\'s last day', () => {
+  assert.equal(M.span(D('2016-02-29'), D('2017-02-27')).y, 0);
+  assert.equal(M.span(D('2016-02-29'), D('2017-02-28')).y, 1);
+  assert.equal(M.monthsDone(D('2025-01-31'), D('2025-02-28')), 1);
+  assert.equal(M.monthsDone(D('2025-01-31'), D('2025-02-27')), 0);
+});
+test('reckonable months: completed months to the day before leaving; one day short of a month does not count', () => {
+  const v = { dob: '1967-02-15', retAge: 60, start: '1997-02-16', appt: 'tetap', retType: 'wajib', nonrec: 0 };
+  assert.equal(M.reckMonths(v), 359);           // 16 Feb 1997 to 14 Feb 2027: 359 months and 29 days
+  assert.equal(M.reckMonths({ ...v, start: '1997-02-15' }), 360);
+  assert.equal(M.reckMonths({ ...v, start: '1997-02-15', reckStart: '2000-02-15' }), 324); // pensionable service shorter than total
+  assert.equal(M.reckMonths({ ...v, start: '1997-02-15', nonrec: 6 }), 354);
+});
+test('pension capped at 360 months, gratuity not', () => {
+  const base2 = { dob: '1967-02-15', retAge: 60, start: '1985-02-15', retType: 'wajib', appt: 'tetap', scheme: 'pencen', grade: 'UD14', sal: 15000, tpg: '0', status: 'MO', house: 'full', gcr: 0, epf: 0, inf: 3, nonrec: 0 };
+  const r = M.project(base2, 'pencen', 5.75, M.idxOf('2026-12'));
+  assert.equal(r.months, 504); near(r.pension, r.fin * 0.6); near(r.grat, 0.075 * 504 * r.fin);
+});
+test('contract expiry is its own date, independent of the birthday', () => {
+  const v = { dob: '1990-07-20', retAge: 60, appt: 'kontrak', retType: 'tamat', cEnd: '2029-05' };
+  assert.equal(M.fd(M.leaveDate(v)), '2029-05-01');
+  assert.equal(M.fd(M.leaveDate({ ...v, cEnd: '2029-05-14' })), '2029-05-15');
+});
+test('manual promotion date: non-qualifying months stay in the grade they were in', () => {
+  const v = { start: '2014-01-01', grade: 'UD12', gradeFrom: '2020-01', nqM: 6, status: 'MO', p_UD13: '2024-01', autoPromo: true };
+  const tb = M.timeBased(v, M.idxOf('2026-12'));
+  assert.equal(tb[0].kind, 'user'); assert.equal(tb[1].g, 'UD14'); assert.equal(tb[1].elig, M.idxOf('2027-01')); // 3 years after the confirmed UD13 date, no extra 6 months
+});
+test('overdue eligibility stays the same whichever month the app is opened', () => {
+  const v = { start: '2014-01-01', grade: 'UD12', gradeFrom: '2020-01', status: 'MO', autoPromo: true };
+  const a = M.timeBased(v, M.idxOf('2026-12'))[0], b = M.timeBased(v, M.idxOf('2027-03'))[0];
+  assert.equal(a.elig, M.idxOf('2024-01')); assert.equal(b.elig, a.elig);
+  assert.equal(a.kind, 'due'); assert.equal(b.i, M.idxOf('2027-04'));
+});
+test('extended housemanship delays UD10; delayed and accelerated promotions', () => {
+  const ho = M.timeBased({ start: '2024-01-01', grade: 'UD9', status: 'HO', hoEnd: '2027-07', autoPromo: true }, M.idxOf('2026-12'));
+  assert.equal(ho[0].elig, M.idxOf('2027-07'));
+  const sp = M.timeBased({ start: '2014-01-01', grade: 'UD12', gradeFrom: '2025-01', status: 'SP', gaz: '2024-06', autoPromo: true }, M.idxOf('2026-12'));
+  assert.equal(sp[0].g, 'UD13'); assert.equal(sp[0].elig, M.idxOf('2027-01')); // 2 years, specialist
+  const nd = M.timeBased({ start: '2014-01-01', grade: 'UD12', gradeFrom: '2025-01', status: 'MO', nqM: 12, autoPromo: true }, M.idxOf('2026-12'));
+  assert.equal(nd[0].elig, M.idxOf('2030-01')); // 4 years plus 12 non-qualifying months
 });

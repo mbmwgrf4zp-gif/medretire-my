@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.21.0 (branch v2.21-mypath): My Path 2.0, accurate service dates
+- Shared date engine: completed years, months and days by calendar date (no month subtraction, no 365.25); Day 1 is your first day; day counter, My Path and pension all use it
+- Reckonable months for pension and gratuity are completed months from the pensionable start to the day before leaving (JPA FAQ 21, Pension Regulations 1980), so a start late in the month no longer gains a month
+- My Path header: exact service done and left, age, current grade and time in it, reckonable months for pension officers, career done %; asks to confirm a first day stored as the 1st
+- Today is its own stop. Every stop shows its date, age and service then; the road shows the time between stops
+- Stop states: confirmed, estimated history (dashed, "estimate"), approved or projected, eligible awaiting approval (with the original eligibility date), conditional, end
+- New stops: housemanship completion, earlier grades (estimated, not your record), current grade start, permanent appointment, confirmation, pensionable status, bond end, contract expiry, optional retirement eligibility, 300 and 360 reckonable months, KWSP at 50, 55 and 60
+- End labelled by how you leave: compulsory or optional retirement, resignation, contract ends; nothing shown after you leave
+- Promotions: original eligibility date kept and never moves; a confirmed promotion date restarts the count (non-qualifying months no longer carry into the next grade); gazetted specialists without a date are estimated on the specialist pathway, disclosed
+- Setup asks for the exact first day; pensionable start takes a full date; unpaid leave can be marked as counting for pension when HR confirms it; manual non-reckonable months exclude what is logged, so nothing is taken off twice
+- 10 new tests (179 in all); SOURCES rows 92 to 94
+
 ## 2.20.1 (branch v2.20.1-ho): new recruits and housemanship
 - Earnings explorer and Should I specialise now default to KWSP, as most new doctors are; a new house officer takes home about RM4,858 a month instead of RM5,276
 - Housemanship length is a choice: 2 years (the usual), 2.5, 3, 4 or 5 years. House officer pay, no on-call, and UD10 waits until it ends

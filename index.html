@@ -47,10 +47,18 @@ h1,h2,h3,p{margin:0}
 @media(max-width:599px){.meta .x{display:none}}
 .brand .wm{position:relative;font-weight:600}.brand .wm span{position:absolute;right:-2px;top:-11px;padding:2px 4px;border-radius:4px;background:var(--brand);color:#2B1A00;font:700 8px/1 var(--sans);letter-spacing:.04em}
 .meta{font:500 12px/16px var(--mono);color:var(--mute);text-align:right}
+/* v2.19: header shrinks as you scroll; the wordmark folds away, logo and day pill stay */
+.top .in{transition:height .22s var(--ease)}.top .logo,.top .logo svg{transition:width .22s var(--ease),height .22s var(--ease)}
+.brand .wm{display:inline-block;max-width:140px;transition:max-width .22s var(--ease),opacity .18s var(--ease),visibility 0s .22s}.top:not(.sm) .brand .wm{transition-delay:0s}
+.top.sm .in{height:44px}.top.sm .logo,.top.sm .logo svg{width:26px;height:26px}.top.sm .brand .wm{max-width:0;opacity:0;overflow:hidden;visibility:hidden;pointer-events:none}.top.sm .brand{gap:0}
+.top .pbtn{transition:width .22s var(--ease),height .22s var(--ease)}.top.sm .pbtn{width:32px;height:32px}
+/* Day bubble: says what the number counts, on every visit, then goes */
+.dayb{position:fixed;z-index:7;max-width:260px;padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font:400 13px/18px var(--sans);box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transform:translateY(-4px);transition:opacity .2s var(--ease),transform .2s var(--ease);pointer-events:auto;cursor:pointer}
+.dayb.on{opacity:1;transform:none}.dayb b{font-weight:600}.dayb::before{content:'';position:absolute;top:-6px;left:var(--ax,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
 </style>
 <header class="top"><div class="in">
   <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#F28C00"/><g transform="translate(7.04,20.55) scale(0.03940)"><path d="M1254,130 L1243,106 L1235,93 L1224,78 L1205,58 L1188,44 L1165,29 L1143,18 L1115,8 L1093,3 L1068,0 L773,0 L757,2 L737,7 L721,13 L700,24 L676,42 L637,82 L472,259 L466,262 L457,263 L446,258 L302,104 L238,39 L229,32 L205,18 L185,11 L160,7 L139,8 L120,12 L105,17 L88,25 L72,35 L57,47 L44,60 L27,83 L17,101 L9,121 L4,141 L2,157 L0,576 L3,580 L143,580 L146,576 L146,194 L148,188 L155,180 L162,177 L169,177 L180,182 L327,345 L389,410 L407,425 L423,434 L437,438 L447,438 L458,435 L469,429 L477,423 L497,403 L663,211 L689,185 L720,162 L755,145 L783,137 L804,134 L1003,134 L1004,133 L1004,70 L1007,66 L1011,65 L1157,184 L1159,189 L1157,197 L1047,291 L1011,320 L1007,319 L1004,315 L1004,251 L1003,250 L817,250 L816,251 L802,251 L770,259 L743,272 L712,295 L689,318 L653,363 L636,388 L605,440 L528,579 L529,580 L699,580 L701,579 L705,574 L720,544 L801,395 L810,386 L818,381 L831,377 L845,377 L857,380 L870,387 L981,500 L1055,578 L1059,580 L1260,580 L1261,579 L1218,534 L1069,387 L1070,385 L1094,385 L1131,379 L1161,368 L1178,359 L1203,341 L1224,320 L1234,307 L1245,289 L1255,267 L1263,238 L1266,216 L1265,175 L1260,149Z" fill="#fff"/></g></svg></i><b class="wm">MedRetire<span>MY</span></b></a>
-  <button type="button" class="dayp" id="dayP" hidden aria-label="Days in service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span id="dayN"></span></button>
+  <button type="button" class="dayp" id="dayP" hidden aria-label="Days in service. Opens your service record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span id="dayN"></span></button>
   <a href="#profile" class="pbtn" id="pbtn" aria-label="Your details" title="Your details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></a>
 </div></header>
 <style>
@@ -1106,7 +1114,18 @@ function shareDays(D,title){const c=document.createElement('canvas'),S=1080,H=13
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Day '+fmtD(D)});return}}catch(e){if(e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},'image/png');
   img.onload=()=>{x.drawImage(img,S/2-120,60,240,300);done()};img.onerror=done;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-document.addEventListener('click',e=>{if(e.target.closest('#dayP'))dayTip()});
+// Tap: open your service record in My service (v2.19). Sharing moved there.
+document.addEventListener('click',e=>{if(!e.target.closest('#dayP'))return;dayBubbleOff();location.hash='#service';setTimeout(()=>{segSel('svSeg','svp');const r=$('svRec');if(r)scrollTo({top:r.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})},260)});
+document.addEventListener('click',e=>{if(e.target.closest('#dayShare')){const D=dayCount(read());if(D>0)shareDays(D)}});
+let dayBT=0;
+function dayBubbleOff(){clearTimeout(dayBT);document.querySelectorAll('.dayb').forEach(b=>{b.classList.remove('on');setTimeout(()=>b.remove(),220)})}
+function dayBubble(){const p=$('dayP');if(!p||p.hidden||document.querySelector('.cele,.sheetb,.guide'))return;const v=read(),D=dayCount(v);if(!(D>0))return;
+  const s=new Date(String(v.start).slice(0,10)+'T00:00:00'),r=p.getBoundingClientRect(),b=document.createElement('div');b.className='dayb';b.setAttribute('role','status');
+  b.innerHTML=`<b>${fmtD(D)} days</b> in service since ${s.getDate()} ${MONL[s.getMonth()]} ${s.getFullYear()}. Tap the pill for your service record.`;document.body.appendChild(b);
+  const L=Math.max(12,Math.min(r.left,innerWidth-b.offsetWidth-12));b.style.left=L+'px';b.style.top=(r.bottom+10)+'px';b.style.setProperty('--ax',Math.max(12,r.left+r.width/2-L-6)+'px');
+  b.addEventListener('click',dayBubbleOff);requestAnimationFrame(()=>b.classList.add('on'));dayBT=setTimeout(dayBubbleOff,5000)}
+addEventListener('scroll',()=>{const t=document.querySelector('.top');if(!t)return;const y=scrollY;if(y>48)t.classList.add('sm');else if(y<8)t.classList.remove('sm');if(y>8&&document.querySelector('.dayb'))dayBubbleOff()},{passive:true});
+addEventListener('load',()=>setTimeout(dayBubble,1200));
 // ---------- My service: calls, leave, postings, CPD (v2.15). Stored on this phone only. ----------
 const OCL={aw:'Active, weekday',ae:'Active, weekend or PH',p4w:'Passive, called 4h+, weekday',p4e:'Passive, called 4h+, weekend or PH',pw:'Passive, under 4h, weekday',pe:'Passive, under 4h, weekend or PH'};
 const LVT={al:'Annual leave',mc:'Medical leave (MC)',el:'Emergency leave',study:'Study leave',unpaid:'Unpaid leave',other:'Other leave'};
@@ -1199,7 +1218,7 @@ function renderService(){const sv=$('v-service');if(!sv||sv.hidden)return;const 
   evs.sort((a,b)=>a[0]-b[0]);
   $('svPo').innerHTML=`<h2>Postings</h2><div class="svl">${L.post.map((x,k)=>`<div class="r"><span><b>${esc(x.place||'Posting')}</b><small>${esc(x.dept||'')}${x.dept?' · ':''}${esc(x.from||'?')} to ${esc(x.to||'now')}</small></span><button type="button" class="x" data-dp="${k}">Remove</button></div>`).join('')||emptyHTML('Add the hospitals and departments you have served in.')}</div>
    <div class="two" style="margin-top:10px"><label>Hospital or clinic<input id="poP" placeholder="e.g. Hospital Kuala Lumpur"></label><label>Department<input id="poD" placeholder="e.g. Medicine"></label></div><div class="two" style="margin-top:8px"><label>From<input type="month" id="poF"></label><label>To<input type="month" id="poT"><span class="help">Blank if current</span></label></div><button type="button" class="btn" id="poAdd" style="margin-top:8px">Add posting</button>
-   <h3 style="margin-top:18px;font-size:16px">Service record</h3><div class="svl">${evs.map(x=>`<div class="r"><span>${esc(x[1])}</span><small>${MON[x[0]%12]} ${Math.floor(x[0]/12)}</small></div>`).join('')}<div class="r"><span>Days in service</span><b>${dayCount(v)>0?fmtD(dayCount(v)):'–'}</b></div></div>`;
+   <h3 id="svRec" style="margin-top:18px;font-size:16px">Service record</h3><div class="svl">${evs.map(x=>`<div class="r"><span>${esc(x[1])}</span><small>${MON[x[0]%12]} ${Math.floor(x[0]/12)}</small></div>`).join('')}<div class="r"><span>Days in service</span><b>${dayCount(v)>0?fmtD(dayCount(v)):'–'}</b>${dayCount(v)>0?'<button type="button" class="x" id="dayShare">Share</button>':''}</div></div>`;
   // CPD
   const cy=L.cpd.filter(x=>String(x.d).slice(0,4)==String(yr)),pts=cy.reduce((t,x)=>t+(+x.pts||0),0),tg=+L.cpdTarget||0;
   $('svCpd').innerHTML=`<h2>CPD in ${yr}</h2><div class="big3"><div><small>Points</small><b>${pts}</b></div><div><small>Target</small><b>${tg||'–'}</b></div><div><small>To go</small><b>${tg?Math.max(0,tg-pts):'–'}</b></div></div>
@@ -2053,7 +2072,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.18.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:164},UPD={asked:false};
+const APP={ver:'2.19.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:164},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

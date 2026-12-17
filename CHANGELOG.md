@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.19.0 (branch v2.19-header): header
+- Day pill explains itself: on every visit a bubble says "N days in service since <first day>", then goes after 5 seconds, on tap or on scroll
+- Tapping the pill opens your service record in My service; sharing your day count moved to a Share button there
+- Header shrinks as you scroll: wordmark folds away, logo and profile button get smaller, day pill stays
+- Pill stays hidden until a profile with a first day exists
+
 ## 2.18.0 (branch v2.18-allowances): allowance engine
 - Gred Khas and Utama: ITJU added as a fixed allowance (C RM1,000, B RM1,500, A RM2,500), counted for GCR. Standard senior allowances now RM7,900, RM9,250 and RM11,600
 - Hospital administration allowance: Utama and Khas RM2,480 instead of RM0; RM250 option for a hospital director without the qualification

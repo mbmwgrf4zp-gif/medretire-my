@@ -1215,7 +1215,7 @@ const dIdx=d=>{const x=String(d||'');return(+x.slice(0,4))*12+(+x.slice(5,7))-1}
 const wkDays=(a,b)=>{let n=0;for(let d=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');d<=e;d.setDate(d.getDate()+1))if(d.getDay()%6)n++;return n};
 // Feed the logs into the calculations: calls by month, year-to-date on-call paid, unpaid leave as non-reckonable months, days banked for GCR.
 function withLog(v){const L=loadLog();
-  if(L.calls.length||L.zero.length){const m={};L.zero.forEach(i=>m[i]=m[i]||{});L.calls.forEach(c=>{const i=dIdx(c.d);(m[i]=m[i]||{})[c.k]=(m[i][c.k]||0)+1});v.ocLog=m;
+  if(L.calls.length||L.zero.length){const m={};L.zero.forEach(i=>m[i]=m[i]||{});L.calls.forEach(c=>{const i=dIdx(c.d);(m[i]=m[i]||{})[c.k]=(m[i][c.k]||0)+1});v.ocLog=m;if(!L.zero.includes(nowIdx()))v.ocOpen=nowIdx();
     const cur=nowIdx(),yr=Math.floor(cur/12),sI=MR.idxOf(String(v.start).slice(0,7))??yr*12,from=Math.max(yr*12,sI);
     if(Object.keys(m).some(k=>+k>=from-1&&+k<cur)){let t=0;for(let i=from;i<=cur;i++)t+=MR.onCall(i,v);v.ytdOc=Math.round(t*100)/100}}
   {const cl={};Object.entries(L.clin).forEach(([m,c])=>{if(c&&(+c.xh||+c.ss||+c.air))cl[m]=c});if(Object.keys(cl).length)v.clLog=cl}
@@ -2264,7 +2264,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.23.1',date:'17 Dec 2026',rules:'17 Dec 2026',tests:179},UPD={asked:false};
+const APP={ver:'2.23.1',date:'17 Dec 2026',rules:'17 Dec 2026',tests:180},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

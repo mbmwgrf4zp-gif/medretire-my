@@ -892,3 +892,12 @@ test('extended housemanship delays UD10; delayed and accelerated promotions', ()
   const nd = M.timeBased({ start: '2014-01-01', grade: 'UD12', gradeFrom: '2025-01', status: 'MO', nqM: 12, autoPromo: true }, M.idxOf('2026-12'));
   assert.equal(nd[0].elig, M.idxOf('2030-01')); // 4 years plus 12 non-qualifying months
 });
+
+test('on-call: one call logged early in the running month keeps the usual estimate; more logged calls than usual count in full; a past month uses only what was logged', () => {
+  const v = base({ c_oc: true, oc_aw: 4, oc_ae: 0, oc_p4w: 0, oc_p4e: 0, oc_pw: 0, oc_pe: 0, status: 'MO' });
+  const plan = M.onCall(CUR + 1, v);
+  assert.ok(plan > 0);
+  assert.equal(M.onCall(CUR + 1, { ...v, ocLog: { [CUR]: { aw: 1 } }, ocOpen: CUR }), plan);
+  assert.ok(M.onCall(CUR + 1, { ...v, ocLog: { [CUR]: { aw: 6 } }, ocOpen: CUR }) > plan);
+  near(M.onCall(CUR + 1, { ...v, ocLog: { [CUR]: { aw: 1 } } }), plan / 4);
+});

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.23.1 (branch v2.23.1-chips): floating log button
+- The big On call and On leave buttons at the top of Home are replaced by a round + button floating on the right, above the tab bar, on Home only
+- Tap + and two chips fan out: On call (pink) and On leave (blue). They open the same short sheets as before
+- Once today is logged, the + gets a small pink or blue tick; open it to see "On call · 3rd this month" or "On leave · 5 days this year" and tap to undo
+- The button drops down when the tab bar hides on scroll; Steth's messages make room for it
+- On-call in the month still running: logged calls replace your usual estimate only once they pass it, so one early log no longer shrinks this month's pay and the year ring. Marking the month as no calls still counts as none. 1 new test (180 in all)
+
 ## 2.23.0 (branch v2.23-steth-logo): Steth is the logo
 - Header logo is Steth on his own, no box. iPhone and Android home-screen icons (including the maskable icon), browser tab icon and the logo on share images are Steth, happy, in his usual colours on the app's warm off-white
 - The header Steth blinks now and then; the icons are still

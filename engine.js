@@ -258,7 +258,15 @@
   }
   function onCallBase(i, v, ageAt) {
     const lg = v.ocLog && v.ocLog[i - 1];
-    if (lg) { const st0 = statusAt(v, i - 1); if (st0 === 'HO') return 0; const R0 = etapRates(st0, i - 1); return OCK.reduce((t, k) => t + pos(lg[k]) * R0[k], 0); }
+    if (lg) {
+      const st0 = statusAt(v, i - 1); if (st0 === 'HO') return 0; const R0 = etapRates(st0, i - 1);
+      const got = OCK.reduce((t, k) => t + pos(lg[k]) * R0[k], 0);
+      // The month still running (v.ocOpen): keep your usual estimate until the logged calls pass it, so one early log doesn't shrink the month.
+      return v.ocOpen === i - 1 ? Math.max(got, ocPlan(i, v, ageAt)) : got;
+    }
+    return ocPlan(i, v, ageAt);
+  }
+  function ocPlan(i, v, ageAt) {
     if (!v.c_oc) return 0;
     const st = statusAt(v, i);
     if (st === 'HO') return 0; // ordinary ETAP not projected during housemanship

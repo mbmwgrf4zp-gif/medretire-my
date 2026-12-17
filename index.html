@@ -169,6 +169,7 @@ input::placeholder{color:var(--mute)}
 .ocg>span:nth-child(-n+3){text-align:center}.ocg>span:first-child{text-align:left}
 .ocg input{text-align:center;padding:0 4px}
 .exl{display:grid;gap:12px}
+.tyc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tyc button{height:30px;padding:0 12px;border:0;border-radius:15px;background:rgba(255,255,255,.16);color:inherit;font:500 12px/1 var(--sans);cursor:pointer}.tyc button[aria-pressed=true]{background:#fff;color:var(--h1)}
 .sub2{font-size:13px;line-height:18px;font-weight:500;color:var(--sec);margin:8px 0 -4px}
 .qadd{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
 .qadd .btn{justify-self:start}
@@ -687,6 +688,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <div class="two"><label>In my current grade since<input type="date" id="gradeFrom"><span class="help">Effective date on your promotion letter. Blank: estimated from your first appointment.</span></label>
     <label>Months that don't count<input type="number" id="nqM" min="0" max="120" step="1" inputmode="numeric" placeholder="0"><span class="help">Unpaid leave or other non-qualifying service in this grade</span></label></div>
     <div id="promos" style="display:grid;gap:12px"></div>
+    <label>Promotion arrears paid in<input type="month" id="arrPay"><span class="help">For a backdated promotion. Blank: assumed next month. A month already passed means they were paid and are not projected again</span></label>
     <details class="sub2"><summary style="cursor:pointer;font-weight:600;font-size:14px">Past promotions <small style="font-weight:400;color:var(--sec)">dates from your letters, for My Path</small></summary>
       <div class="two" style="margin-top:8px"><label>UD10 from<input type="date" id="h_UD10"></label><label>UD12 from<input type="date" id="h_UD12"></label></div>
       <div class="two" style="margin-top:8px"><label>UD13 from<input type="date" id="h_UD13"></label><label>UD14 from<input type="date" id="h_UD14"></label></div>
@@ -1057,7 +1059,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={startOk:'',prevRecog:'',h_UD10:'',h_UD12:'',h_UD13:'',h_UD14:'',reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_biw:false,kw_bipw:false,kw_ped:false,kw_bimltk:false,c_biw:false,biwAmt:'',c_bipw:false,bipwLoc:'KL',bipwAmt:'',c_ped:false,pedAmt:'',bimltk:'',admQ:'q',kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
+const DEF={arrPay:'',startOk:'',prevRecog:'',h_UD10:'',h_UD12:'',h_UD13:'',h_UD14:'',reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_biw:false,kw_bipw:false,kw_ped:false,kw_bimltk:false,c_biw:false,biwAmt:'',c_bipw:false,bipwLoc:'KL',bipwAmt:'',c_ped:false,pedAmt:'',bimltk:'',admQ:'q',kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1518,6 +1520,7 @@ const GOIO=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(es
 function tween(){requestAnimationFrame(()=>{rollAll();drawLines();document.querySelectorAll('.coins:not(.go),.stack:not(.go)').forEach(x=>GOIO?GOIO.observe(x):x.classList.add('go'))});document.querySelectorAll('.tw').forEach(el=>{const k=el.dataset.k,to=+el.dataset.v,f=FMT[el.dataset.f],from=TW[k];TW[k]=to;
   if(from===undefined||from===to||RED.matches){el.textContent=f(to);return}const t0=performance.now(),d=450;
   const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=f(from+(to-from)*e);if(p<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+let TAXY=null;document.addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(!b)return;TAXY=+b.dataset.ty;run()});
 function cashYear(ys){return ys.find(y=>y.months===12)||ys[0]}
 const FACES={
   sleep:'<path d="M30 64 q4 3 8 0 M42 64 q4 3 8 0" stroke="#10201D" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="71" rx="2.6" ry="2" fill="#10201D"/>',
@@ -2017,16 +2020,17 @@ function epfFix(v,target){
   return best&&{on:best.on,keys,n};
 }
 function renderTax(v,ys,cur){
-  const y=cashYear(ys);if(!y){$('tax').innerHTML='';return}
+  const yrs=ys.slice(0,3),y=yrs.find(z=>z.year===TAXY)||cashYear(ys);if(!y){$('tax').innerHTML='';return}
+  const nowY=new Date().getFullYear(),yl=z=>z.year===nowY?`This year, YA ${z.year}`:z.year===nowY+1?`Next year, YA ${z.year}`:`YA ${z.year}`;
   const t=y.tax,rl=t.reliefs,it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
-  $('taxHero').innerHTML=`<div class="top2"><span class="lab">Estimated tax for the year</span><span class="chip">YA ${y.year}</span></div><span class="big">${tw('tax',t.payable)}</span><p class="sub">${(t.effective*100).toFixed(1)}% of income · top rate ${t.marginal}% · about ${RM(t.monthly)} a month</p>`;
+  $('taxHero').innerHTML=`<div class="top2"><span class="lab">Estimated tax, ${yl(y).split(',')[0].toLowerCase()}</span><span class="chip">YA ${y.year}</span></div><div class="tyc" role="group" aria-label="Year of assessment">${yrs.map(z=>`<button type="button" data-ty="${z.year}" aria-pressed="${z===y}">${yl(z)}${z.months<12?` · ${z.months} mo projected`:''}</button>`).join('')}</div><span class="big">${tw('tax',t.payable)}</span><p class="sub">${(t.effective*100).toFixed(1)}% of income · top rate ${t.marginal}% · about ${RM(t.monthly)} a month</p>`;
   $('taxStats').innerHTML=`<div class="stat"><small>Total income</small><span class="v">${RM(t.income)}</span><span class="s">Gaji and on-call${y.arrears?`, ${RM(y.arrears)} promotion arrears`:''}${t.priorEstimate?`, ${RM(t.priorEstimate)} earned earlier this year (${y.priorActual?'from your payslips':'estimate'})`:''}</span></div><div class="stat"><small>Chargeable</small><span class="v">${RM(t.chargeable)}</span><span class="s">After reliefs</span></div>`;
   {const inc=t.income||1,rel=Math.min(inc,rl.total),ch=Math.max(0,t.chargeable),pay=t.payable;
    setStory($('taxStory'),`<div class="st" data-mood="thinking"><h2>How your income tax is worked out</h2><p>LHDN adds up <b>all your income for the year</b>, takes off <b>reliefs</b> such as KWSP, insurance and children, and taxes what's left in bands: each higher band pays a higher rate. Rebates and zakat come off at the end.</p></div>
     <div class="st" data-mood="sad"><h3>Your ${y.year} in three bars</h3>${tlHTML('tx',0,inc,[{name:`All income <span class="cu" data-k="txi" data-v="${Math.round(t.income)}">RM0</span>`,segs:[{a:0,b:inc,c:'#00A88F',t:'Income'}]},{name:`After reliefs, taxable <span class="cu" data-k="txc" data-v="${Math.round(ch)}">RM0</span>`,segs:[{a:0,b:rel,c:'#8FA39F',t:'Reliefs',hatch:1},{a:rel,b:rel+ch,c:'#4C7DFF',t:'Taxable'}]},{name:`Tax <span class="cu" data-k="txp" data-v="${Math.round(pay)}">RM0</span>, ${(t.effective*100).toFixed(1)}% of income`,segs:[{a:0,b:Math.max(pay,inc*.004),c:'#FF5C8A',t:'Tax'}]}],[],[])}</div>`)}
   const L=[['self','Individual relief'],['epf','KWSP and voluntary KWSP'],['lifeVol','Life insurance'],['medEduIns','Medical and education insurance'],['spouse','Spouse'],['children','Children'],['lifestyle','Lifestyle'],['sports','Sports'],['prs','PRS'],['sspn','SSPN'],['socso','SOCSO'],['edu','Education fees'],['other','Other reliefs']].filter(([k])=>rl[k]>0);
   $('tax').innerHTML=L.map(([k,l])=>it(l,'',RM(rl[k]))).join('')+(t.rebates?it('Rebates','Including zakat','−'+RM(t.rebates)):'')+it('Total reliefs','',RM(rl.total),'tot');
-  $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='published proposal'?'LHDN rates published for Budget 2027, pending final law':'current LHDN rates'}. All income for the year is taxed together, once.${y.arrears?' Promotion arrears are assumed paid early in the year and taxed then; LHDN may assess arrears in the year they relate to.':''} This is an estimate of the year's tax, not your PCB.`;
+  $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='LHDN PCB 2027 specification'?'LHDN rates from the PCB 2027 specification':'current LHDN rates'}. All income for the year is taxed together, once.${y.arrears?' Promotion arrears are assumed paid early in the year and taxed then; LHDN may assess arrears in the year they relate to.':''} This is an estimate of the year's tax, not your PCB.${y.year===nowY+1&&new Date().getMonth()===11?' This year is nearly over, so its tax is mostly the PCB already deducted from your pay.':''}`;
 }
 function renderLeave(v,cur){
   const bonds=[1,2].map(k=>({start:v['b'+k+'s'],years:v['b'+k+'y'],damages:v['b'+k+'d'],settle:v['b'+k+'t'],prorate:v['b'+k+'p']})).filter(b=>MR.idxOf(b.start)!==null&&+b.years>0),be=bonds.length?1:null;
@@ -2256,7 +2260,7 @@ $('wzNext').addEventListener('click',()=>{if(WZ.k<STEPS.length-1){WZ.k++;wzRende
   const o=wzVals();fill(o);renderPromos(o);run(true);ONB=true;location.hash='#home';setTimeout(onbReveal,700)});
 $('wzBack').addEventListener('click',()=>{if(WZ.k){WZ.k--;wzRender()}else location.hash='#profile'});
 
-const LC=[['Month',x=>ym(x.i)],['Grade',x=>x.grade],['Status',x=>x.status],['TPG',x=>MON[x.tpg]],['Basic',x=>x.basic],['Increment',x=>x.inc],['Promotion',x=>x.promo],['Fixed',x=>x.itp+x.itk+x.itka+x.otherFixed],['Doctor',x=>x.bip+x.bipk+x.bish+x.bipp+x.pkdHs],['Other lines',x=>x.extras],['Gross gaji',x=>x.gross],['On-call',x=>x.oncall],['KWSP wage',x=>x.wage],['Employee',x=>x.ee],['Employer',x=>x.er],['Voluntary',x=>x.vol],['Arrears',x=>x.arrears||0],['Tax (avg)',x=>x.tax||0],['Dividend',x=>x.div],['Balance',x=>x.bal]];
+const LC=[['Month',x=>ym(x.i)],['Grade',x=>x.grade],['Status',x=>x.status],['TPG',x=>MON[x.tpg]],['Basic',x=>x.basic],['Increment',x=>x.inc],['Promotion',x=>x.promo],['Fixed',x=>x.itp+x.itk+x.itka+(x.itju||0)+x.otherFixed],['Doctor',x=>x.bip+x.bipk+x.bish+x.bipp+(x.reg||0)+x.pkdHs],['Other lines',x=>x.extras],['Gross gaji',x=>x.gross],['On-call',x=>x.oncall],['KWSP wage',x=>x.wage],['Employee',x=>x.ee],['Employer',x=>x.er],['PERKESO',x=>x.socso||0],['Voluntary',x=>x.vol],['Arrears',x=>x.arrears||0],['Tax (avg)',x=>x.tax||0],['Dividend',x=>x.div],['Balance',x=>x.bal]];
 function renderLedger(){if(!lastLedger)return;const f=v=>typeof v==='number'?v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
   $('ledT').innerHTML='<thead><tr>'+LC.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+lastLedger.map(x=>'<tr>'+LC.map(c=>`<td>${f(c[1](x))}</td>`).join('')+'</tr>').join('')+'</tbody>'}
 $('ledgD').addEventListener('toggle',()=>{if($('ledgD').open)renderLedger()});
@@ -2285,7 +2289,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.25.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:195},UPD={asked:false};
+const APP={ver:'2.26.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:205},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

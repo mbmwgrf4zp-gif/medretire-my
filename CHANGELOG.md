@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.26.0 (branch v2.26-reconcile): reconciliation fixes from the 10-scenario stress test
+- KWSP on contract leave cash is now credited to your KWSP before the final balance, access and present values are worked out (balance = every contribution, checked month by month)
+- A BIPW amount typed from a payslip that is below ITP no longer replaces ITP
+- PERKESO is taken off in every take-home figure, including Stay or leave; it has its own column in the ledger table and CSV
+- PERKESO uses the official small bands below RM1,000, is worked out on the wages actually paid in a part month, and counts ETAP as wages (PERKESO includes overtime)
+- Resigning or retiring before 55: Akaun Fleksibel counts as money on hand at leaving in the present-value comparison; the rest waits for 55 and 60
+- Promotion arrears: new "Arrears paid in" month. Arrears and their KWSP go in that month; a month already passed means they were paid and are not projected again
+- KWSP bonus rule now also applies when the bonus month goes above RM20,000
+- Tax tab: choose this year, next year or the year after; labels say which year and how many months are projected
+- Ledger table: ITJU and regional allowances now included in the Fixed and Doctor columns
+- 10 golden fixtures (tests/golden.test.js) with expected values worked out by hand; 205 tests in all; SOURCES row 103
+
 ## 2.25.0 (branch v2.25-payroll): payroll accuracy
 - Payslip comes from one engine function shared with the ledger: ITJU, BIW, BIPW, Insentif Pedalaman, BIMLTK and the houseman allowance now appear, and the lines always add up to the total. Gred Khas C on RM16,000 shows RM23,900
 - BIW recipients no longer get BISH (JPA A73 para 2(iv)); BIPW is used only when it is at least the ITP rate, otherwise ITP stays (JPA A67)

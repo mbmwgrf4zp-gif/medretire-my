@@ -183,7 +183,8 @@
   // BIPW: only when you transferred region and do not live in government or spouse's quarters (then ITP instead) [83].
   function bipwAmt(grade, v) {
     if (!v.c_bipw || inQuarters(v.house)) return 0;
-    if (v.bipwAmt !== '' && v.bipwAmt != null && +v.bipwAmt > 0) return pos(v.bipwAmt); // from your payslip
+    const itp0 = IT[grade] ? IT[grade].itp : 0;
+    if (v.bipwAmt !== '' && v.bipwAmt != null && +v.bipwAmt > 0) return pos(v.bipwAmt) >= itp0 ? pos(v.bipwAmt) : 0; // your payslip amount; below ITP, ITP is paid instead [99]
     const row = BIPW[v.bipwLoc]; const col = BIPW_COL[grade]; if (!row || col === undefined) return 0;
     const a = row[1], k = a.length === 9 ? col : col - 4, amt = k >= 0 && a[k] != null ? a[k] : 0;
     return amt >= (IT[grade] ? IT[grade].itp : 0) ? amt : 0; // "Kadar ITP digunakan jika kadar BIPW ... lebih rendah" [99]
@@ -289,7 +290,7 @@
   function kwspContrib(w, ordinary) {
     const c = Math.round(num(w) * 100); // cents
     if (c <= 1000) return { ee: 0, er: 0 };
-    if (ordinary != null && num(ordinary) <= 5000 && c > 500000 && c <= 2000000) { const n = kwspContrib(w); return { ee: n.ee, er: ceilDiv(c * 13, 10000) }; }
+    if (ordinary != null && num(ordinary) <= 5000 && c > 500000) { const n = kwspContrib(w); return { ee: n.ee, er: ceilDiv(c * 13, 10000) }; }
     if (c <= 500000) { const U = ceilDiv(c, 2000) * 20; return { ee: ceilDiv(U * 11, 100), er: ceilDiv(U * 13, 100) }; }
     if (c <= 2000000) { const U = ceilDiv(c, 10000) * 100; return { ee: ceilDiv(U * 11, 100), er: ceilDiv(U * 12, 100) }; }
     return { ee: ceilDiv(c * 11, 10000), er: ceilDiv(c * 12, 10000) };
@@ -298,8 +299,11 @@
   // ---------- PERKESO, Act 4 first category (contract and temporary government staff; permanent officers exempt) [100] ----------
   // Bands of RM100 ("exceed X, not exceed X+100"); contribution on the band's middle: employee 0.5%, employer 1.75% rounded up to 5 sen.
   // Wage ceiling RM6,000 from 1 Oct 2024. Wages of RM1,000 or less use smaller bands not modelled here: returns null.
-  function socsoAct4(w) {
-    const x = num(w); if (x <= 0) return { ee: 0, er: 0 }; if (x <= 1000) return null;
+  // Bands up to RM300 from PERKESO's schedule as printed; above that, RM100 bands on the band's middle, which reproduce the schedule.
+  const SOCSO_LOW = [[30, 0.40, 0.10], [50, 0.70, 0.20], [70, 1.10, 0.30], [100, 1.50, 0.40], [140, 2.10, 0.60], [200, 2.95, 0.85], [300, 4.35, 1.25]];
+  function socsoAct4(w) { // w: wages actually paid in the month, overtime (ETAP) included [100][103]
+    const x = Math.round(num(w) * 100) / 100; if (x <= 0) return { ee: 0, er: 0 };
+    const low = SOCSO_LOW.find(b => x <= b[0]); if (low) return { ee: low[2], er: low[1] };
     const mid = Math.min(Math.ceil(x / 100) * 100, 6000) - 50;
     return { ee: r2(mid * 0.005), er: Math.ceil(Math.round(mid * 1.75) / 5) * 5 / 100, mid };
   }
@@ -606,6 +610,10 @@
       bev.forEach(e => { if (e.k === 'pro') { e.t += ', backdated'; e.d = 'Pending. ' + e.d; } ev.push(e); });
       st = newS;
     }
+    // When the arrears are paid: your date (v.arrPay); a month already passed means they were paid and are not projected again.
+    const arrDate = idxOf(v.arrPay);
+    if (arrears > 0 && arrDate !== null && arrDate <= cur) { arrears = 0; arrEe = 0; arrEr = 0; }
+    const arrAt = arrDate !== null && arrDate > cur ? arrDate : cur + 1;
     const startSal = st.sal;
 
     // KWSP buckets [36]: pre = savings that become Akaun 55; emas = contributions from age 55, locked to 60
@@ -622,9 +630,9 @@
       const gross = basic + fixedSum + docSum + exG;
       const wage = basic + fixedSum + (dc.kw + ex.kw) * frac;
       let c = scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 };
-      const first = !ledger.length && (arrEe || arrEr); if (first) c = { ee: c.ee + arrEe, er: c.er + arrEr }; // arrears KWSP, paid with the arrears
-      const so = socsoApplies(v) && ageAt(i) < 60 ? (socsoAct4((basic + fixedSum + docSum + exG) / (frac || 1)) || { ee: 0, er: 0 }) : { ee: 0, er: 0 };
-      const soEe = r2(so.ee * (frac < 1 ? frac : 1));
+      if (i === arrAt && (arrEe || arrEr)) c = { ee: c.ee + arrEe, er: c.er + arrEr }; // arrears KWSP, paid with the arrears
+      const so = socsoApplies(v) && ageAt(i) < 60 ? socsoAct4(gross + oc) : { ee: 0, er: 0 }; // on the wages actually paid this month
+      const soEe = so.ee;
       const vol = Math.min(pos(v.vol), VOL_CAP / 12); // voluntary self-contribution, up to RM100,000 a year [101]
       if (i >= i55) emas += c.ee + c.er + vol; else { pre += c.ee + c.er + vol; if (flexOn) flex += 0.1 * (c.ee + c.er + vol); }
       if (flexOn) accF += flex * r / 12;
@@ -665,8 +673,8 @@
     if (served > 0) monthRow(ret, frac, finEv, finEv.length ? r2((oldSal * (served - 1) + st.sal) / dim) : undefined);
     pre += accP; emas += accE; accP = accE = 0; flex += accF; accF = 0;
     pts.push({ i: ret, s: st.sal });
-    if (arrears > 0 && ledger.length) { // assumed paid in the first projected month; taxable; KWSP on it goes with it
-      const L0 = ledger[0]; L0.arrears = r2(arrears);
+    if (arrears > 0 && ledger.length) { // paid in the month you enter, or assumed in the first projected month; taxable; KWSP goes with it
+      const L0 = ledger.find(x => x.i === arrAt) || ledger[0]; L0.arrears = r2(arrears); L0.arrAssumed = arrDate === null;
       if (arrEe || arrEr) { L0.arrEe = arrEe; L0.arrEr = arrEr; } // already inside this row's ee and er
     }
 
@@ -709,6 +717,14 @@
       cg.leave = contractLeaveCash({ M, ent: v.cLeaveEnt, unused: v.cLeaveUn, prior, reason, sal: fin, fixed: fx.sum });
     }
     const cgAmt = cg ? cg.amount : 0, lcAmt = cg ? cg.leave.amount : 0;
+    // Payment for unused annual leave is a KWSP wage [101]: the extra contribution on the last month's wages is paid and credited
+    // before balances, access and present values are worked out.
+    if (lcAmt > 0 && scheme === 'kwsp' && ledger.length) {
+      const Lz = ledger[ledger.length - 1], a = kwspContrib(Lz.wage + lcAmt), b0 = kwspContrib(Lz.wage), dE = a.ee - b0.ee, dR = a.er - b0.er;
+      Lz.lencEe = dE; Lz.lencEr = dR; Lz.ee += dE; Lz.er += dR; emp += dE; er += dR; take -= dE;
+      if (Lz.i >= i55) emas += dE + dR; else { pre += dE + dR; if (flexOn) flex += 0.1 * (dE + dR); }
+      Lz.bal = r2(Lz.bal + dE + dR);
+    }
     const payFrom = type === 'pilihan' ? Math.max(55, ra) : ra;
 
     // ---- KWSP accessibility [36] ----
@@ -731,18 +747,15 @@
       paid += pm; paidPV += pm * pv(i);
     }
     // KWSP counted in today's money from when it can be withdrawn, not from the leaving date.
-    const kwspPV = ra >= 60 ? bal * pv(ret) : ra >= 55 ? pre * pv(ret) + growTo(emas, ret, i60) * pv(i60) : growTo(pre, ret, i55) * pv(i55) + growTo(emas, ret, i60) * pv(i60);
+    const fx0 = flexOn ? Math.min(flex, pre) : 0; // Akaun Fleksibel can be taken on leaving; the rest waits for 55 and 60
+    const kwspPV = ra >= 60 ? bal * pv(ret) : ra >= 55 ? pre * pv(ret) + growTo(emas, ret, i60) * pv(i60) : fx0 * pv(ret) + growTo(pre - fx0, ret, i55) * pv(i55) + growTo(emas, ret, i60) * pv(i60);
     const lumpNom = grat + gcr + bal + cgAmt + lcAmt, lumpPV = (grat + gcr + cgAmt + lcAmt) * pv(ret) + kwspPV;
     // Contract gratuity from public funds is tax-exempt (Sch. 6 para 25B) [77]; contract leave encashment is treated as taxable (assumption [78]).
-    if (ledger.length) { const Lz = ledger[ledger.length - 1]; if (cgAmt > 0) Lz.lump = cgAmt; if (lcAmt > 0) {
-      Lz.lenc = lcAmt;
-      // Payment for unused annual leave is a KWSP wage [101]: the extra contribution on that month's wages
-      if (scheme === 'kwsp') { const a = kwspContrib(Lz.wage + lcAmt), b0 = kwspContrib(Lz.wage); Lz.lencEe = a.ee - b0.ee; Lz.lencEr = a.er - b0.er; Lz.ee += Lz.lencEe; Lz.er += Lz.lencEr; emp += Lz.lencEe; er += Lz.lencEr; take -= Lz.lencEe; }
-    } }
+    if (ledger.length) { const Lz = ledger[ledger.length - 1]; if (cgAmt > 0) Lz.lump = cgAmt; if (lcAmt > 0) Lz.lenc = lcAmt; }
     // Gratuity confirmed by HR for an earlier contract but not yet paid: one exempt payment in the month it is due.
     let chDue = 0;
     if (Array.isArray(v.ch) && v.ch.length) pastContracts(v, div).rows.forEach(x => { if (x.status === 'conf' && x.amount > 0 && x.payOn !== null && x.payOn > cur) { const row = ledger.find(y => y.i === x.payOn); if (row) { row.lump = r2((row.lump || 0) + x.amount); chDue += x.amount; } } });
-    const earnPV = ledger.reduce((t, x) => t + (x.gross + x.oncall - x.ee - x.vol) * pv(x.i), 0); // take-home before tax, incl. separate pay
+    const earnPV = ledger.reduce((t, x) => t + (x.gross + x.oncall - x.ee - (x.socso || 0) - x.vol) * pv(x.i), 0); // take-home before tax, incl. separate pay
     // Backdated promotion arrears: paid once (assumed first projected month), counted in earnings as they are in tax.
     const arrPV = arrears > 0 && ledger.length ? arrears * pv(ledger[0].i) : 0;
     const dStart = Math.max(ret, i60), n = Math.max(1, pEnd - dStart), mr = r / 12;
@@ -786,7 +799,7 @@
     ex.rows.filter(e => !e.sep).forEach(e => L.push(['', e.name, e.amt]));
     const lines = L.filter(x => x[2] > 0).map(x => [x[0], x[1], r2(x[2])]), gross = r2(lines.reduce((t, x) => t + x[2], 0));
     const wage = basic + fx.sum + A.kw + ex.kw, k = v.scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 };
-    const so = socsoApplies(v) ? (socsoAct4(gross) || { ee: 0, er: 0 }) : { ee: 0, er: 0 };
+    const so = socsoApplies(v) ? socsoAct4(gross + onCall(i, v) + ex.sep) : { ee: 0, er: 0 }; // PERKESO counts ETAP as wages [103]
     return { lines, gross, wage: r2(wage), ee: k.ee, er: k.er, socso: so.ee, socsoEr: so.er, net: r2(gross - k.ee - so.ee), sep: ex.sep };
   }
 
@@ -814,8 +827,8 @@
     { k: 'hlp', name: 'HLP study allowances', grp: 'train', fixed: false, kwsp: 'no', status: 'verified', src: 87, note: 'Used in Should I specialise' }
   ];
 
-  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'itju', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'reg', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'arrears', 'lump', 'lenc', 'tax', 'div', 'bal'];
-  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'ITJU', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'BIW/BIPW/rural', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Promotion arrears', 'Contract gratuity (tax-exempt)', 'Contract leave cash', 'Income tax, month share', 'Dividend credited', 'KWSP balance'];
+  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'itju', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'reg', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'socso', 'vol', 'arrears', 'lump', 'lenc', 'tax', 'div', 'bal'];
+  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'ITJU', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'BIW/BIPW/rural', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'PERKESO (employee)', 'Voluntary', 'Promotion arrears', 'Contract gratuity (tax-exempt)', 'Contract leave cash', 'Income tax, month share', 'Dividend credited', 'KWSP balance'];
   function ledgerCSV(rows) {
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;

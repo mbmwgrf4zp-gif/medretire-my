@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.20.1 (branch v2.20.1-ho): new recruits and housemanship
+- Earnings explorer and Should I specialise now default to KWSP, as most new doctors are; a new house officer takes home about RM4,858 a month instead of RM5,276
+- Housemanship length is a choice: 2 years (the usual), 2.5, 3, 4 or 5 years. House officer pay, no on-call, and UD10 waits until it ends
+- Setup: house officers can enter a later housemanship end date if theirs is extended; a note says passing housemanship is needed to continue as a medical officer
+- 2 new tests (169 in all)
+
 ## 2.20.0 (branch v2.20-onboarding): onboarding
 - Welcome: the main button now starts setup ("ten short questions, about two minutes, nothing leaves your phone"); exploring stays one tap away
 - Three new setup steps, one question a screen: where you work (state, home region, quarters, BISH area); which allowances are on your payslip, pre-ticked from your answers with a live gross estimate; how often you are on call (count and active or passive)

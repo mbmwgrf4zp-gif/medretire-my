@@ -791,7 +791,10 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <label>Active weekday calls a month<input type="number" id="simOc" min="0" max="15" value="4" inputmode="numeric"><span class="help">None during housemanship</span></label>
     </div>
     <div class="two">
-      <label>Retirement scheme<select id="simS"><option value="pencen">Pension</option><option value="kwsp">KWSP</option></select></label>
+      <label>Retirement scheme<select id="simS"><option value="kwsp" selected>KWSP</option><option value="pencen">Pension</option></select><span class="help">New doctors are usually on KWSP</span></label>
+      <label>Housemanship, years<select id="simHo"><option value="2">2, the usual</option><option value="2.5">2.5</option><option value="3">3, extended</option><option value="4">4, extended</option><option value="5">5, extended</option></select><span class="help">Extensions happen. Passing housemanship is needed to continue as a medical officer.</span></label>
+    </div>
+    <div class="two">
       <label>Council area for BISH<select id="simA"><option value="A">Kawasan A, RM300</option><option value="B">Kawasan B, RM250</option><option value="L">Other, RM150</option></select></label>
     </div>
     <details class="grp" style="border:0"><summary><span><b>Promotion timing</b><small id="simPs"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -875,7 +878,8 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <h3 style="margin-top:20px;font-size:15px;font-weight:600">Active weekday calls a month</h3>
     <div class="ocg3"><label>As MO<input type="number" id="szC1" min="0" max="15" value="4" inputmode="numeric"></label><label>In training<input type="number" id="szC2" min="0" max="15" value="6" inputmode="numeric"></label><label>As specialist<input type="number" id="szC3" min="0" max="15" value="4" inputmode="numeric"></label></div>
     <div class="two" style="margin-top:12px">
-      <label>Retirement scheme<select id="szS"><option value="pencen">Pension</option><option value="kwsp">KWSP</option></select></label>
+      <label>Retirement scheme<select id="szS"><option value="kwsp" selected>KWSP</option><option value="pencen">Pension</option></select></label>
+      <label>Housemanship, years<select id="szHo"><option value="2">2, the usual</option><option value="2.5">2.5</option><option value="3">3, extended</option><option value="4">4, extended</option><option value="5">5, extended</option></select><span class="help">Extensions happen. Passing housemanship is needed to continue as a medical officer.</span></label>
       <label>Council area for BISH<select id="szB"><option value="A">Kawasan A</option><option value="B">Kawasan B</option><option value="L">Other</option></select></label>
     </div>
   </section>
@@ -1930,7 +1934,7 @@ function renderExplore(){
   $('explore').innerHTML=gr.map((x,k)=>`<div class="it" style="align-items:center"><span style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:28px;height:28px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font:600 13px var(--sans)">${k+1}</span><span>Gred ${x.g}<small>Basic ${RM(x.min)} to ${RM(x.G.max)} · as ${x.t.toLowerCase()}</small></span></span><span style="text-align:right">${n(RM(x.gross))}<small>gross from</small></span></div>`).join('');
 }
 function renderSim(){
-  const Y=+$('simY').value,o={gazAfter:+$('simG').value||10,scheme:$('simS').value,oc:+$('simOc').value||0,bishA:$('simA').value,promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value}};
+  const Y=+$('simY').value,o={hoYears:+$('simHo').value||2,gazAfter:+$('simG').value||10,scheme:$('simS').value,oc:+$('simOc').value||0,bishA:$('simA').value,promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value}};
   const ud15=+$('simP15').value||null,cur=nowIdx();o.promoSP={};if($('simS13').value)o.promoSP.UD13=$('simS13').value;if($('simS14').value)o.promoSP.UD14=$('simS14').value;o.khasC=+$('simK7').value||null;o.khasB=+$('simK6').value||null;
   const A=MRSim.simulate({...o,path:'MO'},cur),B=MRSim.simulate({...o,path:'SP',ud15After:ud15},cur);
   $('simYo').textContent=Y+(Y===1?' year':' years');
@@ -1938,7 +1942,7 @@ function renderSim(){
   if(A.errors||B.errors){$('simHero').innerHTML=`<p class="sub">${esc((A.errors||B.errors)[0])}</p>`;$('simT').innerHTML='';return}
   const a=A.years[Math.min(Y,A.years.length-1)],b=B.years[Math.min(Y,B.years.length-1)];
   const role=y=>`${y.lastGrade} · ${DES[y.lastDesig]||DES[y.lastStatus]||y.lastStatus}`;
-  $('simYn').textContent=Y<2?'Housemanship: about two years, no on-call projected.':b.lastStatus==='SP'?'Gazetted on the specialist pathway.':b.lastStatus==='SWE'?'Gazetting on the specialist pathway.':o.gazAfter>Y?`Specialist pathway still an MO until about year ${o.gazAfter}.`:'';
+  $('simYn').textContent=Y<o.hoYears?`Housemanship: ${o.hoYears} years here, no on-call projected. Usually 2; extensions happen.`:b.lastStatus==='SP'?'Gazetted on the specialist pathway.':b.lastStatus==='SWE'?'Gazetting on the specialist pathway.':o.gazAfter>Y?`Specialist pathway still an MO until about year ${o.gazAfter}.`:'';
   $('simHero').innerHTML=`<div class="top2"><span class="lab">Monthly take-home after ${Y} year${Y===1?"":"s"} of service</span><span class="chip">Estimate</span></div><div class="simh"><div><span>Career MO</span><b>${tw('sma',a.m_takeHome)}</b><small>${role(a)}</small></div><div><span>Specialist pathway</span><b>${tw('smb',b.m_takeHome)}</b><small>${role(b)}</small></div></div><p class="sub" style="margin-top:12px">Average month that year, on-call included, after tax${o.scheme==='kwsp'?' and KWSP':''}.</p>`;
   $('simBt').textContent=`An average month in year ${Y+1}`;
   const row=(l,s2,f,k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s2?`<small>${s2}</small>`:''}</div><div class="val"><i>Career MO</i>${n(f(a,A))}</div><div class="val"><i>Specialist</i>${n(f(b,B))}</div></div>`;
@@ -1964,7 +1968,7 @@ const SZ={route:'hlp'};
 function renderSz(){
   const par=SZ.route==='par';$('szFl').hidden=!par;$('szRl').hidden=!par;$('szHl').hidden=par;
   $('szRn').textContent=par?'Exams such as MRCP, FRCS or FRCA alongside work. Enter your own fees; the app has no built-in figures.':'Fees paid, full pay and allowances on study leave, 48 months. You then owe 7 years of government service, or RM350,000 in damages if you break the agreement (KKM Master\'s guideline 2025). The running total assumes you stay.';
-  const o={scheme:$('szS').value,bishA:$('szB').value,oc:+$('szC1').value||0,ocTrain:$('szC2').value,ocSP:$('szC3').value,trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value,fees:par?+$('szF').value||0:0,feesRelief:par&&$('szR').checked,hlp:par?'':$('szH').value,
+  const o={hoYears:+$('szHo').value||2,scheme:$('szS').value,bishA:$('szB').value,oc:+$('szC1').value||0,ocTrain:$('szC2').value,ocSP:$('szC3').value,trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value,fees:par?+$('szF').value||0:0,feesRelief:par&&$('szR').checked,hlp:par?'':$('szH').value,
     promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value},promoSP:Object.assign({},$('simS13').value?{UD13:$('simS13').value}:{},$('simS14').value?{UD14:$('simS14').value}:{}),ud15After:+$('simP15').value||null,khasC:+$('simK7').value||null,khasB:+$('simK6').value||null};
   const R=MRSim.specialise(o,nowIdx());
   if(R.errors){$('szHero').innerHTML=`<p class="sub">${esc(R.errors[0])}</p>`;$('szT').innerHTML='';$('szStats').innerHTML='';return}
@@ -1973,8 +1977,8 @@ function renderSz(){
   const A0=25,ag=k=>A0+Math.round(k*10)/10,yrs=k=>(k%1?k.toFixed(1):k)+(k===1?' year':' years');
   const tA=+o.trainAt,tB=tA+ +o.trainYears,bondEnd=tB+7,hlp=SZ.route==='hlp';
   // 1. Explain, step by step: two doctors, their careers, the money, the catch
-  {const g=+o.gazettingYears,lane=[{name:'Doctor A stays an MO',segs:[{a:25,b:27,c:'#8FA39F',t:'HO'},{a:27,b:60,c:'#4C7DFF',t:'Medical officer'}]},
-     {name:'Doctor B specialises',segs:[{a:25,b:27,c:'#8FA39F',t:'HO'},{a:27,b:ag(tA),c:'#4C7DFF',t:'MO'},{a:ag(tA),b:ag(tB),c:'#FFAA1F',t:'Training'},{a:ag(tB),b:ag(gz),c:'#A66BFF',t:'Gazetting'},{a:ag(gz),b:60,c:'#00A88F',t:'Specialist',right:1}]}];
+  {const g=+o.gazettingYears,lane=[{name:'Doctor A stays an MO',segs:[{a:25,b:25+o.hoYears,c:'#8FA39F',t:'HO'},{a:25+o.hoYears,b:60,c:'#4C7DFF',t:'Medical officer'}]},
+     {name:'Doctor B specialises',segs:[{a:25,b:25+o.hoYears,c:'#8FA39F',t:'HO'},{a:25+o.hoYears,b:ag(tA),c:'#4C7DFF',t:'MO'},{a:ag(tA),b:ag(tB),c:'#FFAA1F',t:'Training'},{a:ag(tB),b:ag(gz),c:'#A66BFF',t:'Gazetting'},{a:ag(gz),b:60,c:'#00A88F',t:'Specialist',right:1}]}];
    const mk=hlp?[{lane:1,at:ag(bondEnd),t:'bond ends '+ag(bondEnd)}]:[];
    const last=R.rows[R.rows.length-1],A=last.mo.cum,Bv=last.sp.cum,more=Bv-A;
    setStory($('szStory'),`<div class="st" data-mood="happy"><h2>Is specialising worth it, in money?</h2><p class="tx" data-k="s1">Picture two doctors who start as house officers on the same day, at age ${A0}. <b>Doctor A</b> stays a medical officer until 60. <b>Doctor B</b> does the same for ${yrs(tA)}, then ${hlp?'trains on a KKM-funded Master\'s':'trains on the parallel pathway'} for ${yrs(+o.trainYears)}${g?`, works ${yrs(g)} as a gazetting specialist`:''}, and is gazetted at about ${ag(gz)}.</p></div>
@@ -1990,7 +1994,7 @@ function renderSz(){
   $('szStats').innerHTML=`<div class="stat"><small>Doctor B becomes a specialist</small><span class="v">Age ${ag(gz)}</span><span class="s">${yrs(gz)} after the first day as a house officer</span></div>${hlp?`<div class="stat"><small>Then must stay in government until</small><span class="v">Age ${ag(bondEnd)}</span><span class="s">7 years after training ends. Leaving earlier can cost up to RM350,000</span></div>`:''}<div class="stat"><small>At age ${ag(20)}, Doctor B takes home</small><span class="v">${(d20.sp.m_takeHome-d20.mo.m_takeHome)<0?'−':'+'}${RM(Math.abs(d20.sp.m_takeHome-d20.mo.m_takeHome))}</span><span class="s">a month more than Doctor A</span></div>`;
   const row=(k)=>{const x=at(k);return `<div class="row"><div class="lab">At age ${ag(k)}<small>${x.sp.lastGrade} ${DES[x.sp.lastDesig]||DES[x.sp.lastStatus]||''} vs ${x.mo.lastGrade} MO</small></div><div class="val"><i>Doctor A a month</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Doctor B a month</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>B ahead so far</i>${n((x.gap<0?'−':'+')+RMc(Math.abs(x.gap)))}</div></div>`};
   $('szT').innerHTML=`<div class="row hd"><span></span><span>Doctor A a month</span><span>Doctor B a month</span><span>B ahead so far</span></div>`+[5,10,15,20,25,30].filter(k=>k<=last).map(row).join('');
-  $('szNote').textContent=`Both doctors start this month at UD9, aged 25, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees${o.hlp?` and includes HLP study allowances, Kadar ${o.hlp} (KKM guideline 2025), not taxed in this estimate`:''}. Not included: tuition and relocation claims, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
+  $('szNote').textContent=`Both doctors start this month at UD9, aged 25, on ${o.hoYears} years of housemanship, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees${o.hlp?` and includes HLP study allowances, Kadar ${o.hlp} (KKM guideline 2025), not taxed in this estimate`:''}. Not included: tuition and relocation claims, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
   // chart
   const el=$('szC'),W=el.clientWidth||326,H=140,N=R.rows.length,g=R.rows.map(x=>x.gap),hi=Math.max(0,...g),lo=Math.min(0,...g),span=(hi-lo)||1;
   const X=k=>k/(N-1)*(W-40),Y=v=>H-(v-lo)/span*H;
@@ -2032,7 +2036,7 @@ const STEPS=[
  {t:'What is your appointment?',s:'On your appointment letter',ok:a=>a.appt&&(a.appt==='tetap'||MR.idxOf(a.cEnd)!==null),why:'Permanent officers retire with pension or KWSP benefits. Contract officers are paid a contract gratuity and leave cash when the contract ends, so the app needs its end date.',
   h:a=>`<div class="pick"><button type="button" data-appt="tetap" aria-pressed="${a.appt==='tetap'}">Permanent<small>Lantikan tetap</small></button><button type="button" data-appt="kontrak" aria-pressed="${a.appt==='kontrak'}">Contract<small>Contract of service</small></button><button type="button" data-appt="interim" aria-pressed="${a.appt==='interim'}">Interim contract<small>KKM interim appointment</small></button></div>${a.appt&&a.appt!=='tetap'?`<label>This contract ends<input type="month" id="wzCend" value="${esc(a.cEnd||'')}"></label>`:''}`},
  {t:'What is your role and grade?',s:'Grade is on your payslip and appointment letter',ok:a=>a.status&&a.grade,why:'Role and grade are separate. Role sets the specialist payments and on-call rates; grade sets your salary scale and fixed allowances.',
-  h:a=>`<div class="pick">${ROLE.map(([k,l,g])=>`<button type="button" data-role="${k}" aria-pressed="${a.status===k}">${l}<small>Often ${g}${k==='MO'?', including doctors in training':''}${k==='CONR'?', recognised after MDAC assessment':''}</small></button>`).join('')}</div><label>Grade<select id="wzGrade">${ORDER.map(g=>`<option${a.grade===g?' selected':''}>${g}</option>`).join('')}</select></label><label>In this grade since <span class="help">optional, from your promotion letter</span><input type="month" id="wzGf" value="${esc(a.gradeFrom||'')}"></label><p class="help">Your next promotions are projected from KKM's time-based pathway. You can change them later.</p>`},
+  h:a=>`<div class="pick">${ROLE.map(([k,l,g])=>`<button type="button" data-role="${k}" aria-pressed="${a.status===k}">${l}<small>Often ${g}${k==='MO'?', including doctors in training':''}${k==='CONR'?', recognised after MDAC assessment':''}</small></button>`).join('')}</div><label>Grade<select id="wzGrade">${ORDER.map(g=>`<option${a.grade===g?' selected':''}>${g}</option>`).join('')}</select></label><label>In this grade since <span class="help">optional, from your promotion letter</span><input type="month" id="wzGf" value="${esc(a.gradeFrom||'')}"></label><p class="help">Your next promotions are projected from KKM's time-based pathway. You can change them later.</p>${a.status==='HO'?`<label>Housemanship ends <span class="help">optional. Usually 2 years from your first day; enter a later month if yours is extended</span><input type="month" id="wzHoE" value="${esc(a.hoEnd||'')}"></label><p class="help">You need to pass housemanship to continue as a medical officer.</p>`:''}`},
  {t:'When were you born?',s:'Compulsory retirement is at 60',ok:a=>MR.idxOf(String(a.dob||'').slice(0,7))!==null,why:'Your date of birth fixes your retirement month and when KWSP can be withdrawn.',
   h:a=>`<label>Date of birth<input type="date" id="wzDob" value="${esc(a.dob||'')}"></label>`},
  {t:'When did you join government service?',s:'Your first appointment, housemanship included',ok:a=>MR.idxOf(a.start)!==null,why:'Years of service set your pension, or how long KWSP grows. Housemanship counts.',
@@ -2072,7 +2076,7 @@ function wzVals(){const v=read(),a=WZ.a,o={...v};
   o.lastInc='';o.kup='';o.kwOk='';
   o.consRoute='';o.consDate='';if(o.status==='CONR'){o.status='SP';o.consRoute='mdac'}
   o.gaz='';o.swe='';if(o.status==='SWE'){const c=nowIdx();o.swe=`${Math.floor(c/12)}-${String(c%12+1).padStart(2,'0')}`}
-  if(o.status==='HO'){const s=MR.idxOf(o.start);o.hoEnd=s===null?'':`${Math.floor((s+24)/12)}-${String((s+24)%12+1).padStart(2,'0')}`}else o.hoEnd='';
+  if(o.status==='HO'&&a.hoEnd){o.hoEnd=a.hoEnd}else if(o.status==='HO'){const s=MR.idxOf(o.start);o.hoEnd=s===null?'':`${Math.floor((s+24)/12)}-${String((s+24)%12+1).padStart(2,'0')}`}else o.hoEnd='';
   // Keep dates the user entered for this grade path; blank ones become KKM time-based projections.
   // Keep promotion dates only from your own saved profile and only if the grade is unchanged; never the sample doctor's.
   if(!hasProfile()||(a.grade&&a.grade!==v.grade))ORDER.forEach(g=>o['p_'+g]='');
@@ -2103,7 +2107,7 @@ $('v-setup').addEventListener('click',e=>{const a=WZ.a,b=e.target.closest('butto
   else if(b.dataset.ot){a.ot=b.dataset.ot;wzRender()}
   else if(b.id==='wzMin'){a.sal=a.grade==='UD9'?3130:MR.G[a.grade||'UD10'].min;wzRender()}});
 $('v-setup').addEventListener('input',e=>{const a=WZ.a,t=e.target;
-  if(t.id==='wzGrade')a.grade=t.value;else if(t.id==='wzGf')a.gradeFrom=t.value;else if(t.id==='wzDob')a.dob=t.value;else if(t.id==='wzStart')a.start=t.value;else if(t.id==='wzSal')a.sal=t.value;else if(t.id==='wzCend')a.cEnd=t.value;else if(t.id==='wzTpg')a.tpg=t.value;else if(t.id==='wzEpf')a.epf=t.value;else if(t.id==='wzGcr')a.gcr=t.value;else if(t.id==='wzSt'){a.workState=t.value;a.al={};if(a.bishA==null&&['KUL','PJY','PNG'].includes(t.value))a.bishA='A';wzRender();return}else if(t.id==='wzBish'){a.bishA=t.value;wzRender();return}else if(t.id==='wzBipw'){(a.al=a.al||{}).bipwLoc=t.value;wzMeter();return}else if(t.id==='wzBim'){(a.al=a.al||{}).bimltk=t.value;wzMeter();return}else return;
+  if(t.id==='wzGrade')a.grade=t.value;else if(t.id==='wzGf')a.gradeFrom=t.value;else if(t.id==='wzHoE')a.hoEnd=t.value;else if(t.id==='wzDob')a.dob=t.value;else if(t.id==='wzStart')a.start=t.value;else if(t.id==='wzSal')a.sal=t.value;else if(t.id==='wzCend')a.cEnd=t.value;else if(t.id==='wzTpg')a.tpg=t.value;else if(t.id==='wzEpf')a.epf=t.value;else if(t.id==='wzGcr')a.gcr=t.value;else if(t.id==='wzSt'){a.workState=t.value;a.al={};if(a.bishA==null&&['KUL','PJY','PNG'].includes(t.value))a.bishA='A';wzRender();return}else if(t.id==='wzBish'){a.bishA=t.value;wzRender();return}else if(t.id==='wzBipw'){(a.al=a.al||{}).bipwLoc=t.value;wzMeter();return}else if(t.id==='wzBim'){(a.al=a.al||{}).bimltk=t.value;wzMeter();return}else return;
   $('wzNext').disabled=!STEPS[WZ.k].ok(a);wzMeter()});
 $('wzNext').addEventListener('click',()=>{if(WZ.k<STEPS.length-1){WZ.k++;wzRender();return}
   const o=wzVals();fill(o);renderPromos(o);run(true);ONB=true;location.hash='#home';setTimeout(onbReveal,700)});
@@ -2138,7 +2142,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.20.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:167},UPD={asked:false};
+const APP={ver:'2.20.1',date:'17 Dec 2026',rules:'17 Dec 2026',tests:169},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

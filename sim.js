@@ -22,9 +22,9 @@
     const gaz = sp ? (tr ? tr.b + Math.round(12 * (o.gazettingYears == null ? 1 : +o.gazettingYears)) : start + Math.round(12 * o.gazAfter)) : null;
     const swe = sp ? (tr ? tr.b : gaz - 6) : null;
     const v = {
-      dob: ym(start - 12 * (o.ageAtStart || 25)) + '-01', retAge: 60, retType: 'wajib', scheme: o.scheme || 'pencen', appt: 'tetap',
+      dob: ym(start - 12 * (o.ageAtStart || 25)) + '-01', retAge: 60, retType: 'wajib', scheme: o.scheme || 'kwsp', appt: 'tetap',
       start: ym(start) + '-01', nonrec: 0, grade: 'UD9', sal: 3130, tpg: String(MR.quarterStart(start % 12)), kup: '', lastInc: '', allow: 0,
-      house: o.house || 'full', status: 'HO', autoPromo: true, gradeFrom: ym(start), hoEnd: ym(start + 24), swe: sp ? ym(swe) : '', gaz: sp ? ym(gaz) : '', consRoute: '', consDate: '',
+      house: o.house || 'full', status: 'HO', autoPromo: true, gradeFrom: ym(start), hoEnd: ym(start + Math.round(12 * (+o.hoYears || 2))), swe: sp ? ym(swe) : '', gaz: sp ? ym(gaz) : '', consRoute: '', consDate: '',
       c_bipk: true, bipkAmt: 750, c_bish: true, bishA: o.bishA || 'A', c_oc: true, ocEnd: 60, oc_aw: Math.max(0, +o.oc || 0), oc_ae: 0, oc_p4w: 0, oc_p4e: 0, oc_pw: 0, oc_pe: 0,
       c_bipp: false, area: 'u', c_adm: false, c_pkd: false, gcr: 180, gcrEarly: 0, epf: 0, epfEmas: '', vol: 0, dLo: 5, dMid: 5.75, dHi: 6.3, inf: 3, rev: 0, revN: 8, pg: 0, life: 80,
       kw_inc: true, kw_bish: true, kw_bipk: false, kw_bipp: false, kw_pkd: false, kw_hs: false, ex: []

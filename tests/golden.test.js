@@ -89,3 +89,81 @@ test('10. partial last month: PERKESO on wages actually paid; age-55 split; PERK
   assert.ok(y.tax.reliefs.socso > 0, 'PERKESO as SOCSO relief');
   near(r.bal, reconcileKwsp(r), 0.05);
 });
+
+// ---------- Fixtures 11 to 25 (25-scenario stress test of v2.26) ----------
+test('11. mid-month contract completion: 15 June 2027 last day, 15/30 of June basic', () => {
+  const v = P({ appt: 'kontrak', retType: 'tamat', cStart: '2025-06-16', cEnd: '2027-06-15', tpg: '6' });
+  const r = M.project(v, 'kwsp', 0, CUR), jun = r.ledger.find(x => x.i === M.idxOf('2027-06') && !x.after), may = r.ledger.find(x => x.i === M.idxOf('2027-05'));
+  near(jun.basic, may.basic * 15 / 30, 0.01);
+});
+test('12. contract ends 15 Jan 2027: December calls paid in full in January, January calls paid in February after leaving', () => {
+  const v = P({ appt: 'kontrak', retType: 'tamat', cStart: '2025-01-16', cEnd: '2027-01-15', c_oc: false, ocLog: { [M.idxOf('2026-12')]: { aw: 4 }, [M.idxOf('2027-01')]: { aw: 2 } }, ocOpen: CUR });
+  const r = M.project(v, 'kwsp', 0, CUR), jan = r.ledger.find(x => x.i === M.idxOf('2027-01')), feb = r.ledger.find(x => x.i === M.idxOf('2027-02'));
+  assert.equal(jan.oncall, 4 * 280);  // RM280 an active weekday call, MO [ETAP]
+  assert.ok(feb && feb.after, 'a February row after leaving'); assert.equal(feb.oncall, 2 * 280); assert.equal(feb.gross, 0);
+  near(r.ocSum, 1680);
+});
+test('13. contract gratuity: employer rate from the full KWSP wage (above RM5,000: 12%), 24 months', () => {
+  const v = P({ appt: 'kontrak', retType: 'tamat', grade: 'UD10', sal: 4100, tpg: '6', cStart: '2025-02-01', cEnd: '2027-01-31', cF: 0, cReason: 'complete' });
+  const r = M.project(v, 'kwsp', 0, CUR);
+  assert.equal(r.cg.M, 24); assert.equal(r.cg.E, 0.12);
+  near(r.cg.amount, (0.175 - 0.12) * 4100 * 24);  // RM5,412
+});
+test('14. 420 reckonable months: pension capped at 60%, gratuity on all 420', () => {
+  const v = P({ scheme: 'pencen', dob: '1967-02-15', start: '1992-02-15', grade: 'UD14', sal: 15000 });
+  const r = M.project(v, 'pencen', 0, CUR);
+  assert.equal(r.months, 420); near(r.pension, r.fin * 0.6); near(r.grat, 0.075 * 420 * r.fin);
+});
+test('15. overlapping unpaid leave counts 45 unique days, not 62', () => {
+  const u = [{ d: '2020-01-01', to: '2020-01-31' }, { d: '2020-01-15', to: '2020-02-14' }, { d: '2020-01-10', to: '2020-01-12' }];
+  assert.equal(M.unpaidDays({ unpaid: u }, M.pd('2019-01-01'), M.pd('2021-01-01')), 45);
+});
+test('16. confirmed RM5,400 gratuity from an earlier contract adds RM5,400 to lifetime value at zero inflation, once', () => {
+  const a = P({ start: '2021-01-04' }), b = { ...a, ch: [{ from: '2021-01', to: '2024-01', sal: 5000, reason: 'complete', status: 'conf', amt: 5400, payOn: '2027-03' }] };
+  const ra = M.project(a, 'kwsp', 0, CUR), rb = M.project(b, 'kwsp', 0, CUR);
+  near(rb.lumpPV - ra.lumpPV, 5400); near(rb.lumpNom - ra.lumpNom, 5400); near(rb.earnPV - ra.earnPV, 0);
+});
+test('17. leaving before the HLP bond ends: full damages before half the bond, prorated after', () => {
+  const b = [{ start: '2024-01', years: 4, damages: 200000, prorate: true }];
+  assert.equal(M.bondDamages(b, M.idxOf('2025-01')).total, 200000);          // 12 of 48 months: under half, full damages
+  assert.equal(M.bondDamages(b, M.idxOf('2027-01')).total, 200000 * 12 / 48); // 36 served, 12 owed
+  assert.equal(M.bondDamages(b, M.idxOf('2028-01')).total, 0);
+});
+test('18. UD12 MO in government quarters (within 25 km): ITP a quarter, BISH halved', () => {
+  const S = M.payslip(P({ house: 'qn' }), CUR);
+  assert.equal(S.gross, 6500 + 550 + 700 * 0.25 + 750 + 300 * 0.5); // 8,125
+});
+test('19. temporary allowance ends on its date', () => {
+  const v = P({ allow: 500, allowTo: '2027-03' }), r = M.project(v, 'kwsp', 0, CUR);
+  assert.equal(r.ledger.find(x => x.i === M.idxOf('2027-03')).otherFixed, 500);
+  assert.equal(r.ledger.find(x => x.i === M.idxOf('2027-04')).otherFixed, 0);
+});
+test('20. gazetted UD12 from 28 July 2025: eligible for UD13 on 28 July 2027, paid from August 2027', () => {
+  const tb = M.timeBased({ start: '2014-01-02', grade: 'UD12', gradeFrom: '2025-07-28', status: 'SP', gaz: '2024-01', autoPromo: true }, CUR);
+  assert.equal(M.fd(tb[0].eligD), '2027-07-28'); assert.equal(tb[0].i, M.idxOf('2027-08'));
+});
+test('21. extended housemanship to July 2027 delays UD10', () => {
+  const tb = M.timeBased({ start: '2024-01-02', grade: 'UD9', status: 'HO', hoEnd: '2027-07', autoPromo: true }, CUR);
+  assert.ok(tb[0].i >= M.idxOf('2027-07'));
+});
+test('22. several reliefs, each at its own cap', () => {
+  const T = require('../tax.js'), rl = T.reliefs({ tx_life: 5000, tx_medins: 6000, tx_lifestyle: 4000, tx_sports: 2000, tx_spouse: true, tx_kids: 2 }, 2027, 9000, 0);
+  assert.deepEqual([rl.self, rl.epf, rl.lifeVol, rl.medEduIns, rl.lifestyle, rl.sports, rl.spouse, rl.children], [12000, 4000, 3000, 4000, 2500, 1000, 4000, 4000]);
+});
+test('23. arrears paid in August 2027 after the contract ends in June: cash and KWSP both in August', () => {
+  const v = P({ appt: 'kontrak', retType: 'tamat', cStart: '2025-07-01', cEnd: '2027-06-30', p_UD13: '2026-07', arrPay: '2027-08' });
+  const r = M.project(v, 'kwsp', 0, CUR), aug = r.ledger.find(x => x.i === M.idxOf('2027-08'));
+  assert.ok(aug && aug.after && aug.arrears === r.arrears && r.arrears > 0);
+  assert.ok(aug.arrEe > 0 && aug.ee === aug.arrEe && aug.er === aug.arrEr, 'KWSP adjustment collected in August');
+  near(r.bal, reconcileKwsp(r), 0.05, 'and credited');
+  assert.ok(!r.ledger.some(x => x.i < aug.i && x.arrears), 'not moved to January');
+});
+test('24. explorer, new HO first year: take-home reconciles', () => {
+  const S = require('../sim.js'), y = S.simulate({ path: 'MO' }, CUR).years[0];
+  near(y.takeHome, y.gross + y.oncall - y.ee - y.tax, 1);
+});
+test('25. HLP 42 months, Kadar A, thesis required: RM45,075; proportionate books and equipment', () => {
+  const h = M.hlpAllow('A', 42);
+  assert.deepEqual([h.esh, h.book, h.equip, h.thesis, h.total], [37800, 2625, 3150, 1500, 45075]);
+  assert.equal(M.hlpAllow('A', 42, { thesis: false }).total, 43575);
+});

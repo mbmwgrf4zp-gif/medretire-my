@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.27.0 (branch v2.27-ledger): money after leaving, and the 25-scenario fixes
+- The ledger keeps running after you leave: rows marked "left" carry payments still due with no salary
+- On-call (ETAP) paid in your last month is for the month before and is no longer cut by the days you worked; your last month's calls are paid the month after you leave (logged calls in full, planned calls for the days served)
+- Promotion arrears paid after you leave stay in that month, with their KWSP collected and credited there; their present value uses the actual payment month
+- Confirmed gratuity from an earlier contract now counts in the lifetime comparison, once, at its date
+- Contract gratuity uses the employer KWSP rate for the full KWSP wage (12% above RM5,000)
+- Overlapping unpaid leave entries are merged before counting days
+- Accelerated (gazetted) promotions keep the exact date: grade from 28 July 2025 gives eligibility 28 July 2027, pay from August 2027
+- HLP allowances worked out by the month: 42 months at Kadar A is RM45,075 with a thesis; thesis only where the programme requires one
+- Voluntary KWSP limit counted by calendar year (new optional "paid so far this year"), not RM8,333 a month
+- Tax tab: this year is shown even in December (from this month's payslip, or your year-to-date figures) and is the default
+- 25 golden fixtures with hand-worked expected values (tests/golden.test.js); 220 tests in all; SOURCES row 104
+
 ## 2.26.0 (branch v2.26-reconcile): reconciliation fixes from the 10-scenario stress test
 - KWSP on contract leave cash is now credited to your KWSP before the final balance, access and present values are worked out (balance = every contribution, checked month by month)
 - A BIPW amount typed from a payslip that is below ITP no longer replaces ITP

@@ -1011,7 +1011,8 @@ test('promotion arrears carry KWSP for the months they belong to', () => {
 test('voluntary KWSP is capped at RM100,000 a year', () => {
   const v = base({ scheme: 'kwsp', vol: 20000, dob: '1990-01-15', start: '2014-01-01', retAge: 60, retType: 'wajib' });
   const r = M.project(v, 'kwsp', 5.75, CUR);
-  near(r.ledger[0].vol, 100000 / 12);
+  const y27 = r.ledger.filter(x => Math.floor(x.i / 12) === 2027);
+  assert.equal(y27[0].vol, 20000); near(y27.reduce((t, x) => t + x.vol, 0), 100000); assert.equal(y27[5].vol, 0); // counted by calendar year, not RM8,333 a month
 });
 test('pension 60% cap at 360 months; gratuity grows to 420 months', () => {
   const v = { dob: '1967-02-15', retAge: 60, start: '1992-02-15', retType: 'wajib', appt: 'tetap', scheme: 'pencen', grade: 'UD14', sal: 15000, tpg: '0', status: 'MO', house: 'full', gcr: 0, epf: 0, inf: 3, nonrec: 0 };

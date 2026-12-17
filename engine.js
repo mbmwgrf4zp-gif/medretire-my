@@ -83,7 +83,7 @@
   const MIN_PENSION = [{ from: 0, amt: 1000 }, { from: 2027 * 12, amt: 1350 }]; // [39]
   const MIN_PENSION_MONTHS = 300; // [39]
   const WAJIB_AGES = [55, 56, 58, 60];
-  const KW_KEYS = ['inc', 'bipk', 'bish', 'bipp', 'pkd', 'hs', 'reg']; // [35] user classifies each
+  const KW_KEYS = ['inc', 'bipk', 'bish', 'bipp', 'pkd', 'hs', 'biw', 'bipw', 'ped', 'bimltk']; // [35] user classifies each
 
   // ---------- Helpers ----------
   const idxOf = s => { if (!s) return null; const [y, m] = String(s).split('-').map(Number); return (y && m >= 1 && m <= 12) ? y * 12 + m - 1 : null; };
@@ -175,7 +175,7 @@
     return 'SP';
   }
   function fixedAllow(grade, v, i) { // imbuhan tetap, counts for GCR [12]
-    const t = IT[grade], itp = bipwAmt(grade, v) > 0 ? 0 : t.itp * (inQuarters(v.house) ? 0.25 : 1); // BIPW is paid instead of ITP [83]
+    const t = IT[grade], itp = bipwAmt(grade, v) > 0 ? 0 : t.itp * (inQuarters(v.house) ? 0.25 : 1); // BIPW instead of ITP, only when BIPW is higher [83][99]
     const to = idxOf(v.allowTo), other = (i === undefined || to === null || i <= to) ? pos(v.allow) : 0;
     const itju = t.itju || 0; // ITJU: fixed remuneration of Utama/Khas posts, counts for GCR [79]
     return { itka: t.itka, itk: t.itk, itp, itju, other, sum: t.itka + t.itk + itp + itju + other };
@@ -185,7 +185,8 @@
     if (!v.c_bipw || inQuarters(v.house)) return 0;
     if (v.bipwAmt !== '' && v.bipwAmt != null && +v.bipwAmt > 0) return pos(v.bipwAmt); // from your payslip
     const row = BIPW[v.bipwLoc]; const col = BIPW_COL[grade]; if (!row || col === undefined) return 0;
-    const a = row[1], k = a.length === 9 ? col : col - 4; return k >= 0 && a[k] != null ? a[k] : 0;
+    const a = row[1], k = a.length === 9 ? col : col - 4, amt = k >= 0 && a[k] != null ? a[k] : 0;
+    return amt >= (IT[grade] ? IT[grade].itp : 0) ? amt : 0; // "Kadar ITP digunakan jika kadar BIPW ... lebih rendah" [99]
   }
   function biwAmt(grade, v) {
     if (!v.c_biw) return 0;
@@ -237,10 +238,11 @@
     const biw = biwAmt(grade, v), bipw = bipwAmt(grade, v), ru = ruralAmt(grade, v), reg = biw + bipw + ru.ped + ru.bimltk;
     const kpt = !!(G[grade] && G[grade].kpt); // BIPK and BISH name only the P&P and Pelaksana groups [56]
     const bipk = v.c_bipk && !kpt ? pos(v.bipkAmt) : 0;
-    const bish = v.c_bish && !kpt ? BISH[v.bishA || 'A'] * ((v.house === 'qn' || v.house === 'q') ? 0.5 : 1) : 0; // [19]
+    // BIW recipients are not eligible for BISH: Lampiran SR.8.1.2 (A73) para 2(iv) [99]
+    const bish = v.c_bish && !kpt && !biw ? BISH[v.bishA || 'A'] * ((v.house === 'qn' || v.house === 'q') ? 0.5 : 1) : 0; // [19]
     const pkd = v.c_pkd && st !== 'SP' ? 250 : 0;
     const hs = st === 'HO' && grade === 'UD9' ? 600 : 0;
-    const c = { inc, bipp, bipk, bish, pkd, hs, reg };
+    const c = { inc, bipp, bipk, bish, pkd, hs, biw, bipw, ped: ru.ped, bimltk: ru.bimltk };
     const kw = KW_KEYS.reduce((t, k) => t + (v['kw_' + k] ? c[k] : 0), 0);
     return { st, inc, incL, bipp, bipk, bish, pkd, hs, biw, bipw, ped: ru.ped, bimltk: ru.bimltk, reg, other: pkd + hs, kw, sum: inc + bipp + bipk + bish + pkd + hs + reg };
   }
@@ -282,13 +284,27 @@
   // Integer arithmetic only. Bands of RM20 to RM5,000 and RM100 to RM20,000 use the band's upper limit;
   // above RM20,000 the exact percentage, rounded up to the next ringgit.
   const ceilDiv = (a, b) => Math.floor((a + b - 1) / b);
-  function kwspContrib(w) {
+  // ordinary: wages without the bonus. Third Schedule Part A: nil up to RM10; when a bonus takes wages of RM5,000 or less above RM5,000,
+  // the employer pays 13% of the month's wages, rounded up to the next ringgit [36][98].
+  function kwspContrib(w, ordinary) {
     const c = Math.round(num(w) * 100); // cents
-    if (c <= 0) return { ee: 0, er: 0 };
+    if (c <= 1000) return { ee: 0, er: 0 };
+    if (ordinary != null && num(ordinary) <= 5000 && c > 500000 && c <= 2000000) { const n = kwspContrib(w); return { ee: n.ee, er: ceilDiv(c * 13, 10000) }; }
     if (c <= 500000) { const U = ceilDiv(c, 2000) * 20; return { ee: ceilDiv(U * 11, 100), er: ceilDiv(U * 13, 100) }; }
     if (c <= 2000000) { const U = ceilDiv(c, 10000) * 100; return { ee: ceilDiv(U * 11, 100), er: ceilDiv(U * 12, 100) }; }
     return { ee: ceilDiv(c * 11, 10000), er: ceilDiv(c * 12, 10000) };
   }
+
+  // ---------- PERKESO, Act 4 first category (contract and temporary government staff; permanent officers exempt) [100] ----------
+  // Bands of RM100 ("exceed X, not exceed X+100"); contribution on the band's middle: employee 0.5%, employer 1.75% rounded up to 5 sen.
+  // Wage ceiling RM6,000 from 1 Oct 2024. Wages of RM1,000 or less use smaller bands not modelled here: returns null.
+  function socsoAct4(w) {
+    const x = num(w); if (x <= 0) return { ee: 0, er: 0 }; if (x <= 1000) return null;
+    const mid = Math.min(Math.ceil(x / 100) * 100, 6000) - 50;
+    return { ee: r2(mid * 0.005), er: Math.ceil(Math.round(mid * 1.75) / 5) * 5 / 100, mid };
+  }
+  const VOL_CAP = 100000; // [101]
+  const socsoApplies = v => (v.appt || 'tetap') !== 'tetap';
 
   // ---------- Service dates (v2.21): calendar dates, never month indexes or 365.25-day years ----------
   // A date is { y, m (1-12), d }. Durations count completed years, months and days from a to b, b not included,
@@ -571,7 +587,7 @@
     let st = { sal: pos(v.sal), grade: v.grade, kup, tpg: tpg0, incYear: Math.max(monOf(cur) >= tpg0 ? yearOf(cur) : yearOf(cur) - 1, startI !== null ? yearOf(startI) : -1e9), lastInc: lastInc0 };
 
     // Backdated, pending promotions: both paths rebuilt month by month
-    let arrears = 0, arrFrom = null;
+    let arrears = 0, arrFrom = null, arrEe = 0, arrEr = 0;
     if (past.length) {
       arrFrom = past[0].i;
       const s0 = salaryBefore(st.sal, st.grade, kup, arrFrom, cur, tpg0);
@@ -582,6 +598,10 @@
       for (let i = arrFrom; i <= cur; i++) {
         stepMonth(oldS, i, v, [], null); stepMonth(newS, i, v, past, bev);
         arrears += gross(newS, i) - gross(oldS, i);
+        if (scheme === 'kwsp') { // arrears are KWSP wages of the months they belong to: the difference in each month's contribution [101]
+          const kw = s => s.sal + fixedAllow(s.grade, v, i).sum + doctorAllow(s.grade, i, v).kw, a = kwspContrib(kw(newS)), b = kwspContrib(kw(oldS));
+          arrEe += a.ee - b.ee; arrEr += a.er - b.er;
+        }
       }
       bev.forEach(e => { if (e.k === 'pro') { e.t += ', backdated'; e.d = 'Pending. ' + e.d; } ev.push(e); });
       st = newS;
@@ -594,28 +614,31 @@
     // Akaun Fleksibel [68]: only what the member enters is counted (never assumed from the total); 10% of new contributions before 55 go to it.
     const flexOn = v.epfFlex !== '' && v.epfFlex != null && !isNaN(+v.epfFlex);
     let flex = flexOn ? Math.min(pos(v.epfFlex), pre) : 0, accF = 0;
-    let earn = 0, take = 0, ocSum = 0, emp = 0, er = 0, volSum = 0;
+    let earn = 0, take = 0, ocSum = 0, emp = 0, er = 0, volSum = 0, socso = 0;
     const monthRow = (i, frac, evs, basicOverride) => {
       const fx = fixedAllow(st.grade, v, i), dc = doctorAllow(st.grade, i, v), ex = extrasAt(v, i);
       const oc = onCall(i, v, ageAt) * frac + ex.sep * frac;
       const basic = basicOverride !== undefined ? basicOverride : st.sal * frac, fixedSum = fx.sum * frac, docSum = dc.sum * frac, exG = ex.gaji * frac;
       const gross = basic + fixedSum + docSum + exG;
       const wage = basic + fixedSum + (dc.kw + ex.kw) * frac;
-      const c = scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 };
-      const vol = pos(v.vol);
+      let c = scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 };
+      const first = !ledger.length && (arrEe || arrEr); if (first) c = { ee: c.ee + arrEe, er: c.er + arrEr }; // arrears KWSP, paid with the arrears
+      const so = socsoApplies(v) && ageAt(i) < 60 ? (socsoAct4((basic + fixedSum + docSum + exG) / (frac || 1)) || { ee: 0, er: 0 }) : { ee: 0, er: 0 };
+      const soEe = r2(so.ee * (frac < 1 ? frac : 1));
+      const vol = Math.min(pos(v.vol), VOL_CAP / 12); // voluntary self-contribution, up to RM100,000 a year [101]
       if (i >= i55) emas += c.ee + c.er + vol; else { pre += c.ee + c.er + vol; if (flexOn) flex += 0.1 * (c.ee + c.er + vol); }
       if (flexOn) accF += flex * r / 12;
       accP += pre * r / 12; accE += emas * r / 12; // simplified dividend: monthly accrual, credited each December
       let divC = 0;
       if (monOf(i) === 11) { divC = accP + accE; pre += accP; emas += accE; accP = accE = 0; flex += accF; accF = 0; }
-      earn += gross; take += gross - c.ee - vol; ocSum += oc; emp += c.ee; er += c.er; volSum += vol;
+      earn += gross; take += gross - c.ee - soEe - vol; ocSum += oc; emp += c.ee; er += c.er; volSum += vol; socso += soEe;
       ledger.push({
         i, grade: st.grade, status: dc.st, tpg: st.tpg, basic: r2(basic),
         inc: r2(evs.filter(e => ['kgt', 'kgm', 'gap', 'kup', 'adv', 'fin'].includes(e.k)).reduce((t, e) => t + e.a, 0)),
         promo: r2(evs.filter(e => e.k === 'pro').reduce((t, e) => t + e.a, 0)),
         itp: r2(fx.itp * frac), itk: r2(fx.itk * frac), itka: r2(fx.itka * frac), itju: r2(fx.itju * frac), otherFixed: r2(fx.other * frac),
         bip: r2(dc.inc * frac), bipk: r2(dc.bipk * frac), bish: r2(dc.bish * frac), bipp: r2(dc.bipp * frac), reg: r2(dc.reg * frac), pkdHs: r2(dc.other * frac),
-        extras: r2(exG), gross: r2(gross), oncall: r2(oc), wage: r2(wage), ee: c.ee, er: c.er, vol, div: r2(divC), bal: r2(pre + emas + accP + accE)
+        extras: r2(exG), gross: r2(gross), oncall: r2(oc), wage: r2(wage), ee: c.ee, er: c.er, socso: soEe, vol, div: r2(divC), bal: r2(pre + emas + accP + accE)
       });
     };
     for (let i = cur + 1; i < ret; i++) {
@@ -642,7 +665,10 @@
     if (served > 0) monthRow(ret, frac, finEv, finEv.length ? r2((oldSal * (served - 1) + st.sal) / dim) : undefined);
     pre += accP; emas += accE; accP = accE = 0; flex += accF; accF = 0;
     pts.push({ i: ret, s: st.sal });
-    if (arrears > 0 && ledger.length) ledger[0].arrears = r2(arrears); // assumed paid in the first projected month; taxable
+    if (arrears > 0 && ledger.length) { // assumed paid in the first projected month; taxable; KWSP on it goes with it
+      const L0 = ledger[0]; L0.arrears = r2(arrears);
+      if (arrEe || arrEr) { L0.arrEe = arrEe; L0.arrEr = arrEr; } // already inside this row's ee and er
+    }
 
     // ---- Benefits ----
     const start = idxOf(String(v.start).slice(0, 7));
@@ -708,7 +734,11 @@
     const kwspPV = ra >= 60 ? bal * pv(ret) : ra >= 55 ? pre * pv(ret) + growTo(emas, ret, i60) * pv(i60) : growTo(pre, ret, i55) * pv(i55) + growTo(emas, ret, i60) * pv(i60);
     const lumpNom = grat + gcr + bal + cgAmt + lcAmt, lumpPV = (grat + gcr + cgAmt + lcAmt) * pv(ret) + kwspPV;
     // Contract gratuity from public funds is tax-exempt (Sch. 6 para 25B) [77]; contract leave encashment is treated as taxable (assumption [78]).
-    if (ledger.length) { if (cgAmt > 0) ledger[ledger.length - 1].lump = cgAmt; if (lcAmt > 0) ledger[ledger.length - 1].lenc = lcAmt; }
+    if (ledger.length) { const Lz = ledger[ledger.length - 1]; if (cgAmt > 0) Lz.lump = cgAmt; if (lcAmt > 0) {
+      Lz.lenc = lcAmt;
+      // Payment for unused annual leave is a KWSP wage [101]: the extra contribution on that month's wages
+      if (scheme === 'kwsp') { const a = kwspContrib(Lz.wage + lcAmt), b0 = kwspContrib(Lz.wage); Lz.lencEe = a.ee - b0.ee; Lz.lencEr = a.er - b0.er; Lz.ee += Lz.lencEe; Lz.er += Lz.lencEr; emp += Lz.lencEe; er += Lz.lencEr; take -= Lz.lencEe; }
+    } }
     // Gratuity confirmed by HR for an earlier contract but not yet paid: one exempt payment in the month it is due.
     let chDue = 0;
     if (Array.isArray(v.ch) && v.ch.length) pastContracts(v, div).rows.forEach(x => { if (x.status === 'conf' && x.amount > 0 && x.payOn !== null && x.payOn > cur) { const row = ledger.find(y => y.i === x.payOn); if (row) { row.lump = r2((row.lump || 0) + x.amount); chDue += x.amount; } } });
@@ -721,7 +751,7 @@
     return {
       cur, ret, dob, months, fin, grade: st.grade, tpg: st.tpg, startSal, arrears: r2(arrears), arrFrom,
       pension, grat, gcr, gcrDays, cg, chDue: r2(chDue), pensionOk, minApplied, payFrom, bal, pre, emas, accessNow, accessNote, at60, emp, er, volSum,
-      earn: earn + r2(arrears), take: take + r2(arrears), ocSum, totalIncome: earn + r2(arrears) + ocSum, earnPV: earnPV + arrPV, paid, paidPV, lumpNom, lumpPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
+      earn: earn + r2(arrears), take: take + r2(arrears), socso: r2(socso), ocSum, totalIncome: earn + r2(arrears) + ocSum, earnPV: earnPV + arrPV, paid, paidPV, lumpNom, lumpPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
       pensionPV: pension * pv(p0), finDoc: doctorAllow(st.grade, ret - 1, v), finOc: onCall(ret - 1, v, ageAt)
     };
   }
@@ -743,6 +773,21 @@
     if (o.c_bipw) o.bipwLoc = bipwLocsFor(a.workState)[0] || '';
     o.bishA = ['KUL', 'PJY', 'PNG'].includes(a.workState) ? 'A' : '';
     return o;
+  }
+
+  // ---------- Payslip (v2.25): one month's lines from the same functions as the ledger, so every display reconciles ----------
+  // Codes as on KKM slips where known; blank where not confirmed.
+  function payslip(v, i, sal) {
+    const g = v.grade, fx = fixedAllow(g, v, i), A = doctorAllow(g, i, v), ex = extrasAt(v, i), basic = sal != null ? num(sal) : pos(v.sal);
+    const L = [['0001', 'Gaji Pokok', basic], ['1052', 'Im Ttp Perumahan', fx.itp], ['1054', 'Im Ttp Keraian', fx.itk], ['', 'ITKA', fx.itka], ['', 'Im Ttp Jawatan Utama (ITJU)', fx.itju], ['', 'Imbuhan tetap lain', fx.other]];
+    if (A.inc) { const m = /^(\d{4}) (.*)$/.exec(A.incL || ''); L.push(m ? [m[1], m[2], A.inc] : ['', A.incL, A.inc]); }
+    L.push(['1362', 'B.Imb Sara Hidup', A.bish], ['1500', 'BI Perkhidmatan Kritikal', A.bipk], ['', 'BIPP', A.bipp], ['', 'Bayaran Imbuhan Wilayah (BIW)', A.biw], ['', 'Bayaran Imbuhan Perumahan Wilayah (BIPW)', A.bipw],
+      ['', 'Insentif Pedalaman', A.ped], ['', 'BIMLTK', A.bimltk], ['', 'Insentif PKD', A.pkd], ['', 'Elaun houseman', A.hs]);
+    ex.rows.filter(e => !e.sep).forEach(e => L.push(['', e.name, e.amt]));
+    const lines = L.filter(x => x[2] > 0).map(x => [x[0], x[1], r2(x[2])]), gross = r2(lines.reduce((t, x) => t + x[2], 0));
+    const wage = basic + fx.sum + A.kw + ex.kw, k = v.scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 };
+    const so = socsoApplies(v) ? (socsoAct4(gross) || { ee: 0, er: 0 }) : { ee: 0, er: 0 };
+    return { lines, gross, wage: r2(wage), ee: k.ee, er: k.er, socso: so.ee, socsoEr: so.er, net: r2(gross - k.ee - so.ee), sep: ex.sep };
   }
 
   // ---------- Allowance registry ----------
@@ -778,7 +823,7 @@
   }
 
   return {
-    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

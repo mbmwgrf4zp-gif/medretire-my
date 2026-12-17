@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.20.0 (branch v2.20-onboarding): onboarding
+- Welcome: the main button now starts setup ("ten short questions, about two minutes, nothing leaves your phone"); exploring stays one tap away
+- Three new setup steps, one question a screen: where you work (state, home region, quarters, BISH area); which allowances are on your payslip, pre-ticked from your answers with a live gross estimate; how often you are on call (count and active or passive)
+- Allowances and on-call no longer come from the sample doctor
+- After setup: a reveal (day count, retirement month and age, pension or KWSP, gross now), a payslip check that explains a gap and links to your allowances, and a three-stop tour (rings, Income, My service). Other celebrations wait until it ends
+- 3 new tests (167 in all); SOURCES row 91
+
 ## 2.19.0 (branch v2.19-header): header
 - Day pill explains itself: on every visit a bubble says "N days in service since <first day>", then goes after 5 seconds, on tap or on scroll
 - Tapping the pill opens your service record in My service; sharing your day count moved to a Share button there

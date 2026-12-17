@@ -811,3 +811,22 @@ test('allowance registry lists every allowance with a source and status', () => 
   assert.ok(M.ALLOWANCES.length >= 15);
   assert.ok(M.ALLOWANCES.every(a => a.k && a.name && a.src && ['verified', 'secondary', 'inferred', 'assumption', 'manual'].includes(a.status)));
 });
+
+// ---------- Setup suggestions (v2.20) ----------
+test('setup suggestions: KL MO from Semenanjung gets BIPK and BISH Kawasan A, no regional allowances', () => {
+  const o = M.suggestAllow({ status: 'MO', grade: 'UD10', workState: 'KUL', homeRegion: 'sem' });
+  assert.equal(o.c_bipk, true); assert.equal(o.c_bish, true); assert.equal(o.bishA, 'A');
+  assert.equal(o.c_biw, false); assert.equal(o.c_bipw, false); assert.equal(o.c_bipp, false);
+});
+test('setup suggestions: Semenanjung specialist posted to Sabah gets BIW, BIPW (not in quarters) and BIPP', () => {
+  const o = M.suggestAllow({ status: 'SP', grade: 'UD14', workState: 'SBH', homeRegion: 'sem', quarters: false });
+  assert.equal(o.c_biw, true); assert.equal(o.c_bipw, true); assert.equal(o.bipwLoc, 'KK'); assert.equal(o.c_bipp, true);
+  assert.equal(M.suggestAllow({ status: 'SP', grade: 'UD14', workState: 'SBH', homeRegion: 'sem', quarters: true }).c_bipw, false);
+});
+test('setup suggestions: Sarawakian in Sarawak gets BIW but not BIPW; Gred Khas gets no BIPK or BISH; HO gets flexi', () => {
+  const o = M.suggestAllow({ status: 'MO', grade: 'UD12', workState: 'SWK', homeRegion: 'swk' });
+  assert.equal(o.c_biw, true); assert.equal(o.c_bipw, false);
+  const k = M.suggestAllow({ status: 'SP', grade: 'VK7', workState: 'KUL', homeRegion: 'sem' });
+  assert.equal(k.c_bipk, false); assert.equal(k.c_bish, false);
+  assert.equal(M.suggestAllow({ status: 'HO', grade: 'UD9', workState: 'PRK', homeRegion: 'sem' }).c_hs, true);
+});

@@ -808,6 +808,60 @@
     return o;
   }
 
+  // ---------- Historical salary reconstruction (v2.28) ----------
+  // Rebuilds basic salary month by month from the first appointment, with the salary rules in force at each date:
+  //   SSM (to 30 Nov 2024): JGMM minimum, maximum and KGT for UD41 to UD56 [105]
+  //   SSPA from 1 Dec 2024: phase 1 = salary on 30 Nov 2024 + 8% (or RM240 when RM3,000 or less); moved to the new minimum if below it;
+  //   KGT 2025; phase 2 on 1 Jan 2026 = salary on 31 Dec 2025 + 7% [106]; then the SSPA JGMM (G) [1]
+  //   increments on the TPG, first one the year after appointment [67]; promotion = salary + higher of new-grade KGT or last increment [7],
+  //   increment brought forward when promoted on or before the TPG [6]; TPG after promotion by quarter [40].
+  // Confirmed salaries (anchors) replace the estimate from their month on. Nothing here is tuned to a payslip.
+  const SSM_JGMM = { UD9: [2947, 9656, 225], UD10: [3611, 10560, 250], UD12: [5211, 11769, 270], UD13: [5860, 12449, 290], UD14: [6182, 13256, 320], UD15: [6504, 14063, 400] };
+  const SSM_CODE = { UD9: 'UD41', UD10: 'UD44', UD12: 'UD48', UD13: 'UD52', UD14: 'UD54', UD15: 'UD56' };
+  const SSPA_P1 = 2024 * 12 + 11, SSPA_P2 = 2026 * 12;
+  function histPromos(v, upTo) { // past promotions: your dates first, else the standard or specialist pathway (estimated)
+    const s = idxOf(v.start); if (s === null) return [];
+    const gaz = idxOf(v.gaz), hoEnd = idxOf(v.hoEnd), out = []; let g = 'UD9', from = s, extra = Math.max(0, Math.round(num(v.nqM, 0)));
+    while (TB[g] && g !== v.grade) {
+      const [nx, nsM, spM] = TB[g], own = idxOf(v['h_' + nx] || (nx === v.grade ? v.gradeFrom : ''));
+      let at; if (own !== null) at = own;
+      else { at = from + nsM; if (gaz !== null) at = Math.min(at, spM === 'gaz' ? Math.max(from, gaz) : Math.max(from + spM, gaz)); if (g === 'UD9' && hoEnd !== null) at = Math.max(at, hoEnd); at += extra; extra = 0; }
+      if (at > upTo) break;
+      out.push({ g: nx, i: at, est: own === null }); from = at; g = nx;
+    }
+    return out;
+  }
+  function reconstruct(v, asOf) {
+    const s0 = idxOf(v.start); if (s0 === null || !G[v.grade]) return null;
+    const promos = histPromos(v, asOf), anchors = {}; (Array.isArray(v.salHist) ? v.salHist : (() => { try { return JSON.parse(v.salHist || '[]') } catch (e) { return [] } })()).forEach(a => { const i = idxOf(a.d); if (i !== null && pos(a.sal) > 0) anchors[i] = pos(a.sal); });
+    const tab = (g, i) => i >= SSPA_P1 ? { min: G[g].min, max: G[g].max, kgt: G[g].kgt, kgm: G[g].kgm, era: 'SSPA' } : (SSM_JGMM[g] ? { min: SSM_JGMM[g][0], max: SSM_JGMM[g][1], kgt: SSM_JGMM[g][2], kgm: 0, era: 'SSM' } : null);
+    const inc = (g, sal, i) => { const t = tab(g, i); if (sal >= t.max) return t.era === 'SSM' ? 0 : t.kgm; const gap = r2(t.max - sal); return gap >= t.kgt ? t.kgt : t.era === 'SSPA' && gap < t.kgm ? t.kgm : gap; };
+    const flags = [], rows = {}, row = i => rows[yearOf(i)] || (rows[yearOf(i)] = { year: yearOf(i), inc: 0, promo: 0, rev: 0, events: [], confirmed: false });
+    let g = 'UD9', sal = tab('UD9', s0).min, tpg = quarterStart(monOf(s0)), incYear = yearOf(s0), last = tab('UD9', s0).kgt;
+    if (s0 < 2013 * 12) flags.push('Before 2013 the salary tables in force (the 2012 JGMM and the matrix before it) are not in the app: the 2013 JGMM minimum is used from your first day. Enter a confirmed salary from that time to correct it.');
+    if (promos.some(p => p.est)) flags.push('Some past promotion dates are estimated from the standard pathway. Enter the dates on your letters to confirm them.');
+    row(s0).events.push(`Appointed ${SSM_CODE.UD9}, RM${sal.toFixed(2)}`);
+    for (let i = s0; i <= asOf; i++) {
+      const m = monOf(i), y = yearOf(i), R = row(i);
+      if (i === SSPA_P1) { const b = sal; sal = sal > 3000 ? r2(sal * 1.08) : r2(sal + 240); sal = Math.max(sal, G[g].min); R.rev += r2(sal - b); R.events.push(`SSPA phase 1: ${SSM_CODE[g]} to ${g}, +${(sal - b).toFixed(2)}`); }
+      if (i === SSPA_P2) { const b = sal; sal = Math.max(r2(sal * 1.07), G[g].min); R.rev += r2(sal - b); R.events.push(`SSPA phase 2: +7%, +${(sal - b).toFixed(2)}`); }
+      for (const p of promos) if (p.i === i) {
+        if (m <= tpg && incYear < y) { const a = inc(g, sal, i); sal = r2(sal + a); incYear = y; last = a; R.inc += a; }
+        const t = tab(p.g, i), add = Math.max(t.kgt, last), b = sal; sal = Math.max(t.min, r2(sal + add));
+        if (sal > t.max) flags.push(`Promotion to ${p.g} would pass the grade maximum: JPA sets that salary.`);
+        R.promo += r2(sal - b); R.events.push(`${i < SSPA_P1 ? SSM_CODE[p.g] : p.g}${p.est ? ' (estimated date)' : ''}: +${(sal - b).toFixed(2)}`);
+        if (i < 2017 * 12) flags.push('Promotions before 2017 use the 2017 rule (higher of new-grade KGT or last increment): the earlier rule is not verified.');
+        g = p.g; tpg = quarterStart(m); incYear = y;
+      }
+      if (m === tpg && incYear < y) { const a = inc(g, sal, i); if (a === 0 && sal >= tab(g, i).max) flags.push(`At the ${SSM_CODE[g]} maximum in ${y}: SSM movement at the maximum is not modelled.`); sal = r2(sal + a); incYear = y; if (a > 0) last = a; R.inc += a; }
+      if (anchors[i] != null) { R.events.push(`Confirmed RM${anchors[i].toFixed(2)} (estimate was RM${sal.toFixed(2)})`); sal = anchors[i]; R.confirmed = true; }
+      R.grade = i < SSPA_P1 ? SSM_CODE[g] : g; R.g = g; R.basic = sal; R.tpg = tpg; R.era = i < SSPA_P1 ? 'SSM' : 'SSPA';
+    }
+    const list = Object.values(rows).sort((a, b) => a.year - b.year).map(r => Object.assign(r, { inc: r2(r.inc), promo: r2(r.promo), rev: r2(r.rev), status: r.confirmed ? 'confirmed' : 'estimated',
+      source: r.era === 'SSM' ? (r.year < 2013 ? 'Not verified (pre-2013 tables)' : 'SSM JGMM') : (r.year === 2024 ? 'SSPA phase 1' : r.year === 2026 ? 'SSPA phase 2' : 'SSPA JGMM') }));
+    return { rows: list, sal, grade: g, tpg, promos, flags: [...new Set(flags)], gradeMatches: g === v.grade };
+  }
+
   // ---------- Payslip (v2.25): one month's lines from the same functions as the ledger, so every display reconciles ----------
   // Codes as on KKM slips where known; blank where not confirmed.
   function payslip(v, i, sal) {
@@ -856,7 +910,7 @@
   }
 
   return {
-    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

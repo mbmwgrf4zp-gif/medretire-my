@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.28.0 (branch v2.28-history): salary history and Test 26
+- New salary history in My Path: your basic rebuilt year by year from your first appointment, with grade, increment, promotion, government revision, December basic, increment month, source and confirmed or estimated status
+- Uses the salary tables in force each year: SSM JGMM to 30 Nov 2024, SSPA phase 1 on 1 Dec 2024 (8%, or RM240 at RM3,000 or less), phase 2 on 1 Jan 2026 (7%), then SSPA. SSPA is never applied before its dates
+- Type a December payslip basic to confirm a year; later years recalculate from it. Your payslip always wins: the rebuilt figure only replaces your basic when you tap "Use"
+- Onboarding: "Predict it from my dates" fills an estimated basic and increment month
+- Flags, not guesses: tables before 2013, promotion rules before 2017, salary at the SSM grade maximum, and promotion dates you have not entered
+- SOURCES rows 105 to 107; 7 new tests including Test 26
+
 ## 2.27.0 (branch v2.27-ledger): money after leaving, and the 25-scenario fixes
 - The ledger keeps running after you leave: rows marked "left" carry payments still due with no salary
 - On-call (ETAP) paid in your last month is for the month before and is no longer cut by the days you worked; your last month's calls are paid the month after you leave (logged calls in full, planned calls for the days served)

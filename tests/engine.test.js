@@ -690,9 +690,10 @@ test('contract gratuity is tax-exempt (Sch. 6 para 25B): in take-home, not in ta
 });
 test('contract ends on its expiry date, not on a birthday', () => {
   const cur = M.idxOf('2026-12');
-  assert.equal(M.project(cv(), 'kwsp', 5.75, cur).ret, M.idxOf('2027-06'));
-  assert.equal(M.project(cv({ dob: '1990-03-15' }), 'kwsp', 5.75, cur).ret, M.idxOf('2027-06'));
-  assert.equal(M.project(cv({ cNq: 6 }), 'kwsp', 5.75, cur).cg.M, M.idxOf('2027-06') - M.idxOf('2024-01') - 6, 'non-qualifying months come off');
+  // cEnd '2027-06' (month only) = the contract runs to 30 June 2027; first day out 1 July
+  assert.equal(M.project(cv(), 'kwsp', 5.75, cur).ret, M.idxOf('2027-07'));
+  assert.equal(M.project(cv({ dob: '1990-03-15' }), 'kwsp', 5.75, cur).ret, M.idxOf('2027-07'));
+  assert.equal(M.project(cv({ cNq: 6 }), 'kwsp', 5.75, cur).cg.M, 42 - 6, 'Jan 2024 to 30 Jun 2027 is 42 completed months; non-qualifying months come off');
 });
 test('contract leave encashment: min(8, 1/4 entitlement), 75-day lifetime cap, days/30 x (basic + fixed)', () => {
   assert.equal(M.contractLeaveCash({ M: 24, ent: 25, unused: 10, sal: 6000, fixed: 1250 }).days, 6, '25/4 = 6.25 rounds to 6');
@@ -870,7 +871,7 @@ test('pension capped at 360 months, gratuity not', () => {
 });
 test('contract expiry is its own date, independent of the birthday', () => {
   const v = { dob: '1990-07-20', retAge: 60, appt: 'kontrak', retType: 'tamat', cEnd: '2029-05' };
-  assert.equal(M.fd(M.leaveDate(v)), '2029-05-01');
+  assert.equal(M.fd(M.leaveDate(v)), '2029-06-01'); // month only: runs to 31 May
   assert.equal(M.fd(M.leaveDate({ ...v, cEnd: '2029-05-14' })), '2029-05-15');
 });
 test('manual promotion date: non-qualifying months stay in the grade they were in', () => {
@@ -900,4 +901,47 @@ test('on-call: one call logged early in the running month keeps the usual estima
   assert.equal(M.onCall(CUR + 1, { ...v, ocLog: { [CUR]: { aw: 1 } }, ocOpen: CUR }), plan);
   assert.ok(M.onCall(CUR + 1, { ...v, ocLog: { [CUR]: { aw: 6 } }, ocOpen: CUR }) > plan);
   near(M.onCall(CUR + 1, { ...v, ocLog: { [CUR]: { aw: 1 } } }), plan / 4);
+});
+
+
+// ---------- v2.24 (reaudit of v2.23.1) ----------
+const lastRow = r => r.ledger[r.ledger.length - 1];
+test('contract ending 30 June 2027: first day out 1 July; full June basic whatever the birthday', () => {
+  const cur = M.idxOf('2026-12');
+  for (const dob of ['1996-01-15', '1996-01-01', '1996-01-31']) {
+    const v = cv({ dob, cEnd: '2027-06-30', sal: 6000, tpg: '0' }), r = M.project(v, 'kwsp', 5.75, cur);
+    assert.equal(M.fd(M.leaveDate(v)), '2027-07-01');
+    assert.equal(r.ret, M.idxOf('2027-07'));
+    const jun = r.ledger.find(x => x.i === M.idxOf('2027-06')); assert.ok(jun && jun.basic >= 6000, 'June paid in full: ' + (jun && jun.basic));
+    assert.ok(!r.ledger.some(x => x.i === M.idxOf('2027-07')), 'nothing paid in July');
+  }
+});
+test('mid-month contract end: 15 June 2027 is the last day, so 15 of 30 June days are paid', () => {
+  const r = M.project(cv({ cEnd: '2027-06-15', sal: 6000 }), 'kwsp', 5.75, M.idxOf('2026-12'));
+  assert.equal(r.ret, M.idxOf('2027-06'));
+  near(lastRow(r).basic, r.ledger.find(x => x.i === M.idxOf('2027-05')).basic * 15 / 30);
+});
+test('five years of contract then permanent: pension counts from the permanent appointment unless earlier service is recognised', () => {
+  const v = { dob: '1987-01-15', retAge: 60, start: '2017-01-15', apptPerm: '2022-01', appt: 'tetap', retType: 'wajib' };
+  assert.equal(M.fd(M.reckStartD(v)), '2022-01-01');
+  assert.equal(M.reckMonths(v), 300);                  // 1 Jan 2022 to 14 Jan 2047
+  assert.equal(M.reckMonths({ ...v, prevRecog: 'y' }), 360);
+  assert.equal(M.reckMonths({ ...v, prevRecog: 'n' }), 300);
+  assert.equal(M.reckMonths({ ...v, reckStart: '2019-01-15' }), 336); // HR-confirmed date wins
+  assert.ok(M.validate({ ...v, grade: 'UD14', sal: 12000, scheme: 'pencen', status: 'MO', tpg: '0' }, M.idxOf('2026-12')).some(w => /recognised for pension/.test(w.msg)));
+});
+test('dated unpaid leave: part months are kept; leave before pensionable service and HR-exempt leave are ignored', () => {
+  const v = { dob: '1967-02-15', retAge: 60, start: '1997-02-15', appt: 'tetap', retType: 'wajib', unpaid: [] };
+  assert.equal(M.reckMonths(v), 360);
+  assert.equal(M.reckMonths({ ...v, unpaid: [{ d: '2000-03-01', to: '2000-03-15' }] }), 359); // 15 days still costs the last part month
+  assert.equal(M.reckMonths({ ...v, start: '1997-02-01', unpaid: [{ d: '2000-03-01', to: '2000-03-10' }] }), 360); // 10 days fit in the 14 spare days
+  assert.equal(M.reckMonths({ ...v, unpaid: [{ d: '1990-01-01', to: '1990-06-30' }] }), 360); // before pensionable service
+  assert.equal(M.unpaidDays({ unpaid: [{ d: '2026-12-10', to: '2027-01-09' }] }, M.pd('2020-01-01'), M.pd('2026-12-17')), 7); // future part not yet counted
+});
+test('promotion from a late first day: UD10 eligibility counts from the exact date, pay from the first full month after', () => {
+  const tb = M.timeBased({ start: '2024-12-28', grade: 'UD9', status: 'MO', hoEnd: '2026-12', autoPromo: true }, M.idxOf('2026-06'));
+  assert.equal(M.fd(tb[0].eligD), '2026-12-28');
+  assert.equal(tb[0].elig, M.idxOf('2027-01'));
+  const t2 = M.timeBased({ start: '2024-12-01', grade: 'UD9', status: 'MO', hoEnd: '2026-12', autoPromo: true }, M.idxOf('2026-06'));
+  assert.equal(t2[0].elig, M.idxOf('2026-12'));
 });

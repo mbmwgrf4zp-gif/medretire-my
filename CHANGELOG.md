@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.24.0 (branch v2.24-dates): one service chronology
+- Contract end: "Last day of this contract" is a full date. You leave the day after; a contract ending 30 June pays all of June whatever your birthday, and nothing in July. Older month-only entries mean the contract runs to that month's last day. Contract months for gratuity and leave cash come from the same dates
+- One leaving date drives the projection month, the last month's pay, My Path, gratuity, KWSP and tax
+- Pensionable service no longer silently counts contract years: with a later permanent appointment it counts from that date unless you confirm HR recognised earlier service (new question in Your details), and a warning asks until you do. An HR-confirmed date always wins
+- Unpaid leave from My service is now dated: only days inside pensionable service count, part months are kept, HR-exempt leave is left out, and today's figures ignore leave not yet taken
+- Promotions count from your exact first day or grade date; eligibility mid-month is shown by date and paid from the next full month (labelled)
+- Grade start, permanent appointment and contract start take full dates; new "Past promotions" dates make history confirmed on My Path
+- My Path: three separate bars (career or this contract, towards maximum pension, next time-based promotion); past and future decided by exact date; UD15 and Gred Khas never get an invented start date ("Grade date not recorded"); age at the end is completed age; no gazetting stop after gazettement; contract and retirement ends say benefits depend on eligibility and processing
+- 5 new tests (185 in all); SOURCES rows 95 to 97
+
 ## 2.23.1 (branch v2.23.1-chips): floating log button
 - The big On call and On leave buttons at the top of Home are replaced by a round + button floating on the right, above the tab bar, on Home only
 - Tap + and two chips fan out: On call (pink) and On leave (blue). They open the same short sheets as before

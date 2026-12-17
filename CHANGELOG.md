@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.29.0 (branch v2.29-history): salary history, remaining Test 26 inputs
+- New "Accepted SSPA" question: if you stayed on SSM, the history keeps SSM tables and grades after 30 Nov 2024 with no phase 1 or 2 adjustment, and says so
+- Promotion dates can be corrected inside the salary history; later years recalculate. Each shows whether it is your date or an estimate
+- Test 26: the RM69.34 gap is traced to RM60 on 30 Nov 2024 (8,251 vs 8,191) carried through both SSPA phases; 2 new tests
+
 ## 2.28.0 (branch v2.28-history): salary history and Test 26
 - New salary history in My Path: your basic rebuilt year by year from your first appointment, with grade, increment, promotion, government revision, December basic, increment month, source and confirmed or estimated status
 - Uses the salary tables in force each year: SSM JGMM to 30 Nov 2024, SSPA phase 1 on 1 Dec 2024 (8%, or RM240 at RM3,000 or less), phase 2 on 1 Jan 2026 (7%), then SSPA. SSPA is never applied before its dates

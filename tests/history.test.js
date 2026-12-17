@@ -64,3 +64,20 @@ test('Entered promotion dates are used and are not flagged as estimates', () => 
   assert.deepStrictEqual(R.promos.map(p => [p.g, p.i, p.est]), [['UD10', at('2013-09'), false], ['UD12', at('2016-06'), false], ['UD13', at('2020-06'), false], ['UD14', at('2023-03'), false]]);
   assert.ok(!R.flags.some(f => /estimated from the standard/.test(f)));
 });
+
+test('Not opted for SSPA: SSM tables continue after November 2024 with no phase adjustments', () => {
+  // As the hand-worked UD44 path to Jan 2024 (5,647), then SSM KGT 250 each January: 5,897 (2025), 6,147 (2026).
+  const R = MR.reconstruct({ start: '2014-01-01', grade: 'UD10', h_UD10: '2016-01', sspa: 'no' }, at('2026-12'));
+  assert.strictEqual(dec(R, 2024), 5647);
+  assert.strictEqual(R.sal, 6147);
+  assert.ok(R.rows.every(r => r.rev === 0 && r.era === 'SSM'));
+  assert.strictEqual(R.rows.at(-1).grade, 'UD44');
+  assert.ok(R.flags.some(f => /did not opt for SSPA/.test(f)));
+});
+
+test('Test 26: the RM69.34 gap equals RM60 on 30 Nov 2024 carried through both SSPA phases', () => {
+  // 10,197.26 - 10,127.92 = 69.34 = 60 x 1.08 x 1.07. Both figures come from whole-ringgit November 2024 salaries (8,251 and 8,191).
+  const v = s => ({ start: '2011-09-16', grade: 'UD14', gaz: '2023-03-21', salHist: JSON.stringify([{ d: '2024-11', sal: s }]) });
+  assert.strictEqual(MR.reconstruct(v(8251), at('2026-12')).sal, 10197.26);
+  assert.strictEqual(MR.reconstruct(v(8191), at('2026-12')).sal, 10127.92);
+});

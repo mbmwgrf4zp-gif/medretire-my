@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.22.0 (branch v2.22-tabs): tab bar and today buttons
+- Tab bar: Income, Career, Home, Compare, Service, with Home as a raised round button in the centre showing mini versions of your first three rings, filled to their real progress (orange ring around it when you are on Home)
+- Active tab icon fills in orange; tabs still pop when tapped
+- Service shows a pink dot until today is logged or you have looked at My service today
+- The bar slides away while scrolling down and comes back on scroll up (phones)
+- Home: "I'm on call today" and "I'm on leave today" under the date. Each opens a short sheet with the call or leave type picked for today; Steth cheers or naps
+- Once logged, the buttons become a status line ("On call today · Active, weekday · 3rd call this month", or leave with days this year) with Undo
+
 ## 2.21.0 (branch v2.21-mypath): My Path 2.0, accurate service dates
 - Shared date engine: completed years, months and days by calendar date (no month subtraction, no 365.25); Day 1 is your first day; day counter, My Path and pension all use it
 - Reckonable months for pension and gratuity are completed months from the pensionable start to the day before leaving (JPA FAQ 21, Pension Regulations 1980), so a start late in the month no longer gains a month

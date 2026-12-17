@@ -66,16 +66,37 @@ h1,h2,h3,p{margin:0}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;font-size:11px;line-height:14px;color:var(--sec);text-decoration:none}
 .tabs a[aria-current=page]{color:var(--acc);font-weight:500;position:relative}.tabs a[aria-current=page]::after{content:'';position:absolute;top:2px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:var(--brand)}
 .tabs svg{width:20px;height:20px}
+/* v2.22: Home raised in the centre, active icons fill in orange, bar hides while scrolling down */
+@media(max-width:959px){
+.tabs{transition:transform .28s var(--ease)}.tabs.hid{transform:translateY(calc(100% + 24px))}
+.tabs a[aria-current=page]::after{display:none}
+.tabs a[aria-current=page]:not(.hm){color:var(--ink)}.tabs a[aria-current=page]:not(.hm) svg{color:var(--brand)}
+.tabs a[aria-current=page]:not(.hm) svg :is(path,rect,circle){fill:currentColor;fill-opacity:.2}
+.tabs a.hm{position:relative;justify-content:flex-end;padding-bottom:7px}
+.tabs .hmb{position:absolute;top:-18px;left:50%;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--hair2),0 0 0 6px var(--card),0 6px 14px rgba(0,0,0,.12);transition:transform .2s var(--ease)}
+.tabs .hmb svg{width:38px;height:38px;display:block}
+.tabs a.hm:not([aria-current=page]) .hmb svg{opacity:.85}.tabs a.hm[aria-current=page]{color:var(--ink);font-weight:600}.tabs a.hm[aria-current=page] .hmb{box-shadow:0 0 0 2px var(--brand),0 0 0 6px var(--card),0 6px 14px rgba(0,0,0,.12)}
+.tabs a.hm.pop .hmb{animation:tabPop .45s cubic-bezier(.3,1.6,.5,1)}
+}
+@media(min-width:960px){.tabs .hmb{display:none}}
+.tabs a.svb{position:relative}.tabs a.svb.svdot::before{content:'';position:absolute;top:10px;left:calc(50% + 8px);width:8px;height:8px;border-radius:4px;background:var(--pink);box-shadow:0 0 0 2px var(--card)}
+/* Today buttons on Home */
+.today2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.today2 button{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border:0;border-radius:16px;font:600 15px/20px var(--sans);text-align:left;cursor:pointer;transition:transform .12s var(--ease)}
+.today2 button:active{transform:scale(.97)}.today2 svg{width:22px;height:22px;flex:none}
+.today2 .oc{background:var(--pinkT);color:light-dark(#B8265A,var(--pink))}.today2 .lv{background:var(--blueT);color:light-dark(#2F55C7,var(--blue))}
+.today2 small{display:block;font-weight:400;font-size:12px;line-height:16px;opacity:.85}
+.today2 .on{grid-column:1/-1;justify-content:space-between}.today2 .on .u{font:500 13px/1 var(--sans);text-decoration:underline;opacity:.9;flex:none}
 @media(min-width:960px){.tabs{position:sticky;top:56px;bottom:auto;display:flex;justify-content:center;gap:8px;padding:0;border-top:0;border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.tabs a{flex-direction:row;height:44px;padding:0 14px;font-size:14px;gap:8px}.tabs svg{width:16px;height:16px}}
 .pbtn{width:40px;height:40px;border-radius:20px;color:var(--acc);background:var(--accSoft);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.pbtn svg{width:20px;height:20px}.pbtn.new{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
 .brand{display:inline-flex;align-items:center;gap:10px}.logo{display:inline-flex;width:32px;height:32px}.logo svg{width:32px;height:32px}
 </style>
 <nav class="tabs" aria-label="Main">
-<a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
 <a href="#income" data-v="income"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Income</a>
 <a href="#career" data-v="career"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Career</a>
+<a href="#home" data-v="home" class="hm" aria-label="Home"><i class="hmb" aria-hidden="true"></i><span>Home</span></a>
 <a href="#compare" data-v="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8l-3 6h6z"/><path d="M19 8l-3 6h6z"/><path d="M5 8h14"/></svg>Compare</a>
-<a href="#service" data-v="service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/></svg>Service</a>
+<a href="#service" data-v="service" class="svb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/></svg>Service</a>
 </nav>
 <style>
 .app{max-width:1240px;margin:0 auto;padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
@@ -1136,6 +1157,28 @@ function shareDays(D,title){const c=document.createElement('canvas'),S=1080,H=13
 // Tap: open your service record in My service (v2.19). Sharing moved there.
 document.addEventListener('click',e=>{if(!e.target.closest('#dayP'))return;dayBubbleOff();location.hash='#service';setTimeout(()=>{segSel('svSeg','svp');const r=$('svRec');if(r)scrollTo({top:r.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})},260)});
 document.addEventListener('click',e=>{if(e.target.closest('#dayShare')){const D=dayCount(read());if(D>0)shareDays(D)}});
+// v2.22 tab bar: MR logo in the raised Home button; Service dot until today is logged or seen; hide while scrolling down
+// Home button: mini rings that show your real ring progress (up to three rings)
+function hmRings(R){const h=document.querySelector('.tabs .hmb');if(!h)return;const def=[{col:'pink',p:.8},{col:'blue',p:.6},{col:'amber',p:.7}],L=(R&&R.length?R:def).slice(0,3),rr=[14,9,4],sw=[4,4,3.5];
+  h.innerHTML=`<svg viewBox="0 0 34 34" aria-hidden="true">${L.map((x,k)=>{const r=rr[k],c=2*Math.PI*r,p=Math.max(.04,Math.min(1,x.p||0)),col=RC[x.col]||'#FF5C8A';return `<circle cx="17" cy="17" r="${r}" fill="none" stroke="${col}" stroke-opacity=".18" stroke-width="${sw[k]}"/><circle cx="17" cy="17" r="${r}" fill="none" stroke="${col}" stroke-width="${sw[k]}" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 17 17)"/>`}).join('')}</svg>`}
+let TBY=0;addEventListener('scroll',()=>{const t=document.querySelector('.tabs'),y=scrollY;if(!t||innerWidth>=960)return;if(y>TBY+8&&y>120)t.classList.add('hid');else if(y<TBY-8||y<60)t.classList.remove('hid');TBY=y},{passive:true});
+addEventListener('hashchange',()=>{const t=document.querySelector('.tabs');if(t)t.classList.remove('hid')});
+function svDot(){const b=document.querySelector('.tabs a.svb');if(!b)return;let seen='';try{seen=localStorage.getItem('medretire-seen')||''}catch(e){}const L=loadLog(),d=todayISO(),logged=L.calls.some(c=>c.d===d)||L.leave.some(x=>x.d<=d&&d<=(x.to||x.d));b.classList.toggle('svdot',hasProfile()&&!logged&&seen!==d)}
+function svSeen(){try{localStorage.setItem('medretire-seen',todayISO())}catch(e){}svDot()}
+addEventListener('hashchange',()=>{if(location.hash==='#service')svSeen()});
+// Home: I'm on call today / I'm on leave today
+function todayHTML(){if(!hasProfile())return'';const L=loadLog(),d=todayISO(),i=dIdx(d),yr=d.slice(0,4);
+  const cs=L.calls.filter(c=>c.d===d),lv=L.leave.find(x=>x.d<=d&&d<=(x.to||x.d));
+  const nth=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
+  const IC={oc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',lv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a5 5 0 1 0-10 0"/><path d="M12 2v3M4.2 6.2l2.1 2.1M1 13h3M20 13h3M17.7 8.3l2.1-2.1M23 18H1"/></svg>'};
+  if(cs.length){const n=L.calls.filter(c=>dIdx(c.d)===i).length;return `<div class="today2"><button type="button" class="oc on" data-td="undo-oc">${IC.oc}<span style="flex:1"><b>On call today</b><small>${esc(OCL[cs[cs.length-1].k])} · ${nth(n)} call this month</small></span><span class="u">Undo</span></button></div>`}
+  if(lv){const n=L.leave.filter(x=>x.t===lv.t&&String(x.d).slice(0,4)===yr).reduce((t,x)=>t+(+x.n||0),0);return `<div class="today2"><button type="button" class="lv on" data-td="undo-lv">${IC.lv}<span style="flex:1"><b>On leave today</b><small>${esc(LVT[lv.t])}${lv.to&&lv.to!==lv.d?' until '+lv.to.slice(8,10)+' '+MON[+lv.to.slice(5,7)-1]:''} · ${n} day${n==1?'':'s'} this year</small></span><span class="u">Undo</span></button></div>`}
+  return `<div class="today2"><button type="button" class="oc" data-td="oc">${IC.oc}<span>I'm on call today</span></button><button type="button" class="lv" data-td="lv">${IC.lv}<span>I'm on leave today</span></button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-td]');if(!b)return;const L=loadLog(),d=todayISO(),k=b.dataset.td;buzz(10);
+  if(k==='oc')callSheet(d,()=>{svSeen();say('On call','Semangat, doctor! Logged for today. Drink water, makan when you can.',null,'cheer')});
+  else if(k==='lv')leaveSheet(d,()=>{svSeen();say('On leave','Rest well, doctor. The ward can wait today.',null,'sleep')});
+  else if(k==='undo-oc'){const j=L.calls.map(c=>c.d).lastIndexOf(d);if(j>=0){L.calls.splice(j,1);saveLog();toast('Call removed')}}
+  else if(k==='undo-lv'){const j=L.leave.findIndex(x=>x.d<=d&&d<=(x.to||x.d));if(j>=0){L.leave.splice(j,1);saveLog();toast('Leave removed')}}});
 let dayBT=0;
 function dayBubbleOff(){clearTimeout(dayBT);document.querySelectorAll('.dayb').forEach(b=>{b.classList.remove('on');setTimeout(()=>b.remove(),220)})}
 function dayBubble(){const p=$('dayP');if(!p||p.hidden||document.querySelector('.cele,.sheetb,.guide'))return;const v=read(),D=dayCount(v);if(!(D>0))return;
@@ -1144,13 +1187,13 @@ function dayBubble(){const p=$('dayP');if(!p||p.hidden||document.querySelector('
   const L=Math.max(12,Math.min(r.left,innerWidth-b.offsetWidth-12));b.style.left=L+'px';b.style.top=(r.bottom+10)+'px';b.style.setProperty('--ax',Math.max(12,r.left+r.width/2-L-6)+'px');
   b.addEventListener('click',dayBubbleOff);requestAnimationFrame(()=>b.classList.add('on'));dayBT=setTimeout(dayBubbleOff,5000)}
 addEventListener('scroll',()=>{const t=document.querySelector('.top');if(!t)return;const y=scrollY;if(y>48)t.classList.add('sm');else if(y<8)t.classList.remove('sm');if(y>8&&document.querySelector('.dayb'))dayBubbleOff()},{passive:true});
-addEventListener('load',()=>setTimeout(dayBubble,1200));
+addEventListener('load',()=>{if(!lastRings||!lastRings.length)hmRings();setTimeout(dayBubble,1200);svDot();if(location.hash==='#service')svSeen()});
 // ---------- My service: calls, leave, postings, CPD (v2.15). Stored on this phone only. ----------
 const OCL={aw:'Active, weekday',ae:'Active, weekend or PH',p4w:'Passive, called 4h+, weekday',p4e:'Passive, called 4h+, weekend or PH',pw:'Passive, under 4h, weekday',pe:'Passive, under 4h, weekend or PH'};
 const LVT={al:'Annual leave',mc:'Medical leave (MC)',el:'Emergency leave',study:'Study leave',unpaid:'Unpaid leave',other:'Other leave'};
 let LOG=null,SVM=null,NEWD=null;
 function loadLog(){if(LOG)return LOG;try{LOG=JSON.parse(localStorage.getItem('medretire-log')||'{}')}catch(e){LOG={}}for(const k of ['calls','leave','post','cpd','bank','zero'])if(!Array.isArray(LOG[k]))LOG[k]=[];for(const k of ['ent','claims','clin'])if(!LOG[k]||typeof LOG[k]!=='object')LOG[k]={};return LOG}
-function saveLog(){try{localStorage.setItem('medretire-log',JSON.stringify(LOG))}catch(e){}run(true);renderService()}
+function saveLog(){try{localStorage.setItem('medretire-log',JSON.stringify(LOG))}catch(e){}run(true);renderService();svDot()}
 const dIdx=d=>{const x=String(d||'');return(+x.slice(0,4))*12+(+x.slice(5,7))-1},todayISO=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const wkDays=(a,b)=>{let n=0;for(let d=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');d<=e;d.setDate(d.getDate()+1))if(d.getDay()%6)n++;return n};
 // Feed the logs into the calculations: calls by month, year-to-date on-call paid, unpaid leave as non-reckonable months, days banked for GCR.
@@ -1167,15 +1210,15 @@ function withLog(v){const L=loadLog();
 function svSheet(html,label,after){const bk=document.createElement('div');bk.className='sheetb';bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="grab"></div>${html}</div>`;
   const close=()=>{bk.remove();document.removeEventListener('keydown',ek)},ek=e=>{if(e.key==='Escape')close()};
   bk.addEventListener('click',e=>{if(e.target===bk||e.target.dataset.a==='close')close()});document.addEventListener('keydown',ek);document.body.appendChild(bk);if(after)after(bk,close);return bk}
-function callSheet(d){const L=loadLog(),dt=new Date(d+'T00:00:00'),we=dt.getDay()%6===0,has=L.calls.filter(c=>c.d===d);
+function callSheet(d,after){const L=loadLog(),dt=new Date(d+'T00:00:00'),we=dt.getDay()%6===0,has=L.calls.filter(c=>c.d===d);
   svSheet(`<h2 style="font-size:22px;font-weight:700">Log a call</h2><label style="margin-top:12px">Date<input type="date" id="scD" value="${d}"></label>
    <div class="chips" id="scK">${Object.entries(OCL).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===(we?'ae':'aw')}">${l}</button>`).join('')}</div>
    ${has.length?`<p class="help" style="margin-top:10px">Already logged that day: ${has.map(c=>OCL[c.k]).join(', ')}</p>`:''}
    <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Cancel</button><button type="button" class="bigbtn" id="scSave" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C93A63">Save call</button></div>`,'Log a call',(bk,close)=>{
     bk.querySelector('#scK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bk.querySelectorAll('#scK button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
     bk.querySelector('#scD').addEventListener('change',e=>{const w=new Date(e.target.value+'T00:00:00').getDay()%6===0;bk.querySelectorAll('#scK button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===(w?'ae':'aw')))});
-    bk.querySelector('#scSave').addEventListener('click',()=>{const dd=bk.querySelector('#scD').value,k=(bk.querySelector('#scK [aria-pressed=true]')||{}).dataset;if(!dd||!k)return;L.calls.push({d:dd,k:k.k});close();saveLog();buzz(15);NEWD={d:dd,t:'c'};SVM=dIdx(dd);renderService();const n=L.calls.filter(c=>dIdx(c.d)===dIdx(dd)).length;toast(`Call logged · ${n} this month. Steady lah!`,'cheer')})})}
-function leaveSheet(d){const L=loadLog();
+    bk.querySelector('#scSave').addEventListener('click',()=>{const dd=bk.querySelector('#scD').value,k=(bk.querySelector('#scK [aria-pressed=true]')||{}).dataset;if(!dd||!k)return;L.calls.push({d:dd,k:k.k});close();saveLog();buzz(15);NEWD={d:dd,t:'c'};SVM=dIdx(dd);renderService();const n=L.calls.filter(c=>dIdx(c.d)===dIdx(dd)).length;if(after)after();else toast(`Call logged · ${n} this month. Steady lah!`,'cheer')})})}
+function leaveSheet(d,after){const L=loadLog();
   svSheet(`<h2 style="font-size:22px;font-weight:700">Log leave</h2><div class="chips" id="slT">${Object.entries(LVT).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k==='al'}">${l}</button>`).join('')}</div>
    <div class="two" style="margin-top:12px"><label>From<input type="date" id="slA" value="${d}"></label><label>To<input type="date" id="slB" value="${d}"></label></div>
    <label style="margin-top:12px">Days counted<input type="number" id="slN" min="0" step="0.5" inputmode="decimal" value="${wkDays(d,d)||1}"><span class="help">Weekdays in the range; change it if your roster differs</span></label>
@@ -1184,7 +1227,7 @@ function leaveSheet(d){const L=loadLog();
    <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Cancel</button><button type="button" class="bigbtn" id="slSave" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7">Save leave</button></div>`,'Log leave',(bk,close)=>{
     bk.querySelector('#slT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bk.querySelectorAll('#slT button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
     const upd=()=>{const a=bk.querySelector('#slA').value,b=bk.querySelector('#slB').value;if(a&&b&&b>=a)bk.querySelector('#slN').value=wkDays(a,b)};bk.querySelector('#slA').addEventListener('change',()=>{const b=bk.querySelector('#slB');if(b.value<bk.querySelector('#slA').value)b.value=bk.querySelector('#slA').value;upd()});bk.querySelector('#slB').addEventListener('change',upd);
-    bk.querySelector('#slSave').addEventListener('click',()=>{const a=bk.querySelector('#slA').value,b=bk.querySelector('#slB').value||a,t=bk.querySelector('#slT [aria-pressed=true]').dataset.k;if(!a||b<a)return;L.leave.push({d:a,to:b,t,n:+bk.querySelector('#slN').value||0,ap:bk.querySelector('#slAp').checked,qp:bk.querySelector('#slQp').checked});close();saveLog();buzz(15);NEWD={d:a,to:b,t:'l'};SVM=dIdx(a);renderService();toast(`${LVT[t]} logged. Rest well, doctor.`,'happy')})})}
+    bk.querySelector('#slSave').addEventListener('click',()=>{const a=bk.querySelector('#slA').value,b=bk.querySelector('#slB').value||a,t=bk.querySelector('#slT [aria-pressed=true]').dataset.k;if(!a||b<a)return;L.leave.push({d:a,to:b,t,n:+bk.querySelector('#slN').value||0,ap:bk.querySelector('#slAp').checked,qp:bk.querySelector('#slQp').checked});close();saveLog();buzz(15);NEWD={d:a,to:b,t:'l'};SVM=dIdx(a);renderService();if(after)after();else toast(`${LVT[t]} logged. Rest well, doctor.`,'happy')})})}
 function daySheet(d){const L=loadLog(),cs=L.calls.map((c,k)=>[c,k]).filter(([c])=>c.d===d),ls=L.leave.map((x,k)=>[x,k]).filter(([x])=>x.d<=d&&d<=(x.to||x.d)),dt=new Date(d+'T00:00:00');
   svSheet(`<h2 style="font-size:22px;font-weight:700">${dt.getDate()} ${MONL[dt.getMonth()]} ${dt.getFullYear()}</h2>
    <div class="svl">${cs.map(([c,k])=>`<div class="r"><span><b>Call</b><small>${OCL[c.k]}</small></span><button type="button" class="x" data-dc="${k}" aria-label="Remove call">Remove</button></div>`).join('')}${ls.map(([x,k])=>`<div class="r"><span><b>${LVT[x.t]}</b><small>${x.d===x.to?'':x.d+' to '+x.to+', '}${x.n} day${x.n==1?'':'s'}</small></span><button type="button" class="x" data-dl="${k}" aria-label="Remove leave">Remove</button></div>`).join('')}${cs.length||ls.length?'':emptyHTML('Nothing logged on this day.')}</div>
@@ -1560,8 +1603,8 @@ function renderDash(v,mine,P,K,cur,ys){
   const nc=((needR||near||done1||R[0]||{}).col)||'amber';
   const nudge=needR?`Set a target to start filling your <b>${needR.col} ring</b>`:near&&near.type==='year'?`Your ${near.col} ring closes in <b>${near.days} day${near.days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near.col} ring is at <b>${pct(near)}</b>${near.end?`, closing ${MON[near.end%12]} ${Math.floor(near.end/12)}`:''}`:done1?`Your ${done1.col} ring is closed`:`Each ring fills as your career moves forward`;
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
-  lastRings=R;
-  $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
+  lastRings=R;hmRings(R);
+  $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>${todayHTML()}
   <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your rings</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
   ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:${RC[x.col]}"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:${RC[x.col]}">${x.need&&x.goal?'Set':pct(x)}</span></button>`).join('')}
   <div class="nudge" style="background:color-mix(in srgb, ${RC[nc]} 14%, transparent)"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="color-mix(in srgb, ${RC[nc]} 25%, transparent)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="${RC[nc]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
@@ -2201,7 +2244,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.21.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:179},UPD={asked:false};
+const APP={ver:'2.22.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:179},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

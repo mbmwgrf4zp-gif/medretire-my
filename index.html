@@ -73,9 +73,9 @@ h1,h2,h3,p{margin:0}
 .tabs a[aria-current=page]:not(.hm){color:var(--ink)}.tabs a[aria-current=page]:not(.hm) svg{color:var(--brand)}
 .tabs a[aria-current=page]:not(.hm) svg :is(path,rect,circle){fill:currentColor;fill-opacity:.2}
 .tabs a.hm{position:relative;justify-content:flex-end;padding-bottom:7px}
-.tabs .hmb{position:absolute;top:-18px;left:50%;width:52px;height:52px;margin-left:-26px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px var(--card),0 6px 14px rgba(242,140,0,.35);transition:transform .2s var(--ease)}
-.tabs .hmb svg{width:52px;height:52px;display:block;transform:scale(1.12)}
-.tabs a.hm:not([aria-current=page]) .hmb{filter:saturate(.75)}.tabs a.hm[aria-current=page]{color:var(--ink);font-weight:600}.tabs a.hm[aria-current=page] .hmb{box-shadow:0 0 0 5px var(--card),0 0 0 7px var(--brand),0 6px 14px rgba(242,140,0,.35)}
+.tabs .hmb{position:absolute;top:-18px;left:50%;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--hair2),0 0 0 6px var(--card),0 6px 14px rgba(0,0,0,.12);transition:transform .2s var(--ease)}
+.tabs .hmb svg{width:38px;height:38px;display:block}
+.tabs a.hm:not([aria-current=page]) .hmb svg{opacity:.85}.tabs a.hm[aria-current=page]{color:var(--ink);font-weight:600}.tabs a.hm[aria-current=page] .hmb{box-shadow:0 0 0 2px var(--brand),0 0 0 6px var(--card),0 6px 14px rgba(0,0,0,.12)}
 .tabs a.hm.pop .hmb{animation:tabPop .45s cubic-bezier(.3,1.6,.5,1)}
 }
 @media(min-width:960px){.tabs .hmb{display:none}}
@@ -1158,7 +1158,9 @@ function shareDays(D,title){const c=document.createElement('canvas'),S=1080,H=13
 document.addEventListener('click',e=>{if(!e.target.closest('#dayP'))return;dayBubbleOff();location.hash='#service';setTimeout(()=>{segSel('svSeg','svp');const r=$('svRec');if(r)scrollTo({top:r.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})},260)});
 document.addEventListener('click',e=>{if(e.target.closest('#dayShare')){const D=dayCount(read());if(D>0)shareDays(D)}});
 // v2.22 tab bar: MR logo in the raised Home button; Service dot until today is logged or seen; hide while scrolling down
-{const h=document.querySelector('.tabs .hmb'),lg=document.querySelector('.top .logo svg');if(h&&lg)h.innerHTML=lg.outerHTML}
+// Home button: mini rings that show your real ring progress (up to three rings)
+function hmRings(R){const h=document.querySelector('.tabs .hmb');if(!h)return;const def=[{col:'pink',p:.8},{col:'blue',p:.6},{col:'amber',p:.7}],L=(R&&R.length?R:def).slice(0,3),rr=[14,9,4],sw=[4,4,3.5];
+  h.innerHTML=`<svg viewBox="0 0 34 34" aria-hidden="true">${L.map((x,k)=>{const r=rr[k],c=2*Math.PI*r,p=Math.max(.04,Math.min(1,x.p||0)),col=RC[x.col]||'#FF5C8A';return `<circle cx="17" cy="17" r="${r}" fill="none" stroke="${col}" stroke-opacity=".18" stroke-width="${sw[k]}"/><circle cx="17" cy="17" r="${r}" fill="none" stroke="${col}" stroke-width="${sw[k]}" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 17 17)"/>`}).join('')}</svg>`}
 let TBY=0;addEventListener('scroll',()=>{const t=document.querySelector('.tabs'),y=scrollY;if(!t||innerWidth>=960)return;if(y>TBY+8&&y>120)t.classList.add('hid');else if(y<TBY-8||y<60)t.classList.remove('hid');TBY=y},{passive:true});
 addEventListener('hashchange',()=>{const t=document.querySelector('.tabs');if(t)t.classList.remove('hid')});
 function svDot(){const b=document.querySelector('.tabs a.svb');if(!b)return;let seen='';try{seen=localStorage.getItem('medretire-seen')||''}catch(e){}const L=loadLog(),d=todayISO(),logged=L.calls.some(c=>c.d===d)||L.leave.some(x=>x.d<=d&&d<=(x.to||x.d));b.classList.toggle('svdot',hasProfile()&&!logged&&seen!==d)}
@@ -1185,7 +1187,7 @@ function dayBubble(){const p=$('dayP');if(!p||p.hidden||document.querySelector('
   const L=Math.max(12,Math.min(r.left,innerWidth-b.offsetWidth-12));b.style.left=L+'px';b.style.top=(r.bottom+10)+'px';b.style.setProperty('--ax',Math.max(12,r.left+r.width/2-L-6)+'px');
   b.addEventListener('click',dayBubbleOff);requestAnimationFrame(()=>b.classList.add('on'));dayBT=setTimeout(dayBubbleOff,5000)}
 addEventListener('scroll',()=>{const t=document.querySelector('.top');if(!t)return;const y=scrollY;if(y>48)t.classList.add('sm');else if(y<8)t.classList.remove('sm');if(y>8&&document.querySelector('.dayb'))dayBubbleOff()},{passive:true});
-addEventListener('load',()=>{setTimeout(dayBubble,1200);svDot();if(location.hash==='#service')svSeen()});
+addEventListener('load',()=>{if(!lastRings||!lastRings.length)hmRings();setTimeout(dayBubble,1200);svDot();if(location.hash==='#service')svSeen()});
 // ---------- My service: calls, leave, postings, CPD (v2.15). Stored on this phone only. ----------
 const OCL={aw:'Active, weekday',ae:'Active, weekend or PH',p4w:'Passive, called 4h+, weekday',p4e:'Passive, called 4h+, weekend or PH',pw:'Passive, under 4h, weekday',pe:'Passive, under 4h, weekend or PH'};
 const LVT={al:'Annual leave',mc:'Medical leave (MC)',el:'Emergency leave',study:'Study leave',unpaid:'Unpaid leave',other:'Other leave'};
@@ -1601,7 +1603,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const nc=((needR||near||done1||R[0]||{}).col)||'amber';
   const nudge=needR?`Set a target to start filling your <b>${needR.col} ring</b>`:near&&near.type==='year'?`Your ${near.col} ring closes in <b>${near.days} day${near.days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near.col} ring is at <b>${pct(near)}</b>${near.end?`, closing ${MON[near.end%12]} ${Math.floor(near.end/12)}`:''}`:done1?`Your ${done1.col} ring is closed`:`Each ring fills as your career moves forward`;
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
-  lastRings=R;
+  lastRings=R;hmRings(R);
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>${todayHTML()}
   <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your rings</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
   ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:${RC[x.col]}"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:${RC[x.col]}">${x.need&&x.goal?'Set':pct(x)}</span></button>`).join('')}

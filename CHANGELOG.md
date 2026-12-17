@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2.22.0 (branch v2.22-tabs): tab bar and today buttons
-- Tab bar: Income, Career, Home, Compare, Service, with Home as a raised orange MR button in the centre
+- Tab bar: Income, Career, Home, Compare, Service, with Home as a raised round button in the centre showing mini versions of your first three rings, filled to their real progress (orange ring around it when you are on Home)
 - Active tab icon fills in orange; tabs still pop when tapped
 - Service shows a pink dot until today is logged or you have looked at My service today
 - The bar slides away while scrolling down and comes back on scroll up (phones)

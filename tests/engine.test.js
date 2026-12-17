@@ -206,9 +206,10 @@ test('senior grade table matches MOF Lampiran A 2026', () => {
   assert.deepEqual([S.VU2.min, S.VU2.max, S.VU2.kgm], [12410, 34360, 661.04]);
   assert.equal(M.SENIOR.length, 12);
 });
-test('senior grade allowances from JPA PPSM: Khas C gross from RM14,890 (min + ITK 2,500 + ITP 1,300 + BIP 3,100)', () => {
+test('senior grade allowances: Khas C gross from RM15,890 (min + ITK 2,500 + ITP 1,300 + BIP 3,100 + ITJU 1,000)', () => {
   const S = Object.fromEntries(M.SENIOR.map(x => [x.code, x]));
-  assert.equal(S.VK7.grossFrom, 14890);
+  assert.equal(S.VK7.grossFrom, 15890);
+  assert.deepEqual([S.VK6.itju, S.VK5.itju, S.VK4.itju], [1500, 2500, 0]);
   assert.deepEqual([S.VK6.itk, S.VK6.itp, S.VK5.itk, S.VK5.itp, S.VU4.itk, S.VK2.itk], [3050, 1600, 4000, 2000, 5000, 5200]);
   assert.ok(M.SENIOR.every(x => x.bip === 3100));
 });
@@ -227,9 +228,9 @@ test('promotion UD14 to Gred Khas adds 9% of the new grade minimum (simulation 9
   const p = M.promotionSalary(10790.91, 'UD14', 'VK7', 320);
   assert.equal(p.add, 719.10); assert.equal(p.sal, 11510.01);
 });
-test('Gred Khas allowances: Keraian, Housing, BI Pakar RM3,100; no BIPK or BISH', () => {
+test('Gred Khas allowances: Keraian, Housing, ITJU, BI Pakar RM3,100; no BIPK or BISH', () => {
   const v = base({ gaz: '2010-01' });
-  assert.equal(M.fixedAllow('VK7', v).sum, 3800);
+  assert.equal(M.fixedAllow('VK7', v).sum, 4800);
   const d = M.doctorAllow('VK7', CUR, v);
   assert.equal(d.inc, 3100); assert.equal(d.bipk, 0); assert.equal(d.bish, 0);
 });
@@ -463,7 +464,7 @@ test('benchmark 1: HO RM3,130, gross RM5,380, tax RM175.97 a month', () => { con
 test('benchmark 2: UD12 MO RM5,530, 4 active calls: gross RM8,950, tax RM758', () => { const b = bm('UD12', 5530, 'MO', 4); near(b.gross, 8950); near(b.tax, 758); });
 test('benchmark 3: UD12 specialist RM5,530, 4 calls: gross RM11,330, tax RM1,345', () => { const b = bm('UD12', 5530, 'SP', 4); near(b.gross, 11330); near(b.tax, 1345); });
 test('benchmark 4: UD14 specialist RM10,000, 4 calls: gross RM16,850, tax RM2,725', () => { const b = bm('UD14', 10000, 'SP', 4); near(b.gross, 16850); near(b.tax, 2725); });
-test('benchmark 5: VK7 RM16,000, 4 calls, no unverified senior allowances: gross RM24,200, tax RM4,562.50', () => { const b = bm('VK7', 16000, 'SP', 4); near(b.gross, 24200); near(b.tax, 4562.5); });
+test('benchmark 5: VK7 RM16,000, 4 calls, with ITJU RM1,000: gross RM25,200, tax RM4,812.50', () => { const b = bm('VK7', 16000, 'SP', 4); near(b.gross, 25200); near(b.tax, 4812.5); });
 test('pension benchmarks: RM15,000 final basic, 360 and 420 months', () => {
   assert.equal(15000 * Math.min(360, 360) / 600, 9000);
   const r1 = M.project(base({ dob: '1967-02-15', start: '1997-02-01', grade: 'UD14', sal: 15000, kup: '', tpg: '0' }), 'pencen', 5.75, CUR);
@@ -740,4 +741,73 @@ test('confirmed outstanding gratuity from an earlier contract is paid once, exem
   const r = M.project(v, 'kwsp', 5.75, M.idxOf('2026-12'));
   assert.equal(r.chDue, 6000); assert.equal(r.ledger.find(x => x.i === M.idxOf('2027-03')).lump, 6000);
   assert.equal(require('../tax.js').byYear(r.ledger, v)[0].exempt, 6000);
+});
+
+// ---------- v2.18 allowance benchmarks (allowance audit) ----------
+test('allowance benchmarks 1-3: Gred Khas C, B, A standard allowances RM7,900, RM9,250, RM11,600 (ITK + ITP + BIP + ITJU)', () => {
+  const v = base({ gaz: '2010-01', c_bipk: false, c_bish: false });
+  const tot = g => M.fixedAllow(g, v).sum + M.doctorAllow(g, CUR, v).sum;
+  assert.deepEqual([tot('VK7'), tot('VK6'), tot('VK5')], [7900, 9250, 11600]);
+  assert.deepEqual([tot('VU7'), tot('VU6'), tot('VU5')], [7900, 9250, 11600]);
+});
+test('allowance benchmark 4: VK5 rural BIPP RM2,500; Khas C bandar RM1,400; none for Utama', () => {
+  const v = base({ gaz: '2010-01', c_bipp: true, area: 'r' });
+  assert.equal(M.doctorAllow('VK5', CUR, v).bipp, 2500);
+  assert.equal(M.doctorAllow('VK7', CUR, base({ gaz: '2010-01', c_bipp: true, area: 'u' })).bipp, 1400);
+  assert.equal(M.doctorAllow('VU5', CUR, v).bipp, 0);
+});
+test('allowance benchmark 5: UD14 newly eligible BIW RM360; KPT RM960; protected rate wins; BIW and BISH both ticked warns', () => {
+  assert.equal(M.doctorAllow('UD14', CUR, base({ c_biw: true, c_bish: false })).biw, 360);
+  assert.equal(M.doctorAllow('VK7', CUR, base({ c_biw: true })).biw, 960);
+  assert.equal(M.doctorAllow('UD14', CUR, base({ c_biw: true, biwAmt: 500 })).biw, 500);
+  assert.ok(M.validate(base({ c_biw: true, c_bish: true }), CUR).some(w => /BIW and BISH/.test(w.msg)));
+});
+test('allowance benchmark 6: BIMLTK Pedalaman 3 RM1,500 without Insentif Pedalaman; Pedalaman alone RM210', () => {
+  const d = M.doctorAllow('UD12', CUR, base({ grade: 'UD12', bimltk: 'P3', c_ped: true }));
+  assert.equal(d.bimltk, 1500); assert.equal(d.ped, 0);
+  assert.equal(M.doctorAllow('UD12', CUR, base({ c_ped: true })).ped, 210);
+});
+test('allowance benchmarks 7-9: clinical claims: 8h Saturday surgery specialist RM1,600; 8h extended hours MO RM640; 4 flight legs RM400', () => {
+  assert.equal(M.clinClaims({ ss: 8 }, 'SP'), 1600);
+  assert.equal(M.clinClaims({ ss: 8 }, 'MO'), 640);
+  assert.equal(M.clinClaims({ xh: 8 }, 'MO'), 640);
+  assert.equal(M.clinClaims({ air: 4 }, 'MO'), 400);
+});
+test('logged clinical claims are paid the month after, with on-call', () => {
+  const v = base({ clLog: { [CUR]: { ss: 8 } } });
+  assert.equal(M.onCall(CUR + 1, v) - M.onCall(CUR + 1, base({})), 1600);
+});
+test('allowance benchmarks 10-11: four-year HLP Kadar A RM51,300, Kadar B RM46,500; public health thesis RM6,000', () => {
+  assert.equal(M.hlpAllow('A', 48).total, 51300);
+  assert.equal(M.hlpAllow('B', 48).total, 46500);
+  assert.equal(M.hlpAllow('A', 48, { ph: true }).thesis, 6000);
+  assert.equal(M.hlpAllow('', 48).total, 0);
+});
+test('allowance benchmark 12: ITJU RM2,500 adds RM15,000 to GCR at 180 days', () => {
+  const v = base({ dob: '1967-02-15', start: '1997-02-01', grade: 'VK5', sal: 15000, gaz: '2005-01' });
+  const r = M.project(v, 'pencen', 5.75, CUR);
+  const noItju = (r.fin + M.fixedAllow('VK5', v).sum - 2500) / 30 * 180;
+  near(r.gcr - noItju, 15000);
+});
+test('hospital administration: Utama/Khas RM2,480; director without the qualification RM250', () => {
+  assert.equal(M.doctorAllow('VU7', CUR, base({ c_adm: true, gaz: '' , status: 'MO'})).inc, 2480);
+  assert.equal(M.doctorAllow('UD14', CUR, base({ c_adm: true, admQ: 'n', status: 'MO', gaz: '' })).inc, 250);
+});
+test('BIPW: KL UD14 RM1,100 replaces ITP; not paid in quarters; Khas A KL RM2,000; Sabah other UD12 RM1,030', () => {
+  const v = base({ c_bipw: true, bipwLoc: 'KL' });
+  assert.equal(M.bipwAmt('UD14', v), 1100); assert.equal(M.fixedAllow('UD14', v).itp, 0);
+  assert.equal(M.bipwAmt('UD14', base({ c_bipw: true, bipwLoc: 'KL', house: 'qn' })), 0);
+  assert.equal(M.bipwAmt('VK5', v), 2000);
+  assert.equal(M.bipwAmt('UD12', base({ c_bipw: true, bipwLoc: 'SBH' })), 1030);
+  assert.equal(M.bipwAmt('VK7', base({ c_bipw: true, bipwLoc: 'IPH' })), 0); // senior amount not captured for this row
+  assert.equal(M.bipwAmt('UD14', base({ c_bipw: true, bipwLoc: 'IPH' })), 900);
+});
+test('acting allowance branch A (JPA example: Utama A RM8,465.66 acting Turus III min RM9,315.17 gives RM849.51) and EPK 25%', () => {
+  assert.equal(M.epkAllow(6560), 1640);
+  assert.equal(M.actingAllow(10000, 'UD14', 'VK7'), null); // difference below the increment: enter from your letter
+  assert.equal(M.actingAllow(6000, 'UD12', 'UD14'), 560);
+});
+test('allowance registry lists every allowance with a source and status', () => {
+  assert.ok(M.ALLOWANCES.length >= 15);
+  assert.ok(M.ALLOWANCES.every(a => a.k && a.name && a.src && ['verified', 'secondary', 'inferred', 'assumption', 'manual'].includes(a.status)));
 });

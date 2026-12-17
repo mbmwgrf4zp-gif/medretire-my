@@ -31,13 +31,47 @@
     UD9: { itka: 300, itk: 0, itp: 300 }, UD10: { itka: 0, itk: 400, itp: 400 },
     UD12: { itka: 0, itk: 550, itp: 700 }, UD13: { itka: 0, itk: 600, itp: 700 },
     UD14: { itka: 0, itk: 800, itp: 900 }, UD15: { itka: 0, itk: 2100, itp: 1100 },
-    VK7: { itka: 0, itk: 2500, itp: 1300 }, VK6: { itka: 0, itk: 3050, itp: 1600 }, VK5: { itka: 0, itk: 4000, itp: 2000 }, // [56]
-    VU7: { itka: 0, itk: 2500, itp: 1300 }, VU6: { itka: 0, itk: 3050, itp: 1600 }, VU5: { itka: 0, itk: 4000, itp: 2000 }
+    VK7: { itka: 0, itk: 2500, itp: 1300, itju: 1000 }, VK6: { itka: 0, itk: 3050, itp: 1600, itju: 1500 }, VK5: { itka: 0, itk: 4000, itp: 2000, itju: 2500 }, // [56][79]
+    VU7: { itka: 0, itk: 2500, itp: 1300, itju: 1000 }, VU6: { itka: 0, itk: 3050, itp: 1600, itju: 1500 }, VU5: { itka: 0, itk: 4000, itp: 2000, itju: 2500 }
   };
   const BIP = { UD9: 1600, UD10: 1900, UD12: 2200, UD13: 2500, UD14: 2800, UD15: 3000, VK7: 3100, VK6: 3100, VK5: 3100, VU7: 3100, VU6: 3100, VU5: 3100 }; // [13][56]
   const BIPPW_GRADES = ['UD10', 'UD12', 'UD13', 'UD14']; // [14]
-  const ADM = { UD9: 1280, UD10: 1520, UD12: 1760, UD13: 2000, UD14: 2240, UD15: 2240, VK7: 0, VK6: 0, VK5: 0, VU7: 0, VU6: 0, VU5: 0 }; // [16] not set for Gred Khas or Utama
-  const BIPP = { UD12: [500, 1000], UD13: [800, 1300], UD14: [1100, 1600], UD15: [1100, 1600] }; // [17]
+  // A34: Utama/Khas and above RM2,480; a hospital director without the postgraduate qualification RM250 [16][81].
+  const ADM = { UD9: 1280, UD10: 1520, UD12: 1760, UD13: 2000, UD14: 2240, UD15: 2240, VK7: 2480, VK6: 2480, VK5: 2480, VU7: 2480, VU6: 2480, VU5: 2480 };
+  const ADM_NOQUAL = 250;
+  // BIPP [bandar, luar bandar]; Gred Khas rows only (the schedule names Khas, not Utama) [17][80].
+  const BIPP = { UD12: [500, 1000], UD13: [800, 1300], UD14: [1100, 1600], UD15: [1100, 1600], VK7: [1400, 1900], VK6: [1700, 2200], VK5: [2000, 2500] };
+  // ---------- Regional and rural (JPA SR.8.1.2) ----------
+  // BIW A?? (p.110): new or newly eligible from 1 Dec 2024: Utama/Khas RM960, Gred 9-15 RM360. Existing recipients keep their protected rate [82].
+  const BIW_NEW = { kpt: 960, ud: 360 };
+  // Insentif Pedalaman A40: new rate Gred 9-15 RM210 [84]. BIMLTK by tahap; BIMLTK recipients cannot also get Insentif Pedalaman [85].
+  const PED_NEW = 210;
+  const BIMLTK = { P1: 500, P2: 1000, P3: 1500 };
+  // BIPW A67/A67-1 by locality. Column order inferred from the rows (no headers on the page) [83]:
+  // [Turus, Khas/Utama A, B, C, Gred 14-15, 11-13, 9-10, 5-8, 1-4]. Rows that list only five amounts cover Gred 14-15 down; senior amounts not captured.
+  const BIPW = {
+    KL: ['Kuala Lumpur, Putrajaya, Petaling Jaya, Subang Jaya, Shah Alam', [2500, 2000, 1600, 1300, 1100, 700, 600, 550, 500]],
+    PNG: ['Pulau Pinang (island)', [2500, 2000, 1600, 1300, 1100, 700, 600, 550, 500]],
+    SEL: ['Selangor, other areas', [900, 700, 500, 450, 400]], SPR: ['Seberang Perai', [900, 700, 500, 450, 400]],
+    JB: ['Johor Bahru, Kulaijaya', [900, 700, 500, 450, 400]], JHR: ['Johor, other areas', [900, 700, 300, 280, 230]],
+    IPH: ['Ipoh', [900, 700, 300, 250, 200]], PRK: ['Perak, other areas', [900, 700, 250, 220, 180]],
+    SRB: ['Seremban', [900, 700, 400, 350, 300]], NS: ['Negeri Sembilan, other areas', [900, 700, 300, 280, 250]],
+    MLK: ['Melaka, bandar', [900, 700, 400, 350, 300]], MLO: ['Melaka, other areas', [900, 700, 300, 250, 230]],
+    LGK: ['Langkawi', [900, 700, 500, 450, 400]], AST: ['Alor Setar, Sungai Petani', [900, 700, 450, 400, 350]], KDH: ['Kedah, other areas', [900, 700, 300, 270, 230]],
+    KGR: ['Kangar', [900, 700, 280, 250, 220]], PLS: ['Perlis, other areas', [900, 700, 260, 230, 200]],
+    KTN: ['Kuantan', [900, 700, 350, 300, 250]], PHG: ['Pahang, other areas', [900, 700, 280, 250, 220]],
+    KT: ['Kuala Terengganu, Dungun', [900, 700, 350, 300, 250]], TRG: ['Terengganu, other areas', [900, 700, 270, 230, 180]],
+    KB: ['Kota Bharu', [900, 700, 300, 250, 200]], KTN2: ['Kelantan, other areas', [900, 700, 250, 200, 170]],
+    KK: ['Kota Kinabalu, Labuan', [2500, 2000, 1600, 1500, 1300, 1130, 930, 830, 730]],
+    SDK: ['Sandakan', [2500, 2000, 1600, 1500, 1250, 1080, 880, 780, 680]], SBH: ['Sabah, other areas', [2500, 2000, 1600, 1500, 1200, 1030, 830, 730, 630]],
+    KCH: ['Kuching, Miri, Bintulu', [2500, 2000, 1600, 1300, 900, 700, 600, 550, 500]], SWK: ['Sarawak, other areas', [900, 700, 500, 450, 400]]
+  };
+  const BIPW_COL = { VK5: 1, VU5: 1, VK6: 2, VU6: 2, VK7: 3, VU7: 3, UD14: 4, UD15: 4, UD12: 5, UD13: 5, UD9: 6, UD10: 6 };
+  // ---------- Clinical claims logged in My service ----------
+  // A68 extended hours (MO) RM80/h; A80 Saturday elective surgery MO RM80/h, specialist RM200/h; A33 air health RM100 per flight leg [86].
+  const CLIN = { xh: 80, ssMO: 80, ssSP: 200, air: 100 };
+  // HLP Master's study allowances, KKM guideline 2025 Lampiran A [87].
+  const HLP = { eshA: 900, eshB: 800, book: 750, equip: 900, thesis: 1500, thesisPH: 6000 };
   const BISH = { A: 300, B: 250, L: 150 }; // [19]
   const ETAP_CHANGE = 2025 * 12 + 9; // [20][21]
   const ETAP = {
@@ -49,7 +83,7 @@
   const MIN_PENSION = [{ from: 0, amt: 1000 }, { from: 2027 * 12, amt: 1350 }]; // [39]
   const MIN_PENSION_MONTHS = 300; // [39]
   const WAJIB_AGES = [55, 56, 58, 60];
-  const KW_KEYS = ['inc', 'bipk', 'bish', 'bipp', 'pkd', 'hs']; // [35] user classifies each
+  const KW_KEYS = ['inc', 'bipk', 'bish', 'bipp', 'pkd', 'hs', 'reg']; // [35] user classifies each
 
   // ---------- Helpers ----------
   const idxOf = s => { if (!s) return null; const [y, m] = String(s).split('-').map(Number); return (y && m >= 1 && m <= 12) ? y * 12 + m - 1 : null; };
@@ -122,10 +156,11 @@
     ['VU4', 'Gred Utama Turus III', 10350, 28560, 566.74], ['VU3', 'Gred Utama Turus II', 11380, 31140, 612.08], ['VU2', 'Gred Utama Turus I', 12410, 34360, 661.04]
   ].map(([code, name, min, max, kgm]) => ({ code, name, min, max, kgt: '9%', kgm }));
   // JPA PPSM Elaun Dalam Perkhidmatan, SR.8.1.2: ITK (A1-1, from 1 Jan 2026), ITP (A14-1), BIP (A8) [56].
-  // BIPK (A52) and BISH (A73) name only Kumpulan Pengurusan dan Profesional and Pelaksana, so none here. ITJU not found: left out.
+  // BIPK (A52) and BISH (A73) name only Kumpulan Pengurusan dan Profesional and Pelaksana, so none here. ITJU [79].
   const SENIOR_ALLOW = { C: { itk: 2500, itp: 1300 }, B: { itk: 3050, itp: 1600 }, A: { itk: 4000, itp: 2000 }, 'Turus III': { itk: 5000, itp: 2500 }, 'Turus II': { itk: 5100, itp: 2500 }, 'Turus I': { itk: 5200, itp: 2500 } };
   const SENIOR_BIP = 3100;
-  SENIOR.forEach(x => { const lvl = x.name.replace(/^Gred (Khas|Utama) /, ''); const a = SENIOR_ALLOW[lvl]; x.itk = a.itk; x.itp = a.itp; x.bip = SENIOR_BIP; x.grossFrom = x.min + a.itk + a.itp + SENIOR_BIP; });
+  const SENIOR_ITJU = { C: 1000, B: 1500, A: 2500 }; // Turus rates not confirmed: left at 0 [79]
+  SENIOR.forEach(x => { const lvl = x.name.replace(/^Gred (Khas|Utama) /, ''); const a = SENIOR_ALLOW[lvl]; x.itk = a.itk; x.itp = a.itp; x.bip = SENIOR_BIP; x.itju = SENIOR_ITJU[lvl] || 0; x.grossFrom = x.min + a.itk + a.itp + SENIOR_BIP + x.itju; });
   // ---------- Consultant recognition (Surat Pekeliling KPK Bil. 24/2022) [55] ----------
   // Title only: no change to basic salary or allowances.
   const SENIOR_RANK = { VK7: 1, VU7: 1, VK6: 2, VU6: 2, VK5: 3, VU5: 3, VK4: 4, VU4: 4, VK3: 5, VU3: 5, VK2: 6, VU2: 6 };
@@ -139,9 +174,46 @@
     return 'SP';
   }
   function fixedAllow(grade, v, i) { // imbuhan tetap, counts for GCR [12]
-    const t = IT[grade], itp = t.itp * (inQuarters(v.house) ? 0.25 : 1);
+    const t = IT[grade], itp = bipwAmt(grade, v) > 0 ? 0 : t.itp * (inQuarters(v.house) ? 0.25 : 1); // BIPW is paid instead of ITP [83]
     const to = idxOf(v.allowTo), other = (i === undefined || to === null || i <= to) ? pos(v.allow) : 0;
-    return { itka: t.itka, itk: t.itk, itp, other, sum: t.itka + t.itk + itp + other };
+    const itju = t.itju || 0; // ITJU: fixed remuneration of Utama/Khas posts, counts for GCR [79]
+    return { itka: t.itka, itk: t.itk, itp, itju, other, sum: t.itka + t.itk + itp + itju + other };
+  }
+  // BIPW: only when you transferred region and do not live in government or spouse's quarters (then ITP instead) [83].
+  function bipwAmt(grade, v) {
+    if (!v.c_bipw || inQuarters(v.house)) return 0;
+    if (v.bipwAmt !== '' && v.bipwAmt != null && +v.bipwAmt > 0) return pos(v.bipwAmt); // from your payslip
+    const row = BIPW[v.bipwLoc]; const col = BIPW_COL[grade]; if (!row || col === undefined) return 0;
+    const a = row[1], k = a.length === 9 ? col : col - 4; return k >= 0 && a[k] != null ? a[k] : 0;
+  }
+  function biwAmt(grade, v) {
+    if (!v.c_biw) return 0;
+    if (v.biwAmt !== '' && v.biwAmt != null && +v.biwAmt > 0) return pos(v.biwAmt); // protected rate for existing recipients
+    return G[grade] && G[grade].kpt ? BIW_NEW.kpt : BIW_NEW.ud;
+  }
+  function ruralAmt(grade, v) { // BIMLTK wins; then Insentif Pedalaman, never both [85]
+    const b = BIMLTK[v.bimltk] || 0; if (b) return { bimltk: b, ped: 0 };
+    if (!v.c_ped) return { bimltk: 0, ped: 0 };
+    const amt = v.pedAmt !== '' && v.pedAmt != null && +v.pedAmt > 0 ? pos(v.pedAmt) : (G[grade] && G[grade].kpt ? 0 : PED_NEW); // KPT rate not published on A40
+    return { bimltk: 0, ped: amt };
+  }
+  // Acting (Elaun Pemangkuan, UP.3.1.3 branch A): difference between the acting post's minimum and your salary, when that difference is at
+  // least your annual increment. Other branches not read: returns null so you enter the amount from your letter [88].
+  function actingAllow(sal, grade, actGrade) {
+    const g = G[actGrade]; if (!g || !G[grade]) return null;
+    const d = r2(g.min - num(sal)), k = kgtOf(grade, num(sal));
+    return d >= k && d > 0 ? d : null;
+  }
+  const epkAllow = base => r2(pos(base) * 0.25); // Elaun Penanggungan Kerja, PO.1.1.6(B): 25% of the starting salary of the post covered [89]
+  function hlpAllow(rate, months, opt) { // listed HLP allowances over a sponsored period
+    const m = Math.max(0, Math.round(num(months))), yrs = Math.ceil(m / 12), esh = rate === 'B' ? HLP.eshB : rate === 'A' ? HLP.eshA : 0;
+    if (!esh) return { esh: 0, book: 0, equip: 0, thesis: 0, total: 0 };
+    const o = { esh: esh * m, book: HLP.book * yrs, equip: HLP.equip * yrs, thesis: (opt && opt.ph) ? HLP.thesisPH : HLP.thesis };
+    o.total = o.esh + o.book + o.equip + o.thesis; return o;
+  }
+  function clinClaims(lg, st) {
+    if (!lg) return 0;
+    return pos(lg.xh) * (st === 'SP' ? 0 : CLIN.xh) + pos(lg.ss) * (st === 'SP' ? CLIN.ssSP : CLIN.ssMO) + pos(lg.air) * CLIN.air;
   }
   function extrasAt(v, i) { // user payslip lines with dates
     const out = { gaji: 0, sep: 0, kw: 0, rows: [] };
@@ -157,18 +229,19 @@
     const st = statusAt(v, i);
     const bip = st === 'SP' ? BIP[grade] : 0;
     const bippw = st === 'SWE' && BIPPW_GRADES.includes(grade) ? BIP[grade] : 0;
-    const adm = v.c_adm ? ADM[grade] : 0;
+    const adm = v.c_adm ? (v.admQ === 'n' ? ADM_NOQUAL : ADM[grade]) : 0;
     const inc = Math.max(bip, bippw, adm);
     const incL = inc === 0 ? '' : (adm === inc && adm > Math.max(bip, bippw)) ? 'Elaun Pentadbiran Hospital' : bip ? '1275 BI Pakar Perubatan' : 'BI Pakar Pra-Warta (BIPPW)';
     const bipp = v.c_bipp && st === 'SP' && BIPP[grade] ? BIPP[grade][v.area === 'r' ? 1 : 0] : 0;
+    const biw = biwAmt(grade, v), bipw = bipwAmt(grade, v), ru = ruralAmt(grade, v), reg = biw + bipw + ru.ped + ru.bimltk;
     const kpt = !!(G[grade] && G[grade].kpt); // BIPK and BISH name only the P&P and Pelaksana groups [56]
     const bipk = v.c_bipk && !kpt ? pos(v.bipkAmt) : 0;
     const bish = v.c_bish && !kpt ? BISH[v.bishA || 'A'] * ((v.house === 'qn' || v.house === 'q') ? 0.5 : 1) : 0; // [19]
     const pkd = v.c_pkd && st !== 'SP' ? 250 : 0;
     const hs = st === 'HO' && grade === 'UD9' ? 600 : 0;
-    const c = { inc, bipp, bipk, bish, pkd, hs };
+    const c = { inc, bipp, bipk, bish, pkd, hs, reg };
     const kw = KW_KEYS.reduce((t, k) => t + (v['kw_' + k] ? c[k] : 0), 0);
-    return { st, inc, incL, bipp, bipk, bish, pkd, hs, other: pkd + hs, kw, sum: inc + bipp + bipk + bish + pkd + hs };
+    return { st, inc, incL, bipp, bipk, bish, pkd, hs, biw, bipw, ped: ru.ped, bimltk: ru.bimltk, reg, other: pkd + hs, kw, sum: inc + bipp + bipk + bish + pkd + hs + reg };
   }
   function etapRates(st, i) { return ETAP[i >= ETAP_CHANGE ? 'now' : 'old'][st === 'SP' ? 'SP' : 'MO']; }
   function onCall(i, v, ageAt) {
@@ -177,8 +250,10 @@
     // Claims you marked as received (My service) are paid in the month you received them, at the amount received.
     const rc = v.ocRecv || {}; let got = 0;
     for (const m in rc) if (rc[m] && rc[m].pay === i) got += pos(rc[m].amt);
-    if (rc[i - 1]) return got;
-    return got + onCallBase(i, v, ageAt);
+    // Clinical claims logged for the month before (assumed paid the next month, like ETAP).
+    const cl = v.clLog && v.clLog[i - 1] ? clinClaims(v.clLog[i - 1], statusAt(v, i - 1)) : 0;
+    if (rc[i - 1]) return got + cl;
+    return got + cl + onCallBase(i, v, ageAt);
   }
   function onCallBase(i, v, ageAt) {
     const lg = v.ocLog && v.ocLog[i - 1];
@@ -387,6 +462,12 @@
     if (v.consRoute === 'mdac') { const el = consEligibleFrom(v), cd = idxOf(v.consDate); if (el !== null && cd !== null && cd < el) add('warn', 'Consultant recognition through MDAC is for specialists gazetted more than 10 years. Check the recognition date.'); }
     if ((v.status === 'SP' || v.status === 'CON') && idxOf(v.gaz) === null) add('info', 'Gazetted specialist with no gazettement date: treated as gazetted throughout.');
     if (v.c_bipp && idxOf(v.gaz) === null && v.status !== 'SP' && v.status !== 'CON') add('warn', 'BIPP is only for gazetted specialists.');
+    if (v.c_bipp && G[v.grade] && G[v.grade].utama) add('info', 'The BIPP schedule lists Gred Khas, not Gred Utama, so no BIPP is counted for Utama grades.');
+    if (v.c_biw && v.c_bish) add('warn', 'BIW and BISH are both ticked. Check your payslip: BIW is usually paid instead of BISH (not confirmed in the JPA text read), so untick the one you do not get.');
+    if (v.c_bipw && inQuarters(v.house)) add('info', 'BIPW is not paid while you live in government or spouse\'s quarters; ITP is counted instead.');
+    if (v.c_bipw && !inQuarters(v.house) && !(+v.bipwAmt > 0)) { const row = BIPW[v.bipwLoc], col = BIPW_COL[v.grade]; if (!row) add('warn', 'Choose your BIPW locality, or enter the amount from your payslip.'); else if (col !== undefined && row[1].length === 5 && col < 4) add('warn', 'The BIPW amount for your grade in this locality was not captured. Enter it from your payslip.'); }
+    if (v.c_ped && BIMLTK[v.bimltk]) add('info', 'BIMLTK recipients cannot also get Insentif Pedalaman, so only BIMLTK is counted.');
+    if (v.c_ped && G[v.grade] && G[v.grade].kpt && !(+v.pedAmt > 0)) add('warn', 'Insentif Pedalaman for Utama or Khas grades is not in the schedule read. Enter the amount from your payslip.');
     const early = num(v.gcrEarly);
     if (early > GCR_EARLY_MAX) add('error', `Early GCR encashment is limited to ${GCR_EARLY_MAX} days, once.`);
     if (num(v.gcr) + early > GCR_MAX) add('info', `GCR is limited to ${GCR_MAX} days in total including early encashment. The excess is not paid.`);
@@ -461,8 +542,8 @@
         i, grade: st.grade, status: dc.st, tpg: st.tpg, basic: r2(basic),
         inc: r2(evs.filter(e => ['kgt', 'kgm', 'gap', 'kup', 'adv', 'fin'].includes(e.k)).reduce((t, e) => t + e.a, 0)),
         promo: r2(evs.filter(e => e.k === 'pro').reduce((t, e) => t + e.a, 0)),
-        itp: r2(fx.itp * frac), itk: r2(fx.itk * frac), itka: r2(fx.itka * frac), otherFixed: r2(fx.other * frac),
-        bip: r2(dc.inc * frac), bipk: r2(dc.bipk * frac), bish: r2(dc.bish * frac), bipp: r2(dc.bipp * frac), pkdHs: r2(dc.other * frac),
+        itp: r2(fx.itp * frac), itk: r2(fx.itk * frac), itka: r2(fx.itka * frac), itju: r2(fx.itju * frac), otherFixed: r2(fx.other * frac),
+        bip: r2(dc.inc * frac), bipk: r2(dc.bipk * frac), bish: r2(dc.bish * frac), bipp: r2(dc.bipp * frac), reg: r2(dc.reg * frac), pkdHs: r2(dc.other * frac),
         extras: r2(exG), gross: r2(gross), oncall: r2(oc), wage: r2(wage), ee: c.ee, er: c.er, vol, div: r2(divC), bal: r2(pre + emas + accP + accE)
       });
     };
@@ -574,8 +655,32 @@
     };
   }
 
-  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'arrears', 'lump', 'lenc', 'tax', 'div', 'bal'];
-  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Promotion arrears', 'Contract gratuity (tax-exempt)', 'Contract leave cash', 'Income tax, month share', 'Dividend credited', 'KWSP balance'];
+  // ---------- Allowance registry ----------
+  // One place that says what each allowance is, how it is treated, and how sure we are. The calculations above read the rates;
+  // the page reads this to label and explain. status: verified (official text read), secondary, inferred, assumption, manual.
+  const ALLOWANCES = [
+    { k: 'itk', name: 'Imbuhan Tetap Keraian (ITK)', grp: 'std', fixed: true, kwsp: 'yes', status: 'verified', src: 12 },
+    { k: 'itp', name: 'Imbuhan Tetap Perumahan (ITP)', grp: 'std', fixed: true, kwsp: 'yes', status: 'verified', src: 12, note: 'Not paid with BIPW' },
+    { k: 'itju', name: 'Imbuhan Tetap Jawatan Utama (ITJU)', grp: 'senior', fixed: true, kwsp: 'yes', status: 'secondary', src: 79, note: 'Utama and Khas A, B, C; Turus not confirmed' },
+    { k: 'bip', name: 'BI Pakar, BIPPW or hospital administration', grp: 'prof', fixed: false, kwsp: 'user', status: 'verified', src: 13 },
+    { k: 'adm', name: 'Elaun Pentadbiran Hospital', grp: 'prof', fixed: false, kwsp: 'user', status: 'verified', src: 81, note: 'Paid instead of BIP if higher' },
+    { k: 'bipk', name: 'BIPK', grp: 'std', fixed: false, kwsp: 'user', status: 'verified', src: 56 },
+    { k: 'bish', name: 'BISH', grp: 'std', fixed: false, kwsp: 'user', status: 'verified', src: 19 },
+    { k: 'bipp', name: 'BIPP, Sabah, Sarawak, Labuan', grp: 'loc', fixed: false, kwsp: 'user', status: 'verified', src: 80 },
+    { k: 'biw', name: 'Bayaran Imbuhan Wilayah (BIW)', grp: 'loc', fixed: false, kwsp: 'user', status: 'verified', src: 82, note: 'Interaction with BISH not confirmed' },
+    { k: 'bipw', name: 'Bayaran Imbuhan Perumahan Wilayah (BIPW)', grp: 'loc', fixed: false, kwsp: 'user', status: 'inferred', src: 83, note: 'Rates verified; grade columns inferred' },
+    { k: 'ped', name: 'Bayaran Insentif Pedalaman', grp: 'loc', fixed: false, kwsp: 'user', status: 'verified', src: 84 },
+    { k: 'bimltk', name: 'BIMLTK', grp: 'loc', fixed: false, kwsp: 'user', status: 'verified', src: 85 },
+    { k: 'xh', name: 'Extended-hours duty', grp: 'clin', fixed: false, kwsp: 'no', status: 'verified', src: 86, note: 'Logged in My service; payment month assumed' },
+    { k: 'ss', name: 'Saturday elective surgery', grp: 'clin', fixed: false, kwsp: 'no', status: 'verified', src: 86 },
+    { k: 'air', name: 'Air health service', grp: 'clin', fixed: false, kwsp: 'no', status: 'verified', src: 86, note: 'Effective date not shown on the page read' },
+    { k: 'act', name: 'Elaun Pemangkuan', grp: 'senior', fixed: false, kwsp: 'user', status: 'manual', src: 88, note: 'Formula branch A only; add as a payslip line' },
+    { k: 'epk', name: 'Elaun Penanggungan Kerja', grp: 'senior', fixed: false, kwsp: 'user', status: 'verified', src: 89, note: 'Add as a payslip line' },
+    { k: 'hlp', name: 'HLP study allowances', grp: 'train', fixed: false, kwsp: 'no', status: 'verified', src: 87, note: 'Used in Should I specialise' }
+  ];
+
+  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'itju', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'reg', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'vol', 'arrears', 'lump', 'lenc', 'tax', 'div', 'bal'];
+  const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'ITJU', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'BIW/BIPW/rural', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'Voluntary', 'Promotion arrears', 'Contract gratuity (tax-exempt)', 'Contract leave cash', 'Income tax, month share', 'Dividend credited', 'KWSP balance'];
   function ledgerCSV(rows) {
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -583,7 +688,7 @@
   }
 
   return {
-    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, BIPP, BISH, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

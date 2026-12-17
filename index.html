@@ -131,6 +131,9 @@ input::placeholder{color:var(--mute)}
 .ocg>span:nth-child(-n+3){text-align:center}.ocg>span:first-child{text-align:left}
 .ocg input{text-align:center;padding:0 4px}
 .exl{display:grid;gap:12px}
+.sub2{font-size:13px;line-height:18px;font-weight:500;color:var(--sec);margin:8px 0 -4px}
+.qadd{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.qadd .btn{justify-self:start}
 .exr{display:grid;gap:8px;padding:12px;border-radius:8px;background:var(--raised)}
 .exr input{background:var(--card)}
 .exr .row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -585,7 +588,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 
 <details class="grp"><summary><span><b>Doctor allowances</b><small id="gs4"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset id="docfs"><legend>Doctor allowances <span class="tagq">Tick what applies</span></legend>
-    <p class="note">These add to your monthly pay. They don't count towards pension, gratuity or GCR.</p>
+    <p class="note">These add to your monthly pay. They don't count towards pension, gratuity or GCR. Utama and Khas grades also get ITJU, a fixed allowance that counts for GCR; it is added for you.</p>
     <div class="opt"><label class="chk"><input type="checkbox" id="c_bipk"><span><b>Critical service incentive, BIPK</b><span class="help">Payslip code 1500. Fixed RM750 for Pegawai Perubatan (E4-U43).</span></span></label>
       <div class="more"><label>Amount on your payslip, RM<input type="number" id="bipkAmt" inputmode="decimal"></label></div></div>
     <div class="opt"><label class="chk"><input type="checkbox" id="c_bish"><span><b>Cost of living, BISH</b><span class="help">Payslip code 1362. By local council area (E4-U4).</span></span></label>
@@ -596,13 +599,28 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
         <span>Passive, called 4h+</span><input type="number" id="oc_p4w" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekday"><input type="number" id="oc_p4e" min="0" inputmode="numeric" aria-label="Passive over 4 hours weekend">
         <span>Passive, under 4h</span><input type="number" id="oc_pw" min="0" inputmode="numeric" aria-label="Passive under 4 hours weekday"><input type="number" id="oc_pe" min="0" inputmode="numeric" aria-label="Passive under 4 hours weekend">
       </div><label>Stop on-call at age<input type="number" id="ocEnd" min="25" max="60" inputmode="numeric"><span class="help">On-call usually tapers with seniority</span></label><p class="help" id="ocNote"></p></div></div>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_bipp"><span><b>BIPP, Sabah, Sarawak or Labuan</b><span class="help">Specialists UD12 and above (E4-U32)</span></span></label>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bipp"><span><b>BIPP, Sabah, Sarawak or Labuan</b><span class="help">Specialists UD12 to UD15 and Gred Khas C, B, A in Sabah, Sarawak or Labuan facilities, 5 hours a day or more (A93)</span></span></label>
       <div class="more"><label>Facility area<select id="area"><option value="u">Bandar, city or municipal council</option><option value="r">Luar bandar, district council</option></select></label></div></div>
-    <div class="opt"><label class="chk"><input type="checkbox" id="c_adm"><span><b>Hospital administration allowance</b><span class="help">Paid instead of BIP if higher, not both</span></span></label></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_adm"><span><b>Hospital administration allowance</b><span class="help">Paid instead of BIP if higher, not both. Utama and Khas RM2,480 (A34).</span></span></label>
+      <div class="more"><label>Qualification<select id="admQ"><option value="q">Postgraduate hospital administration qualification</option><option value="n">Hospital director without it, RM250</option></select></label></div></div>
+    <p class="sub2">Posting and location</p>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_biw"><span><b>Regional allowance, BIW</b><span class="help">You transferred region, or you are from Sabah, Sarawak or Labuan and serve there. From 1 Dec 2024, new recipients: Gred 9 to 15 RM360, Utama and Khas RM960.</span></span></label>
+      <div class="more"><label>Amount on your payslip, RM<input type="number" id="biwAmt" min="0" inputmode="decimal" placeholder="New rate"><span class="help">If you were already receiving BIW, your protected rate stays. Enter it here.</span></label></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_bipw"><span><b>Regional housing, BIPW</b><span class="help">Paid instead of ITP after a regional transfer. Not paid while you live in government or your spouse's quarters.</span></span></label>
+      <div class="more"><label>Where you serve<select id="bipwLoc"></select></label><span class="help" id="bipwNote"></span>
+        <label>Amount on your payslip, RM<input type="number" id="bipwAmt" min="0" inputmode="decimal" placeholder="From the schedule"></label></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" id="c_ped"><span><b>Insentif Pedalaman</b><span class="help">Written directive, living in the interior area, one month or more. New rate Gred 9 to 15 RM210.</span></span></label>
+      <div class="more"><label>Amount on your payslip, RM<input type="number" id="pedAmt" min="0" inputmode="decimal" placeholder="New rate"><span class="help">Earlier recipients keep a protected rate</span></label></div></div>
+    <label>BIMLTK, KKM clinic by hardship level<select id="bimltk"><option value="">None</option><option value="P1">Pedalaman 1, RM500</option><option value="P2">Pedalaman 2, RM1,000</option><option value="P3">Pedalaman 3, RM1,500</option></select><span class="help">Not paid together with Insentif Pedalaman</span></label>
+    <p class="sub2">Other</p>
     <div class="opt"><label class="chk"><input type="checkbox" id="c_pkd"><span><b>PKD incentive, non-specialist</b><span class="help">RM250 a month (E4-U27)</span></span></label></div>
     <div class="opt"><label class="chk"><input type="checkbox" id="c_hs"><span><b>Houseman flexi allowance</b><span class="help">RM600 a month while UD9 in housemanship</span></span></label></div>
     <div class="opt on" style="gap:8px"><b style="font-size:14px;font-weight:500">Other payslip lines</b>
-      <span class="help">Locum, elective surgery, pedalaman, wilayah and similar. Enter amounts from your payslip, with dates.</span>
+      <span class="help">Acting, covering a post, FPP and similar. Enter amounts from your payslip, with dates. Log extended hours, Saturday surgery and flying claims in My service.</span>
+      <div class="qadd"><select id="qaT" aria-label="Quick add"><option value="epk">Covering a post, EPK</option><option value="act">Acting, Pemangkuan</option></select>
+        <label id="qaEpk">Starting salary of the post you cover, RM<input type="number" id="qaBase" min="0" inputmode="decimal"></label>
+        <label id="qaAct" hidden>Grade you act in<select id="qaG"></select></label>
+        <span class="help" id="qaOut"></span><button type="button" class="btn" id="qaAdd">Add this line</button></div>
       <div id="exList" class="exl"></div>
       <datalist id="exNames"><option value="Elaun Bertugas Selepas Waktu Pejabat (locum)"><option value="Elaun Pembedahan Elektif"><option value="Bayaran Insentif Pedalaman"><option value="Bayaran Insentif Mengikut Lokasi dan Tahap Kesusahan"><option value="Bayaran Imbuhan Wilayah"><option value="Bayaran Imbuhan Perumahan Wilayah"><option value="Bayaran Insentif Perkhidmatan Kesihatan Udara"></datalist>
       <button type="button" class="btn" id="exAdd" style="justify-self:start">Add a line</button>
@@ -642,6 +660,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <label class="chk"><input type="checkbox" id="kw_bipp"><span>BIPP</span></label>
       <label class="chk"><input type="checkbox" id="kw_pkd"><span>PKD incentive</span></label>
       <label class="chk"><input type="checkbox" id="kw_hs"><span>Houseman flexi</span></label>
+      <label class="chk"><input type="checkbox" id="kw_reg"><span>BIW, BIPW or rural incentive</span></label>
     </div>
     <label>Akaun Emas today, RM<input type="number" id="epfEmas" inputmode="decimal" placeholder="Only if you are 55 or over"><span class="help">Contributions since 55. Enter your Akaun 55 balance as KWSP today.</span></label>
     <label>Voluntary KWSP top-up, RM/month<input type="number" id="vol" value="0" inputmode="decimal"></label>
@@ -836,6 +855,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     </div>
     <div class="two">
       <label>Gazetting lasts, years<input type="number" id="szG" min="0" max="3" step="0.5" value="1" inputmode="decimal"><span class="help">Supervised work after training, before gazettement</span></label>
+      <label id="szHl">HLP study allowances<select id="szH"><option value="B">Kadar B</option><option value="A">Kadar A</option><option value="">Leave out</option></select><span class="help">Elaun Sara Hidup by university, A RM900 or B RM800 a month, plus books RM750 and equipment RM900 a year, thesis RM1,500 once</span></label>
       <label id="szFl" hidden>Exam and course fees, RM total<input type="number" id="szF" min="0" step="100" placeholder="0" inputmode="decimal"><span class="help">Spread over the training years, paid from take-home</span></label>
       <label class="chk" id="szRl" hidden><input type="checkbox" id="szR"><span><b>Claim fees as education tax relief</b><span class="help">Only if the course qualifies with LHDN, for example a Master's or doctorate. Up to RM7,000 a year.</span></span></label>
     </div>
@@ -876,7 +896,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="vh"><h1>My service</h1><p>Your calls, leave, postings and CPD. Kept on this phone only</p></div>
 <div class="svq"><button type="button" class="bigbtn" id="svAddCall" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C93A63">+ Call</button><button type="button" class="bigbtn" id="svAddLeave" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7">+ Leave</button></div>
 <div class="seg" role="tablist" aria-label="Service sections" id="svSeg"><button type="button" role="tab" aria-selected="true" data-p="svc">On-call</button><button type="button" role="tab" aria-selected="false" data-p="svl" tabindex="-1">Leave</button><button type="button" role="tab" aria-selected="false" data-p="svp" tabindex="-1">Postings</button><button type="button" role="tab" aria-selected="false" data-p="svd" tabindex="-1">CPD</button></div>
-<div class="pnl" id="p-svc"><section class="card sec" id="svCalC"></section><section class="card sec" id="svOc"></section></div>
+<div class="pnl" id="p-svc"><section class="card sec" id="svCalC"></section><section class="card sec" id="svOc"></section><section class="card sec" id="svCl"></section></div>
 <div class="pnl" id="p-svl" hidden><section class="card sec" id="svCalL"></section><section class="card sec" id="svLv"></section></div>
 <div class="pnl" id="p-svp" hidden><section class="card sec" id="svPo"></section></div>
 <div class="pnl" id="p-svd" hidden><section class="card sec" id="svCpd"></section></div>
@@ -904,6 +924,13 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <p>Set by grade from Lampiran E and updated on promotion. ITP is 25% in government quarters. They count towards GCR and KWSP, not pension or gratuity.</p>
     <p>Career status sets the specialist payments and on-call rates, independent of the tick boxes. Gazetted specialists receive BIP (E4-U23). During SWE, grades UD10 to UD14 receive BIPPW at the BIP rate (KKM, July 2025) and on-call at medical officer rates until gazetted. Hospital administration allowance is paid instead of BIP when higher. BIPP (E4-U32) is for gazetted specialists in Sabah, Sarawak and Labuan. BIPK (E4-U43) is a fixed RM750 for Pegawai Perubatan. BISH (E4-U4) is RM300, RM250 or RM150 by council area, half in quarters within 25 km. On-call (ETAP) uses the rates in force from 1 October 2025 and is paid separately from gaji.</p>
     <div class="scroll"><table id="itTab"></table></div>
+    <p>ITJU (Imbuhan Tetap Jawatan Utama) is a fixed allowance of Gred Khas and Utama posts: C RM1,000, B RM1,500, A RM2,500. The rates are from a university HR schedule that cites PP Bil. 9/1991 and SPP Bil. 10/2008; the JPA annex itself is restricted. Turus rates are not confirmed, so none are used.</p>
+  </div></details>
+  <details><summary>All allowances and how sure we are<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
+    <p>One list drives the app. Conditional senior benefits (housekeeper, house maintenance, special housing, utilities, driver) are not added: they are reimbursements or alternatives, and their rules were not read.</p>
+    <p>Location allowances: BIW, new or newly eligible from 1 Dec 2024, RM360 for Gred 9 to 15 and RM960 for Utama and Khas; earlier recipients keep their rate. BIPW replaces ITP after a regional transfer and is not paid in government or spouse's quarters; its amounts are from the JPA rows, but which column is which grade is inferred from their order. Insentif Pedalaman new rate RM210 for Gred 9 to 15. BIMLTK RM500, RM1,000 or RM1,500 by level, never with Insentif Pedalaman. BIPP for specialists UD12 to UD15 and Gred Khas in Sabah, Sarawak and Labuan.</p>
+    <p>Acting (Pemangkuan): when the acting grade's minimum less your salary is at least your annual increment, you get the difference (UP.3.1.3). Covering a post (EPK): 25% of the starting salary of the post (PO.1.1.6(B)). Add either as a dated payslip line. BIAPW, the one-off payment for a directed regional transfer, is not calculated: its amount was not on the page read.</p>
+    <div class="scroll"><table id="alReg"></table></div>
   </div></details>
   <details><summary>Pension, gratuity and GCR<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
     <ul>
@@ -964,7 +991,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
+const DEF={reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_reg:false,c_biw:false,biwAmt:'',c_bipw:false,bipwLoc:'KL',bipwAmt:'',c_ped:false,pedAmt:'',bimltk:'',admQ:'q',kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -979,9 +1006,11 @@ const DES={HO:'House officer',MO:'Medical officer',TR:'Medical officer',SWE:'Gaz
 const stName=(v,st,i)=>DES[i===undefined||st!=='SP'?st:MR.designation(v,i)]||STN[st];
 
 $('grade').innerHTML=ORDER.map(g=>`<option value="${g}">${LBL[g]||g}</option>`).join('');
-$('snrT').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th><th>Keraian</th><th>Housing</th><th>BI Pakar</th></tr></thead><tbody>'+MR.SENIOR.map(x=>`<tr><td style="white-space:nowrap">${tag(x.code)} ${x.name.replace('Gred ','')}</td><td>${n(RM(x.min))}</td><td>${n(RM(x.max))}</td><td>${n(x.kgt)}</td><td>${n(RM2(x.kgm))}</td><td>${n(RM(x.itk))}</td><td>${n(RM(x.itp))}</td><td>${n(RM(x.bip))}</td></tr>`).join('')+'</tbody>';
+$('snrT').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th><th>Keraian</th><th>Housing</th><th>BI Pakar</th><th>ITJU</th></tr></thead><tbody>'+MR.SENIOR.map(x=>`<tr><td style="white-space:nowrap">${tag(x.code)} ${x.name.replace('Gred ','')}</td><td>${n(RM(x.min))}</td><td>${n(RM(x.max))}</td><td>${n(x.kgt)}</td><td>${n(RM2(x.kgm))}</td><td>${n(RM(x.itk))}</td><td>${n(RM(x.itp))}</td><td>${n(RM(x.bip))}</td><td>${n(x.itju?RM(x.itju):'Not confirmed')}</td></tr>`).join('')+'</tbody>';
 $('jgmm').innerHTML='<thead><tr><th>Grade</th><th>Min</th><th>Max</th><th>KGT</th><th>KGM</th></tr></thead><tbody>'+ORDER.map(g=>`<tr><td>${tag(g)}</td><td>${n(RM(G[g].min))}</td><td>${n(RM(G[g].max))}</td><td>${n(G[g].pct?'9%':RM(G[g].kgt))}</td><td>${n(RM2(G[g].kgm))}</td></tr>`).join('')+'</tbody>';
-$('itTab').innerHTML='<thead><tr><th>Grade</th><th>ITKA</th><th>Keraian</th><th>ITP</th><th>Total</th></tr></thead><tbody>'+ORDER.map(g=>{const t=IT[g];return`<tr><td>${tag(g)}</td><td>${n(t.itka?RM(t.itka):'–')}</td><td>${n(t.itk?RM(t.itk):'–')}</td><td>${n(RM(t.itp))}</td><td>${n(RM(t.itka+t.itk+t.itp))}</td></tr>`}).join('')+'</tbody>';
+$('itTab').innerHTML='<thead><tr><th>Grade</th><th>ITKA</th><th>Keraian</th><th>ITP</th><th>ITJU</th><th>Total</th></tr></thead><tbody>'+ORDER.map(g=>{const t=IT[g],j=t.itju||0;return`<tr><td>${tag(g)}</td><td>${n(t.itka?RM(t.itka):'–')}</td><td>${n(t.itk?RM(t.itk):'–')}</td><td>${n(RM(t.itp))}</td><td>${n(j?RM(j):'–')}</td><td>${n(RM(t.itka+t.itk+t.itp+j))}</td></tr>`}).join('')+'</tbody>';
+{const ST={verified:'Official text read',secondary:'Secondary source',inferred:'Partly inferred',assumption:'Assumption',manual:'You enter it'},GR={std:'Standard',senior:'Senior posts',prof:'Professional',loc:'Posting and location',clin:'Clinical claims',train:'Training'};
+ $('alReg').innerHTML='<thead><tr><th>Allowance</th><th>Group</th><th>GCR</th><th>Status</th></tr></thead><tbody>'+MR.ALLOWANCES.map(a=>`<tr><td>${esc(a.name)}${a.note?`<br><small>${esc(a.note)}</small>`:''}</td><td>${GR[a.grp]}</td><td>${a.fixed?'Yes':'No'}</td><td>${ST[a.status]}</td></tr>`).join('')+'</tbody>'}
 
 const GN={VK7:'Gred Khas C (VK7)',VK6:'Gred Khas B (VK6)',VK5:'Gred Khas A (VK5)',VU7:'Gred Utama C (VU7)',VU6:'Gred Utama B (VU6)',VU5:'Gred Utama A (VU5)'};
 function renderPromos(vals){
@@ -1082,7 +1111,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#dayP'))dayTip()});
 const OCL={aw:'Active, weekday',ae:'Active, weekend or PH',p4w:'Passive, called 4h+, weekday',p4e:'Passive, called 4h+, weekend or PH',pw:'Passive, under 4h, weekday',pe:'Passive, under 4h, weekend or PH'};
 const LVT={al:'Annual leave',mc:'Medical leave (MC)',el:'Emergency leave',study:'Study leave',unpaid:'Unpaid leave',other:'Other leave'};
 let LOG=null,SVM=null,NEWD=null;
-function loadLog(){if(LOG)return LOG;try{LOG=JSON.parse(localStorage.getItem('medretire-log')||'{}')}catch(e){LOG={}}for(const k of ['calls','leave','post','cpd','bank','zero'])if(!Array.isArray(LOG[k]))LOG[k]=[];for(const k of ['ent','claims'])if(!LOG[k]||typeof LOG[k]!=='object')LOG[k]={};return LOG}
+function loadLog(){if(LOG)return LOG;try{LOG=JSON.parse(localStorage.getItem('medretire-log')||'{}')}catch(e){LOG={}}for(const k of ['calls','leave','post','cpd','bank','zero'])if(!Array.isArray(LOG[k]))LOG[k]=[];for(const k of ['ent','claims','clin'])if(!LOG[k]||typeof LOG[k]!=='object')LOG[k]={};return LOG}
 function saveLog(){try{localStorage.setItem('medretire-log',JSON.stringify(LOG))}catch(e){}run(true);renderService()}
 const dIdx=d=>{const x=String(d||'');return(+x.slice(0,4))*12+(+x.slice(5,7))-1},todayISO=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const wkDays=(a,b)=>{let n=0;for(let d=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');d<=e;d.setDate(d.getDate()+1))if(d.getDay()%6)n++;return n};
@@ -1091,6 +1120,7 @@ function withLog(v){const L=loadLog();
   if(L.calls.length||L.zero.length){const m={};L.zero.forEach(i=>m[i]=m[i]||{});L.calls.forEach(c=>{const i=dIdx(c.d);(m[i]=m[i]||{})[c.k]=(m[i][c.k]||0)+1});v.ocLog=m;
     const cur=nowIdx(),yr=Math.floor(cur/12),sI=MR.idxOf(String(v.start).slice(0,7))??yr*12,from=Math.max(yr*12,sI);
     if(Object.keys(m).some(k=>+k>=from-1&&+k<cur)){let t=0;for(let i=from;i<=cur;i++)t+=MR.onCall(i,v);v.ytdOc=Math.round(t*100)/100}}
+  {const cl={};Object.entries(L.clin).forEach(([m,c])=>{if(c&&(+c.xh||+c.ss||+c.air))cl[m]=c});if(Object.keys(cl).length)v.clLog=cl}
   {const rc={};Object.entries(L.claims).forEach(([m,c])=>{if(c&&c.st==='recv'&&+c.amt>=0&&c.on)rc[m]={amt:+c.amt,pay:dIdx(c.on)}});if(Object.keys(rc).length)v.ocRecv=rc}
   // Only approved unpaid leave comes off pensionable service; planned leave is shown but not counted.
   const up=L.leave.filter(x=>x.t==='unpaid'&&x.ap!==false).reduce((t,x)=>t+(+x.n||0),0);if(up)v.nonrecLog=Math.floor(up/30);
@@ -1129,7 +1159,7 @@ function calHTML(id){const L=loadLog(),m=SVM??nowIdx(),y=Math.floor(m/12),mo=m%1
     h+=`<button type="button" data-day="${d}" class="${d===td?'t ':''}${lv?'lv ':''}${nw&&NEWD.t==='l'?'hl':''}"${hi} aria-label="${dd} ${MONL[mo]}${nc?`, ${nc} call${nc>1?'s':''}`:''}${lv?', leave':''}">${dd}<i>${Array.from({length:Math.min(3,nc)},(_,q)=>`<b${nw&&NEWD.t==='c'&&q===Math.min(3,nc)-1?' class="new"':''}></b>`).join('')}</i></button>`}
   return h+'</div><p class="help" style="margin-top:8px">Tap a day to log or remove. Pink dots are calls, blue days are leave.</p>'}
 function clearNew(){setTimeout(()=>{NEWD=null},50)}
-function ocMonthPay(v,i){return MR.onCall(i+1,v)} // calls in month i are paid in month i+1
+function ocMonthPay(v,i){return MR.onCall(i+1,v)-MR.clinClaims(v.clLog&&v.clLog[i],statusAt0(v,i))} // ETAP only: calls in month i are paid in month i+1
 function renderService(){const sv=$('v-service');if(!sv||sv.hidden)return;const L=loadLog(),v=read(),cur=nowIdx(),m=SVM??cur,yr=Math.floor(cur/12);
   $('svCalC').innerHTML=calHTML('c');$('svCalL').innerHTML=calHTML('l');clearNew();
   // On-call
@@ -1144,6 +1174,14 @@ function renderService(){const sv=$('v-service');if(!sv||sv.hidden)return;const 
    ${cm.length?`<h3 style="margin-top:16px;font-size:16px">This month's claim</h3><div class="chips" id="ocSt">${[['est','Estimated'],['claimed','Claimed'],['recv','Received']].map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${(L.claims[m]||{}).st===k||(!L.claims[m]&&k==='est')}">${l}</button>`).join('')}</div>
    ${(L.claims[m]||{}).st==='recv'?`<div class="two" style="margin-top:8px"><label>Amount received, RM<input type="number" id="ocAmt" min="0" step="0.01" inputmode="decimal" value="${esc((L.claims[m]||{}).amt??'')}"></label><label>Received on<input type="date" id="ocOn" value="${esc((L.claims[m]||{}).on||'')}"></label></div><p class="help">Your numbers use this amount in the month you received it, instead of the estimate.</p>`:''}`:''}
    ${ytd?`<p class="help" style="margin-top:8px">On-call paid so far in ${yr} from your log: about <b>${RM(ytd)}</b>. Your tax estimate uses it.</p>`:''}`;
+  // Other clinical claims (A68, A80, A33)
+  {const c=L.clin[m]||{},st0=statusAt0(v,m),sp=st0==='SP',amt=MR.clinClaims(c,st0),C=MR.CLIN;
+   $('svCl').innerHTML=`<h2>Other clinical claims</h2><p class="help">Approved duties claimed separately from ETAP. Enter the month's totals.</p>
+   <div class="two" style="margin-top:8px"><label>Extended-hours clinic, hours<input type="number" id="clXh" min="0" step="0.5" inputmode="decimal" value="${esc(c.xh??'')}"><span class="help">${sp?'The schedule read lists medical officers only, so not counted for specialists':'RM'+C.xh+' an hour (A68)'}</span></label>
+   <label>Saturday elective surgery, hours<input type="number" id="clSs" min="0" step="0.5" inputmode="decimal" value="${esc(c.ss??'')}"><span class="help">RM${sp?C.ssSP:C.ssMO} an hour as ${sp?'a specialist':'a medical officer'} (A80)</span></label></div>
+   <label style="margin-top:8px">Air health service, flight legs<input type="number" id="clAir" min="0" step="1" inputmode="numeric" value="${esc(c.air??'')}"><span class="help">RM${C.air} a leg (A33)</span></label>
+   <div class="svl" style="margin-top:10px"><div class="r"><span>Claim this month, estimate</span><b>${RM(amt)}</b></div></div>
+   <p class="help">Counted as paid the month after, like ETAP (an assumption: the circulars read don't say when). Check that two claims are not for the same hours.</p>`}
   // Leave
   const e=L.ent[yr]||{},ent=+e.ent||0,cf=+e.cf||0,ly=L.leave.filter(x=>String(x.d).slice(0,4)==String(yr)),tk=t=>ly.filter(x=>x.t===t).reduce((s,x)=>s+(+x.n||0),0),al=tk('al'),bal=ent+cf-al;
   const bank=L.bank.reduce((t,x)=>t+(+x.days||0),0),up=L.leave.filter(x=>x.t==='unpaid'&&x.ap!==false).reduce((t,x)=>t+(+x.n||0),0);
@@ -1183,6 +1221,7 @@ document.addEventListener('click',e=>{const sv=e.target.closest('#v-service');if
 document.addEventListener('change',e=>{if(!e.target.closest('#v-service'))return;const L=loadLog(),yr=Math.floor(nowIdx()/12);
   if(e.target.id==='lvEnt'||e.target.id==='lvCf'){L.ent[yr]=Object.assign(L.ent[yr]||{},{[e.target.id==='lvEnt'?'ent':'cf']:e.target.value});saveLog()}
   if(e.target.id==='cpT'){L.cpdTarget=e.target.value;saveLog()}
+  if(['clXh','clSs','clAir'].includes(e.target.id)){const m=SVM??nowIdx(),k={clXh:'xh',clSs:'ss',clAir:'air'}[e.target.id];L.clin[m]=Object.assign(L.clin[m]||{},{[k]:e.target.value});saveLog()}
   if(e.target.id==='ocAmt'||e.target.id==='ocOn'){const m=SVM??nowIdx();L.claims[m]=Object.assign(L.claims[m]||{st:'recv'},{[e.target.id==='ocAmt'?'amt':'on']:e.target.value});saveLog()}});
 // Profile menu: Your details, Reference, backup and restore, CSV of logs
 function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu</h2><div class="pmenu">
@@ -1195,7 +1234,7 @@ function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu<
   bk.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>close()));
   bk.querySelector('#mBk').addEventListener('click',()=>{const o={app:'MedRetire MY',ver:APP.ver,at:new Date().toISOString(),profile:localStorage.getItem('medretire'),log:localStorage.getItem('medretire-log'),cel:localStorage.getItem('medretire-cel')};dl(new Blob([JSON.stringify(o)],{type:'application/json'}),`medretire-backup-${todayISO()}.json`);close();buzz(12);toast('Backup saved. Keep it somewhere safe, ya.','cheer')});
   bk.querySelector('#mCsv').addEventListener('click',()=>{const L=loadLog(),q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',rows=[['Type','Date','To','Detail','Days or points']];
-    L.calls.forEach(c=>rows.push(['Call',c.d,'',OCL[c.k],1]));L.leave.forEach(x=>rows.push(['Leave',x.d,x.to,LVT[x.t],x.n]));L.post.forEach(x=>rows.push(['Posting',x.from,x.to,[x.place,x.dept].filter(Boolean).join(', '),'']));L.cpd.forEach(x=>rows.push(['CPD',x.d,'',x.what,x.pts]));L.bank.forEach(x=>rows.push(['GCR banked',x.y,'','',x.days]));Object.entries(L.claims).forEach(([m,c])=>rows.push(['On-call claim',`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}`,c.on||'',c.st+(c.amt?' RM'+c.amt:''),'']));L.zero.forEach(m=>rows.push(['No calls',`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}`,'','','0']));{const v=read(),H=MR.pastContracts(v,+v.dMid);H.rows.forEach(x=>rows.push(['Contract gratuity',x.from!==null?ym(x.from):'',x.to!==null?ym(x.to):'',x.status+(x.eligible!=='yes'?' ('+x.eligible+')':''),x.amount]));const P=MR.project(v,v.scheme,+v.dMid,nowIdx());if(P.cg){rows.push(['Contract gratuity, this contract',ym(P.cg.i),'','estimate, tax-exempt',P.cg.amount]);rows.push(['Contract leave cash',ym(P.cg.i),'',P.cg.leave.days+' days',P.cg.leave.amount])}}
+    L.calls.forEach(c=>rows.push(['Call',c.d,'',OCL[c.k],1]));L.leave.forEach(x=>rows.push(['Leave',x.d,x.to,LVT[x.t],x.n]));L.post.forEach(x=>rows.push(['Posting',x.from,x.to,[x.place,x.dept].filter(Boolean).join(', '),'']));L.cpd.forEach(x=>rows.push(['CPD',x.d,'',x.what,x.pts]));L.bank.forEach(x=>rows.push(['GCR banked',x.y,'','',x.days]));Object.entries(L.claims).forEach(([m,c])=>rows.push(['On-call claim',`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}`,c.on||'',c.st+(c.amt?' RM'+c.amt:''),'']));Object.entries(L.clin).forEach(([m,c])=>{if(+c.xh||+c.ss||+c.air)rows.push(['Clinical claims',`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}`,'',`extended hours ${+c.xh||0}, Saturday surgery hours ${+c.ss||0}, flight legs ${+c.air||0}`,''])});L.zero.forEach(m=>rows.push(['No calls',`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}`,'','','0']));{const v=read(),H=MR.pastContracts(v,+v.dMid);H.rows.forEach(x=>rows.push(['Contract gratuity',x.from!==null?ym(x.from):'',x.to!==null?ym(x.to):'',x.status+(x.eligible!=='yes'?' ('+x.eligible+')':''),x.amount]));const P=MR.project(v,v.scheme,+v.dMid,nowIdx());if(P.cg){rows.push(['Contract gratuity, this contract',ym(P.cg.i),'','estimate, tax-exempt',P.cg.amount]);rows.push(['Contract leave cash',ym(P.cg.i),'',P.cg.leave.days+' days',P.cg.leave.amount])}}
     dl(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),`medretire-logs-${todayISO()}.csv`);close();toast('Logs exported as CSV','happy')});
   const f=bk.querySelector('#mFile');bk.querySelector('#mRs').addEventListener('click',()=>f.click());
   f.addEventListener('change',async()=>{const file=f.files[0];if(!file)return;try{const o=JSON.parse(await file.text());if(o.app!=='MedRetire MY'||!o.profile)throw 0;
@@ -1320,11 +1359,12 @@ function run(save){
     pr('1052 Im Ttp Perumahan','ITP. Counts for GCR.',fa.itp,fb.itp,0)+
     pr('1054 Im Ttp Keraian','Counts for GCR',fa.itk,fb.itk,0)+
     pr('ITKA','Counts for GCR',fa.itka,fb.itka,0)+
+    pr('Im Ttp Jawatan Utama','ITJU. Counts for GCR.',fa.itju,fb.itju,0)+
     pr('Other fixed allowances','',fa.other,fb.other,0)+
     pr(A.incL||B.incL||'BI Pakar','',A.inc,B.inc,0)+
     pr('1362 B.Imb Sara Hidup','BISH',A.bish,B.bish,0)+
     pr('1500 BI Perkhidmatan Kritikal','BIPK',A.bipk,B.bipk,0)+
-    pr('BIPP','Sabah, Sarawak, Labuan',A.bipp,B.bipp,0)+pr('PKD or houseman allowance','',A.other,B.other,0)+
+    pr('BIPP','Sabah, Sarawak, Labuan',A.bipp,B.bipp,0)+pr('BIW','Regional',A.biw,B.biw,0)+pr('BIPW','Regional housing, instead of ITP',A.bipw,B.bipw,0)+pr(A.bimltk||B.bimltk?'BIMLTK':'Insentif Pedalaman','',A.ped+A.bimltk,B.ped+B.bimltk,0)+pr('PKD or houseman allowance','',A.other,B.other,0)+
     pr('Gross monthly gaji','Before deductions. Compare with your payslip total.',sb+fa.sum+A.sum,fbs+fb.sum+B.sum,1)+
     (v.c_oc?pr('On-call, paid separately',`Typical month, ${nights} nights. Stops at age ${esc(v.ocEnd)}.`,ocA,ocB,0):'')+
     (mine.arrears?pr('Arrears when promotion is approved',`Estimate from ${ym(mine.arrFrom)}, gross`,mine.arrears,0,0):'');
@@ -1333,8 +1373,10 @@ function run(save){
    const st=MR.statusAt(v,cur),Rr=MR.etapRates(st,cur);
    $('ocNote').textContent=`${st==='SP'?'Specialist':'Medical officer'} rates now: active RM${Rr.aw}/${Rr.ae}, passive called 4h+ RM${Rr.p4w}/${Rr.p4e}, under 4h RM${Rr.pw}/${Rr.pe} a night`;
    $('stNote').textContent=`Today: ${stName(v,st,cur)}${A.inc?`, ${A.incL} ${RM(A.inc)}`:''}. At retirement: ${stName(v,MR.statusAt(v,mine.ret-1),mine.ret-1)}.`;{const el=MR.consEligibleFrom(v);$('consHelp').textContent=el===null?'Consultant recognition needs a gazettement date.':`Eligible to be assessed by MDAC after ${ym(el)}, once gazetted more than 10 years. Recognition is not automatic, and the title does not change salary or allowances.`};
-   $('itNote').innerHTML=`Fixed allowances at ${v.grade}: ${[fa.itka?`ITKA ${RM(fa.itka)}`:'',fa.itk?`Keraian ${RM(fa.itk)}`:'',`ITP ${RM(fa.itp)}`].filter(Boolean).join(' + ')} = ${n(RM(fa.sum))} a month<br>At retirement, ${mine.grade}: ${n(RM(fb.sum))} a month`;
-   for(const id of ['c_oc','c_bipp','c_bipk','c_bish'])$(id).closest('.opt').classList.toggle('on',$(id).checked)}
+   $('itNote').innerHTML=`Fixed allowances at ${v.grade}: ${[fa.itka?`ITKA ${RM(fa.itka)}`:'',fa.itk?`Keraian ${RM(fa.itk)}`:'',`ITP ${RM(fa.itp)}`,fa.itju?`ITJU ${RM(fa.itju)}`:''].filter(Boolean).join(' + ')} = ${n(RM(fa.sum))} a month<br>At retirement, ${mine.grade}: ${n(RM(fb.sum))} a month`;
+   for(const id of ['c_oc','c_bipp','c_bipk','c_bish','c_adm','c_biw','c_bipw','c_ped'])$(id).closest('.opt').classList.toggle('on',$(id).checked);
+   {const sch=MR.bipwAmt(v.grade,Object.assign({},v,{c_bipw:true,bipwAmt:'',house:'full'}));$('bipwNote').textContent=sch?`Schedule for ${v.grade} here: ${RM(sch)} a month, instead of ITP ${RM(MR.IT[v.grade].itp)}. Grade columns are read from the order of the JPA rows; check your payslip.`:`The schedule amount for ${v.grade} here was not captured. Enter it from your payslip.`}
+   qaShow()}
 }
 let lastLedger=null,lastMine=null;
 const SVGR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;color:var(--mute)"><path d="m9 6 6 6-6 6"/></svg>';
@@ -1864,9 +1906,9 @@ let simT0=0;$('p-ex').addEventListener('input',e=>{if(!e.target.closest('.simc')
 addEventListener('resize',()=>{if(!$('p-ex').hidden)renderSim()});
 const SZ={route:'hlp'};
 function renderSz(){
-  const par=SZ.route==='par';$('szFl').hidden=!par;$('szRl').hidden=!par;
+  const par=SZ.route==='par';$('szFl').hidden=!par;$('szRl').hidden=!par;$('szHl').hidden=par;
   $('szRn').textContent=par?'Exams such as MRCP, FRCS or FRCA alongside work. Enter your own fees; the app has no built-in figures.':'Fees paid, full pay and allowances on study leave, 48 months. You then owe 7 years of government service, or RM350,000 in damages if you break the agreement (KKM Master\'s guideline 2025). The running total assumes you stay.';
-  const o={scheme:$('szS').value,bishA:$('szB').value,oc:+$('szC1').value||0,ocTrain:$('szC2').value,ocSP:$('szC3').value,trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value,fees:par?+$('szF').value||0:0,feesRelief:par&&$('szR').checked,
+  const o={scheme:$('szS').value,bishA:$('szB').value,oc:+$('szC1').value||0,ocTrain:$('szC2').value,ocSP:$('szC3').value,trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value,fees:par?+$('szF').value||0:0,feesRelief:par&&$('szR').checked,hlp:par?'':$('szH').value,
     promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value},promoSP:Object.assign({},$('simS13').value?{UD13:$('simS13').value}:{},$('simS14').value?{UD14:$('simS14').value}:{}),ud15After:+$('simP15').value||null,khasC:+$('simK7').value||null,khasB:+$('simK6').value||null};
   const R=MRSim.specialise(o,nowIdx());
   if(R.errors){$('szHero').innerHTML=`<p class="sub">${esc(R.errors[0])}</p>`;$('szT').innerHTML='';$('szStats').innerHTML='';return}
@@ -1892,7 +1934,7 @@ function renderSz(){
   $('szStats').innerHTML=`<div class="stat"><small>Doctor B becomes a specialist</small><span class="v">Age ${ag(gz)}</span><span class="s">${yrs(gz)} after the first day as a house officer</span></div>${hlp?`<div class="stat"><small>Then must stay in government until</small><span class="v">Age ${ag(bondEnd)}</span><span class="s">7 years after training ends. Leaving earlier can cost up to RM350,000</span></div>`:''}<div class="stat"><small>At age ${ag(20)}, Doctor B takes home</small><span class="v">${(d20.sp.m_takeHome-d20.mo.m_takeHome)<0?'−':'+'}${RM(Math.abs(d20.sp.m_takeHome-d20.mo.m_takeHome))}</span><span class="s">a month more than Doctor A</span></div>`;
   const row=(k)=>{const x=at(k);return `<div class="row"><div class="lab">At age ${ag(k)}<small>${x.sp.lastGrade} ${DES[x.sp.lastDesig]||DES[x.sp.lastStatus]||''} vs ${x.mo.lastGrade} MO</small></div><div class="val"><i>Doctor A a month</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Doctor B a month</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>B ahead so far</i>${n((x.gap<0?'−':'+')+RMc(Math.abs(x.gap)))}</div></div>`};
   $('szT').innerHTML=`<div class="row hd"><span></span><span>Doctor A a month</span><span>Doctor B a month</span><span>B ahead so far</span></div>`+[5,10,15,20,25,30].filter(k=>k<=last).map(row).join('');
-  $('szNote').textContent=`Both doctors start this month at UD9, aged 25, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees. Not included: HLP study allowances, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
+  $('szNote').textContent=`Both doctors start this month at UD9, aged 25, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees${o.hlp?` and includes HLP study allowances, Kadar ${o.hlp} (KKM guideline 2025), not taxed in this estimate`:''}. Not included: tuition and relocation claims, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
   // chart
   const el=$('szC'),W=el.clientWidth||326,H=140,N=R.rows.length,g=R.rows.map(x=>x.gap),hi=Math.max(0,...g),lo=Math.min(0,...g),span=(hi-lo)||1;
   const X=k=>k/(N-1)*(W-40),Y=v=>H-(v-lo)/span*H;
@@ -1921,7 +1963,7 @@ function segSel(id,p){if(id==='carSeg'&&p==='mp')setTimeout(()=>{const v=read();
 $('epfChk').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const v=read(),cur=nowIdx(),fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ex=MR.extrasAt(v,cur),ee=MR.kwspContrib(+v.sal+fa.sum+A.kw+ex.kw).ee;
   if(b.dataset.k==='yes'){$('kwOk').value=ee;run(true)}else if(b.dataset.k==='ask'){$('kwOk').value='';run(true)}else if(b.dataset.k==='no'){$('epfNo').hidden=false;$('epfIn').focus()}
   else if(b.dataset.k==='apply'){const fx=epfFix(v,+$('epfIn').value);if(fx){fx.keys.forEach(k=>$('kw_'+k).checked=fx.on.includes(k));$('kwOk').value=+$('epfIn').value;run(true)}}});
-const KWN={inc:'specialist allowance',bipk:'BIPK',bish:'BISH',bipp:'BIPP',pkd:'PKD',hs:'houseman allowance'};
+const KWN={inc:'specialist allowance',bipk:'BIPK',bish:'BISH',bipp:'BIPP',pkd:'PKD',hs:'houseman allowance',reg:'BIW, BIPW or rural'};
 $('epfChk').addEventListener('input',e=>{if(e.target.id!=='epfIn')return;const t=+e.target.value,msg=$('epfMsg');if(!t){msg.textContent='';return}
   const fx=epfFix(read(),t);if(!fx){msg.textContent='No mix of allowances gives that figure. Check your basic salary and allowances in Your details.';return}
   const inn=fx.on.map(k=>KWN[k]),out=fx.keys.filter(k=>!fx.on.includes(k)).map(k=>KWN[k]);
@@ -1991,6 +2033,16 @@ $('csvDl').addEventListener('click',()=>{if(!lastLedger)return;try{const b=new B
 $('csvCp').addEventListener('click',async()=>{if(!lastLedger)return;try{await navigator.clipboard.writeText(MR.ledgerCSV(lastLedger));$('csvMsg').textContent='Copied. Paste into a spreadsheet.'}catch(e){$('csvMsg').textContent='Copy blocked here.'}});
 $('chAdd').addEventListener('click',()=>{const l=readCh();l.push({from:'',to:'',sal:'',reason:'complete',status:'est',amt:'',kwsp:true});renderCh(l);run(true)});
 $('chList').addEventListener('click',e=>{const d=e.target.closest('[data-delch]');if(!d)return;const l=readCh();l.splice(+d.dataset.delch,1);renderCh(l);run(true)});
+// Quick add: acting and covering-a-post allowances become dated payslip lines, so they are never counted twice.
+{const L=MR.BIPW;$('bipwLoc').innerHTML=Object.keys(L).map(k=>`<option value="${k}">${esc(L[k][0])}</option>`).join('');
+ $('qaG').innerHTML=ORDER.filter(g=>g!=='UD9').map(g=>`<option>${g}</option>`).join('');}
+function qaCalc(){const v=read(),t=$('qaT').value;$('qaEpk').hidden=t!=='epk';$('qaAct').hidden=t!=='act';
+  if(t==='epk'){const b=+$('qaBase').value||0;return b?{name:'Elaun Penanggungan Kerja',amt:MR.epkAllow(b),msg:`25% of ${RM(b)} = ${RM(MR.epkAllow(b))} a month`}:{msg:'25% of the starting salary of the post you cover (PO.1.1.6(B))'}}
+  const a=MR.actingAllow(v.sal,v.grade,$('qaG').value);
+  return a?{name:'Elaun Pemangkuan',amt:a,msg:`${$('qaG').value} minimum less your salary = ${RM(a)} a month (UP.3.1.3)`}:{msg:'The difference is below your annual increment, or nothing. Another rule applies that the app does not have: enter the amount from your acting letter as a line.'}}
+function qaShow(){const q=qaCalc();$('qaOut').textContent=q.msg;$('qaAdd').disabled=!q.amt}
+['qaT','qaBase','qaG'].forEach(id=>$(id).addEventListener('input',qaShow));
+$('qaAdd').addEventListener('click',()=>{const q=qaCalc();if(!q.amt)return;const l=readEx();{const c=nowIdx();l.push({name:q.name,amt:q.amt,from:`${Math.floor(c/12)}-${String(c%12+1).padStart(2,'0')}`,to:'',kwsp:false,sep:false})};renderEx(l);run(true);toast('Line added. Set its end date.')});
 $('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run(true)});
 $('exList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const l=readEx();l.splice(+d.dataset.del,1);renderEx(l);run(true)});
 fill(load());renderExplore();renderSim();run();route();segSel('carSeg',hasProfile()?'mp':'ex');segSel('cmpSeg',hasProfile()?'sl':'sz');if(!hasProfile()){const f=document.querySelector('.grp[data-first]');if(f)f.open=true}
@@ -2001,7 +2053,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.17.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:151},UPD={asked:false};
+const APP={ver:'2.18.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:164},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

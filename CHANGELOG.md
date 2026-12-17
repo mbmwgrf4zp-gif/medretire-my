@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.23.0 (branch v2.23-steth-logo): Steth is the logo
+- Header logo is Steth on his own, no box. iPhone and Android home-screen icons (including the maskable icon), browser tab icon and the logo on share images are Steth, happy, in his usual colours on the app's warm off-white
+- The header Steth blinks now and then; the icons are still
+- New icon files st-32, st-180, st-192, st-512 and st-512-mask replace the mrb- files, so phones fetch the new icon
+
 ## 2.22.0 (branch v2.22-tabs): tab bar and today buttons
 - Tab bar: Income, Career, Home, Compare, Service, with Home as a raised round button in the centre showing mini versions of your first three rings, filled to their real progress (orange ring around it when you are on Home)
 - Active tab icon fills in orange; tabs still pop when tapped

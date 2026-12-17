@@ -1,7 +1,7 @@
 // Offline cache. Bump CACHE when any file changes so phones pick up the new version.
 const PREFIX = "medretire-my-";
-const CACHE = PREFIX + "v2.22.0";
-const FILES = ["./", "index.html", "engine.js", "tax.js", "sim.js", "manifest.json", "mrb-32.png", "mrb-180.png", "mrb-192.png", "mrb-512.png", "mrb-512-mask.png",
+const CACHE = PREFIX + "v2.23.0";
+const FILES = ["./", "index.html", "engine.js", "tax.js", "sim.js", "manifest.json", "st-32.png", "st-180.png", "st-192.png", "st-512.png", "st-512-mask.png",
   "fonts/plex-sans-118b75.woff2", "fonts/plex-mono-db14f4.woff2", "fonts/plex-mono-ed96d0.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"})))));

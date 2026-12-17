@@ -1,0 +1,66 @@
+// Test 26 and the historical salary reconstruction (v2.28). Expected values are worked by hand from SOURCES rows 105 to 107.
+const test = require('node:test'), assert = require('node:assert');
+const MR = require('../engine.js');
+const at = s => MR.idxOf(s);
+const dec = (R, y) => R.rows.find(r => r.year === y).basic;
+
+test('Hand-worked UD41 to UD44 path through SSPA phases 1 and 2', () => {
+  // Jan 2014 UD41 2,947. Jan 2015 +225 = 3,172. Jan 2016 promotion on the TPG: +225 brought forward = 3,397, then +250 = 3,647.
+  // +250 each January to 5,647 (2024). 1 Dec 2024 x1.08 = 6,098.76. Jan 2025 +250 = 6,348.76. 1 Jan 2026 x1.07 = 6,793.17, then +250 = 7,043.17.
+  const R = MR.reconstruct({ start: '2014-01-01', grade: 'UD10', h_UD10: '2016-01' }, at('2026-12'));
+  assert.strictEqual(dec(R, 2015), 3172);
+  assert.strictEqual(dec(R, 2016), 3647);
+  assert.strictEqual(dec(R, 2024), 6098.76);
+  assert.strictEqual(dec(R, 2025), 6348.76);
+  assert.strictEqual(R.sal, 7043.17);
+  assert.ok(R.gradeMatches);
+});
+
+test('SSPA is never applied before 1 December 2024', () => {
+  const R = MR.reconstruct({ start: '2014-01-01', grade: 'UD10', h_UD10: '2016-01' }, at('2026-12'));
+  for (const r of R.rows) if (r.year < 2024) { assert.strictEqual(r.rev, 0); assert.strictEqual(r.era, 'SSM'); assert.match(r.grade, /^UD4/); }
+  assert.strictEqual(R.rows.find(r => r.year === 2024).rev, 451.76); // 5,647 x 8%
+});
+
+test('RM240 instead of 8% when the salary is RM3,000 or less', () => {
+  // Mar 2024 UD41 2,947. 1 Dec 2024 +240 = 3,187. First increment Jan 2025 +225 = 3,412. 1 Jan 2026 x1.07 = 3,650.84, +225 = 3,875.84.
+  const R = MR.reconstruct({ start: '2024-03-01', grade: 'UD9' }, at('2026-12'));
+  assert.strictEqual(dec(R, 2024), 3187);
+  assert.strictEqual(R.sal, 3875.84);
+});
+
+test('A confirmed salary replaces the estimate and later years recalculate', () => {
+  // Confirmed 5,000 in Dec 2020. +250 each Jan to 6,000 (2024). x1.08 = 6,480. 2025 6,730. x1.07 = 7,201.10, +250 = 7,451.10.
+  const R = MR.reconstruct({ start: '2014-01-01', grade: 'UD10', h_UD10: '2016-01', salHist: JSON.stringify([{ d: '2020-12', sal: 5000 }]) }, at('2026-12'));
+  assert.strictEqual(R.rows.find(r => r.year === 2020).status, 'confirmed');
+  assert.strictEqual(R.rows.find(r => r.year === 2021).status, 'estimated');
+  assert.strictEqual(R.sal, 7451.1);
+});
+
+test('Test 26: first appointment 16 Sep 2011, gazetted 21 Mar 2023, assessed Dec 2026', () => {
+  const v = { start: '2011-09-16', grade: 'UD14', gaz: '2023-03-21' };
+  const R = MR.reconstruct(v, at('2026-12'));
+  assert.deepStrictEqual(R.promos.map(p => p.g), ['UD10', 'UD12', 'UD13', 'UD14']); // UD41 to 44, 48, 52, 54
+  assert.ok(R.gradeMatches);
+  assert.strictEqual(R.tpg, 0); // promoted Jan to Mar 2023, so increments each 1 January
+  assert.ok(R.flags.some(f => /Before 2013/.test(f)), 'pre-2013 tables are flagged, not guessed');
+  assert.ok(R.flags.some(f => /estimated/.test(f)), 'promotion dates not entered are flagged as estimates');
+  assert.ok(R.rows.every(r => r.status === 'estimated'));
+});
+
+test('Test 26 payslip arithmetic: a confirmed Dec 2025 salary of RM9,231.08 gives the recorded RM10,197.26', () => {
+  // 31 Dec 2025 9,231.08 x 1.07 = 9,877.26 (phase 2), then the 1 Jan 2026 KGT of 320 = 10,197.26.
+  // 9,231.08 = 8,251.00 x 1.08 + 320, so the payslip implies RM8,251.00 on 30 Nov 2024. This only checks the SSPA arithmetic;
+  // it does not show the payslip belongs to this career (see the Test 26 report).
+  const v = { start: '2011-09-16', grade: 'UD14', gaz: '2023-03-21', salHist: JSON.stringify([{ d: '2025-12', sal: 9231.08 }]) };
+  assert.strictEqual(MR.reconstruct(v, at('2026-12')).sal, 10197.26);
+  const w = { start: '2011-09-16', grade: 'UD14', gaz: '2023-03-21', salHist: JSON.stringify([{ d: '2024-11', sal: 8251 }]) };
+  assert.strictEqual(MR.reconstruct(w, at('2026-12')).sal, 10197.26);
+});
+
+test('Entered promotion dates are used and are not flagged as estimates', () => {
+  const v = { start: '2011-09-16', grade: 'UD14', gaz: '2023-03-21', h_UD10: '2013-09', h_UD12: '2016-06', h_UD13: '2020-06', h_UD14: '2023-03' };
+  const R = MR.reconstruct(v, at('2026-12'));
+  assert.deepStrictEqual(R.promos.map(p => [p.g, p.i, p.est]), [['UD10', at('2013-09'), false], ['UD12', at('2016-06'), false], ['UD13', at('2020-06'), false], ['UD14', at('2023-03'), false]]);
+  assert.ok(!R.flags.some(f => /estimated from the standard/.test(f)));
+});

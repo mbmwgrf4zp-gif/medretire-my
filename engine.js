@@ -208,11 +208,13 @@
     return d >= k && d > 0 ? d : null;
   }
   const epkAllow = base => r2(pos(base) * 0.25); // Elaun Penanggungan Kerja, PO.1.1.6(B): 25% of the starting salary of the post covered [89]
-  function hlpAllow(rate, months, opt) { // listed HLP allowances over a sponsored period
-    const m = Math.max(0, Math.round(num(months))), yrs = Math.ceil(m / 12), esh = rate === 'B' ? HLP.eshB : rate === 'A' ? HLP.eshA : 0;
+  // Listed HLP allowances over a sponsored period, by the month: books and equipment are yearly but paid in proportion for a part
+  // year, Elaun Sara Hidup for the months studied, thesis once only where the programme requires a thesis [87][104].
+  function hlpAllow(rate, months, opt) {
+    const m = Math.max(0, num(months)), esh = rate === 'B' ? HLP.eshB : rate === 'A' ? HLP.eshA : 0, o0 = opt || {};
     if (!esh) return { esh: 0, book: 0, equip: 0, thesis: 0, total: 0 };
-    const o = { esh: esh * m, book: HLP.book * yrs, equip: HLP.equip * yrs, thesis: (opt && opt.ph) ? HLP.thesisPH : HLP.thesis };
-    o.total = o.esh + o.book + o.equip + o.thesis; return o;
+    const o = { esh: r2(esh * m), book: r2(HLP.book * m / 12), equip: r2(HLP.equip * m / 12), thesis: o0.thesis === false ? 0 : o0.ph ? HLP.thesisPH : HLP.thesis };
+    o.total = r2(o.esh + o.book + o.equip + o.thesis); return o;
   }
   function clinClaims(lg, st) {
     if (!lg) return 0;
@@ -345,8 +347,10 @@
   }
   // Unpaid leave as dated periods [{ d, to }] (from My service, approved, not counted for pension). Days inside [from, until) are taken off.
   function unpaidDays(v, from, until) {
-    const L = Array.isArray(v.unpaid) ? v.unpaid : []; let n = 0;
-    for (const x of L) { const a = pd(x.d), b = pd(x.to || x.d); if (!a || !b) continue; const lo = Math.max(dnum(a), dnum(from)), hi = Math.min(dnum(b) + 1, dnum(until)); if (hi > lo) n += hi - lo; }
+    // Periods are merged first, so overlapping or repeated entries are counted once
+    const L = (Array.isArray(v.unpaid) ? v.unpaid : []).map(x => { const a = pd(x.d), b = pd(x.to || x.d); return a && b ? [dnum(a), dnum(b) + 1] : null; }).filter(Boolean).sort((p, q) => p[0] - q[0]);
+    const M2 = []; for (const x of L) { const t = M2[M2.length - 1]; if (t && x[0] <= t[1]) t[1] = Math.max(t[1], x[1]); else M2.push(x.slice()); }
+    let n = 0; for (const [lo0, hi0] of M2) { const lo = Math.max(lo0, dnum(from)), hi = Math.min(hi0, dnum(until)); if (hi > lo) n += hi - lo; }
     return n;
   }
   // Leaving date: the first day no longer in service. Compulsory and optional retirement and resignation are on the birthday
@@ -444,9 +448,11 @@
       let at, kind, elig, eligD = null;
       if (manual !== null) { at = manual; kind = 'user'; extra = 0; } // a confirmed date restarts the count; non-qualifying months stay in the grade they were in
       else {
-        at = from + nsM;
-        if (fromD && fromD.d > 1) { eligD = { y: Math.floor(at / 12), m: at % 12 + 1, d: Math.min(fromD.d, dim0(Math.floor(at / 12), at % 12 + 1)) }; at += 1; }
-        if (gaz !== null) at = spM === 'gaz' ? Math.min(at, Math.max(from, gaz)) : Math.min(at, Math.max(from + spM, gaz)); // accelerated only once gazetted
+        // First the qualifying period that applies (standard, or accelerated once gazetted), then the exact calendar date [97]
+        let base = from + nsM, byDate = true;
+        if (gaz !== null) { const sp = spM === 'gaz' ? Math.max(from, gaz) : Math.max(from + spM, gaz); if (sp < base) { base = sp; byDate = sp !== gaz || gaz === from + (spM === 'gaz' ? 0 : spM); } }
+        at = base;
+        if (byDate && fromD && fromD.d > 1) { eligD = { y: Math.floor(at / 12), m: at % 12 + 1, d: Math.min(fromD.d, dim0(Math.floor(at / 12), at % 12 + 1)) }; at += 1; }
         if (g === 'UD9' && hoEnd !== null) at = Math.max(at, hoEnd);                                                   // extended housemanship
         at += extra; extra = 0;
         elig = at; // original eligibility: fixed by your dates, never by when you open the app
@@ -622,10 +628,10 @@
     // Akaun Fleksibel [68]: only what the member enters is counted (never assumed from the total); 10% of new contributions before 55 go to it.
     const flexOn = v.epfFlex !== '' && v.epfFlex != null && !isNaN(+v.epfFlex);
     let flex = flexOn ? Math.min(pos(v.epfFlex), pre) : 0, accF = 0;
-    let earn = 0, take = 0, ocSum = 0, emp = 0, er = 0, volSum = 0, socso = 0;
+    let earn = 0, take = 0, ocSum = 0, emp = 0, er = 0, volSum = 0, socso = 0; const volYr = {};
     const monthRow = (i, frac, evs, basicOverride) => {
       const fx = fixedAllow(st.grade, v, i), dc = doctorAllow(st.grade, i, v), ex = extrasAt(v, i);
-      const oc = onCall(i, v, ageAt) * frac + ex.sep * frac;
+      const oc = onCall(i, v, ageAt) + ex.sep * frac; // on-call paid this month is for last month's duties: never cut by days worked this month
       const basic = basicOverride !== undefined ? basicOverride : st.sal * frac, fixedSum = fx.sum * frac, docSum = dc.sum * frac, exG = ex.gaji * frac;
       const gross = basic + fixedSum + docSum + exG;
       const wage = basic + fixedSum + (dc.kw + ex.kw) * frac;
@@ -633,7 +639,8 @@
       if (i === arrAt && (arrEe || arrEr)) c = { ee: c.ee + arrEe, er: c.er + arrEr }; // arrears KWSP, paid with the arrears
       const so = socsoApplies(v) && ageAt(i) < 60 ? socsoAct4(gross + oc) : { ee: 0, er: 0 }; // on the wages actually paid this month
       const soEe = so.ee;
-      const vol = Math.min(pos(v.vol), VOL_CAP / 12); // voluntary self-contribution, up to RM100,000 a year [101]
+      const yv = yearOf(i), used = volYr[yv] != null ? volYr[yv] : (yv === yearOf(cur) ? pos(v.volYtd) : 0);
+      const vol = Math.max(0, Math.min(pos(v.vol), VOL_CAP - used)); volYr[yv] = used + vol; // up to RM100,000 a calendar year, counting what you already paid this year [101]
       if (i >= i55) emas += c.ee + c.er + vol; else { pre += c.ee + c.er + vol; if (flexOn) flex += 0.1 * (c.ee + c.er + vol); }
       if (flexOn) accF += flex * r / 12;
       accP += pre * r / 12; accE += emas * r / 12; // simplified dividend: monthly accrual, credited each December
@@ -673,10 +680,22 @@
     if (served > 0) monthRow(ret, frac, finEv, finEv.length ? r2((oldSal * (served - 1) + st.sal) / dim) : undefined);
     pre += accP; emas += accE; accP = accE = 0; flex += accF; accF = 0;
     pts.push({ i: ret, s: st.sal });
-    if (arrears > 0 && ledger.length) { // paid in the month you enter, or assumed in the first projected month; taxable; KWSP goes with it
-      const L0 = ledger.find(x => x.i === arrAt) || ledger[0]; L0.arrears = r2(arrears); L0.arrAssumed = arrDate === null;
-      if (arrEe || arrEr) { L0.arrEe = arrEe; L0.arrEr = arrEr; } // already inside this row's ee and er
+    // ---- After leaving (v2.27): employment ends, money still arrives. Rows marked 'after' carry no salary. ----
+    const lastWorked = served > 0 ? ret : ret - 1, fracL = served > 0 ? frac : 1, empRows = ledger.length;
+    const tail = i => { let x = ledger.find(y => y.i === i); if (!x) { x = { i, grade: st.grade, status: 'left', tpg: st.tpg, basic: 0, inc: 0, promo: 0, itp: 0, itk: 0, itka: 0, itju: 0, otherFixed: 0, bip: 0, bipk: 0, bish: 0, bipp: 0, reg: 0, pkdHs: 0, extras: 0, gross: 0, oncall: 0, wage: 0, ee: 0, er: 0, socso: 0, vol: 0, div: 0, bal: r2(pre + emas), after: true }; ledger.push(x); ledger.sort((p, q) => p.i - q.i); } return x; };
+    if (lastWorked >= cur + 1 || (lastWorked === cur && empRows)) { // ETAP for duties in the last month worked, paid the month after: logged calls in full, planned calls for the days served
+      const lg = v.ocLog && v.ocLog[lastWorked], ocT = r2(onCall(lastWorked + 1, v, ageAt) * (lg ? 1 : fracL));
+      if (ocT > 0) { const x = tail(lastWorked + 1); x.oncall = r2(x.oncall + ocT); ocSum += ocT; }
     }
+    let arrRowI = null;
+    if (arrears > 0 && ledger.length) { // paid in the month you enter (also after leaving), or assumed in the first projected month; taxable; KWSP goes with it
+      const L0 = arrAt > lastWorked ? tail(arrAt) : (ledger.find(x => x.i === arrAt) || ledger[0]); L0.arrears = r2(arrears); L0.arrAssumed = arrDate === null; arrRowI = L0.i;
+      if (arrEe || arrEr) {
+        L0.arrEe = arrEe; L0.arrEr = arrEr;
+        if (L0.after) { L0.ee += arrEe; L0.er += arrEr; emp += arrEe; er += arrEr; take -= arrEe; if (L0.i >= i55) emas += arrEe + arrEr; else pre += arrEe + arrEr; L0.bal = r2(pre + emas); } // otherwise already inside that month's ee and er
+      }
+    }
+    const lastEmp = ledger.filter(x => !x.after).pop();
 
     // ---- Benefits ----
     const start = idxOf(String(v.start).slice(0, 7));
@@ -709,7 +728,7 @@
     if (appt !== 'tetap') {
       const cSD = pd(v.cStart) || pd(v.start), LD = leaveDate(v), M = cSD && LD ? Math.max(0, monthsDone(cSD, LD) - pos(v.cNq)) : 0; // completed months by date
       const reason = type === 'tamat' ? 'complete' : (v.cReason || 'resign');
-      const wageF = fin + fx.sum, E = erRate(wageF), contrib = scheme === 'kwsp';
+      const wageF = fin + fx.sum + doctorAllow(st.grade, ret, v).kw, E = erRate(wageF), contrib = scheme === 'kwsp'; // the employer rate follows the full KWSP wage [73]
       const er = contrib ? kwspContrib(wageF).er : 0, Fin = v.cF !== '' && v.cF != null && !isNaN(+v.cF);
       const F = contrib ? (Fin ? pos(v.cF) : erDividendEstimate(er, M, div)) : 0;
       cg = Object.assign(contractGratuity({ S: fin, M, E, F, contributes: contrib, reason }), { Fest: !Fin, i: ret, reason });
@@ -719,8 +738,8 @@
     const cgAmt = cg ? cg.amount : 0, lcAmt = cg ? cg.leave.amount : 0;
     // Payment for unused annual leave is a KWSP wage [101]: the extra contribution on the last month's wages is paid and credited
     // before balances, access and present values are worked out.
-    if (lcAmt > 0 && scheme === 'kwsp' && ledger.length) {
-      const Lz = ledger[ledger.length - 1], a = kwspContrib(Lz.wage + lcAmt), b0 = kwspContrib(Lz.wage), dE = a.ee - b0.ee, dR = a.er - b0.er;
+    if (lcAmt > 0 && scheme === 'kwsp' && lastEmp) {
+      const Lz = lastEmp, a = kwspContrib(Lz.wage + lcAmt), b0 = kwspContrib(Lz.wage), dE = a.ee - b0.ee, dR = a.er - b0.er;
       Lz.lencEe = dE; Lz.lencEr = dR; Lz.ee += dE; Lz.er += dR; emp += dE; er += dR; take -= dE;
       if (Lz.i >= i55) emas += dE + dR; else { pre += dE + dR; if (flexOn) flex += 0.1 * (dE + dR); }
       Lz.bal = r2(Lz.bal + dE + dR);
@@ -751,20 +770,21 @@
     const kwspPV = ra >= 60 ? bal * pv(ret) : ra >= 55 ? pre * pv(ret) + growTo(emas, ret, i60) * pv(i60) : fx0 * pv(ret) + growTo(pre - fx0, ret, i55) * pv(i55) + growTo(emas, ret, i60) * pv(i60);
     const lumpNom = grat + gcr + bal + cgAmt + lcAmt, lumpPV = (grat + gcr + cgAmt + lcAmt) * pv(ret) + kwspPV;
     // Contract gratuity from public funds is tax-exempt (Sch. 6 para 25B) [77]; contract leave encashment is treated as taxable (assumption [78]).
-    if (ledger.length) { const Lz = ledger[ledger.length - 1]; if (cgAmt > 0) Lz.lump = cgAmt; if (lcAmt > 0) Lz.lenc = lcAmt; }
+    if (lastEmp) { const Lz = lastEmp; if (cgAmt > 0) Lz.lump = cgAmt; if (lcAmt > 0) Lz.lenc = lcAmt; }
     // Gratuity confirmed by HR for an earlier contract but not yet paid: one exempt payment in the month it is due.
     let chDue = 0;
-    if (Array.isArray(v.ch) && v.ch.length) pastContracts(v, div).rows.forEach(x => { if (x.status === 'conf' && x.amount > 0 && x.payOn !== null && x.payOn > cur) { const row = ledger.find(y => y.i === x.payOn); if (row) { row.lump = r2((row.lump || 0) + x.amount); chDue += x.amount; } } });
+    let chPV = 0; // and counted in the lifetime comparison at its own date
+    if (Array.isArray(v.ch) && v.ch.length) pastContracts(v, div).rows.forEach(x => { if (x.status === 'conf' && x.amount > 0 && x.payOn !== null && x.payOn > cur) { const row = x.payOn > lastWorked ? tail(x.payOn) : ledger.find(y => y.i === x.payOn); if (row) { row.lump = r2((row.lump || 0) + x.amount); chDue += x.amount; chPV += x.amount * pv(x.payOn); } } });
     const earnPV = ledger.reduce((t, x) => t + (x.gross + x.oncall - x.ee - (x.socso || 0) - x.vol) * pv(x.i), 0); // take-home before tax, incl. separate pay
     // Backdated promotion arrears: paid once (assumed first projected month), counted in earnings as they are in tax.
-    const arrPV = arrears > 0 && ledger.length ? arrears * pv(ledger[0].i) : 0;
+    const arrPV = arrears > 0 && arrRowI !== null ? arrears * pv(arrRowI) : 0; // at the month the arrears are paid
     const dStart = Math.max(ret, i60), n = Math.max(1, pEnd - dStart), mr = r / 12;
     const draw = mr > 0 ? at60 * mr / (1 - Math.pow(1 + mr, -n)) : at60 / n;
 
     return {
       cur, ret, dob, months, fin, grade: st.grade, tpg: st.tpg, startSal, arrears: r2(arrears), arrFrom,
       pension, grat, gcr, gcrDays, cg, chDue: r2(chDue), pensionOk, minApplied, payFrom, bal, pre, emas, accessNow, accessNote, at60, emp, er, volSum,
-      earn: earn + r2(arrears), take: take + r2(arrears), socso: r2(socso), ocSum, totalIncome: earn + r2(arrears) + ocSum, earnPV: earnPV + arrPV, paid, paidPV, lumpNom, lumpPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
+      earn: earn + r2(arrears), take: take + r2(arrears), socso: r2(socso), ocSum, totalIncome: earn + r2(arrears) + ocSum, earnPV: earnPV + arrPV, paid, paidPV, lumpNom: lumpNom + chDue, lumpPV: lumpPV + chPV, draw, drawFrom: Math.max(ra, 60), finAllow: fx.sum, ev, pts, ledger, notes,
       pensionPV: pension * pv(p0), finDoc: doctorAllow(st.grade, ret - 1, v), finOc: onCall(ret - 1, v, ageAt)
     };
   }
@@ -786,6 +806,60 @@
     if (o.c_bipw) o.bipwLoc = bipwLocsFor(a.workState)[0] || '';
     o.bishA = ['KUL', 'PJY', 'PNG'].includes(a.workState) ? 'A' : '';
     return o;
+  }
+
+  // ---------- Historical salary reconstruction (v2.28) ----------
+  // Rebuilds basic salary month by month from the first appointment, with the salary rules in force at each date:
+  //   SSM (to 30 Nov 2024): JGMM minimum, maximum and KGT for UD41 to UD56 [105]
+  //   SSPA from 1 Dec 2024: phase 1 = salary on 30 Nov 2024 + 8% (or RM240 when RM3,000 or less); moved to the new minimum if below it;
+  //   KGT 2025; phase 2 on 1 Jan 2026 = salary on 31 Dec 2025 + 7% [106]; then the SSPA JGMM (G) [1]
+  //   increments on the TPG, first one the year after appointment [67]; promotion = salary + higher of new-grade KGT or last increment [7],
+  //   increment brought forward when promoted on or before the TPG [6]; TPG after promotion by quarter [40].
+  // Confirmed salaries (anchors) replace the estimate from their month on. Nothing here is tuned to a payslip.
+  const SSM_JGMM = { UD9: [2947, 9656, 225], UD10: [3611, 10560, 250], UD12: [5211, 11769, 270], UD13: [5860, 12449, 290], UD14: [6182, 13256, 320], UD15: [6504, 14063, 400] };
+  const SSM_CODE = { UD9: 'UD41', UD10: 'UD44', UD12: 'UD48', UD13: 'UD52', UD14: 'UD54', UD15: 'UD56' };
+  const SSPA_P1 = 2024 * 12 + 11, SSPA_P2 = 2026 * 12;
+  function histPromos(v, upTo) { // past promotions: your dates first, else the standard or specialist pathway (estimated)
+    const s = idxOf(v.start); if (s === null) return [];
+    const gaz = idxOf(v.gaz), hoEnd = idxOf(v.hoEnd), out = []; let g = 'UD9', from = s, extra = Math.max(0, Math.round(num(v.nqM, 0)));
+    while (TB[g] && g !== v.grade) {
+      const [nx, nsM, spM] = TB[g], own = idxOf(v['h_' + nx] || (nx === v.grade ? v.gradeFrom : ''));
+      let at; if (own !== null) at = own;
+      else { at = from + nsM; if (gaz !== null) at = Math.min(at, spM === 'gaz' ? Math.max(from, gaz) : Math.max(from + spM, gaz)); if (g === 'UD9' && hoEnd !== null) at = Math.max(at, hoEnd); at += extra; extra = 0; }
+      if (at > upTo) break;
+      out.push({ g: nx, i: at, est: own === null }); from = at; g = nx;
+    }
+    return out;
+  }
+  function reconstruct(v, asOf) {
+    const s0 = idxOf(v.start); if (s0 === null || !G[v.grade]) return null;
+    const promos = histPromos(v, asOf), anchors = {}; (Array.isArray(v.salHist) ? v.salHist : (() => { try { return JSON.parse(v.salHist || '[]') } catch (e) { return [] } })()).forEach(a => { const i = idxOf(a.d); if (i !== null && pos(a.sal) > 0) anchors[i] = pos(a.sal); });
+    const tab = (g, i) => i >= SSPA_P1 ? { min: G[g].min, max: G[g].max, kgt: G[g].kgt, kgm: G[g].kgm, era: 'SSPA' } : (SSM_JGMM[g] ? { min: SSM_JGMM[g][0], max: SSM_JGMM[g][1], kgt: SSM_JGMM[g][2], kgm: 0, era: 'SSM' } : null);
+    const inc = (g, sal, i) => { const t = tab(g, i); if (sal >= t.max) return t.era === 'SSM' ? 0 : t.kgm; const gap = r2(t.max - sal); return gap >= t.kgt ? t.kgt : t.era === 'SSPA' && gap < t.kgm ? t.kgm : gap; };
+    const flags = [], rows = {}, row = i => rows[yearOf(i)] || (rows[yearOf(i)] = { year: yearOf(i), inc: 0, promo: 0, rev: 0, events: [], confirmed: false });
+    let g = 'UD9', sal = tab('UD9', s0).min, tpg = quarterStart(monOf(s0)), incYear = yearOf(s0), last = tab('UD9', s0).kgt;
+    if (s0 < 2013 * 12) flags.push('Before 2013 the salary tables in force (the 2012 JGMM and the matrix before it) are not in the app: the 2013 JGMM minimum is used from your first day. Enter a confirmed salary from that time to correct it.');
+    if (promos.some(p => p.est)) flags.push('Some past promotion dates are estimated from the standard pathway. Enter the dates on your letters to confirm them.');
+    row(s0).events.push(`Appointed ${SSM_CODE.UD9}, RM${sal.toFixed(2)}`);
+    for (let i = s0; i <= asOf; i++) {
+      const m = monOf(i), y = yearOf(i), R = row(i);
+      if (i === SSPA_P1) { const b = sal; sal = sal > 3000 ? r2(sal * 1.08) : r2(sal + 240); sal = Math.max(sal, G[g].min); R.rev += r2(sal - b); R.events.push(`SSPA phase 1: ${SSM_CODE[g]} to ${g}, +${(sal - b).toFixed(2)}`); }
+      if (i === SSPA_P2) { const b = sal; sal = Math.max(r2(sal * 1.07), G[g].min); R.rev += r2(sal - b); R.events.push(`SSPA phase 2: +7%, +${(sal - b).toFixed(2)}`); }
+      for (const p of promos) if (p.i === i) {
+        if (m <= tpg && incYear < y) { const a = inc(g, sal, i); sal = r2(sal + a); incYear = y; last = a; R.inc += a; }
+        const t = tab(p.g, i), add = Math.max(t.kgt, last), b = sal; sal = Math.max(t.min, r2(sal + add));
+        if (sal > t.max) flags.push(`Promotion to ${p.g} would pass the grade maximum: JPA sets that salary.`);
+        R.promo += r2(sal - b); R.events.push(`${i < SSPA_P1 ? SSM_CODE[p.g] : p.g}${p.est ? ' (estimated date)' : ''}: +${(sal - b).toFixed(2)}`);
+        if (i < 2017 * 12) flags.push('Promotions before 2017 use the 2017 rule (higher of new-grade KGT or last increment): the earlier rule is not verified.');
+        g = p.g; tpg = quarterStart(m); incYear = y;
+      }
+      if (m === tpg && incYear < y) { const a = inc(g, sal, i); if (a === 0 && sal >= tab(g, i).max) flags.push(`At the ${SSM_CODE[g]} maximum in ${y}: SSM movement at the maximum is not modelled.`); sal = r2(sal + a); incYear = y; if (a > 0) last = a; R.inc += a; }
+      if (anchors[i] != null) { R.events.push(`Confirmed RM${anchors[i].toFixed(2)} (estimate was RM${sal.toFixed(2)})`); sal = anchors[i]; R.confirmed = true; }
+      R.grade = i < SSPA_P1 ? SSM_CODE[g] : g; R.g = g; R.basic = sal; R.tpg = tpg; R.era = i < SSPA_P1 ? 'SSM' : 'SSPA';
+    }
+    const list = Object.values(rows).sort((a, b) => a.year - b.year).map(r => Object.assign(r, { inc: r2(r.inc), promo: r2(r.promo), rev: r2(r.rev), status: r.confirmed ? 'confirmed' : 'estimated',
+      source: r.era === 'SSM' ? (r.year < 2013 ? 'Not verified (pre-2013 tables)' : 'SSM JGMM') : (r.year === 2024 ? 'SSPA phase 1' : r.year === 2026 ? 'SSPA phase 2' : 'SSPA JGMM') }));
+    return { rows: list, sal, grade: g, tpg, promos, flags: [...new Set(flags)], gradeMatches: g === v.grade };
   }
 
   // ---------- Payslip (v2.25): one month's lines from the same functions as the ledger, so every display reconciles ----------
@@ -836,7 +910,7 @@
   }
 
   return {
-    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

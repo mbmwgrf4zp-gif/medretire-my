@@ -256,6 +256,7 @@ tbody tr:last-child td{border-bottom:0}
 .ledt{font-size:12px;line-height:16px;margin-top:0;white-space:nowrap}
 .ledt th,.ledt td{padding:6px 8px;font-variant-numeric:tabular-nums}
 .ledt thead th{position:sticky;top:0;background:var(--card)}
+#histT .n{text-align:right}#histT input{font:inherit;font-variant-numeric:tabular-nums;min-height:0;height:32px;width:96px;margin:0;padding:0 8px;border-radius:8px;text-align:right}#histT td{vertical-align:middle}#histCard summary::-webkit-details-marker{display:none}
 .meth details{border-top:1px solid var(--hair)}
 .meth details:first-of-type{margin-top:12px}
 .meth summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:15px;font-weight:500}
@@ -552,7 +553,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <form id="f" autocomplete="off">
   <input type="hidden" id="kwOk">
   <input type="hidden" id="startOk">
-  <input type="hidden" id="ringsCfg">
+  <input type="hidden" id="ringsCfg"><input type="hidden" id="salHist">
 <details class="grp" data-first><summary><span><b>About you</b><small id="gs0"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>About you</legend>
     <div class="two">
@@ -727,6 +728,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     </div>
     <label>Akaun Emas today, RM<input type="number" id="epfEmas" inputmode="decimal" placeholder="Only if you are 55 or over"><span class="help">Contributions since 55. Enter your Akaun 55 balance as KWSP today.</span></label>
     <label>Voluntary KWSP top-up, RM/month<input type="number" id="vol" value="0" inputmode="decimal"></label>
+      <label>Voluntary KWSP paid so far this year, RM<input type="number" id="volYtd" min="0" inputmode="decimal"><span class="help">The RM100,000 yearly limit counts this first</span></label>
   </fieldset></details>
 
 <details class="grp"><summary><span><b>Tax reliefs</b><small id="gs7"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -875,6 +877,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="vh" style="margin-top:4px"><p id="pathSub"></p><h1 id="pathTitle" style="font-size:24px;line-height:30px"></h1></div>
 <section class="card sec" id="pathHead"></section>
 <section class="card story" id="pathStory" style="margin-bottom:8px"></section>
+<details class="card sec" id="histCard"><summary style="cursor:pointer;list-style:none"><h2 style="margin:0">Salary history</h2><p class="mute" id="histSum" style="margin:2px 0 0"></p></summary><p class="mute" id="histNote" style="margin:12px 0 8px"></p><div class="scroll"><table class="ledt" id="histT"></table></div><p class="mute" id="histFlags" style="margin:8px 0 0"></p><button type="button" class="alt" id="histUse" hidden></button></details>
 <div class="pathw" id="path"></div>
 <details class="grp" style="border:0"><summary><span><b>Salary chart and timeline</b><small>Every increment and promotion, month by month</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <div class="cols"><section class="card cl">
@@ -1059,7 +1062,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={arrPay:'',startOk:'',prevRecog:'',h_UD10:'',h_UD12:'',h_UD13:'',h_UD14:'',reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_biw:false,kw_bipw:false,kw_ped:false,kw_bimltk:false,c_biw:false,biwAmt:'',c_bipw:false,bipwLoc:'KL',bipwAmt:'',c_ped:false,pedAmt:'',bimltk:'',admQ:'q',kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
+const DEF={salHist:'',volYtd:'',arrPay:'',startOk:'',prevRecog:'',h_UD10:'',h_UD12:'',h_UD13:'',h_UD14:'',reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_biw:false,kw_bipw:false,kw_ped:false,kw_bimltk:false,c_biw:false,biwAmt:'',c_bipw:false,bipwLoc:'KL',bipwAmt:'',c_ped:false,pedAmt:'',bimltk:'',admQ:'q',kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1787,7 +1790,19 @@ function pathStops(v,mine,cur){
   const b=pd(v.dob);L.forEach(x=>{x.age=b?MR.span(b,x.date).y:null;x.svc=st0?MR.span(st0,x.date):null});
   return L;
 }
-function renderPath(v,mine,cur){
+
+// Salary history (v2.28): rebuilt from your first appointment with the rules in force each year. A confirmed salary replaces the estimate from that month on.
+function histAnchors(){try{return JSON.parse($('salHist').value||'[]')}catch(e){return[]}}
+function renderHist(v,cur){const R=MR.reconstruct(v,cur),T=$('histT');if(!T)return;if(!R){$('histCard').hidden=true;return}$('histCard').hidden=false;
+  const A=histAnchors(),f=x=>x?x.toFixed(2):'–';
+  $('histNote').textContent=`Rebuilt from ${ym(MR.idxOf(String(v.start).slice(0,7)))} with the salary tables in force each year. Grey figures are estimates. Type the basic on a December payslip to confirm that year; later years recalculate from it.`;$('histSum').textContent=`${R.rows.some(r=>r.confirmed)?'Rebuilt':'Estimated'} today: ${RM2(R.sal)} · your basic: ${RM2(+v.sal||0)}`;
+  T.innerHTML=`<thead><tr><th>Year</th><th>Grade</th><th class="n">Basic, Dec</th><th class="n">Increment</th><th class="n">Promotion</th><th class="n">Revision</th><th>TPG</th><th>Source</th></tr></thead><tbody>`+R.rows.map(r=>{const a=A.find(x=>x.d===r.year+'-12');return `<tr${r.confirmed?' class="cf"':''}><td>${r.year}</td><td>${esc(r.grade)}</td><td class="n"><input type="number" step="0.01" inputmode="decimal" data-hy="${r.year}" value="${a?esc(a.sal):''}" placeholder="${r.basic.toFixed(2)}" aria-label="Confirmed basic salary, December ${r.year}" ></td><td class="n">${f(r.inc)}</td><td class="n">${f(r.promo)}</td><td class="n">${f(r.rev)}</td><td>${MONL[r.tpg].slice(0,3)}</td><td>${r.confirmed?'Confirmed':'Estimated'} · ${esc(r.source)}</td></tr>`}).join('')+'</tbody>';
+  const fl=R.flags.slice();if(!R.gradeMatches)fl.unshift(`The rebuilt grade (${R.grade}) differs from your current grade (${v.grade}). Add your promotion dates in Your details.`);
+  $('histFlags').innerHTML=fl.map(esc).join('<br>');
+  const b=$('histUse'),diff=Math.abs(R.sal-(+v.sal||0));b.hidden=!R.gradeMatches||diff<0.01;b.textContent=`Use RM${R.sal.toFixed(2)} as my basic salary (now RM${(+v.sal||0).toFixed(2)})`;b.dataset.sal=R.sal.toFixed(2);b.dataset.tpg=R.tpg}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.hy)return;const y=t.dataset.hy,A=histAnchors().filter(x=>x.d!==y+'-12');if(+t.value>0)A.push({d:y+'-12',sal:+t.value});$('salHist').value=A.length?JSON.stringify(A):'';run(true)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#histUse');if(!b)return;$('sal').value=b.dataset.sal;$('tpg').value=b.dataset.tpg;run(true)});
+function renderPath(v,mine,cur){renderHist(v,cur);
   setStory($('pathStory'),`<div class="st" data-mood="happy"><h2>Your career as a road</h2><p>Each stop is a change in your pay: a promotion, gazettement or a new allowance. <b>Filled stops</b> are done, the <b>orange one</b> is where you are now, and <b>dotted ones</b> are possible but not certain. Tap a stop for what changes. Scroll, and the stethoscope walks with you.</p></div>`);
   const S=PS=pathStops(v,mine,cur),el=$('path'),W=el.clientWidth||358,gap=150,top=50,X=[.5,.8,.5,.2];
   pathHead(v,mine);
@@ -2020,17 +2035,21 @@ function epfFix(v,target){
   return best&&{on:best.on,keys,n};
 }
 function renderTax(v,ys,cur){
-  const yrs=ys.slice(0,3),y=yrs.find(z=>z.year===TAXY)||cashYear(ys);if(!y){$('tax').innerHTML='';return}
-  const nowY=new Date().getFullYear(),yl=z=>z.year===nowY?`This year, YA ${z.year}`:z.year===nowY+1?`Next year, YA ${z.year}`:`YA ${z.year}`;
+  const nowY=new Date().getFullYear(),yrs=ys.slice(0,3);
+  // This year when the projection has already moved on (December): this month's payslip and on-call for the year, or your year-to-date figures (v2.27)
+  if(ys.length&&ys[0].year>nowY){const P=MR.payslip(v,cur),oc=MR.onCall(cur,v),hasY=v.ytdInc!==''&&v.ytdInc!=null&&!isNaN(+v.ytdInc),inc=hasY?+v.ytdInc+P.gross+oc:12*(P.gross+oc),ee=v.ytdEe!==''&&v.ytdEe!=null&&!isNaN(+v.ytdEe)?+v.ytdEe+P.ee:12*P.ee,t=MRTax.assess(v,nowY,inc,ee,0,12*P.socso);
+    yrs.unshift({year:nowY,months:12,gaji:inc-12*oc,separate:hasY?oc:12*oc,arrears:0,exempt:0,ee,vol:0,socso:12*P.socso,tax:Object.assign({},t,{priorEstimate:0,yearPayable:t.payable}),takeHome:inc-ee-12*P.socso-t.payable,current:true,priorActual:hasY})}
+  const y=yrs.find(z=>z.year===(TAXY??nowY))||cashYear(ys);if(!y){$('tax').innerHTML='';return}
+  const yl=z=>z.year===nowY?`This year, YA ${z.year}`:z.year===nowY+1?`Next year, YA ${z.year}`:`YA ${z.year}`;
   const t=y.tax,rl=t.reliefs,it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
-  $('taxHero').innerHTML=`<div class="top2"><span class="lab">Estimated tax, ${yl(y).split(',')[0].toLowerCase()}</span><span class="chip">YA ${y.year}</span></div><div class="tyc" role="group" aria-label="Year of assessment">${yrs.map(z=>`<button type="button" data-ty="${z.year}" aria-pressed="${z===y}">${yl(z)}${z.months<12?` · ${z.months} mo projected`:''}</button>`).join('')}</div><span class="big">${tw('tax',t.payable)}</span><p class="sub">${(t.effective*100).toFixed(1)}% of income · top rate ${t.marginal}% · about ${RM(t.monthly)} a month</p>`;
+  $('taxHero').innerHTML=`<div class="top2"><span class="lab">Estimated tax, ${yl(y).split(',')[0].toLowerCase()}</span><span class="chip">YA ${y.year}</span></div><div class="tyc" role="group" aria-label="Year of assessment">${yrs.map(z=>`<button type="button" data-ty="${z.year}" aria-pressed="${z===y}">${yl(z)}${z.current?(z.priorActual?' · from your payslips':' · estimate'):z.months<12?` · ${z.months} mo projected`:''}</button>`).join('')}</div><span class="big">${tw('tax',t.payable)}</span><p class="sub">${(t.effective*100).toFixed(1)}% of income · top rate ${t.marginal}% · about ${RM(t.monthly)} a month</p>`;
   $('taxStats').innerHTML=`<div class="stat"><small>Total income</small><span class="v">${RM(t.income)}</span><span class="s">Gaji and on-call${y.arrears?`, ${RM(y.arrears)} promotion arrears`:''}${t.priorEstimate?`, ${RM(t.priorEstimate)} earned earlier this year (${y.priorActual?'from your payslips':'estimate'})`:''}</span></div><div class="stat"><small>Chargeable</small><span class="v">${RM(t.chargeable)}</span><span class="s">After reliefs</span></div>`;
   {const inc=t.income||1,rel=Math.min(inc,rl.total),ch=Math.max(0,t.chargeable),pay=t.payable;
    setStory($('taxStory'),`<div class="st" data-mood="thinking"><h2>How your income tax is worked out</h2><p>LHDN adds up <b>all your income for the year</b>, takes off <b>reliefs</b> such as KWSP, insurance and children, and taxes what's left in bands: each higher band pays a higher rate. Rebates and zakat come off at the end.</p></div>
     <div class="st" data-mood="sad"><h3>Your ${y.year} in three bars</h3>${tlHTML('tx',0,inc,[{name:`All income <span class="cu" data-k="txi" data-v="${Math.round(t.income)}">RM0</span>`,segs:[{a:0,b:inc,c:'#00A88F',t:'Income'}]},{name:`After reliefs, taxable <span class="cu" data-k="txc" data-v="${Math.round(ch)}">RM0</span>`,segs:[{a:0,b:rel,c:'#8FA39F',t:'Reliefs',hatch:1},{a:rel,b:rel+ch,c:'#4C7DFF',t:'Taxable'}]},{name:`Tax <span class="cu" data-k="txp" data-v="${Math.round(pay)}">RM0</span>, ${(t.effective*100).toFixed(1)}% of income`,segs:[{a:0,b:Math.max(pay,inc*.004),c:'#FF5C8A',t:'Tax'}]}],[],[])}</div>`)}
   const L=[['self','Individual relief'],['epf','KWSP and voluntary KWSP'],['lifeVol','Life insurance'],['medEduIns','Medical and education insurance'],['spouse','Spouse'],['children','Children'],['lifestyle','Lifestyle'],['sports','Sports'],['prs','PRS'],['sspn','SSPN'],['socso','SOCSO'],['edu','Education fees'],['other','Other reliefs']].filter(([k])=>rl[k]>0);
   $('tax').innerHTML=L.map(([k,l])=>it(l,'',RM(rl[k]))).join('')+(t.rebates?it('Rebates','Including zakat','−'+RM(t.rebates)):'')+it('Total reliefs','',RM(rl.total),'tot');
-  $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='LHDN PCB 2027 specification'?'LHDN rates from the PCB 2027 specification':'current LHDN rates'}. All income for the year is taxed together, once.${y.arrears?' Promotion arrears are assumed paid early in the year and taxed then; LHDN may assess arrears in the year they relate to.':''} This is an estimate of the year's tax, not your PCB.${y.year===nowY+1&&new Date().getMonth()===11?' This year is nearly over, so its tax is mostly the PCB already deducted from your pay.':''}`;
+  $('taxNote').textContent=`Year of assessment ${y.year}: ${t.assumed?'rules assumed unchanged from YA '+MRTax.LATEST:t.status==='LHDN PCB 2027 specification'?'LHDN rates from the PCB 2027 specification':'current LHDN rates'}. All income for the year is taxed together, once.${y.arrears?' Promotion arrears are assumed paid early in the year and taxed then; LHDN may assess arrears in the year they relate to.':''} This is an estimate of the year's tax, not your PCB.${y.current?` YA ${y.year} is ${y.priorActual?'your year-to-date income plus this month':'this month\'s pay for 12 months'}; enter year-to-date figures in Your details to sharpen it. The PCB already deducted is set against this when you file.`:''}`;
 }
 function renderLeave(v,cur){
   const bonds=[1,2].map(k=>({start:v['b'+k+'s'],years:v['b'+k+'y'],damages:v['b'+k+'d'],settle:v['b'+k+'t'],prorate:v['b'+k+'p']})).filter(b=>MR.idxOf(b.start)!==null&&+b.years>0),be=bonds.length?1:null;
@@ -2191,7 +2210,7 @@ const STEPS=[
  {t:'Which retirement scheme do you hold?',s:'Check your Buku Perkhidmatan or ask HR if unsure',ok:a=>a.scheme,why:'Pension-scheme officers get a monthly pension and gratuity. KWSP-scheme officers get KWSP contributions from the government instead.',
   h:a=>a.appt&&a.appt!=='tetap'?`<p class="note">Contract appointments are on the KWSP scheme, so this is set for you.</p><div class="pick"><button type="button" data-sch="kwsp" aria-pressed="true">KWSP<small>Contract appointments contribute to KWSP</small></button></div>`:`<div class="pick"><button type="button" data-sch="pencen" aria-pressed="${a.scheme==='pencen'}">Pension<small>Taraf berpencen granted</small></button><button type="button" data-sch="kwsp" aria-pressed="${a.scheme==='kwsp'}">KWSP<small>Contribution scheme, no monthly pension</small></button></div>`},
  {t:'What is your basic salary?',s:'Line 0001 Gaji Pokok on your payslip',ok:a=>+a.sal>0&&a.tpg!=null&&a.tpg!=='',why:'Everything grows from your basic: increments, pension, gratuity and KWSP. Your increment month (TPG) decides when each rise lands.',
-  h:a=>`<label>Basic salary, RM<input type="number" id="wzSal" step="0.01" inputmode="decimal" value="${esc(a.sal||'')}"></label><button type="button" class="alt" id="wzMin">Not sure? Use the ${esc(a.grade||'grade')} starting salary</button><label>Yearly increment month (TPG)<select id="wzTpg"><option value=""${a.tpg==null||a.tpg===''?' selected':''}>Choose</option>${['0','3','6','9'].map(m=>`<option value="${m}"${String(a.tpg)===m?' selected':''}>${MONL[+m]}</option>`).join('')}</select><span class="help">On your increment letter. Set by the quarter you were appointed</span></label>`},
+  h:a=>`<label>Basic salary, RM<input type="number" id="wzSal" step="0.01" inputmode="decimal" value="${esc(a.sal||'')}"></label><button type="button" class="alt" id="wzPred">Not sure? Predict it from my dates</button><button type="button" class="alt" id="wzMin">Use the ${esc(a.grade||'grade')} starting salary</button><label>Yearly increment month (TPG)<select id="wzTpg"><option value=""${a.tpg==null||a.tpg===''?' selected':''}>Choose</option>${['0','3','6','9'].map(m=>`<option value="${m}"${String(a.tpg)===m?' selected':''}>${MONL[+m]}</option>`).join('')}</select><span class="help">On your increment letter. Set by the quarter you were appointed</span></label>`},
  {t:'Where do you work?',s:'Your posting and where you are from set several allowances',ok:a=>a.workState&&a.homeRegion&&a.house&&(wzKpt(a)||a.bishA),why:'BISH depends on the council area. Serving in Sabah, Sarawak or Labuan, or away from your home region, can bring BIW, BIPW and BIPP. Quarters halve BISH and cut housing allowance.',
   h:a=>`<label>State you work in<select id="wzSt"><option value="">Choose</option>${Object.entries(MR.STATES).map(([k,[n]])=>`<option value="${k}"${a.workState===k?' selected':''}>${n}</option>`).join('')}</select></label>
    <p class="help" style="margin-top:20px">You are from</p><div class="pick two2">${[['sem','Semenanjung'],['sbh','Sabah'],['swk','Sarawak'],['lbn','Labuan']].map(([k,l])=>`<button type="button" data-home="${k}" aria-pressed="${a.homeRegion===k}">${l}</button>`).join('')}</div>
@@ -2252,7 +2271,7 @@ $('v-setup').addEventListener('click',e=>{const a=WZ.a,b=e.target.closest('butto
   else if(b.dataset.al){const L=wzAl(a),k=b.dataset.al;a.al=a.al||{};a.al[k]=k==='bimltk'?(L.bimltk?'':'P1'):!L[k];if(k==='c_bipw'&&a.al.c_bipw&&!L.bipwLoc)a.al.bipwLoc=MR.bipwLocsFor(a.workState)[0]||'KL';if(k==='c_ped'&&a.al.c_ped)a.al.bimltk='';if(k==='bimltk'&&a.al.bimltk)a.al.c_ped=false;wzRender()}
   else if(b.dataset.oc){a.oc=b.dataset.oc;wzRender()}
   else if(b.dataset.ot){a.ot=b.dataset.ot;wzRender()}
-  else if(b.id==='wzMin'){a.sal=a.grade==='UD9'?3130:MR.G[a.grade||'UD10'].min;wzRender()}});
+  else if(b.id==='wzPred'){const R=MR.reconstruct({start:a.start,grade:a.grade||'UD9',gaz:a.gaz||'',hoEnd:a.hoEnd||'',gradeFrom:a.gradeFrom||''},MR.idxOf(new Date().toISOString().slice(0,7)));if(R&&R.gradeMatches){a.sal=R.sal.toFixed(2);a.tpg=String(R.tpg);wzRender();say('Estimated salary',`About RM${R.sal.toFixed(2)}, rebuilt from your first appointment with the salary tables in force each year. Check it against your payslip: your payslip always wins. My Path shows the year-by-year history.`,null,'thinking',true)}else say('Need your dates','Add your first appointment date and grade first. Promotion dates help too.',null,'thinking',true)}else if(b.id==='wzMin'){a.sal=a.grade==='UD9'?3130:MR.G[a.grade||'UD10'].min;wzRender()}});
 $('v-setup').addEventListener('input',e=>{const a=WZ.a,t=e.target;
   if(t.id==='wzGrade')a.grade=t.value;else if(t.id==='wzGf')a.gradeFrom=t.value;else if(t.id==='wzHoE')a.hoEnd=t.value;else if(t.id==='wzDob')a.dob=t.value;else if(t.id==='wzStart')a.start=t.value;else if(t.id==='wzSal')a.sal=t.value;else if(t.id==='wzCend')a.cEnd=t.value;else if(t.id==='wzTpg')a.tpg=t.value;else if(t.id==='wzEpf')a.epf=t.value;else if(t.id==='wzGcr')a.gcr=t.value;else if(t.id==='wzSt'){a.workState=t.value;a.al={};if(a.bishA==null&&['KUL','PJY','PNG'].includes(t.value))a.bishA='A';wzRender();return}else if(t.id==='wzBish'){a.bishA=t.value;wzRender();return}else if(t.id==='wzBipw'){(a.al=a.al||{}).bipwLoc=t.value;wzMeter();return}else if(t.id==='wzBim'){(a.al=a.al||{}).bimltk=t.value;wzMeter();return}else return;
   $('wzNext').disabled=!STEPS[WZ.k].ok(a);wzMeter()});
@@ -2289,7 +2308,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.26.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:205},UPD={asked:false};
+const APP={ver:'2.28.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:227},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

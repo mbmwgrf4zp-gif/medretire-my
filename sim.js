@@ -68,9 +68,9 @@
       y.cost = 0; y.study = 0;
       // HLP study allowances [87] on KKM study leave: Elaun Sara Hidup each month, books and equipment each study year, thesis once.
       // Not taxed or counted for KWSP here (assumption: paid as study allowances, outside gaji).
-      if (tr && (o.hlp === 'A' || o.hlp === 'B')) {
-        const k0 = Math.floor((tr.a - start) / 12), yrs = Math.max(1, Math.round((tr.b - tr.a) / 12)), H = MR.HLP;
-        if (y.k >= k0 && y.k < k0 + yrs) y.study = r2((o.hlp === 'A' ? H.eshA : H.eshB) * 12 + H.book + H.equip + (y.k === k0 + yrs - 1 ? H.thesis : 0));
+      if (tr && (o.hlp === 'A' || o.hlp === 'B')) { // month by month: the training months that fall in this service year
+        const a0 = start + y.k * 12, inYr = Math.max(0, Math.min(tr.b, a0 + 12) - Math.max(tr.a, a0));
+        if (inYr > 0) { const h = MR.hlpAllow(o.hlp, inYr, { thesis: false }); y.study = r2(h.total + (tr.b > a0 && tr.b <= a0 + 12 && o.thesis !== false ? MR.HLP.thesis : 0)); }
       }
       if (tr && +o.fees > 0) { const yrs = Math.max(1, Math.round((tr.b - tr.a) / 12)), k0 = Math.floor((tr.a - start) / 12); if (y.k >= k0 && y.k < k0 + yrs) y.cost = r2(+o.fees / yrs); }
       y.net = r2(y.takeHome - y.cost + y.study);

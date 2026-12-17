@@ -819,48 +819,84 @@
   const SSM_JGMM = { UD9: [2947, 9656, 225], UD10: [3611, 10560, 250], UD12: [5211, 11769, 270], UD13: [5860, 12449, 290], UD14: [6182, 13256, 320], UD15: [6504, 14063, 400] };
   const SSM_CODE = { UD9: 'UD41', UD10: 'UD44', UD12: 'UD48', UD13: 'UD52', UD14: 'UD54', UD15: 'UD56' };
   const SSPA_P1 = 2024 * 12 + 11, SSPA_P2 = 2026 * 12;
-  function histPromos(v, upTo) { // past promotions: your dates first, else the standard or specialist pathway (estimated)
-    const s = idxOf(v.start); if (s === null) return [];
-    const gaz = idxOf(v.gaz), hoEnd = idxOf(v.hoEnd), out = []; let g = 'UD9', from = s, extra = Math.max(0, Math.round(num(v.nqM, 0)));
-    while (TB[g] && g !== v.grade) {
-      const [nx, nsM, spM] = TB[g], own = idxOf(v['h_' + nx] || (nx === v.grade ? v.gradeFrom : ''));
-      let at; if (own !== null) at = own;
+  const SSM_ADD = { [2013 * 12 + 6]: 'pp52013', [2016 * 12 + 6]: 'pp12016', [2023 * 12]: 'pp22022' }; // dated salary events under SSM [108]
+  const UD9_APPT = 3130; // SSPA appointment salary, Pegawai Perubatan UD9 (Lampiran B11-163; SPA advert) [109]
+  const CHAIN = ['UD9', 'UD10', 'UD12', 'UD13', 'UD14'];
+  const dstr = x => { const t = String(x || ''); return /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : /^\d{4}-\d{2}$/.test(t) ? t + '-01' : ''; };
+  // Past promotions: your dates first, else the standard or specialist pathway (estimated). Senior grades (UD15, Gred Khas, Gred Utama) only from a date you entered.
+  // asOfDay (YYYY-MM-DD): a promotion dated after it is not counted yet, even within the same month.
+  function histPromos(v, upTo, asOfDay) {
+    const s = idxOf(v.start); if (s === null) return { list: [], errors: ['Enter your first appointment date.'] };
+    const gaz = idxOf(v.gaz), hoEnd = idxOf(v.hoEnd), out = [], errors = []; let g = 'UD9', from = s, extra = Math.max(0, Math.round(num(v.nqM, 0)));
+    const target = CHAIN.includes(v.grade) ? v.grade : 'UD14', startD = dstr(v.start);
+    while (TB[g] && g !== target) {
+      const [nx, nsM, spM] = TB[g], ownD = dstr(v['h_' + nx] || (nx === v.grade ? v.gradeFrom : '')), own = idxOf(ownD);
+      let at, est = own === null;
+      if (!est) at = own;
       else { at = from + nsM; if (gaz !== null) at = Math.min(at, spM === 'gaz' ? Math.max(from, gaz) : Math.max(from + spM, gaz)); if (g === 'UD9' && hoEnd !== null) at = Math.max(at, hoEnd); at += extra; extra = 0; }
-      if (at > upTo) break;
-      out.push({ g: nx, i: at, est: own === null }); from = at; g = nx;
+      if (!est && startD && ownD < startD) errors.push(`${SSM_CODE[nx]} date is before your first appointment.`);
+      if (!est && out.length && at < out[out.length - 1].i) errors.push(`${SSM_CODE[nx]} date is before your ${SSM_CODE[out[out.length - 1].g]} date.`);
+      if (at > upTo || (!est && asOfDay && ownD > asOfDay)) break;
+      out.push({ g: nx, i: at, d: est ? '' : ownD, est }); from = at; g = nx;
     }
-    return out;
+    if (!CHAIN.includes(v.grade) && G[v.grade]) { // senior grade: never assumed
+      const d = dstr(v.gradeFrom), i = idxOf(d);
+      if (i === null) errors.push(`Enter the date you were appointed ${v.grade}: senior appointments are never assumed.`);
+      else if (out.length && i < out[out.length - 1].i) errors.push(`${v.grade} date is before your earlier promotion.`);
+      else if (i <= upTo && !(asOfDay && d > asOfDay)) out.push({ g: v.grade, i, d, est: false });
+    }
+    return { list: out, errors };
   }
-  function reconstruct(v, asOf) {
+  function reconstruct(v, asOf, asOfDay) {
     const s0 = idxOf(v.start); if (s0 === null || !G[v.grade]) return null;
-    const promos = histPromos(v, asOf), anchors = {}; (Array.isArray(v.salHist) ? v.salHist : (() => { try { return JSON.parse(v.salHist || '[]') } catch (e) { return [] } })()).forEach(a => { const i = idxOf(a.d); if (i !== null && pos(a.sal) > 0) anchors[i] = pos(a.sal); });
-    const noS = v.sspa === 'no', tab = (g, i) => i >= SSPA_P1 && !noS ? { min: G[g].min, max: G[g].max, kgt: G[g].kgt, kgm: G[g].kgm, era: 'SSPA' } : (SSM_JGMM[g] ? { min: SSM_JGMM[g][0], max: SSM_JGMM[g][1], kgt: SSM_JGMM[g][2], kgm: 0, era: 'SSM' } : null);
-    const inc = (g, sal, i) => { const t = tab(g, i); if (sal >= t.max) return t.era === 'SSM' ? 0 : t.kgm; const gap = r2(t.max - sal); return gap >= t.kgt ? t.kgt : t.era === 'SSPA' && gap < t.kgm ? t.kgm : gap; };
-    const flags = [], rows = {}, row = i => rows[yearOf(i)] || (rows[yearOf(i)] = { year: yearOf(i), inc: 0, promo: 0, rev: 0, events: [], confirmed: false });
-    let g = 'UD9', sal = tab('UD9', s0).min, tpg = quarterStart(monOf(s0)), incYear = yearOf(s0), last = tab('UD9', s0).kgt;
-    if (noS) flags.push('You did not opt for SSPA: SSM tables and grades continue after 30 Nov 2024 with no phase 1 or 2 adjustment. The rest of the app uses SSPA rules, so use a confirmed payslip for your basic.');
+    const H = histPromos(v, asOf, asOfDay), promos = H.list, anchors = {};
+    if (H.errors.length) return { invalid: true, errors: H.errors, rows: [], flags: [], promos, sal: null, gradeMatches: false };
+    (Array.isArray(v.salHist) ? v.salHist : (() => { try { return JSON.parse(v.salHist || '[]') } catch (e) { return [] } })()).forEach(a => { const i = idxOf(a.d); if (i !== null && pos(a.sal) > 0) anchors[i] = pos(a.sal); });
+    const noS = v.sspa === 'no', kpt = g => !!(G[g] && G[g].kpt);
+    const sspaAt = i => i >= SSPA_P1 && !noS;
+    const tab = (g, i) => sspaAt(i) ? G[g] : (SSM_JGMM[g] ? { min: SSM_JGMM[g][0], max: SSM_JGMM[g][1], kgt: SSM_JGMM[g][2], kgm: 0, ssm: true } : null);
+    const inc = (g, sal, i) => { const t = tab(g, i); if (!t.ssm) return increment(g, sal).add; if (sal >= t.max) return 0; return Math.min(t.kgt, r2(t.max - sal)); };
+    const flags = [], rows = {}, row = i => rows[yearOf(i)] || (rows[yearOf(i)] = { year: yearOf(i), inc: 0, promo: 0, rev: 0, events: [], confirmed: false, src: new Set() });
+    let g = 'UD9', tpg = quarterStart(monOf(s0)), incYear = yearOf(s0);
+    let sal = sspaAt(s0) ? UD9_APPT : SSM_JGMM.UD9[0], last = tab('UD9', s0).kgt;
     if (s0 < 2013 * 12) flags.push('Before 2013 the salary tables in force (the 2012 JGMM and the matrix before it) are not in the app: the 2013 JGMM minimum is used from your first day. Enter a confirmed salary from that time to correct it.');
+    if (s0 < 2016 * 12 + 6) flags.push('The SSM table before July 2016 is assumed to be the same as the table in force from July 2016 to November 2024: only the later table is verified.');
     if (promos.some(p => p.est)) flags.push('Some past promotion dates are estimated from the standard pathway. Enter the dates on your letters to confirm them.');
-    row(s0).events.push(`Appointed ${SSM_CODE.UD9}, RM${sal.toFixed(2)}`);
+    if (noS) flags.push('You did not opt for SSPA: SSM tables and grades continue after 30 Nov 2024 with no phase 1 or 2 adjustment. The rest of the app uses SSPA rules, so use a confirmed payslip for your basic.');
+    row(s0).events.push(`Appointed ${sspaAt(s0) ? 'UD9' : 'UD41'}, RM${sal.toFixed(2)}`); row(s0).src.add(sspaAt(s0) ? 'UD9 appointment salary' : 'SSM JGMM');
     for (let i = s0; i <= asOf; i++) {
-      const m = monOf(i), y = yearOf(i), R = row(i);
-      if (i === SSPA_P1 && !noS) { const b = sal; sal = sal > 3000 ? r2(sal * 1.08) : r2(sal + 240); sal = Math.max(sal, G[g].min); R.rev += r2(sal - b); R.events.push(`SSPA phase 1: ${SSM_CODE[g]} to ${g}, +${(sal - b).toFixed(2)}`); }
-      if (i === SSPA_P2 && !noS) { const b = sal; sal = Math.max(r2(sal * 1.07), G[g].min); R.rev += r2(sal - b); R.events.push(`SSPA phase 2: +7%, +${(sal - b).toFixed(2)}`); }
+      const m = monOf(i), y = yearOf(i), R = row(i), ssmNow = !sspaAt(i);
+      if (i === SSPA_P1 && !noS && s0 < SSPA_P1) { const b = sal; sal = kpt(g) ? r2(sal * 1.04) : sal > 3000 ? r2(sal * 1.08) : r2(sal + 240); sal = Math.max(sal, G[g].min); R.rev += r2(sal - b); R.events.push(`SSPA phase 1: ${SSM_CODE[g] || g} to ${g}, +${(sal - b).toFixed(2)}`); R.src.add('SSPA phase 1'); }
+      if (i === SSPA_P2 && !noS && s0 < SSPA_P2) { const b = sal; sal = Math.max(r2(sal * (kpt(g) ? 1.03 : 1.07)), G[g].min); R.rev += r2(sal - b); R.events.push(`SSPA phase 2: +${kpt(g) ? 3 : 7}%, +${(sal - b).toFixed(2)}`); R.src.add('SSPA phase 2'); }
+      if (ssmNow && i === 2016 * 12 + 6 && tpg === 9 && incYear < 2016) { const a = inc(g, sal, i); sal = r2(sal + a); incYear = y; if (a > 0) last = a; R.inc += a; R.events.push('October increment brought forward to July 2016'); }
+      if (ssmNow && SSM_ADD[i] && s0 < i) { // one-off permanent additions to basic salary
+        const t = tab(g, i), b = sal, k = SSM_ADD[i];
+        if (k === 'pp22022') sal = r2(sal + 100);
+        else if (k === 'pp52013') sal = r2(sal + t.kgt);
+        else { if (sal < t.min && t.min - sal >= t.kgt) sal = t.min; else sal = r2(sal + t.kgt); }
+        if (sal > t.max) flags.push(`The ${y} adjustment takes you past the ${SSM_CODE[g]} maximum: JPA would have set a KUP salary. Enter a confirmed salary for that year.`);
+        R.rev += r2(sal - b); R.events.push(`${k === 'pp22022' ? 'KGT Tambahan Khas RM100 (PP 2/2022)' : k === 'pp52013' ? 'Salary transfer of one KGT (PP 5/2013)' : 'Salary transfer of one KGT (PP 1/2016)'}: +${(sal - b).toFixed(2)}`);
+        R.src.add(k === 'pp22022' ? 'PP 2/2022' : k === 'pp52013' ? 'PP 5/2013' : 'PP 1/2016');
+      }
       for (const p of promos) if (p.i === i) {
-        if (m <= tpg && incYear < y) { const a = inc(g, sal, i); sal = r2(sal + a); incYear = y; last = a; R.inc += a; }
-        const t = tab(p.g, i), add = Math.max(t.kgt, last), b = sal; sal = Math.max(t.min, r2(sal + add));
+        if (m <= tpg && incYear < y) { const a = inc(g, sal, i); sal = r2(sal + a); incYear = y; if (a > 0) last = a; R.inc += a; }
+        const t = tab(p.g, i);
+        if (!t) { flags.push(`${p.g} before December 2024 is not modelled under SSM: enter a confirmed salary after your appointment.`); g = p.g; tpg = quarterStart(m); incYear = y; continue; }
+        const add = t.pct ? Math.max(r2(t.min * t.pct), last) : Math.max(t.kgt, last), b = sal; sal = Math.max(t.min, r2(sal + add));
         if (sal > t.max) flags.push(`Promotion to ${p.g} would pass the grade maximum: JPA sets that salary.`);
-        R.promo += r2(sal - b); R.events.push(`${i < SSPA_P1 || noS ? SSM_CODE[p.g] : p.g}${p.est ? ' (estimated date)' : ''}: +${(sal - b).toFixed(2)}`);
+        R.promo += r2(sal - b); R.events.push(`${ssmNow ? (SSM_CODE[p.g] || p.g) : p.g}${p.est ? ' (estimated date)' : ''}: +${(sal - b).toFixed(2)}`); R.src.add(p.est ? 'Estimated promotion date' : 'Your promotion date');
         if (i < 2017 * 12) flags.push('Promotions before 2017 use the 2017 rule (higher of new-grade KGT or last increment): the earlier rule is not verified.');
         g = p.g; tpg = quarterStart(m); incYear = y;
       }
-      if (m === tpg && incYear < y) { const a = inc(g, sal, i); if (a === 0 && sal >= tab(g, i).max) flags.push(`At the ${SSM_CODE[g]} maximum in ${y}: SSM movement at the maximum is not modelled.`); sal = r2(sal + a); incYear = y; if (a > 0) last = a; R.inc += a; }
-      if (anchors[i] != null) { R.events.push(`Confirmed RM${anchors[i].toFixed(2)} (estimate was RM${sal.toFixed(2)})`); sal = anchors[i]; R.confirmed = true; }
-      const ssm = i < SSPA_P1 || noS; R.grade = ssm ? SSM_CODE[g] : g; R.g = g; R.basic = sal; R.tpg = tpg; R.era = ssm ? 'SSM' : 'SSPA';
+      if (m === tpg && incYear < y) { const t = tab(g, i); if (t) { const a = inc(g, sal, i); if (a === 0 && t.ssm) flags.push(`At the ${SSM_CODE[g] || g} maximum in ${y}: SSM movement at the maximum is not modelled.`); sal = r2(sal + a); if (a > 0) last = a; R.inc += a; } incYear = y; }
+      if (anchors[i] != null) { R.events.push(`Confirmed RM${anchors[i].toFixed(2)} (estimate was RM${sal.toFixed(2)})`); sal = anchors[i]; R.confirmed = true; R.cMonth = m; }
+      R.grade = ssmNow ? (SSM_CODE[g] || g) : g; R.g = g; R.basic = sal; R.tpg = tpg; R.era = ssmNow ? 'SSM' : 'SSPA'; R.src.add(ssmNow ? (y < 2013 ? 'Not verified (pre-2013 tables)' : 'SSM JGMM') : 'SSPA JGMM');
     }
-    const list = Object.values(rows).sort((a, b) => a.year - b.year).map(r => Object.assign(r, { inc: r2(r.inc), promo: r2(r.promo), rev: r2(r.rev), status: r.confirmed ? 'confirmed' : 'estimated',
-      source: r.era === 'SSM' ? (r.year < 2013 ? 'Not verified (pre-2013 tables)' : 'SSM JGMM') : (r.year === 2024 ? 'SSPA phase 1' : r.year === 2026 ? 'SSPA phase 2' : 'SSPA JGMM') }));
-    return { rows: list, sal, grade: g, tpg, promos, flags: [...new Set(flags)], gradeMatches: g === v.grade };
+    const list = Object.values(rows).sort((a, b) => a.year - b.year).map(r => Object.assign(r, { inc: r2(r.inc), promo: r2(r.promo), rev: r2(r.rev), status: r.confirmed ? 'confirmed' : 'estimated', source: [...r.src].join(', ') }));
+    for (const r of list) delete r.src;
+    const lastConf = list.filter(r => r.confirmed).map(r => r.year).pop(), datesOwn = promos.length === 0 || promos.every(p => !p.est);
+    const confidence = lastConf != null && yearOf(asOf) - lastConf <= 2 ? 'high' : datesOwn && s0 >= 2013 * 12 ? 'medium' : 'low';
+    return { rows: list, sal, grade: g, tpg, promos, flags: [...new Set(flags)], gradeMatches: g === v.grade, confidence, invalid: false, errors: [] };
   }
 
   // ---------- Payslip (v2.25): one month's lines from the same functions as the ledger, so every display reconciles ----------

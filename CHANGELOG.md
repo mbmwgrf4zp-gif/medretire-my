@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.18.0 (branch v2.18-allowances): allowance engine
+- Gred Khas and Utama: ITJU added as a fixed allowance (C RM1,000, B RM1,500, A RM2,500), counted for GCR. Standard senior allowances now RM7,900, RM9,250 and RM11,600
+- Hospital administration allowance: Utama and Khas RM2,480 instead of RM0; RM250 option for a hospital director without the qualification
+- BIPP extended to Gred Khas C, B and A (not Utama)
+- New posting and location allowances: BIW (new rates, protected-rate override), BIPW by locality (replaces ITP; none in quarters), Insentif Pedalaman and BIMLTK (never both)
+- Quick add for acting (Pemangkuan, verified branch only) and covering a post (EPK, 25%) as dated payslip lines, so nothing is counted twice
+- My service: extended-hours, Saturday elective surgery and air health claims per month, paid with on-call the month after
+- Should I specialise: HLP study allowances (Kadar A or B, books, equipment, thesis) added to training years
+- Central allowance registry with group, GCR treatment and source status, shown in Reference
+- Payslip, ledger CSV and KWSP wage settings include ITJU and the new location allowances
+- 13 new tests (164 in all); 12 allowance benchmarks in REGRESSION.md; SOURCES rows 79 to 90
+
 ## 2.17.0 (branch v2.17-accuracy): financial accuracy audit
 - Contract gratuity is now tax-exempt (Income Tax Act Sch. 6 para 25B, confirmed on LHDN's site): kept as exempt cash in take-home, never taxed or treated as arrears
 - Contract leave cash (JPA Ceraian UP.1.1.12): up to 8 days or a quarter of yearly leave, whichever is lower, 75 days over all contracts, days ÷ 30 × (basic + fixed allowances), only for contracts of a year or more and not on resignation; shown separately from gratuity and GCR (taxed: assumption)

@@ -58,18 +58,24 @@
       const k = Math.floor((x.i - start) / 12);
       if (k < 0) continue;
       const y = years[k] || (years[k] = { k, grade: x.grade, status: x.status, months: 0, basic: 0, fixed: 0, bip: 0, bipk: 0, bish: 0, other: 0, gross: 0, oncall: 0, ee: 0, er: 0, cal: Math.floor(x.i / 12) });
-      y.months++; y.basic += x.basic; y.fixed += x.itp + x.itk + x.itka + x.otherFixed; y.bip += x.bip; y.bipk += x.bipk; y.bish += x.bish;
-      y.other += x.bipp + x.pkdHs + x.extras; y.gross += x.gross; y.oncall += x.oncall; y.ee += x.ee; y.er += x.er; y.lastGrade = x.grade; y.lastStatus = x.status; y.lastDesig = MR.designation(v, x.i, x.grade);
+      y.months++; y.basic += x.basic; y.fixed += x.itp + x.itk + x.itka + (x.itju || 0) + x.otherFixed; y.bip += x.bip; y.bipk += x.bipk; y.bish += x.bish;
+      y.other += x.bipp + (x.reg || 0) + x.pkdHs + x.extras; y.gross += x.gross; y.oncall += x.oncall; y.ee += x.ee; y.er += x.er; y.lastGrade = x.grade; y.lastStatus = x.status; y.lastDesig = MR.designation(v, x.i, x.grade);
       const c = cal[Math.floor(x.i / 12)]; y.tax = (y.tax || 0) + (c.inc > 0 ? c.tax * (x.gross + x.oncall) / c.inc : 0);
     }
     for (const y of years) {
       if (!y) continue;
       y.tax = r2(y.tax); y.takeHome = r2(y.gross + y.oncall - y.ee - y.tax);
-      y.cost = 0;
+      y.cost = 0; y.study = 0;
+      // HLP study allowances [87] on KKM study leave: Elaun Sara Hidup each month, books and equipment each study year, thesis once.
+      // Not taxed or counted for KWSP here (assumption: paid as study allowances, outside gaji).
+      if (tr && (o.hlp === 'A' || o.hlp === 'B')) {
+        const k0 = Math.floor((tr.a - start) / 12), yrs = Math.max(1, Math.round((tr.b - tr.a) / 12)), H = MR.HLP;
+        if (y.k >= k0 && y.k < k0 + yrs) y.study = r2((o.hlp === 'A' ? H.eshA : H.eshB) * 12 + H.book + H.equip + (y.k === k0 + yrs - 1 ? H.thesis : 0));
+      }
       if (tr && +o.fees > 0) { const yrs = Math.max(1, Math.round((tr.b - tr.a) / 12)), k0 = Math.floor((tr.a - start) / 12); if (y.k >= k0 && y.k < k0 + yrs) y.cost = r2(+o.fees / yrs); }
-      y.net = r2(y.takeHome - y.cost);
+      y.net = r2(y.takeHome - y.cost + y.study);
       cum += y.net; y.cum = r2(cum);
-      for (const f of ['basic', 'fixed', 'bip', 'bipk', 'bish', 'other', 'gross', 'oncall', 'ee', 'er', 'tax', 'takeHome', 'cost', 'net']) y['m_' + f] = r2(y[f] / y.months);
+      for (const f of ['basic', 'fixed', 'bip', 'bipk', 'bish', 'other', 'gross', 'oncall', 'ee', 'er', 'tax', 'takeHome', 'cost', 'study', 'net']) y['m_' + f] = r2(y[f] / y.months);
     }
     return { v, start, years: years.filter(Boolean), ret: { pension: r.pensionOk ? r.pension : 0, grat: r.grat, gcr: r.gcr, bal: r.bal, fin: r.fin, grade: r.grade } };
   }

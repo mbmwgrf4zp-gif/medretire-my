@@ -133,3 +133,10 @@ test('specialise: break-even is after the last year behind, and the end gap can 
   if (r.breakEven !== null) assert.ok(r.rows.slice(r.breakEven).every(x => x.gap >= 0));
   if (neg.length && neg[neg.length - 1] === r.rows.length - 1) { assert.equal(r.breakEven, null); assert.ok(r.endGap < 0); }
 });
+
+test('specialise: HLP Kadar A adds RM51,300 of listed study allowances over four years', () => {
+  const a = sz({}), b = sz({ hlp: 'A' });
+  const st = b.sp.years.reduce((t, y) => t + y.study, 0);
+  assert.equal(st, 51300);
+  assert.equal(Math.round(b.endGap - a.endGap), 51300);
+});

@@ -313,29 +313,44 @@
   }
   const spanText = x => [x.y ? x.y + 'y' : '', x.m ? x.m + 'm' : '', x.d || (!x.y && !x.m) ? x.d + 'd' : ''].filter(Boolean).join(' ');
   const dayOfService = (start, today) => { const a = pd(start); return a && cmpD(today, a) >= 0 ? dnum(today) - dnum(a) + 1 : 0; }; // first day = Day 1
+  // Contract end (cEnd) is the last day employed. An older month-only value means the contract runs to that month's last day.
+  function contractLast(s) { const c = pd(s); if (!c) return null; return String(s).length > 7 ? c : { y: c.y, m: c.m, d: dim0(c.y, c.m) }; }
+  // Pensionable service starts from: the HR-confirmed date if entered; else the permanent appointment when it is later than your first day,
+  // unless you confirm earlier contract service is recognised (prevRecog 'y'). Never silently counts contract years [93][95].
+  function reckStartD(v) {
+    const r = pd(v.reckStart); if (r) return r;
+    const s = pd(v.start), p = pd(v.apptPerm);
+    if (s && p && cmpD(p, s) > 0 && v.prevRecog !== 'y') return p;
+    return s;
+  }
+  // Unpaid leave as dated periods [{ d, to }] (from My service, approved, not counted for pension). Days inside [from, until) are taken off.
+  function unpaidDays(v, from, until) {
+    const L = Array.isArray(v.unpaid) ? v.unpaid : []; let n = 0;
+    for (const x of L) { const a = pd(x.d), b = pd(x.to || x.d); if (!a || !b) continue; const lo = Math.max(dnum(a), dnum(from)), hi = Math.min(dnum(b) + 1, dnum(until)); if (hi > lo) n += hi - lo; }
+    return n;
+  }
   // Leaving date: the first day no longer in service. Compulsory and optional retirement and resignation are on the birthday
   // at the leaving age (the app's existing rule); a contract runs to its end date (a month alone means the 1st of that month).
   function leaveDate(v) {
     const b = pd(v.dob), ce = pd(v.cEnd);
-    if ((v.appt || 'tetap') !== 'tetap' && (v.retType || 'wajib') === 'tamat' && ce) return String(v.cEnd).length > 7 ? addDays(ce, 1) : ce;
+    if ((v.appt || 'tetap') !== 'tetap' && (v.retType || 'wajib') === 'tamat' && ce) return addDays(contractLast(v.cEnd), 1);
     if (!b) return null; const y = b.y + num(v.retAge, 60); return { y, m: b.m, d: Math.min(b.d, dim0(y, b.m)) };
   }
   // Reckonable months for pension and gratuity: completed months from the pensionable start to the day before leaving
   // (JPA FAQ 21; reg. 2 "genap bulan"), less non-reckonable months [93].
-  function reckMonths(v) {
-    const s = pd(v.reckStart) || pd(v.start), e = leaveDate(v); if (!s || !e) return 0;
-    return Math.max(0, monthsDone(s, e) - nonrecAll(v));
+  // Completed reckonable months from the pensionable start to 'until' (default: leaving). Dated unpaid leave inside the period moves the
+  // end back by its days, so part months are not thrown away before counting (aggregation method: assumption [96]). Manual months come off as entered.
+  function reckMonths(v, until) {
+    const s = reckStartD(v), e = until || leaveDate(v); if (!s || !e) return 0;
+    const dated = Array.isArray(v.unpaid), off = dated ? unpaidDays(v, s, e) : 0;
+    return Math.max(0, monthsDone(s, addDays(e, -off)) - pos(v.nonrec) - (dated ? 0 : pos(v.nonrecLog)));
   }
 
   // Leaving month: a contract that runs to completion ends on its expiry date, not on a birthday.
-  function leaveIdx(v) {
-    const dob = idxOf(String(v.dob).slice(0, 7)); if (dob === null) return null;
-    const ce = idxOf(v.cEnd);
-    if ((v.appt || 'tetap') !== 'tetap' && (v.retType || 'wajib') === 'tamat' && ce !== null) return ce;
-    return dob + num(v.retAge, 60) * 12;
-  }
+  function leaveIdx(v) { const d = leaveDate(v); return d ? d.y * 12 + d.m - 1 : null; } // the month of the first day out: same date as leaveDate
+  const leaveDay = v => { const d = leaveDate(v); return d ? d.d : 1; }
   // Pensionable (reckonable) service counts from its own date when HR recognises a later one; unpaid leave logged in My service is taken off.
-  const reckStartIdx = v => { const r0 = idxOf(String(v.reckStart || '').slice(0, 7)); return r0 !== null ? r0 : idxOf(String(v.start).slice(0, 7)); };
+  const reckStartIdx = v => { const d = reckStartD(v); return d ? d.y * 12 + d.m - 1 : null; };
   const nonrecAll = v => pos(v.nonrec) + pos(v.nonrecLog);
 
   // ---------- Contract leave encashment, Ceraian UP.1.1.12 [76] ----------
@@ -399,22 +414,27 @@
     const gazNoDate = idxOf(v.gaz) === null && (v.status === 'SP' || v.status === 'CON');
     let from = idxOf(v.gradeFrom), est = false;
     if (from === null) { if (start === null) return out; from = start + TB_CUM[g]; est = TB_CUM[g] > 0; }
+    // Exact anchor: a full grade date, or your exact first day for an estimated start. Eligibility on day 2 to 31 of a month
+    // is paid from the first full month after it (month-based pay projection: approximation, labelled) [97].
+    let fromD = String(v.gradeFrom || '').length > 7 ? pd(v.gradeFrom) : (idxOf(v.gradeFrom) === null && pd(v.start) ? addMonths(pd(v.start), TB_CUM[g]) : null);
     let extra = Math.max(0, Math.round(num(v.nqM, 0)));
     while (TB[g]) {
       const [nx, nsM, spM] = TB[g], manual = idxOf(v['p_' + nx]);
       const gaz = gazNoDate ? from : idxOf(v.gaz);
-      let at, kind, elig;
+      let at, kind, elig, eligD = null;
       if (manual !== null) { at = manual; kind = 'user'; extra = 0; } // a confirmed date restarts the count; non-qualifying months stay in the grade they were in
       else {
         at = from + nsM;
+        if (fromD && fromD.d > 1) { eligD = { y: Math.floor(at / 12), m: at % 12 + 1, d: Math.min(fromD.d, dim0(Math.floor(at / 12), at % 12 + 1)) }; at += 1; }
         if (gaz !== null) at = spM === 'gaz' ? Math.min(at, Math.max(from, gaz)) : Math.min(at, Math.max(from + spM, gaz)); // accelerated only once gazetted
         if (g === 'UD9' && hoEnd !== null) at = Math.max(at, hoEnd);                                                   // extended housemanship
         at += extra; extra = 0;
         elig = at; // original eligibility: fixed by your dates, never by when you open the app
         kind = 'auto'; if (at <= cur) { at = cur + 1; kind = 'due'; }
       }
-      out.push({ g: nx, i: at, kind, est: est || (gazNoDate && kind !== 'user'), elig });
-      from = at; g = nx;
+      if (kind !== 'user' && (!eligD || (elig !== undefined && eligD.y * 12 + eligD.m - 1 !== elig - 1))) eligD = elig !== undefined ? { y: Math.floor(elig / 12), m: elig % 12 + 1, d: 1 } : null;
+      out.push({ g: nx, i: at, kind, est: est || (gazNoDate && kind !== 'user'), elig, eligD });
+      from = at; g = nx; fromD = null;
     }
     return out;
   }
@@ -495,6 +515,7 @@
       if (reckMonths(v) < 120) add('error', 'Optional retirement needs at least 10 years of reckonable service, after unpaid leave.');
     }
     if (appt !== 'tetap' && type === 'tamat' && idxOf(v.cEnd) === null) add('info', 'Add your contract end date. Until then the leaving age is used.');
+    { const s0 = pd(v.start), p0 = pd(v.apptPerm); if ((v.appt || 'tetap') === 'tetap' && v.scheme === 'pencen' && !pd(v.reckStart) && s0 && p0 && cmpD(p0, s0) > 0 && !v.prevRecog) add('warn', 'Is your earlier contract service recognised for pension? Until you confirm, pension counts from your permanent appointment, not your first day.'); }
     if ((v.status === 'SP' || v.status === 'CON') && idxOf(v.gaz) === null && TB[v.grade]) add('info', 'You are gazetted but have no gazettement date, so promotions are estimated on the faster specialist pathway from your current grade. Add the date to confirm.');
     if (v._tb) Object.values(v._tb).filter(t => t.kind === 'due').forEach(t => add('info', `${t.g}: eligible since ${MONS[monOf(t.elig)]} ${yearOf(t.elig)}, awaiting approval. Pay is projected from next month. Enter the date once it is approved.`));
     if ((v.epf === '' || v.epf == null) && v.scheme === 'kwsp') add('info', 'KWSP balance not entered, so projections start from RM0. Add it from your KWSP app.');
@@ -535,7 +556,7 @@
     v = withPromos(v, cur);
     const r = num(div) / 100, inf = num(v.inf) / 100;
     const dob = idxOf(String(v.dob).slice(0, 7)), ret = leaveIdx(v), ra = (ret - dob) / 12;
-    const dobDay = Number(String(v.dob).slice(8, 10)) || 1;
+    const dobDay = leaveDay(v); // day of the first day out: birthday on retirement, the day after the last contract day
     const ageAt = i => (i - dob) / 12, i55 = dob + 55 * 12, i60 = dob + 60 * 12;
     const type = v.retType || 'wajib', appt = v.appt || 'tetap';
     const all = ORDER.map(g => ({ g, i: idxOf(v['p_' + g]) }))
@@ -616,7 +637,7 @@
       const e = { i: ret, k: 'fin', t: 'Final increment, day before compulsory retirement', a: a.add, s: st.sal, g: st.grade, tpg: st.tpg };
       ev.push(e); finEv.push(e);
     }
-    // Days served in the retirement month = birthday - 1. The brought-forward increment counts only for the last of them.
+    // Days served in the leaving month = first day out - 1 (a contract ending 30 June has none in July, so June is paid in full).
     const served = dobDay - 1, dim = daysIn(ret), frac = served / dim;
     if (served > 0) monthRow(ret, frac, finEv, finEv.length ? r2((oldSal * (served - 1) + st.sal) / dim) : undefined);
     pre += accP; emas += accE; accP = accE = 0; flex += accF; accF = 0;
@@ -652,7 +673,7 @@
     // Current contract: one-off gratuity at the end, never at a later retirement and never monthly.
     let cg = null;
     if (appt !== 'tetap') {
-      const cS = idxOf(String(v.cStart || v.start).slice(0, 7)), M = cS === null ? 0 : Math.max(0, ret - cS - pos(v.cNq));
+      const cSD = pd(v.cStart) || pd(v.start), LD = leaveDate(v), M = cSD && LD ? Math.max(0, monthsDone(cSD, LD) - pos(v.cNq)) : 0; // completed months by date
       const reason = type === 'tamat' ? 'complete' : (v.cReason || 'resign');
       const wageF = fin + fx.sum, E = erRate(wageF), contrib = scheme === 'kwsp';
       const er = contrib ? kwspContrib(wageF).er : 0, Fin = v.cF !== '' && v.cF != null && !isNaN(+v.cF);
@@ -757,7 +778,7 @@
   }
 
   return {
-    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

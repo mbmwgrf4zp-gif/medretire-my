@@ -352,6 +352,7 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .stop.due{background:var(--card);color:light-dark(#9A5E00,var(--amber));box-shadow:inset 0 0 0 3px var(--amber),0 5px 0 light-dark(#F3E2C0,#3A2D10)}
 .slab .estt{display:inline-block;padding:0 6px;border-radius:6px;background:var(--raised);font:500 11px/16px var(--sans);color:var(--mute);vertical-align:1px}
 .ph{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.ph small{display:block;font-size:12px;color:var(--mute)}.ph b{display:block;font-size:18px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums}.ph span{display:block;font-size:12px;line-height:16px;color:var(--sec)}
+.pbars{display:grid;gap:14px;margin-top:16px}.pbar>span{display:block;margin-top:4px;font-size:12px;line-height:16px;color:var(--sec)}.pbt{display:flex;justify-content:space-between;align-items:baseline}.pbt small{font-size:13px;color:var(--sec)}.pbt b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.pbar .phb{margin-top:6px}
 .phb{margin-top:14px;height:8px;border-radius:4px;background:var(--raised);overflow:hidden}.phb i{display:block;height:100%;border-radius:4px;background:var(--bright);animation:growx .9s cubic-bezier(.4,0,.2,1) both;transform-origin:left}
 .phk{margin-top:12px;padding:12px;border-radius:12px;background:var(--amberT);font-size:13px;line-height:18px;display:grid;gap:8px}.phk div{display:flex;gap:8px}
 .slab{position:absolute;width:42%;opacity:0}.slab.in{animation:rise .5s .1s both}.slab .y{font:600 12px/16px var(--sans);font-variant-numeric:tabular-nums}.slab .t{font-size:15px;font-weight:600;line-height:19px}.slab .s{font-size:12px;line-height:16px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -569,9 +570,9 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     </label>
     <div id="cBox" class="sub2" style="display:grid;gap:12px" hidden>
       <p class="note">Contract gratuity (ganjaran tamat kontrak) is paid once when a contract ends: (17.5% minus the employer KWSP rate) × final basic × completed months, less dividends on the employer's KWSP contributions. It is separate from the pension gratuity and from GCR.</p>
-      <div class="two"><label>This contract started<input type="month" id="cStart"><span class="help">Blank: your first appointment date</span></label>
+      <div class="two"><label>This contract started<input type="date" id="cStart"><span class="help">Blank: your first appointment date</span></label>
       <label>If you resign, why<select id="cReason"><option value="resign">Private practice or any other reason: no gratuity</option><option value="public_appt">To take another public sector post, including a permanent one</option></select></label></div>
-      <div class="two"><label>This contract ends<input type="month" id="cEnd"><span class="help">From your contract, not your birthday</span></label><label>Months that don't count<input type="number" id="cNq" min="0" inputmode="numeric" placeholder="0"><span class="help">Unpaid leave in this contract</span></label></div>
+      <div class="two"><label>Last day of this contract<input type="date" id="cEnd"><span class="help">From your contract letter. You leave the day after; the whole last month is paid if it ends on the month's last day</span></label><label>Months that don't count<input type="number" id="cNq" min="0" inputmode="numeric" placeholder="0"><span class="help">Unpaid leave in this contract</span></label></div>
       <label>Dividends on the employer's KWSP share, RM<input type="number" id="cF" min="0" inputmode="decimal" placeholder="Leave blank to estimate"><span class="help">Only the employer part. If you don't know it, the app estimates it from the dividend rate</span></label>
       <div class="two"><label>Annual leave a year, days<input type="number" id="cLeaveEnt" min="0" inputmode="numeric" placeholder="e.g. 25"></label><label>Unused leave approved for cash, days<input type="number" id="cLeaveUn" min="0" inputmode="numeric" placeholder="0"></label></div>
       <p class="help">Leave cash after a contract of a year or more: up to 8 days or a quarter of your yearly leave, whichever is lower; 75 days over all your contracts.</p>
@@ -581,9 +582,10 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <details class="grp"><summary><span><b>Service</b><small id="gs1"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset><legend>Service</legend>
     <label>First day in government service<input type="date" id="start" value="2016-03-01"><span class="help">Your first appointment, contract or permanent. Used for promotions and days in service</span></label>
-    <label>Pensionable service counts from<input type="date" id="reckStart"><span class="help">Blank: same as your first day. Contract service only counts for pension if HR has recognised it</span></label>
-    <details class="sub2"><summary style="cursor:pointer;font-weight:600;font-size:14px">Other service dates <small style="font-weight:400;color:var(--sec)">for your records</small></summary>
-      <div class="two" style="margin-top:8px"><label>Permanent appointment<input type="month" id="apptPerm"></label><label>Confirmed in service<input type="month" id="confDate"></label></div>
+    <label>Pensionable service counts from<input type="date" id="reckStart"><span class="help">The date HR confirmed. Blank: your first day, or your permanent appointment if earlier contract service is not recognised</span></label>
+    <label>Earlier contract service recognised for pension?<select id="prevRecog"><option value="">Not sure yet</option><option value="y">Yes, HR recognised it</option><option value="n">No, only permanent service counts</option></select><span class="help">Until you confirm, pension counts from your permanent appointment (below), never from contract years</span></label>
+    <details class="sub2"><summary style="cursor:pointer;font-weight:600;font-size:14px">Appointment dates <small style="font-weight:400;color:var(--sec)">permanent, confirmed, pensionable</small></summary>
+      <div class="two" style="margin-top:8px"><label>Permanent appointment<input type="date" id="apptPerm"></label><label>Confirmed in service<input type="month" id="confDate"></label></div>
       <label style="margin-top:8px">Pensionable status granted<input type="month" id="pensDate"><span class="help">Taraf berpencen, from your Buku Perkhidmatan</span></label>
     </details>
     <label>Other non-reckonable months<input type="number" id="nonrec" min="0" value="0" inputmode="numeric"><span class="help">Only periods not logged in My service, so nothing is taken off twice. Unpaid leave approved on public-policy grounds still counts (Pension Regulations 1980, reg. 7(a)).</span></label>
@@ -682,9 +684,14 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <fieldset><legend>Promotions</legend>
     <p class="note">KKM time-based career progression from UD9 to UD14, subject to qualifying service, performance, eligibility and formal approval. Gazetted specialists move faster. UD15, Gred Khas and JUSA need a post and approval, so they are never added for you.</p>
     <label class="chk"><input type="checkbox" id="autoPromo"><span><b>Project my time-based promotions</b><span class="help">Blank dates below are filled with your projected eligibility. A date you enter always wins.</span></span></label>
-    <div class="two"><label>In my current grade since<input type="month" id="gradeFrom"><span class="help">Effective date on your promotion letter. Blank: estimated from your first appointment.</span></label>
+    <div class="two"><label>In my current grade since<input type="date" id="gradeFrom"><span class="help">Effective date on your promotion letter. Blank: estimated from your first appointment.</span></label>
     <label>Months that don't count<input type="number" id="nqM" min="0" max="120" step="1" inputmode="numeric" placeholder="0"><span class="help">Unpaid leave or other non-qualifying service in this grade</span></label></div>
     <div id="promos" style="display:grid;gap:12px"></div>
+    <details class="sub2"><summary style="cursor:pointer;font-weight:600;font-size:14px">Past promotions <small style="font-weight:400;color:var(--sec)">dates from your letters, for My Path</small></summary>
+      <div class="two" style="margin-top:8px"><label>UD10 from<input type="date" id="h_UD10"></label><label>UD12 from<input type="date" id="h_UD12"></label></div>
+      <div class="two" style="margin-top:8px"><label>UD13 from<input type="date" id="h_UD13"></label><label>UD14 from<input type="date" id="h_UD14"></label></div>
+      <span class="help">Blank: My Path shows an estimate, clearly labelled. Your current grade's date goes above.</span>
+    </details>
   </fieldset></details>
 
 <details class="grp"><summary><span><b>Leave and savings</b><small id="gs6"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1047,7 +1054,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 {
 const {G,ORDER,IT,OCK}=MR;
 const LBL={UD15:'UD15 Pakar'};
-const DEF={startOk:'',reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_reg:false,c_biw:false,biwAmt:'',c_bipw:false,bipwLoc:'KL',bipwAmt:'',c_ped:false,pedAmt:'',bimltk:'',admQ:'q',kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
+const DEF={startOk:'',prevRecog:'',h_UD10:'',h_UD12:'',h_UD13:'',h_UD14:'',reckStart:'',apptPerm:'',confDate:'',pensDate:'',cEnd:'',cNq:'',cLeaveEnt:'',cLeaveUn:'',cStart:'',cReason:'resign',cF:'',ch:[],autoPromo:true,gradeFrom:'',nqM:'',ringsCfg:'',epfFlex:'',ytdInc:'',ytdEe:'',retGoal:'',b1s:'',b1y:'',b1d:'',b1t:'',b1p:false,b2s:'',b2y:'',b2d:'',b2t:'',b2p:false,tx_edu:'',consRoute:'',consDate:'',kwOk:'',tx_spouse:false,tx_kids:'',tx_kidsTert:'',tx_life:'',tx_medins:'',tx_lifestyle:'',tx_sports:'',tx_prs:'',tx_sspn:'',tx_socso:'',tx_zakat:'',tx_other:'',hoEnd:'',epfEmas:'',appt:'tetap',lastInc:'',allowTo:'',kwV:2,kw_reg:false,c_biw:false,biwAmt:'',c_bipw:false,bipwLoc:'KL',bipwAmt:'',c_ped:false,pedAmt:'',bimltk:'',admQ:'q',kw_inc:true,kw_bipk:false,kw_bish:true,kw_bipp:false,kw_pkd:false,kw_hs:false,ex:[],status:'TR',swe:'2029-07',gaz:'2030-07',c_bipk:true,bipkAmt:750,c_bish:true,bishA:'A',c_oc:true,ocEnd:55,oc_aw:4,oc_ae:0,oc_p4w:0,oc_p4e:0,oc_pw:0,oc_pe:0,c_bipp:false,area:'u',c_adm:false,c_pkd:false,house:'full',dob:'1990-06-15',retAge:60,retType:'wajib',scheme:'pencen',start:'2016-03-01',nonrec:0,grade:'UD12',sal:8200,tpg:'6',kup:'',allow:0,gcr:180,gcrEarly:0,epf:20000,vol:0,dLo:5,dMid:5.75,dHi:6.3,inf:3,rev:0,revN:8,pg:0,life:80,p_UD13:'',p_UD14:'',p_UD15:'2037-07'};
 const $=id=>document.getElementById(id);
 const RM=v=>(v<-0.5?'−':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const RM2=v=>'RM'+v.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1080,7 +1087,8 @@ function load(){let s={};try{s=JSON.parse(localStorage.getItem('medretire')||'{}
   if(s&&s.status===undefined&&('c_bip' in s)){s.status=s.c_bip&&s.gaz?((MR.idxOf(s.gaz)??1e9)<=nowIdx()?'SP':'TR'):'MO'}
   if(s&&+s.gcr===150&&s.gcrEarly===undefined)s.gcr=180;
   if(s&&s.house==='q')s.house='qn';
-  if(s&&/^\d{4}-\d{2}$/.test(s.reckStart||''))s.reckStart+='-01';
+  if(s)for(const k of ['reckStart','cStart','apptPerm','gradeFrom'])if(/^\d{4}-\d{2}$/.test(s[k]||''))s[k]+='-01';
+  if(s&&/^\d{4}-\d{2}$/.test(s.cEnd||'')){const [y,m]=s.cEnd.split('-').map(Number);s.cEnd=s.cEnd+'-'+String(new Date(Date.UTC(y,m,0)).getUTCDate()).padStart(2,'0')} // month only meant the contract ran to that month's end
   if(s&&s.kwspInc){for(const k of MR.KW_KEYS)s['kw_'+k]=true}
   if(s&&s.kwspInc!==undefined)delete s.kwspInc;
   if(s&&s.status==='TR')s.status='MO';
@@ -1221,7 +1229,7 @@ function withLog(v){const L=loadLog();
   {const cl={};Object.entries(L.clin).forEach(([m,c])=>{if(c&&(+c.xh||+c.ss||+c.air))cl[m]=c});if(Object.keys(cl).length)v.clLog=cl}
   {const rc={};Object.entries(L.claims).forEach(([m,c])=>{if(c&&c.st==='recv'&&+c.amt>=0&&c.on)rc[m]={amt:+c.amt,pay:dIdx(c.on)}});if(Object.keys(rc).length)v.ocRecv=rc}
   // Only approved unpaid leave comes off pensionable service; planned leave is shown but not counted.
-  const up=L.leave.filter(x=>x.t==='unpaid'&&x.ap!==false&&!x.qp).reduce((t,x)=>t+(+x.n||0),0);if(up)v.nonrecLog=Math.floor(up/30);
+  v.unpaid=L.leave.filter(x=>x.t==='unpaid'&&x.ap!==false&&!x.qp).map(x=>({d:x.d,to:x.to||x.d})); // dated periods; the engine counts the days inside pensionable service
   const bk=L.bank.reduce((t,x)=>t+(+x.days||0),0);if(bk)v.gcrBank=Math.min(180,bk);
   return v}
 function svSheet(html,label,after){const bk=document.createElement('div');bk.className='sheetb';bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="grab"></div>${html}</div>`;
@@ -1365,7 +1373,7 @@ function drawLines(){if(REDQ())return;document.querySelectorAll('.view:not([hidd
 function staggerIn(root){if(!root||REDQ())return;root.querySelectorAll('.lst .it').forEach((x,k)=>{x.classList.remove('sl');void x.offsetWidth;x.style.setProperty('--i',Math.min(k,12));x.classList.add('sl')})}
 function hasProfile(){try{return localStorage.getItem('medretire')!==null}catch(e){return false}}
 function run(save){
-  const v=read();if(save){try{const sv=Object.assign({},v);['ocLog','ytdOc','nonrecLog','gcrBank'].forEach(k=>delete sv[k]);localStorage.setItem('medretire',JSON.stringify(sv))}catch(e){}}
+  const v=read();if(save){try{const sv=Object.assign({},v);['ocLog','ytdOc','nonrecLog','gcrBank','unpaid','ocOpen','clLog','ocRecv','ytdInc','ytdEe'].forEach(k=>delete sv[k]);localStorage.setItem('medretire',JSON.stringify(sv))}catch(e){}}
   const prof=hasProfile();dayPill(v);
   {const cb=$('cBox');if(cb)cb.hidden=v.appt==='tetap';const H=MR.pastContracts(v,+v.dMid);if($('chSum'))$('chSum').textContent=H.rows.length?`${H.rows.length} contract${H.rows.length>1?'s':''}${H.outstanding?', '+RM(H.outstanding)+' to be paid':''}`:'';
    H.rows.forEach((x,k)=>{const e=$('chE'+k);if(e)e.textContent=x.eligible==='no'?'No gratuity':x.eligible==='hr'?'Requires HR confirmation':x.status==='est'?`About ${RM(x.amount)}${x.Fest?', estimate':''}`:''})}
@@ -1585,7 +1593,7 @@ function ringsFor(v,mine,cur,ys){
       if(from>cur){o.p=0;o.s=`Starts ${MON[from%12]} ${Math.floor(from/12)}`;o.days=0}
       else{const done=(cur-from+dayF)*now1,tot=(cur-from+1)*now1+rest;o.p=tot?done/tot:0;o.s=`About ${RMc(done)} of ${RMc(tot)} take-home in ${yr}${from>yr*12?`, from ${MON[from%12]}`:''}`;o.days=Math.round((1-frac)*365)}}
     else if(c.t==='month'){const x=L,th=x.gross?x.gross+x.oncall-x.ee-(x.tax||0):0;o.p=o.g?th/o.g:0;o.s=o.g?`${RM(th)} of your ${RM(o.g)} target`:'Tap to set a target';o.need=!o.g}
-    else if(c.t==='pension'){const T=new Date(),m=Math.max(0,MR.monthsDone(MR.pd(v.reckStart)||MR.pd(v.start)||{y:T.getFullYear(),m:T.getMonth()+1,d:T.getDate()},{y:T.getFullYear(),m:T.getMonth()+1,d:T.getDate()})-(+v.nonrec||0)-(+v.nonrecLog||0));o.p=m/360;o.s=`${Math.floor(m/12)} years ${m%12} months of 30 years`} // completed months, same as My Path
+    else if(c.t==='pension'){const T=new Date(),m=MR.reckMonths(v,{y:T.getFullYear(),m:T.getMonth()+1,d:T.getDate()});o.p=m/360;o.s=`${Math.floor(m/12)} years ${m%12} months of 30 years`} // completed reckonable months, same as My Path
     else if(c.t==='kwsp'){const b=+v.epf||0;o.p=o.g?b/o.g:0;o.s=o.g?`${RMc(b)} of your ${RMc(o.g)} target`:'Tap to set a target';o.need=!o.g}
     else if(c.t==='vol'){const y=(+v.vol||0)*12;o.p=o.g?y*frac/o.g:0;o.s=o.g?`About ${RM(y*frac)} of ${RM(o.g)} this year`:'Tap to set a target';o.need=!o.g}
     else if(c.t==='promo'){const e=mine.ev.find(e=>e.k==='pro'&&e.i>cur);if(e){const a=prevStop();o.p=(cur-a)/Math.max(1,e.i-a);o.s=`${e.g} in ${span(cur,e.i)} · ${MON[e.i%12]} ${Math.floor(e.i/12)}`;o.end=e.i}else{o.p=0;o.s='No future promotion entered';o.need=true}}
@@ -1726,30 +1734,36 @@ const END_L={wajib:'Compulsory retirement',pilihan:'Optional retirement',letak:'
 function pathStops(v,mine,cur){
   const S=[],ix=MR.idxOf,pd=MR.pd,T=TODAYD(),tI=T.y*12+T.m-1,st0=pd(v.start),he=ix(v.hoEnd),sw=ix(v.swe),gz=ix(v.gaz),el=MR.consEligibleFrom(v),cd=ix(v.consDate),LV=MR.leaveDate(v),ret=mine.ret;
   const add=(x)=>{if(!x.date)x.date=ixD(x.i);if(x.i==null)x.i=x.date.y*12+x.date.m-1;S.push(x)};
-  const past=i=>i<=tI;
+  const past=i=>i<tI; // month-only dates count as past only once their month is over; exact dates compare by day
+  const pastD=d=>MR.dnum(d)<=MR.dnum(T);
   if(st0)add({date:st0,exact:String(v.start).length>7,lab:'1',t:'First day in service',s:v.startOk||String(v.start).slice(8,10)!=='01'?'Day 1':'Day 1 · check the day in Your details',state:'done'});
   // Housemanship
   const s0=st0?st0.y*12+st0.m-1:null,heI=he!==null?he:s0!==null?s0+24:null;
   if(heI!==null)add({i:heI,lab:'MO',t:past(heI)?'Housemanship completed':'Housemanship ends',s:he!==null?(past(heI)?'Your date':'Your date. You need to pass to continue as an MO'):'Estimated, about 2 years after starting',state:past(heI)?(he!==null?'done':'est'):(v.status==='HO'?'maybe':'next')});
   // Earlier grades: estimated from the standard pathway unless you are still in them
   const gfI=ix(v.gradeFrom),order=['UD10','UD12','UD13','UD14'],gi=MR.ORDER.indexOf(v.grade);
-  if(s0!==null)for(const g of order){const k=MR.ORDER.indexOf(g);if(k<0||k>=gi)continue;const at=Math.max(s0+MR.TB_CUM[g],g==='UD10'?heI??0:0);if(at>tI||(gfI!==null&&at>=gfI))continue;
-    add({i:at,lab:g.replace('UD',''),t:`${g}`,s:'Estimated, standard pathway. Not your record',state:'est'})}
-  if(v.grade!=='UD9'){const est=gfI===null,at=est&&s0!==null?s0+(MR.TB_CUM[v.grade]??0):gfI;if(at!==null&&at<=tI)add({i:at,lab:v.grade.replace('UD','').replace('VK','K').replace('VU','U'),t:`${GN[v.grade]||v.grade}, current grade`,s:est?'Estimated start. Add the date on your promotion letter':'In this grade since',state:est?'est':'done'})}
-  for(const [k,t,s2] of [['apptPerm','Permanent appointment','Lantikan tetap'],['confDate','Confirmed in service','Pengesahan dalam perkhidmatan'],['pensDate','Pensionable status','Taraf berpencen']]){const i=ix(v[k]);if(i!==null)add({i,lab:'✓',t,s:s2,state:past(i)?'done':'next'})}
-  if(sw!==null)add({i:sw,lab:'G',t:'Gazetting specialist',s:'BIPPW at the specialist rate',state:past(sw)?'done':'next'});
+  for(const g of order){const k=MR.ORDER.indexOf(g);if(k<0||k>=gi)continue;const h=pd(v['h_'+g]);
+    if(h){add({date:h,exact:true,lab:g.replace('UD',''),t:g,s:'From your promotion letter',state:pastD(h)?'done':'next'});continue}
+    if(st0===null)continue;const d=MR.addMonths(st0,MR.TB_CUM[g]),at=Math.max(d.y*12+d.m-1,g==='UD10'?heI??0:0);if(at>=tI||(gfI!==null&&at>=gfI))continue;
+    add({i:at,lab:g.replace('UD',''),t:g,s:'Estimated, standard pathway. Not your record',state:'est'})}
+  if(v.grade!=='UD9'){const gfd=pd(v.gradeFrom),lab=v.grade.replace('UD','').replace('VK','K').replace('VU','U');
+    if(gfd){if(pastD(gfd))add({date:gfd,exact:String(v.gradeFrom).length>7,lab,t:`${GN[v.grade]||v.grade}, current grade`,s:'In this grade since',state:'done'})}
+    else if(st0&&MR.TB_CUM[v.grade]!=null){const d=MR.addMonths(st0,MR.TB_CUM[v.grade]);if(MR.dnum(d)<MR.dnum(T))add({date:d,exact:false,lab,t:`${GN[v.grade]||v.grade}, current grade`,s:'Estimated start. Add the date on your promotion letter',state:'est'})}
+    /* UD15, Gred Khas and Utama: no standard interval, so no estimate. The header says the date is not recorded */}
+  for(const [k,t,s2] of [['apptPerm','Permanent appointment','Lantikan tetap'],['confDate','Confirmed in service','Pengesahan dalam perkhidmatan'],['pensDate','Pensionable status','Taraf berpencen']]){const d=pd(v[k]);if(d){const ex=String(v[k]).length>7;add({date:d,exact:ex,lab:'✓',t,s:s2,state:(ex?pastD(d):past(d.y*12+d.m-1))?'done':'next'})}}
+  if(sw!==null&&!(gz!==null&&sw>gz))add({i:sw,lab:'G',t:'Gazetting specialist',s:'BIPPW at the specialist rate',state:past(sw)?'done':'next'});
   if(gz!==null)add({i:gz,lab:'★',t:'Gazetted specialist',s:'BIP and specialist on-call rates',state:past(gz)?'done':'next'});
   if(v.consRoute&&cd!==null)add({i:cd,lab:'C',t:'Consultant',s:'Recognised. Title only, no pay change',state:past(cd)?'done':'next'});
   else if(!v.consRoute&&el!==null&&(v.status==='SP'||gz!==null))add({i:el,lab:'C',t:'Consultant eligible',s:'MDAC can assess you; not automatic',state:past(el)?'done':'maybe'});
   // Future promotions from the engine, with their own states
   for(const e of mine.ev.filter(e=>e.k==='pro')){const tb=e.tb,due=tb&&tb.kind==='due',lab=e.g.replace('UD','').replace('VK','K').replace('VU','U');
-    add({i:e.i,lab,t:`${GN[e.g]||e.g}`,s:due?`Eligible since ${MON[tb.elig%12]} ${Math.floor(tb.elig/12)}, awaiting approval. Pay projected from here`:e.t.includes('backdated')?'Approved, backdated. Arrears pending':e.auto?'Projected eligibility, KKM time-based. Needs approval':'Your approved date',state:due?'due':MR.G[e.g].kpt?'maybe':'next',pro:e})}
+    add({i:e.i,lab,t:`${GN[e.g]||e.g}`,s:due?`Eligible since ${tb.eligD&&tb.eligD.d>1?dLab({exact:true,date:tb.eligD}):MON[tb.elig%12]+' '+Math.floor(tb.elig/12)}, awaiting approval. Pay projected from here`:e.t.includes('backdated')?'Approved, backdated. Arrears pending':e.auto?(tb&&tb.eligD&&tb.eligD.d>1?`Eligible ${dLab({exact:true,date:tb.eligD})}; pay shown from the next full month. Needs approval`:'Projected eligibility, KKM time-based. Needs approval'):'Your approved date',state:due?'due':MR.G[e.g].kpt?'maybe':'next',pro:e})}
   // Bonds and contracts
   for(const k of [1,2]){const bs=ix(v['b'+k+'s']),n=Math.round(12*(+v['b'+k+'y']||0));if(bs!==null&&n>0)add({i:bs+n,lab:'B',t:'Service bond ends',s:'Free to leave without damages',state:past(bs+n)?'done':'next'})}
   if((v.appt||'tetap')!=='tetap'&&(v.retType||'wajib')!=='tamat'){const ce=ix(v.cEnd);if(ce!==null)add({i:ce,lab:'K',t:'Contract expires',s:'Renewal or a permanent post needed to continue',state:'maybe'})}
   // Pension milestones, reckonable months counted from the pensionable start (completed months, less non-reckonable)
-  if(v.scheme==='pencen'&&(v.appt||'tetap')==='tetap'){const rs=pd(v.reckStart)||st0,nr=(+v.nonrec||0)+(+v.nonrecLog||0),b=pd(v.dob);
-    if(rs){const at=m=>MR.addMonths(rs,m+nr),pD=d=>MR.dnum(d)<=MR.dnum(T);
+  if(v.scheme==='pencen'&&(v.appt||'tetap')==='tetap'){const rs=MR.reckStartD(v),nr=+v.nonrec||0,ud=rs&&LV?MR.unpaidDays(v,rs,LV):0,b=pd(v.dob);
+    if(rs){const at=m=>MR.addDays(MR.addMonths(rs,m+nr),ud),pD=d=>MR.dnum(d)<=MR.dnum(T);
       if(b){const a40=MR.addMonths(b,480),r10=at(120),od=MR.dnum(a40)>MR.dnum(r10)?a40:r10;add({date:od,exact:true,lab:'40',t:'Optional retirement possible',s:'Age 40 and 10 years reckonable. Needs approval; pension from 55 or 60 by appointment date',state:pD(od)?'done':'maybe'})}
       const d300=at(300),d360=at(360);
       add({date:d300,exact:true,lab:'300',t:'300 reckonable months',s:'Minimum pension rule applies from here (partly verified)',state:pD(d300)?'done':'next'});
@@ -1759,7 +1773,8 @@ function pathStops(v,mine,cur){
   // Keep only what happens before you leave; today is its own stop
   const L=S.filter(x=>x.i<ret||(x.state==='done'&&x.i<=tI));
   L.push({date:T,i:tI,exact:true,lab:'Now',t:'Today',s:'',state:'now',today:true});
-  const lt=v.retType||'wajib';L.push({date:LV||ixD(ret),i:ret,exact:!!LV,lab:String(Math.round((ret-mine.dob)/12)),t:END_L[lt]||'Leaving service',s:lt==='tamat'?'Contract gratuity and leave cash are paid':lt==='letak'?'No pension or gratuity on resignation':lt==='pilihan'?'Needs approval':'',state:'end',end:true});
+  const lt=v.retType||'wajib';const bD=pd(v.dob),endAge=bD&&LV?MR.span(bD,LV).y:Math.floor((ret-mine.dob)/12);
+  L.push({date:LV||ixD(ret),i:ret,exact:!!LV,lab:String(endAge),t:END_L[lt]||'Leaving service',s:lt==='tamat'?`Last day ${LV?dLab({exact:true,date:MR.addDays(LV,-1)}):''}. Contract gratuity and leave cash only if eligible and HR confirms`:lt==='letak'?'No pension or gratuity on resignation':lt==='pilihan'?'Needs approval. Benefits after approval and processing':v.scheme==='pencen'&&!(v.appt&&v.appt!=='tetap')?'Pension, gratuity and GCR after approval and processing':'KWSP is yours to withdraw from here; other benefits after processing',state:'end',end:true});
   // Chronological; today goes after anything earlier on the same date
   L.sort((a,b)=>MR.dnum(a.date)-MR.dnum(b.date)||(a.today?1:0)-(b.today?1:0)||(a.end?1:0)-(b.end?1:0));
   const b=pd(v.dob);L.forEach(x=>{x.age=b?MR.span(b,x.date).y:null;x.svc=st0?MR.span(st0,x.date):null});
@@ -1785,18 +1800,26 @@ function renderPath(v,mine,cur){
 const dLab=x=>x.exact?`${x.date.d} ${MON[x.date.m-1]} ${x.date.y}`:`${MON[x.date.m-1]} ${x.date.y}`;
 const stopMeta=x=>[x.age!=null?'age '+x.age:'',x.svc&&x.svc.days>0?MR.spanText({y:x.svc.y,m:x.svc.m,d:x.svc.y||x.svc.m?0:x.svc.d})+' in service':''].filter(Boolean).join(' · ');
 function pathHead(v,mine){const T=TODAYD(),st0=MR.pd(v.start),LV=MR.leaveDate(v),b=MR.pd(v.dob),cur=nowIdx();
-  const done=st0?MR.span(st0,T):null,left=LV?MR.span(T,LV):null,tot=st0&&LV?MR.dnum(LV)-MR.dnum(st0):0,pct=tot>0&&done?Math.min(100,done.days/tot*100):0;
-  const gf=MR.pd(v.gradeFrom),inG=gf?MR.span(gf,T):null,age=b?MR.span(b,T):null,D=MR.dayOfService(v.start,T);
-  const lt=v.retType||'wajib',endW=lt==='tamat'?'contract ends':lt==='letak'?'you resign':lt==='pilihan'?'optional retirement':'retirement';
-  $('pathSub').textContent='Your career path';$('pathTitle').textContent=D>0?`Day ${fmtD(D)} · ${pct.toFixed(1)}% of your career`:'Your career path';
-  const rk=v.scheme==='pencen'&&(v.appt||'tetap')==='tetap'?Math.max(0,MR.monthsDone(MR.pd(v.reckStart)||st0||T,T)-(+v.nonrec||0)-(+v.nonrecLog||0)):null;
+  const isC=(v.appt||'tetap')!=='tetap',cS=isC?(MR.pd(v.cStart)||st0):st0,lt=v.retType||'wajib';
+  const done=st0?MR.span(st0,T):null,left=LV?MR.span(T,LV):null,age=b?MR.span(b,T):null,D=MR.dayOfService(v.start,T);
+  const pc=(a,z)=>a&&z&&MR.dnum(z)>MR.dnum(a)?Math.max(0,Math.min(100,(MR.dnum(T)-MR.dnum(a))/(MR.dnum(z)-MR.dnum(a))*100)):0;
+  const endW=lt==='tamat'?'contract ends':lt==='letak'?'you resign':lt==='pilihan'?'optional retirement':'retirement';
+  const careerP=pc(cS,LV);
+  // Next time-based promotion: qualifying months served in this grade against the months it needs
+  const tb=(()=>{try{return MR.timeBased(v,cur)}catch(e){return[]}})()[0],gf=MR.pd(v.gradeFrom),gfE=gf||(st0&&MR.TB_CUM[v.grade]!=null?MR.addMonths(st0,MR.TB_CUM[v.grade]):null);
+  const eD=tb&&tb.kind!=='user'?(tb.eligD||{y:Math.floor(tb.elig/12),m:tb.elig%12+1,d:1}):null,need=gfE&&eD?MR.monthsDone(gfE,eD):0,got=gfE?Math.min(need,Math.max(0,MR.monthsDone(gfE,T)-(+v.nqM||0))):0;
+  const rk=v.scheme==='pencen'&&!isC?MR.reckMonths(v,T):null;
+  const inG=gf?MR.span(gf,T):null;
+  $('pathSub').textContent='Your career path';$('pathTitle').textContent=D>0?`Day ${fmtD(D)}`:'Your career path';
   const chk=st0&&String(v.start).slice(8,10)==='01'&&!v.startOk;
-  $('pathHead').innerHTML=`<div class="ph"><div><small>Government service</small><b>${done?MR.spanText(done):'–'}</b></div><div><small>Until ${endW}</small><b>${left?MR.spanText(left):'–'}</b></div>
-   <div><small>Age</small><b>${age?age.y+'y '+age.m+'m':'–'}</b></div><div><small>Current grade</small><b>${esc(v.grade)}</b><span>${inG?MR.spanText({y:inG.y,m:inG.m,d:inG.y||inG.m?0:inG.d})+' in grade':'Add your grade date'}</span></div>
-   ${rk!=null?`<div><small>Reckonable for pension</small><b>${rk} months</b><span>${Math.min(rk,360)} of the 360 that count for pension</span></div>`:''}<div><small>Career done</small><b>${pct.toFixed(1)}%</b><span>${st0?dLab({exact:true,date:st0}):''} to ${LV?dLab({exact:true,date:LV}):''}</span></div></div>
-   <div class="phb"><i style="width:${pct.toFixed(1)}%"></i></div>
+  const bar=(lab,p,big,sub,col)=>`<div class="pbar"><div class="pbt"><small>${lab}</small><b>${big}</b></div><div class="phb"><i style="width:${p.toFixed(1)}%;background:${col}"></i></div><span>${sub}</span></div>`;
+  $('pathHead').innerHTML=`<div class="ph"><div><small>Government service</small><b>${done?MR.spanText(done):'–'}</b></div><div><small>Age</small><b>${age?age.y+'y '+age.m+'m':'–'}</b></div>
+   <div><small>Current grade</small><b>${esc(v.grade)}</b><span>${inG?MR.spanText({y:inG.y,m:inG.m,d:inG.y||inG.m?0:inG.d})+' in grade':MR.TB_CUM[v.grade]==null?'Grade date not recorded':'Grade date estimated'}</span></div><div><small>Until ${endW}</small><b>${left?MR.spanText({y:left.y,m:left.m,d:left.y?0:left.d}):'–'}</b></div></div>
+   <div class="pbars">${bar(isC?'This contract':'Career until '+endW,careerP,careerP.toFixed(1)+'%',isC?`${cS?dLab({exact:true,date:cS}):''} to ${LV?dLab({exact:true,date:MR.addDays(LV,-1)}):''}, your last day`:`${st0?dLab({exact:true,date:st0}):''} to ${LV?dLab({exact:true,date:LV}):''}`,'var(--bright)')}
+   ${rk!=null?bar('Towards maximum pension',Math.min(100,rk/360*100),(Math.min(100,rk/360*100)).toFixed(1)+'%',`${Math.min(rk,360)} of 360 reckonable months`,'var(--blue)'):''}
+   ${tb&&need>0?bar('Next time-based promotion',got/need*100,(got/need*100).toFixed(1)+'%',`${got} of ${need} qualifying months for ${esc(tb.g)}${tb.kind==='due'?' · eligible, awaiting approval':''}`,'var(--amber)'):''}</div>
    ${chk?`<div class="phk"><span>Your first day shows as <b>1 ${MONL[st0.m-1]} ${st0.y}</b>. Was it another day?</span><div><button type="button" class="btn" id="stOk">It's correct</button><a class="btn" href="#profile">Correct it</a></div></div>`:''}
-   <p class="help" style="margin-top:10px">Durations are completed years, months and days by calendar date. Your first day is Day 1.${rk!=null?' Reckonable months are completed months from your pensionable start, less non-reckonable months.':''}</p>`;
+   <p class="help" style="margin-top:10px">Each bar is a separate goal. Durations are completed years, months and days by calendar date; your first day is Day 1.${rk!=null?' Reckonable months count from your pensionable start, less unpaid leave and non-reckonable months.':''}</p>`;
   const ok=$('stOk');if(ok)ok.addEventListener('click',()=>{$('startOk').value='1';run(true)})}
 let WK=0;
 function pathScroll(){const pd=$('pdone'),pa=$('pall'),el=$('path'),w=$('mascotP');if(!pd||!pa||$('p-mp').hidden)return;
@@ -2264,7 +2287,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.23.1',date:'17 Dec 2026',rules:'17 Dec 2026',tests:180},UPD={asked:false};
+const APP={ver:'2.24.0',date:'17 Dec 2026',rules:'17 Dec 2026',tests:185},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

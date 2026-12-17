@@ -311,7 +311,7 @@ test('KWSP Third Schedule rows from the official 1 Oct 2025 table', () => {
 });
 test('KWSP: every band boundary is exact (no floating-point extra ringgit)', () => {
   const chk = (U, pct, got) => assert.ok(got * 100 >= U * pct && (got - 1) * 100 < U * pct, `U=${U} ${pct}% got ${got}`);
-  for (let U = 20; U <= 5000; U += 20) { const c = M.kwspContrib(U); chk(U, 11, c.ee); chk(U, 13, c.er); assert.deepEqual(M.kwspContrib(U - 19.99), c); }
+  for (let U = 20; U <= 5000; U += 20) { const c = M.kwspContrib(U); chk(U, 11, c.ee); chk(U, 13, c.er); assert.deepEqual(M.kwspContrib(Math.max(U - 19.99, 10.01)), c); }
   for (let U = 5100; U <= 20000; U += 100) { const c = M.kwspContrib(U); chk(U, 11, c.ee); chk(U, 12, c.er); assert.deepEqual(M.kwspContrib(U - 99.99), c); }
 });
 test('KWSP above RM20,000: exact percentage rounded up', () => {
@@ -944,4 +944,77 @@ test('promotion from a late first day: UD10 eligibility counts from the exact da
   assert.equal(tb[0].elig, M.idxOf('2027-01'));
   const t2 = M.timeBased({ start: '2024-12-01', grade: 'UD9', status: 'MO', hoEnd: '2026-12', autoPromo: true }, M.idxOf('2026-06'));
   assert.equal(t2[0].elig, M.idxOf('2026-12'));
+});
+
+// ---------- v2.25 payroll and numerical accuracy ----------
+test('KWSP Third Schedule: nil up to RM10; RM10.01 is RM3 each; band edges', () => {
+  assert.deepEqual(M.kwspContrib(10), { ee: 0, er: 0 });
+  assert.deepEqual(M.kwspContrib(10.01), { ee: 3, er: 3 });
+  assert.deepEqual(M.kwspContrib(5000), { ee: 550, er: 650 });
+  assert.deepEqual(M.kwspContrib(5000.01), { ee: 561, er: 612 });
+  assert.deepEqual(M.kwspContrib(15000), { ee: 1650, er: 1800 });
+  assert.deepEqual(M.kwspContrib(20000), { ee: 2200, er: 2400 });
+  assert.deepEqual(M.kwspContrib(20000.01), { ee: 2201, er: 2401 });
+});
+test('KWSP bonus rule: RM4,500 wages plus RM1,000 bonus, employer pays 13% (RM715)', () => {
+  assert.equal(M.kwspContrib(5500, 4500).er, 715);
+  assert.equal(M.kwspContrib(5500).er, 660);
+  assert.equal(M.kwspContrib(5500, 6000).er, 660); // ordinary wages above RM5,000: normal 12%
+});
+test('KWSP reconciliation benchmark: RM15,747.26 gross with RM750 not counted gives RM1,650', () => {
+  assert.equal(M.kwspContrib(15747.26 - 750).ee, 1650);
+  assert.equal(M.kwspContrib(15747.26).ee, 1738);
+});
+test('BIW recipient gets no BISH (A73 para 2(iv)); BIPW lower than ITP keeps ITP', () => {
+  const d = M.doctorAllow('UD14', CUR, base({ c_biw: true, c_bish: true, bishA: 'A' }));
+  assert.equal(d.biw, 360); assert.equal(d.bish, 0);
+  const v = base({ c_bipw: true, bipwLoc: 'IPH' }); // Ipoh UD14 RM900 is below ITP RM1,100? check against the table
+  const itp = M.IT.UD14.itp, b = M.BIPW.IPH[1][0];
+  assert.equal(M.bipwAmt('UD14', v), b >= itp ? b : 0);
+  assert.equal(M.fixedAllow('UD14', v).itp, b >= itp ? 0 : itp);
+  assert.equal(M.bipwAmt('UD14', base({ c_bipw: true, bipwLoc: 'KL' })), 1100);
+});
+test('Gred Khas C, RM16,000 basic: payslip shows ITJU and totals RM23,900, matching the ledger', () => {
+  const v = base({ grade: 'VK7', sal: 16000, gaz: '2010-01', status: 'SP', c_bipk: false, c_bish: false, scheme: 'kwsp' });
+  const P = M.payslip(v, CUR);
+  assert.equal(P.gross, 23900);
+  assert.ok(P.lines.some(x => /ITJU/.test(x[1]) && x[2] === 1000));
+  assert.equal(P.lines.reduce((t, x) => t + x[2], 0), P.gross);
+  const r = M.project({ ...v, dob: '1975-01-15', start: '2000-01-01', retAge: 60, retType: 'wajib' }, 'kwsp', 5.75, CUR);
+  const row = r.ledger[0];
+  assert.equal(M.payslip(v, row.i, row.basic).gross, row.gross, 'payslip and ledger agree');
+});
+test('payslip shows regional and rural allowances and reconciles to its total', () => {
+  const v = base({ grade: 'UD12', c_biw: true, c_bipw: true, bipwLoc: 'KK', c_ped: true });
+  const P = M.payslip(v, CUR), names = P.lines.map(x => x[1]).join('|');
+  assert.ok(/BIW/.test(names) && /BIPW/.test(names) && /Pedalaman/.test(names));
+  assert.equal(r2t(P.lines.reduce((t, x) => t + x[2], 0)), P.gross);
+  assert.equal(P.net, r2t(P.gross - P.ee - P.socso));
+});
+const r2t = x => Math.round(x * 100) / 100;
+test('PERKESO Act 4 for contract staff: band middle, 0.5% and 1.75%, RM6,000 ceiling; none for permanent officers', () => {
+  assert.deepEqual([M.socsoAct4(3130).ee, M.socsoAct4(3130).er], [15.75, 55.15]);
+  assert.deepEqual([M.socsoAct4(5380).ee, M.socsoAct4(5380).er], [26.75, 93.65]);
+  assert.deepEqual([M.socsoAct4(15000).ee, M.socsoAct4(15000).er], [29.75, 104.15]);
+  const ho = base({ appt: 'kontrak', grade: 'UD9', sal: 3130, status: 'HO', scheme: 'kwsp' });
+  assert.ok(M.payslip(ho, CUR).socso > 0);
+  assert.equal(M.payslip(base({ appt: 'tetap' }), CUR).socso, 0);
+});
+test('promotion arrears carry KWSP for the months they belong to', () => {
+  const v = base({ scheme: 'kwsp', grade: 'UD12', sal: 6000, gradeFrom: '2022-01', p_UD13: '2026-06', autoPromo: false, dob: '1990-01-15', start: '2014-01-01', retAge: 60, retType: 'wajib' });
+  const r = M.project(v, 'kwsp', 5.75, CUR), L0 = r.ledger[0];
+  assert.ok(r.arrears > 0, 'arrears ' + r.arrears);
+  assert.ok(L0.arrEe > 0 && L0.arrEr > 0);
+  assert.ok(L0.arrEe <= r.arrears * 0.11 + 12, 'no more than 11% of arrears (allowances outside KWSP wages are not counted)');
+  assert.ok(L0.ee >= L0.arrEe, 'inside the first month\'s deduction');
+});
+test('voluntary KWSP is capped at RM100,000 a year', () => {
+  const v = base({ scheme: 'kwsp', vol: 20000, dob: '1990-01-15', start: '2014-01-01', retAge: 60, retType: 'wajib' });
+  const r = M.project(v, 'kwsp', 5.75, CUR);
+  near(r.ledger[0].vol, 100000 / 12);
+});
+test('pension 60% cap at 360 months; gratuity grows to 420 months', () => {
+  const v = { dob: '1967-02-15', retAge: 60, start: '1992-02-15', retType: 'wajib', appt: 'tetap', scheme: 'pencen', grade: 'UD14', sal: 15000, tpg: '0', status: 'MO', house: 'full', gcr: 0, epf: 0, inf: 3, nonrec: 0 };
+  const r = M.project(v, 'pencen', 5.75, M.idxOf('2026-12'));
+  assert.equal(r.months, 420); near(r.pension, r.fin * 0.6); near(r.grat, 0.075 * 420 * r.fin);
 });

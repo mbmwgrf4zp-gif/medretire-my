@@ -13,7 +13,7 @@
   const CAPS = { epf: 4000, lifeVol: 3000, medEduIns: 4000, spouse: 4000, child: 2000, childTertiary: 8000, lifestyle: 2500, sports: 1000, prs: 3000, sspn: 8000, socso: 350, edu: 7000 };
   const RULES = {
     2026: { self: 9000, bands: BANDS_2026, status: 'current' },
-    2027: { self: 12000, bands: BANDS_2027, status: 'published proposal' }
+    2027: { self: 12000, bands: BANDS_2027, status: 'LHDN PCB 2027 specification' } // checked 17 Dec 2026 against the spec published 14 Dec 2026 [45][102]
   };
   const LATEST = 2027;
   const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
@@ -35,7 +35,7 @@
     return { tax: r2(tax), marginal };
   }
   // Reliefs from the profile, each capped. Only what the user enters is claimed: no automatic maximums except self.
-  function reliefs(v, year, employeeEpf, voluntaryEpf) {
+  function reliefs(v, year, employeeEpf, voluntaryEpf, socsoPaid) {
     const R = rulesFor(year);
     const mand = Math.min(CAPS.epf, pos(employeeEpf));
     const volToEpf = Math.min(CAPS.epf - mand, pos(voluntaryEpf));                         // voluntary EPF fills the RM4,000 first
@@ -51,7 +51,7 @@
       sports: Math.min(CAPS.sports, pos(v.tx_sports)),
       prs: Math.min(CAPS.prs, pos(v.tx_prs)),
       sspn: Math.min(CAPS.sspn, pos(v.tx_sspn)),
-      socso: Math.min(CAPS.socso, pos(v.tx_socso)),
+      socso: Math.min(CAPS.socso, pos(v.tx_socso) || pos(socsoPaid)), // PERKESO deducted for contract staff, unless you enter your own
       edu: Math.min(CAPS.edu, pos(v.tx_edu)),           // own education fees: Master's or doctorate, any field [63]
       other: pos(v.tx_other)
     };
@@ -59,8 +59,8 @@
     return out;
   }
   // One year's assessment. income = all employment and other taxable income for the year, aggregated once.
-  function assess(v, year, income, employeeEpf, voluntaryEpf) {
-    const R = rulesFor(year), rel = reliefs(v, year, employeeEpf, voluntaryEpf);
+  function assess(v, year, income, employeeEpf, voluntaryEpf, socsoPaid) {
+    const R = rulesFor(year), rel = reliefs(v, year, employeeEpf, voluntaryEpf, socsoPaid);
     const chargeable = Math.max(0, pos(income) - rel.total);
     const { tax, marginal } = taxOnChargeable(chargeable, year);
     const selfRebate = chargeable <= 35000 ? 400 : 0, spouseRebate = chargeable <= 35000 && v.tx_spouse ? 400 : 0; // [49]
@@ -78,8 +78,8 @@
     const ys = {};
     for (const x of ledger) {
       const y = Math.floor(x.i / 12);
-      const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, arrears: 0, exempt: 0, ee: 0, vol: 0 });
-      a.months++; a.is.push(x.i); a.gaji += x.gross; a.separate += x.oncall; a.arrears += (x.arrears || 0) + (x.lenc || 0); a.exempt += x.lump || 0; a.ee += x.ee; a.vol += x.vol; // contract gratuity: exempt cash, not taxed
+      const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, arrears: 0, exempt: 0, ee: 0, vol: 0, socso: 0 });
+      a.months++; a.is.push(x.i); a.gaji += x.gross; a.separate += x.oncall; a.arrears += (x.arrears || 0) + (x.lenc || 0); a.exempt += x.lump || 0; a.ee += x.ee; a.vol += x.vol; a.socso += x.socso || 0; // contract gratuity: exempt cash, not taxed
     }
     const list = Object.values(ys).sort((p, q) => p.year - q.year), first = list[0], last = list[list.length - 1];
     return list.map(a => {
@@ -94,10 +94,10 @@
         if (v.ytdInc !== '' && v.ytdInc != null && !isNaN(+v.ytdInc) && +v.ytdInc >= 0) { prior = +v.ytdInc; a.priorActual = true; }
         if (v.ytdEe !== '' && v.ytdEe != null && !isNaN(+v.ytdEe) && +v.ytdEe >= 0) priorEe = +v.ytdEe;
       }
-      const tAll = assess(v, Math.max(2026, a.year), proj + prior, a.ee + priorEe, a.vol);
+      const tAll = assess(v, Math.max(2026, a.year), proj + prior, a.ee + priorEe, a.vol, a.socso * (a.months ? (a.months + (prior > 0 ? Math.min(12 - a.months, 12) : 0)) / a.months : 1));
       const share = prior > 0 ? proj / (proj + prior) : 1;
       const t = Object.assign({}, tAll, { payable: r2(tAll.payable * share), zakat: r2(tAll.zakat * share), yearPayable: tAll.payable, priorEstimate: r2(prior) });
-      return Object.assign(a, { tax: t, takeHome: r2(proj + a.exempt - a.ee - a.vol - t.payable - t.zakat) });
+      return Object.assign(a, { tax: t, takeHome: r2(proj + a.exempt - a.ee - a.socso - a.vol - t.payable - t.zakat) });
     });
   }
   // Present value of tax paid, spread evenly over each year's months

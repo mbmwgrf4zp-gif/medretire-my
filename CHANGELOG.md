@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.25.0 (branch v2.25-payroll): payroll accuracy
+- Payslip comes from one engine function shared with the ledger: ITJU, BIW, BIPW, Insentif Pedalaman, BIMLTK and the houseman allowance now appear, and the lines always add up to the total. Gred Khas C on RM16,000 shows RM23,900
+- BIW recipients no longer get BISH (JPA A73 para 2(iv)); BIPW is used only when it is at least the ITP rate, otherwise ITP stays (JPA A67)
+- KWSP: nil up to RM10; the bonus rule (13% employer when a bonus lifts wages of RM5,000 or less above RM5,000); KWSP on promotion arrears and on contract leave cash; voluntary contributions capped at RM100,000 a year
+- KWSP setting per allowance: BIW, BIPW, Insentif Pedalaman and BIMLTK each have their own tick (old shared setting carried over). The payslip check now says when several mixes of allowances match and that it is arithmetic, not your payroll's rule
+- PERKESO (Act 4) deducted for contract and temporary doctors (0.5% employee, RM6,000 ceiling); shown on the payslip, in take-home and as SOCSO tax relief. Permanent officers exempt
+- YA 2027 tax rates and RM12,000 individual relief checked against LHDN's PCB 2027 specification
+- 10 new tests (195 in all); SOURCES rows 98 to 102
+
 ## 2.24.0 (branch v2.24-dates): one service chronology
 - Contract end: "Last day of this contract" is a full date. You leave the day after; a contract ending 30 June pays all of June whatever your birthday, and nothing in July. Older month-only entries mean the contract runs to that month's last day. Contract months for gratuity and leave cash come from the same dates
 - One leaving date drives the projection month, the last month's pay, My Path, gratuity, KWSP and tax

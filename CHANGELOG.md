@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.36.0 (branch v2.36-facilities): standard postings
+- Hospital or clinic: search KKM's facility list (1,678 hospitals, Klinik Kesihatan, KKIA, Klinik Komuniti, health offices, university and armed forces hospitals, registered to 31 Dec 2025). Short names work (HKL, HTAR, HQE). Picking one sets the state
+- Department: a standard list of specialties, or Other to type your own
+- Not on the list? Keep what you typed
+- Old typed postings are matched to the list once where the name fits one facility; the rest show Match to list, which opens them for editing
+- Postings can now be edited, not only removed
+- Area stays your choice: KKM's list has no urban or rural flag
+
 ## 2.35.0 (branch v2.35-postings): postings on My Path
 - My Path has a postings lane beside the road: each posting is a coloured band at its dates (HO rotation, MO, Master's or training, gazetting, specialist)
 - Milestones show the posting you were in when it changed

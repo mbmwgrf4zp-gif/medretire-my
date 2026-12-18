@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.39.0 (branch v2.39-ud15): compare with UD15
+- Income, Today and at retirement: gazetted specialists in UD13 or UD14 get a third column, If UD15, with a year you choose. It shows basic, allowances, gross gaji and the pension or KWSP difference at retirement
+- UD15 is still never assumed in your own projection: it needs a vacant post and approval. Enter a date in Your details to make it part of your plan
+
 ## 2.38.0 (branch v2.38-share): app description and WhatsApp preview
 - New description everywhere: your real take-home, next promotion and pension or KWSP at 60; free, no sign-up, data stays on your phone
 - Links pasted in WhatsApp and other apps now show a preview card with a phone screenshot (og.jpg, made from a sample profile)

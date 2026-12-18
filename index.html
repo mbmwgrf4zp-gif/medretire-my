@@ -252,6 +252,8 @@ tbody tr:last-child td{border-bottom:0}
 .cmp .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--hair)}
 .cmp .row:last-child{border-bottom:0;padding-bottom:0}
 .cmp .lab{grid-column:1/-1}
+.cmp.c3 .row{grid-template-columns:repeat(3,minmax(0,1fr))}@media(min-width:600px){.cmp.c3 .row{grid-template-columns:minmax(0,1fr) 132px 132px 132px}}.u15c{display:block;margin:0 0 8px}.u15c select{margin-left:8px;width:auto;min-height:0;height:36px;padding:0 30px 0 12px;background-position:right 10px center}.u15c .help{display:block;margin-top:4px}.cmp .val.u15 .num{color:var(--acc)}
+
 .cmp .lab small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
 .cmp .val{display:flex;flex-direction:column}
 .cmp .val .num{white-space:normal}
@@ -1288,7 +1290,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='poP')return;const box=$(
   box.hidden=!q.trim();box._r=R});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fac]');if(b){const box=$('poSug');if(b.dataset.fac!=='own'){const f=box._r[+b.dataset.fac];$('poP').value=f[0];$('poS').value=f[1];if(f[3]==='k'||f[3]==='c'){const ds=$('poDs');ds.value='Primary care (Klinik Kesihatan)';$('poDw').hidden=true}else if(f[3]==='o'){$('poDs').value='Health office or administration';$('poDw').hidden=true}$('poPh').textContent=`${f[2]}, ${MR.STATES[f[1]][0]}. State set; choose the area yourself (KKM's list has no urban or rural flag)`}else $('poPh').textContent='Not on the list: kept as you typed it';box.hidden=true;return}
   const m=e.target.closest&&e.target.closest('[data-pomatch]');if(m){PE=+m.dataset.pomatch;renderService();const x=loadLog().post[PE];setTimeout(()=>{$('poP').value=x.place||'';$('poP').dispatchEvent(new Event('input',{bubbles:true}));const d=deptMatch(x.dept);$('poDs').value=d||(x.dept?'__':DEPTS[0]);$('poDw').hidden=!(!d&&x.dept);$('poD').value=d?'':(x.dept||'');$('poF').value=x.from||'';$('poT').value=x.to||'';$('poY').value=x.type||'mo';$('poS').value=x.state||'';$('poA').value=x.area||'town';$('poP').scrollIntoView({block:'center'});$('poP').focus()},50)}});
-document.addEventListener('change',e=>{if(e.target.id==='poDs'){$('poDw').hidden=e.target.value!=='__';if(e.target.value==='__')$('poD').focus()}});
+document.addEventListener('change',e=>{if(e.target.id==='u15Y'){try{localStorage.setItem('medretire-u15',e.target.value)}catch(x){}run();return}if(e.target.id==='poDs'){$('poDw').hidden=e.target.value!=='__';if(e.target.value==='__')$('poD').focus()}});
 function withLog(v){const L=loadLog();v.posts=L.post.map(x=>({from:x.from,to:x.to,state:x.state||'',area:x.area||''}));
   if(L.calls.length||L.zero.length){const m={};L.zero.forEach(i=>m[i]=m[i]||{});L.calls.forEach(c=>{const i=dIdx(c.d);(m[i]=m[i]||{})[c.k]=(m[i][c.k]||0)+1});v.ocLog=m;if(!L.zero.includes(nowIdx()))v.ocOpen=nowIdx();
     const cur=nowIdx(),yr=Math.floor(cur/12),sI=MR.idxOf(String(v.start).slice(0,7))??yr*12,from=Math.max(yr*12,sI);
@@ -1526,24 +1528,30 @@ function run(save){
   $('tl').innerHTML=liOf(keep.filter(e=>e.i<=cur))+`<li><span class="d">${ym(cur)}</span><span class="e">Today, per payslip ${tag(v.grade)}</span>${n(RM2(+v.sal))}</li>`+liOf(keep.filter(e=>e.i>cur))+`<li class="end"><span class="d">${ym(mine.ret)}</span><span class="e">Retirement ${tag(mine.grade)}<small>${mine.months} reckonable months</small></span>${n(RM2(mine.fin))}</li>`;
   {const fa=MR.fixedAllow(v.grade,v),fb=MR.fixedAllow(mine.grade,v),A=MR.doctorAllow(v.grade,cur,v),B=mine.finDoc,sb=+v.sal,fbs=mine.fin;
    const age=i=>(i-mine.dob)/12,ocA=MR.onCall(cur,v,age),ocB=mine.finOc;
-   const pr=(l,s,x,y,k)=>(x||y||k)?`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div><div class="val"><i>Today</i>${n(x?RM(x):'–')}</div><div class="val"><i>At retirement</i>${n(y?RM(y):'–')}</div></div>`:'';
+   // "If UD15" comparison (v2.39): UD15 needs gazettement, a vacant post and approval, so it is never assumed. This column shows the same projection with a UD15 date you pick.
+   const u15ok=v.status==='SP'&&v.scheme&&ORDER.indexOf(mine.grade)<ORDER.indexOf('UD15')&&ORDER.indexOf(v.grade)>=ORDER.indexOf('UD13')&&!v.p_UD15;
+   const rY=Math.floor((mine.ret-1)/12),cY=Math.floor(cur/12);let uY=+(localStorage.getItem('medretire-u15')||0);if(!uY||uY<=cY||uY>rY)uY=Math.min(cY+3,rY);
+   const U=u15ok&&uY>cY?MR.project({...v,p_UD15:`${uY}-01`},v.scheme,+v.dMid,cur):null;
+   const fu=U?MR.fixedAllow(U.grade,v):null,Bu=U?U.finDoc:null;
+   const pr=(l,s,x,y,k,z)=>(x||y||k||z)?`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div><div class="val"><i>Today</i>${n(x?RM(x):'–')}</div><div class="val"><i>At retirement</i>${n(y?RM(y):'–')}</div>${U?`<div class="val u15"><i>If UD15</i>${n(z?RM(z):'–')}</div>`:''}</div>`:'';
    const nights=OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0);
-   $('pay').innerHTML=`<div class="row hd"><span></span><span>Today, ${v.grade}</span><span>Retirement, ${mine.grade}</span></div>`+
-    pr('0001 Gaji Pokok','Basic. Counts for pension and gratuity.',sb,fbs,0)+
-    pr('1052 Im Ttp Perumahan','ITP. Counts for GCR.',fa.itp,fb.itp,0)+
-    pr('1054 Im Ttp Keraian','Counts for GCR',fa.itk,fb.itk,0)+
-    pr('ITKA','Counts for GCR',fa.itka,fb.itka,0)+
-    pr('Im Ttp Jawatan Utama','ITJU. Counts for GCR.',fa.itju,fb.itju,0)+
-    pr('Other fixed allowances','',fa.other,fb.other,0)+
-    pr(A.incL||B.incL||'BI Pakar','',A.inc,B.inc,0)+
-    pr('1362 B.Imb Sara Hidup','BISH',A.bish,B.bish,0)+
-    pr('1500 BI Perkhidmatan Kritikal','BIPK',A.bipk,B.bipk,0)+
-    pr('BIPP','Sabah, Sarawak, Labuan',A.bipp,B.bipp,0)+pr('BIW','Regional',A.biw,B.biw,0)+pr('BIPW','Regional housing, instead of ITP',A.bipw,B.bipw,0)+pr(A.bimltk||B.bimltk?'BIMLTK':'Insentif Pedalaman','',A.ped+A.bimltk,B.ped+B.bimltk,0)+pr('PKD or houseman allowance','',A.other,B.other,0)+
-    pr('Gross monthly gaji','Before deductions. Compare with your payslip total.',sb+fa.sum+A.sum,fbs+fb.sum+B.sum,1)+
-    (v.c_oc?pr('On-call, paid separately',`Typical month, ${nights} nights. Stops at age ${esc(v.ocEnd)}.`,ocA,ocB,0):'')+
+   $('pay').classList.toggle('c3',!!U);$('pay').innerHTML=(U?`<label class="u15c">Compare with UD15 from <select id="u15Y">${Array.from({length:rY-cY},(_,k)=>cY+1+k).map(y=>`<option${y===uY?' selected':''}>${y}</option>`).join('')}</select><span class="help">Not assumed: UD15 needs a vacant post and approval</span></label>`:'')+`<div class="row hd"><span></span><span>Today, ${v.grade}</span><span>Retirement, ${mine.grade}</span>${U?'<span>If UD15</span>':''}</div>`+
+    pr('0001 Gaji Pokok','Basic. Counts for pension and gratuity.',sb,fbs,0,U&&U.fin)+
+    pr('1052 Im Ttp Perumahan','ITP. Counts for GCR.',fa.itp,fb.itp,0,fu&&fu.itp)+
+    pr('1054 Im Ttp Keraian','Counts for GCR',fa.itk,fb.itk,0,fu&&fu.itk)+
+    pr('ITKA','Counts for GCR',fa.itka,fb.itka,0,fu&&fu.itka)+
+    pr('Im Ttp Jawatan Utama','ITJU. Counts for GCR.',fa.itju,fb.itju,0,fu&&fu.itju)+
+    pr('Other fixed allowances','',fa.other,fb.other,0,fu&&fu.other)+
+    pr(A.incL||B.incL||'BI Pakar','',A.inc,B.inc,0,Bu&&Bu.inc)+
+    pr('1362 B.Imb Sara Hidup','BISH',A.bish,B.bish,0,Bu&&Bu.bish)+
+    pr('1500 BI Perkhidmatan Kritikal','BIPK',A.bipk,B.bipk,0,Bu&&Bu.bipk)+
+    pr('BIPP','Sabah, Sarawak, Labuan',A.bipp,B.bipp,0,Bu&&Bu.bipp)+pr('BIW','Regional',A.biw,B.biw,0,Bu&&Bu.biw)+pr('BIPW','Regional housing, instead of ITP',A.bipw,B.bipw,0,Bu&&Bu.bipw)+pr(A.bimltk||B.bimltk?'BIMLTK':'Insentif Pedalaman','',A.ped+A.bimltk,B.ped+B.bimltk,0,Bu&&Bu.ped+Bu.bimltk)+pr('PKD or houseman allowance','',A.other,B.other,0,Bu&&Bu.other)+
+    pr('Gross monthly gaji','Before deductions. Compare with your payslip total.',sb+fa.sum+A.sum,fbs+fb.sum+B.sum,1,U&&U.fin+fu.sum+Bu.sum)+
+    (v.c_oc?pr('On-call, paid separately',`Typical month, ${nights} nights. Stops at age ${esc(v.ocEnd)}.`,ocA,ocB,0,U&&U.finOc):'')+
     (mine.arrears?pr('Arrears when promotion is approved',`Estimate from ${ym(mine.arrFrom)}, gross`,mine.arrears,0,0):'');
    const fg=fbs+fb.sum+B.sum;
-   $('payNote').textContent=isP?(P.pensionOk?`At retirement your pension would replace ${Math.round(P.pension/fg*100)}% of your final gross gaji of ${RM(fg)}.`:`Final gross gaji ${RM(fg)} a month.`):`Final gross gaji ${RM(fg)} a month. KWSP-scheme officers receive no monthly pension.`;
+   const u15t=U?(isP&&U.pensionOk?` With UD15 from ${uY}: pension ${RM(U.pension)} a month, ${RM(U.pension-mine.pension)} more.`:` With UD15 from ${uY}: KWSP at retirement ${RM(U.bal)}, ${RM(U.bal-mine.bal)} more.`):'';
+   $('payNote').textContent=(isP?(P.pensionOk?`At retirement your pension would replace ${Math.round(P.pension/fg*100)}% of your final gross gaji of ${RM(fg)}.`:`Final gross gaji ${RM(fg)} a month.`):`Final gross gaji ${RM(fg)} a month. KWSP-scheme officers receive no monthly pension.`)+u15t;
    const st=MR.statusAt(v,cur),Rr=MR.etapRates(st,cur);
    $('ocNote').textContent=`${st==='SP'?'Specialist':'Medical officer'} rates now: active RM${Rr.aw}/${Rr.ae}, passive called 4h+ RM${Rr.p4w}/${Rr.p4e}, under 4h RM${Rr.pw}/${Rr.pe} a night`;
    $('stNote').textContent=`Today: ${stName(v,st,cur)}${A.inc?`, ${A.incL} ${RM(A.inc)}`:''}. At retirement: ${stName(v,MR.statusAt(v,mine.ret-1),mine.ret-1)}.`;{const el=MR.consEligibleFrom(v);$('consHelp').textContent=el===null?'Consultant recognition needs a gazettement date.':`Eligible to be assessed by MDAC after ${ym(el)}, once gazetted more than 10 years. Recognition is not automatic, and the title does not change salary or allowances.`};
@@ -2408,7 +2416,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.38.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:262},UPD={asked:false};
+const APP={ver:'2.39.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:262},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

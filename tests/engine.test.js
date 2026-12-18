@@ -1089,3 +1089,13 @@ test('MMC CPD cycle runs 1 July to 30 June and counts for the APC two years on [
   assert.deepEqual(M.cpdCycle('2026-06-30'), { from: '2025-07-01', to: '2026-06-30', apc: 2027, need: 20 });
   assert.equal(M.cpdCycle('2024-07-01').apc, 2026, 'points from 1 July 2024 count for APC 2026');
 });
+
+test('pay dates: next gaji and pencen, nothing assumed after the last announced year [124]', () => {
+  assert.deepEqual(M.nextPay('gaji', '2026-12-19'), { d: '2026-12-21', i: 2026 * 12 + 11, days: 2, gap: 26, lastKnownYear: 2027 });
+  assert.equal(M.nextPay('gaji', '2027-05-01').d, '2027-05-12');
+  assert.equal(M.nextPay('pencen', '2026-12-19').d, '2027-01-21');
+  assert.equal(M.nextPay('gaji', '2027-12-21'), null, '2028 not announced');
+  assert.equal(M.PAYDATES.gaji[2027].length, 12);
+  const long = M.payGaps('gaji', 2027).filter(g => g.long).map(g => g.to);
+  assert.deepEqual(long, ['2027-01-25', '2027-06-17', '2027-08-25', '2027-11-25'], '35 days or more');
+});

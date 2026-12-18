@@ -249,6 +249,15 @@
     return Object.assign({}, v, { posts: null, workState: p.state, c_biw: o.c_biw, c_bipw: o.c_bipw, bipwLoc: o.c_bipw ? (v.workState === p.state && v.bipwLoc ? v.bipwLoc : o.bipwLoc) : '',
       c_bipp: o.c_bipp, area: p.area === 'rural' || p.area === 'interior' ? 'r' : 'u', c_ped: p.area === 'interior' ? true : (v.workState === p.state ? v.c_ped : false), bishA: o.bishA || (v.workState === p.state ? v.bishA : v.bishA === 'A' ? '' : v.bishA) });
   }
+  // Pension or KWSP is still a choice only for permanent officers appointed before interim contracts began (1 Feb 2024)
+  // who are not yet confirmed in service; for everyone else the scheme is final [122].
+  function schemeChoiceOpen(v, today) {
+    if ((v.appt || 'tetap') !== 'tetap') return false;
+    const a = pd(v.apptPerm) || pd(v.start), c = pd(v.confDate), t = pd(today);
+    if (!a || cmpD(a, { y: 2024, m: 2, d: 1 }) >= 0) return false;
+    const until = c || { y: a.y + 3, m: a.m, d: Math.min(a.d, 28) }; // no confirmation date: assume the choice is made at about 3 years' service [122]
+    return !!t && cmpD(until, t) > 0;
+  }
   function doctorAllow(grade, i, v) {
     v = postingView(v, i);
     const st = statusAt(v, i);
@@ -999,7 +1008,7 @@
   }
 
   return {
-    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    schemeChoiceOpen, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

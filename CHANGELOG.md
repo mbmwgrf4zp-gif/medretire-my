@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.40.0 (branch v2.40-whatif): more what-if comparisons
+- "Compare with" picks the extra column in Income, Today and at retirement
+- Specialists: UD15, or Gred Khas C (VK7), from a year you choose
+- Non-specialists: gazetted as a specialist from a year (pay only; links to Should I specialise), hospital admin post from a year, time-based promotion delayed by 1 or 2 years, or a link to Stay or Leave
+- New rows for the comparison: total gaji from now to retirement, and the pension or KWSP balance at retirement
+- Admin post is not offered to specialists: Elaun Pentadbiran Hospital replaces BI Pakar only when higher, and at every specialist grade it is lower
+
 ## 2.39.0 (branch v2.39-ud15): compare with UD15
 - Income, Today and at retirement: gazetted specialists in UD13 or UD14 get a third column, If UD15, with a year you choose. It shows basic, allowances, gross gaji and the pension or KWSP difference at retirement
 - UD15 is still never assumed in your own projection: it needs a vacant post and approval. Enter a date in Your details to make it part of your plan

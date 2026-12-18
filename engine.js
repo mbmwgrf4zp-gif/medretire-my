@@ -254,7 +254,7 @@
     const st = statusAt(v, i);
     const bip = st === 'SP' ? BIP[grade] : 0;
     const bippw = st === 'SWE' && BIPPW_GRADES.includes(grade) ? BIP[grade] : 0;
-    const adm = v.c_adm ? (v.admQ === 'n' ? ADM_NOQUAL : ADM[grade]) : 0;
+    const admF = idxOf(v.admFrom), adm = v.c_adm && (admF === null || i === undefined || i >= admF) ? (v.admQ === 'n' ? ADM_NOQUAL : ADM[grade]) : 0; // admFrom: an admin post from a later month (what-if comparisons)
     const inc = Math.max(bip, bippw, adm);
     const incL = inc === 0 ? '' : (adm === inc && adm > Math.max(bip, bippw)) ? 'Elaun Pentadbiran Hospital' : bip ? '1275 BI Pakar Perubatan' : 'BI Pakar Pra-Warta (BIPPW)';
     const bipp = v.c_bipp && st === 'SP' && BIPP[grade] ? BIPP[grade][v.area === 'r' ? 1 : 0] : 0;
@@ -461,7 +461,7 @@
     // Exact anchor: a full grade date, or your exact first day for an estimated start. Eligibility on day 2 to 31 of a month
     // is paid from the first full month after it (month-based pay projection: approximation, labelled) [97].
     let fromD = String(v.gradeFrom || '').length > 7 ? pd(v.gradeFrom) : (idxOf(v.gradeFrom) === null && pd(v.start) ? addMonths(pd(v.start), TB_CUM[g]) : null);
-    let extra = Math.max(0, Math.round(num(v.nqM, 0)));
+    let extra = Math.max(0, Math.round(num(v.nqM, 0))), delay = Math.max(0, Math.round(num(v.tbDelay, 0)));
     while (TB[g]) {
       const [nx, nsM, spM] = TB[g], manual = idxOf(v['p_' + nx]);
       const gaz = gazNoDate ? from : idxOf(v.gaz);
@@ -477,6 +477,7 @@
         at += extra; extra = 0;
         elig = at; // original eligibility: fixed by your dates, never by when you open the app
         kind = 'auto'; if (at <= cur) { at = cur + 1; kind = 'due'; }
+        if (delay) { at += delay; delay = 0; } // what-if: the next promotion comes later; the ones after follow from it
       }
       if (kind !== 'user' && (!eligD || (elig !== undefined && eligD.y * 12 + eligD.m - 1 !== elig - 1))) eligD = elig !== undefined ? { y: Math.floor(elig / 12), m: elig % 12 + 1, d: 1 } : null;
       out.push({ g: nx, i: at, kind, est: est || (gazNoDate && kind !== 'user'), elig, eligD });

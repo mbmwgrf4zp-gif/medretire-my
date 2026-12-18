@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.52.0 (branch v2.52-og): new link preview image
+- og.jpg shows the new tagline with the Your service calendar and the Home rings (sample profile, no real data); image address versioned so WhatsApp fetches the new one
+
 ## 2.51.0 (branch v2.51-companion): a daily companion first
 - Bottom bar: Income, Service, Home, Career, Compare. Your service now sits beside Home
 - New tagline: "Your KKM career, day to day and to retirement", in the setup page, About, link previews, the app's install description and the share text

@@ -1727,9 +1727,9 @@ const RING_TYPES={
 const RGRP={c:'Career and pay',m:'Money',l:'Life'};
 const RCOL=['pink','blue','amber','green','purple','teal'];
 function ringDefaults(v,mine,cur){
-  const st=MR.statusAt(v,cur),senior=st==='SP'||(cur-mine.dob)/12>=45,hasPro=mine.ev.some(e=>e.k==='pro'&&e.i>cur),gz=MR.idxOf(v.gaz);
-  const L=senior?['money','pension',gz!==null&&!v.consRoute&&MR.consEligibleFrom(v)>cur?'consult':'grade']:st==='HO'?['ho','year',hasPro?'promo':'grade']:['year','grade',hasPro?'promo':'pension'];
-  return L.map((t,k)=>({t,col:RCOL[k],g:t==='money'?(+v.retGoal||''):''}));
+  // v2.47: the same three for everyone, outside to inside: on-call this month (next increment if no on-call), this year's pay, annual leave used
+  const L=[v.c_oc?'oc':'inc','year','leave'];
+  return L.map((t,k)=>({t,col:RCOL[k],g:''}));
 }
 function ringCfg(v,mine,cur){let c=null;try{c=JSON.parse(v.ringsCfg||'null')}catch(e){}return Array.isArray(c)&&c.length?c.slice(0,4):ringDefaults(v,mine,cur)}
 const span=(a,b)=>{const m=Math.max(0,b-a),y=Math.floor(m/12),mm=m%12;return (y?`${y} year${y>1?'s':''}`:'')+(y&&mm?' ':'')+(mm?`${mm} month${mm>1?'s':''}`:'')||'now'};
@@ -2495,7 +2495,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.46.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:272},UPD={asked:false};
+const APP={ver:'2.47.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:272},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

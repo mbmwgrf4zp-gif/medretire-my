@@ -425,6 +425,9 @@ svg path.ar.draw{animation:arIn 1.1s ease both}@keyframes arIn{from{opacity:0}}
 .svq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.cal .dh{font:600 11px var(--sans);color:var(--mute);text-align:center;padding:4px 0}
 .cal button{all:unset;cursor:pointer;aspect-ratio:1/1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 14px var(--sans);font-variant-numeric:tabular-nums;background:var(--raised)}
+.cal button.pay{position:relative}.cal button.pay::after{content:'';position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.payl{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--amber) 16%,transparent);font:500 14px var(--sans);color:var(--ink)}.payl b{font-weight:600}.payl:focus-visible{outline:2px solid var(--acc)}
+.ptab{display:grid;gap:0;margin:8px 0 4px;font:400 14px var(--sans)}.ptab>div{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.ptab .ph{font-weight:600;color:var(--mute);font-size:12px}.ptab .past{color:var(--mute)}.ptab>div>span{display:flex;flex-direction:column;min-width:0}.ptab em.lg{position:static;display:block;font:500 12px/1.3 var(--sans);font-style:normal;color:var(--warn);white-space:nowrap}
 .cal button.o{opacity:.35}.cal button.t{box-shadow:inset 0 0 0 2px var(--brand)}.cal button.lv{background:light-dark(#E6EDFF,#1E2846)}.cal button:focus-visible{outline:2px solid var(--acc)}
 .cal i{display:flex;gap:2px;height:6px}.cal i b{width:6px;height:6px;border-radius:3px;background:var(--pink)}
 .calh{display:flex;align-items:center;justify-content:space-between}.calh h2{margin:0}.calh button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:18px;background:var(--raised)}
@@ -1134,6 +1137,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     </ul>
     <p class="note" id="verRef"></p>
   </div></details>
+  <details id="refPay"><summary>Tarikh gaji and pencen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body" id="refPayB"></div></details>
   <details id="refAbt"><summary>About, disclaimer and privacy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body" id="refAbtB"></div></details>
 </section>
 <p class="disc">Independent estimation tool, not a JPA, KKM, KWAP or KWSP service. Promotions, pay revisions and dividends are assumptions. Your inputs stay on this device.</p>
@@ -1384,13 +1388,30 @@ function daySheet(d){const L=loadLog(),cs=L.calls.map((c,k)=>[c,k]).filter(([c])
    <div class="svl">${cs.map(([c,k])=>`<div class="r"><span><b>Call</b><small>${OCL[c.k]}</small></span><button type="button" class="x" data-dc="${k}" aria-label="Remove call">Remove</button></div>`).join('')}${ls.map(([x,k])=>`<div class="r"><span><b>${LVT[x.t]}</b><small>${x.d===x.to?'':x.d+' to '+x.to+', '}${x.n} day${x.n==1?'':'s'}</small></span><button type="button" class="x" data-dl="${k}" aria-label="Remove leave">Remove</button></div>`).join('')}${cs.length||ls.length?'':emptyHTML('Nothing logged on this day.')}</div>
    <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" id="dsC" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C93A63">+ Call</button><button type="button" class="bigbtn" id="dsL" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7">+ Leave</button></div>`,'Day',(bk,close)=>{
     bk.addEventListener('click',e=>{const c=e.target.closest('[data-dc]'),l=e.target.closest('[data-dl]');if(c){L.calls.splice(+c.dataset.dc,1);close();saveLog()}if(l){L.leave.splice(+l.dataset.dl,1);close();saveLog()}if(e.target.id==='dsC'){close();callSheet(d)}if(e.target.id==='dsL'){close();leaveSheet(d)}})})}
+// v2.49 pay dates [124]: Home line, sheet with the year table, ring, calendar marks, calendar file
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pdLabel=d=>{const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1,dd);return`${DOW[t.getDay()]} ${dd} ${MON[m-1]}`};
+function payKind(v,mine,cur){return v.scheme==='pencen'&&mine&&mine.ret!=null&&cur>=mine.ret?'pencen':'gaji'}
+function payTH(mine,i){const Lg=mine&&mine.ledger||[],x=Lg.find(r=>r.i===i)||(Lg[0]&&i<Lg[0].i&&i>=Lg[0].i-1?Lg[0]:null);return x&&x.gross?x.gross+x.oncall-x.ee-(x.tax||0)-(x.vol||0):0}
+function payTable(yr){const G=MR.PAYDATES.gaji[yr],P=MR.PAYDATES.pencen[yr];if(!G&&!P)return`<p class="note">${yr} dates are not announced yet.</p>`;
+  const gl=Object.fromEntries(MR.payGaps('gaji',yr).filter(g=>g.long).map(g=>[g.to,g.days])),pl=Object.fromEntries(MR.payGaps('pencen',yr).filter(g=>g.long).map(g=>[g.to,g.days])),td=todayISO();
+  const cell=(d,L)=>d?`<span class="${d<td?'past':''}">${pdLabel(d)}${L[d]?`<em class="lg">${L[d]} days after last</em>`:''}</span>`:'<span class="past">–</span>';
+  return`<div class="ptab"><div class="ph"><span>${yr}</span><span>Gaji</span><span>Pencen</span></div>${MONL.map((m,k)=>`<div><span>${m}</span>${cell(G&&G[k],gl)}${cell(P&&P[k],pl)}</div>`).join('')}</div>`}
+function payICS(kind){const L=MR.payList(kind).filter(x=>x.d>=todayISO()),nm=kind==='gaji'?'Gaji':'Pencen',st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const ev=L.map(x=>{const d=x.d.replace(/-/g,''),n=new Date(Date.UTC(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10)+1)).toISOString().slice(0,10).replace(/-/g,'');return`BEGIN:VEVENT\r\nUID:medretire-${kind}-${d}@medretire-my\r\nDTSTAMP:${st}\r\nDTSTART;VALUE=DATE:${d}\r\nDTEND;VALUE=DATE:${n}\r\nSUMMARY:${nm} ${MONL[x.i%12]} ${Math.floor(x.i/12)}\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT`}).join('\r\n');
+  return`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//MedRetire MY//Pay dates//EN\r\nCALSCALE:GREGORIAN\r\n${ev}\r\nEND:VCALENDAR\r\n`}
+function paySheet(v,mine,cur){const np=MR.nextPay('gaji',todayISO()),y0=np?Math.floor(np.i/12):Math.floor(cur/12),yrs=[y0,y0+1].filter(y=>MR.PAYDATES.gaji[y]||MR.PAYDATES.pencen[y]);
+  svSheet(`<h2 style="margin:0 0 4px">Tarikh gaji and pencen</h2><p class="help" style="margin:0 0 10px">From JANM's SPANM for gaji and JPA's Bahagian Pencen for pencen. Gaps of 35 days or more are marked.</p>${(yrs.length?yrs:[y0]).map(payTable).join('')}
+   <div class="act" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btnk" data-ics="gaji">Add gaji dates to calendar</button><button type="button" class="lnk" data-ics="pencen">Add pencen dates</button></div>
+   <p class="help">One file with every announced date from today. Your phone asks which calendar to add them to.</p>
+   <div class="act"><button type="button" class="lnk" data-a="close">Close</button></div>`,'Pay dates',(bk,close)=>bk.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(!b)return;const k=b.dataset.ics;dl(new Blob([payICS(k)],{type:'text/calendar'}),`medretire-${k}-dates.ics`);toast(k==='gaji'?'Gaji dates file saved. Open it to add them to your calendar.':'Pencen dates file saved. Open it to add them to your calendar.')}))}
 function calHTML(id){const L=loadLog(),m=SVM??nowIdx(),y=Math.floor(m/12),mo=m%12,first=new Date(y,mo,1),off=(first.getDay()+6)%7,dim=new Date(y,mo+1,0).getDate(),td=todayISO();
   let h=`<div class="calh"><button type="button" data-cm="-1" aria-label="Previous month">‹</button><h2>${MONL[mo]} ${y}</h2><button type="button" data-cm="1" aria-label="Next month">›</button></div><div class="cal" role="grid">${['M','T','W','T','F','S','S'].map(x=>`<span class="dh">${x}</span>`).join('')}`;
   for(let k=0;k<off;k++)h+='<span></span>';
   for(let dd=1;dd<=dim;dd++){const d=`${y}-${String(mo+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`,nc=L.calls.filter(c=>c.d===d).length,lv=L.leave.some(x=>x.d<=d&&d<=(x.to||x.d));
-    const nw=NEWD&&(NEWD.t==='c'?NEWD.d===d:NEWD.d<=d&&d<=NEWD.to),hi=nw&&NEWD.t==='l'?` style="--i:${Math.round((new Date(d)-new Date(NEWD.d))/864e5)}"`:'';
-    h+=`<button type="button" data-day="${d}" class="${d===td?'t ':''}${lv?'lv ':''}${nw&&NEWD.t==='l'?'hl':''}"${hi} aria-label="${dd} ${MONL[mo]}${nc?`, ${nc} call${nc>1?'s':''}`:''}${lv?', leave':''}">${dd}<i>${Array.from({length:Math.min(3,nc)},(_,q)=>`<b${nw&&NEWD.t==='c'&&q===Math.min(3,nc)-1?' class="new"':''}></b>`).join('')}</i></button>`}
-  return h+'</div><p class="help" style="margin-top:8px">Tap a day to log or remove. Pink dots are calls, blue days are leave.</p>'}
+    const pay=(MR.PAYDATES.gaji[y]||[])[mo]===d,nw=NEWD&&(NEWD.t==='c'?NEWD.d===d:NEWD.d<=d&&d<=NEWD.to),hi=nw&&NEWD.t==='l'?` style="--i:${Math.round((new Date(d)-new Date(NEWD.d))/864e5)}"`:'';
+    h+=`<button type="button" data-day="${d}" class="${d===td?'t ':''}${pay?'pay ':''}${lv?'lv ':''}${nw&&NEWD.t==='l'?'hl':''}"${hi} aria-label="${dd} ${MONL[mo]}${nc?`, ${nc} call${nc>1?'s':''}`:''}${lv?', leave':''}${pay?', gaji day':''}">${dd}<i>${Array.from({length:Math.min(3,nc)},(_,q)=>`<b${nw&&NEWD.t==='c'&&q===Math.min(3,nc)-1?' class="new"':''}></b>`).join('')}</i></button>`}
+  return h+'</div><p class="help" style="margin-top:8px">Tap a day to log or remove. Pink dots are calls, blue days are leave, an amber corner is gaji day.</p>'}
 function clearNew(){setTimeout(()=>{NEWD=null},50)}
 function ocMonthPay(v,i){return MR.onCall(i+1,Object.assign({},v,{ocOpen:null}))-MR.clinClaims(v.clLog&&v.clLog[i],statusAt0(v,i))} // ETAP for the calls actually logged in month i (paid in month i+1); the usual-estimate floor is for income projections only
 function renderService(){const sv=$('v-service');if(!sv||sv.hidden)return;{const L0=loadLog();if(facMigrate(L0)){try{localStorage.setItem('medretire-log',JSON.stringify(L0))}catch(e){}}}const L=loadLog(),v=read(),cur=nowIdx(),m=SVM??cur,yr=Math.floor(cur/12);
@@ -1723,6 +1744,7 @@ const RING_TYPES={
   leave:{t:'Annual leave used',grp:'l',inp:[['x','Days taken this year','number','0'],['g','Your yearly entitlement, days','number','e.g. 25']],d:'Days taken this year against your entitlement. Starts again each January'},
   oc:{t:'On-call this month',grp:'l',inp:[['x','Calls done this month','number','0'],['g','Your usual number','number','']],d:'Calls done this month against your usual number. Starts again each month'},
   cpd:{t:'CPD points',grp:'l',inp:[['x','Points this year','number','0'],['g','Yearly target','number','e.g. 20']],d:'CPD points this year against your target, for example what you need for your APC. Starts again each January'},
+  pay:{t:'Next gaji',grp:'c',cd:true,d:'Fills from your last gaji to the next one, on the dates JANM sets'},
   ocpaid:{t:'On-call claims paid',grp:'l',d:'Months this year with calls logged in My service, against those you marked as received. Catches ETAP that was never paid'},
   apc:{t:'APC CPD points',grp:'l',d:'CPD points logged in the current MMC cycle (1 July to 30 June), against the 20 points the APC needs'},
   gcrbank:{t:'GCR leave banked',grp:'m',d:'Leave days banked for GCR in My service, against the 180-day maximum'},
@@ -1763,6 +1785,8 @@ function ringsFor(v,mine,cur,ys){
     else if(c.t==='save'){const x=+c.x||0;o.p=o.g?x/o.g:0;o.s=o.g?`${RMc(x)} of ${RMc(o.g)}${c.nm?' for '+c.nm:''}`:'Tap to set your goal';o.need=!o.g;o.goal=true}
     else if(c.t==='emerg'){const x=+c.x||0,mo=+c.g||6,L0=mine.ledger[0],th=L0?L0.gross+L0.oncall-L0.ee-(L0.vol||0)-(y1?y1.tax.payable/12:0):0,tg=mo*th;o.p=tg?x/tg:0;o.s=`${RMc(x)} of ${RMc(tg)}, ${mo} months of take-home`;o.need=!c.x;o.goal=true}
     else if(c.t==='grat'){const s0=MR.idxOf(String(v.start).slice(0,7)),tot=Math.max(1,mine.ret-s0),so=Math.max(0,cur-s0),f=Math.min(1,so/tot),isP=v.scheme==='pencen',all=(isP?mine.grat||0:0)+(mine.gcr||0);o.p=f;o.s=`About ${RMc(all*f)} of ${RMc(all)} ${isP?'gratuity and GCR':'GCR'} built up`}
+    else if(c.t==='pay'){const k=payKind(v,mine,cur),np=MR.nextPay(k,todayISO()),L=MR.payList(k),j=np?L.findIndex(x=>x.d===np.d):-1,pv=j>0?L[j-1]:null;
+      if(!np){o.p=0;o.s='Next year\'s dates are not announced yet'}else{const span=pv?(new Date(np.d)-new Date(pv.d))/864e5:31;o.p=np.days===0?1:Math.max(0,Math.min(1,1-np.days/span));o.s=np.days===0?`${k==='gaji'?'Gaji':'Pencen'} today`:`${k==='gaji'?'Gaji':'Pencen'} in ${np.days} day${np.days>1?'s':''}, ${pdLabel(np.d)}`}}
     else if(c.t==='ocpaid'){// v2.48: months before this one, this year, with logged calls; how many claims are marked received
       const LG=loadLog(),yr=Math.floor(cur/12),ms=[...new Set(LG.calls.map(q=>dIdx(q.d)))].filter(i=>i>=yr*12&&i<cur),rc=ms.filter(i=>(LG.claims[i]||{}).st==='recv').length;
       o.p=ms.length?rc/ms.length:0;o.s=ms.length?`${rc} of ${ms.length} month${ms.length>1?'s':''} with calls marked received in ${yr}`:'Log calls in My service to track claims';o.need=!ms.length}
@@ -1793,7 +1817,9 @@ function renderDash(v,mine,P,K,cur,ys){
   const nudge=needR?`Set a target to start filling your <b>${needR.col} ring</b>`:near&&near.type==='year'?`Your ${near.col} ring closes in <b>${near.days} day${near.days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near.col} ring is at <b>${pct(near)}</b>${near.end?`, closing ${MON[near.end%12]} ${Math.floor(near.end/12)}`:''}`:done1?`Your ${done1.col} ring is closed`:`Each ring fills as your career moves forward`;
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   lastRings=R;hmRings(R);renderFab();
-  $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
+  $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1>${(()=>{const k=payKind(v,mine,cur),np=MR.nextPay(k,todayISO()),nm=k==='gaji'?'Gaji':'Pencen';if(!np)return`<button type="button" class="payl" id="payBtn">${nm} dates for ${Math.floor(cur/12)+1} are not announced yet</button>`;
+    const L=MR.payList(k),j=L.findIndex(x=>x.d===np.d),nx=L[j+1],gapA=nx&&nx.i===np.i+1?(new Date(nx.d)-new Date(np.d))/864e5:0,th=k==='gaji'?payTH(mine,np.i):0;
+    return`<button type="button" class="payl" id="payBtn"><span>${np.days===0?`<b>${nm} today</b>`:`<b>${nm} in ${np.days} day${np.days>1?'s':''}</b>, ${pdLabel(np.d)}`}${th?` · about ${RM(Math.round(th))}`:''}${gapA>=35?` · then ${gapA} days to the next`:''}</span></button>`})()}</div>
   <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your rings</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
   ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:${RC[x.col]}"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:${RC[x.col]}">${x.need&&x.goal?'Set':pct(x)}</span></button>`).join('')}
   <div class="nudge" style="background:color-mix(in srgb, ${RC[nc]} 14%, transparent)"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="color-mix(in srgb, ${RC[nc]} 25%, transparent)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="${RC[nc]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
@@ -1808,7 +1834,7 @@ function renderDash(v,mine,P,K,cur,ys){
   {const k0=Math.max(0,R.findIndex(x=>x===(near||done1||R[0])));setTimeout(()=>{perch(k0);setTimeout(()=>{const b=$('mascotH');if(!b)return;if(R[k0]&&R[k0].p>=1){mood(b,'cheer');react(b,'hop',1300);setTimeout(()=>mood(b,'happy'),1400)}else react(b,'nod')},950)},1300)}
 }
 $('dash').addEventListener('click',e=>{
-  if(e.target.closest('#ringEdit')){ringEditor();return}if(e.target.closest('#ringShare')){ringShare();return}
+  if(e.target.closest('#ringEdit')){ringEditor();return}if(e.target.closest('#ringShare')){ringShare();return}if(e.target.closest('#payBtn')){paySheet(read(),lastMine,nowIdx());return}
   const b=e.target.closest('[data-ring]');if(b){const R=lastRings[+b.dataset.ring];if(!R)return;perch(+b.dataset.ring);
     if(R.goal||R.need){ringEditor(+b.dataset.ring);return}
     if(['grade','promo','consult','pension'].includes(R.type)){location.hash='#career';setTimeout(()=>segSel('carSeg','mp'))}else if(R.type==='year')location.hash='#income';else ringEditor(+b.dataset.ring);return}
@@ -2505,7 +2531,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.48.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:273},UPD={asked:false};
+const APP={ver:'2.49.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:274},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());
@@ -2516,6 +2542,7 @@ $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#F
   setTimeout(()=>{bt.classList.remove('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove())},900)});
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
 $('verAbt').textContent=`Version ${APP.ver}, updated ${APP.date}`;
+{const y=new Date().getFullYear();$('refPayB').innerHTML='<p class="help">Gaji: JANM, SPANM Bil. 5/2025 and 5/2026. Pencen: JPA Bahagian Pencen. Gaps of 35 days or more are marked. Years not announced are left out.</p>'+[y,y+1].filter(t=>MR.PAYDATES.gaji[t]||MR.PAYDATES.pencen[t]).map(payTable).join('')}
 {const src=document.querySelector('#v-about .abt');$('refAbtB').innerHTML=src.innerHTML.replace(/ id="verAbt"/,'');$('refAbtB').querySelectorAll('details').forEach(d=>{const p=document.createElement('div');p.innerHTML=`<h3 style="font-size:15px;font-weight:600;margin:12px 0 4px">${d.querySelector('summary').textContent}</h3>`+d.querySelector('.body').innerHTML;d.replaceWith(p)})}
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}
   if(!t){$('chkL').textContent='';return}const d=new Date(+t),now=new Date(),same=d.toDateString()===now.toDateString();

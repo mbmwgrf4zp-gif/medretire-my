@@ -251,6 +251,44 @@
   }
   // Pension or KWSP is still a choice only for permanent officers appointed before interim contracts began (1 Feb 2024)
   // who are not yet confirmed in service; for everyone else the scheme is final [122].
+  // Pay dates [124]. Gaji: JANM SPANM 5/2025 (2026) and 5/2026 (2027). Pencen: JPA Bahagian Pencen (2027);
+  // 2026 pencen only December is known (portal banner). Years not listed are not announced: nothing is assumed.
+  const PAYDATES = {
+    gaji: {
+      2026: ['2026-01-22', '2026-02-12', '2026-03-16', '2026-04-20', '2026-05-21', '2026-06-25', '2026-07-23', '2026-08-24', '2026-09-24', '2026-10-22', '2026-11-25', '2026-12-21'],
+      2027: ['2027-01-25', '2027-02-25', '2027-03-25', '2027-04-22', '2027-05-12', '2027-06-17', '2027-07-21', '2027-08-25', '2027-09-23', '2027-10-21', '2027-11-25', '2027-12-20']
+    },
+    pencen: {
+      2026: [null, null, null, null, null, null, null, null, null, null, null, '2026-12-18'],
+      2027: ['2027-01-21', '2027-02-19', '2027-03-19', '2027-04-20', '2027-05-11', '2027-06-15', '2027-07-20', '2027-08-20', '2027-09-21', '2027-10-19', '2027-11-19', '2027-12-17']
+    }
+  };
+  const dayN = s => { const t = pd(s); return t ? Date.UTC(t.y, t.m - 1, t.d) / 864e5 : null; };
+  // All known dates of one kind, in order: [{d, i}] with i the month index the payment is for
+  function payList(kind) {
+    const T = PAYDATES[kind] || {}, out = [];
+    Object.keys(T).sort().forEach(y => T[y].forEach((d, m) => { if (d) out.push({ d, i: +y * 12 + m }); }));
+    return out;
+  }
+  // Next payment on or after today; null when the next one is not announced yet
+  function nextPay(kind, today) {
+    const t = dayN(today); if (t === null) return null;
+    const L = payList(kind), k = L.findIndex(x => dayN(x.d) >= t);
+    if (k < 0) return null;
+    const x = L[k], prev = L[k - 1];
+    const lastKnownYear = Math.max(...Object.keys(PAYDATES[kind]).map(Number));
+    return { d: x.d, i: x.i, days: dayN(x.d) - t, gap: prev && prev.i === x.i - 1 ? dayN(x.d) - dayN(prev.d) : null, lastKnownYear };
+  }
+  // Gaps between consecutive payments within a year (and from last December); long = 35 days or more
+  function payGaps(kind, year) {
+    const L = payList(kind), out = [];
+    for (let k = 1; k < L.length; k++) {
+      const a = L[k - 1], b = L[k];
+      if (Math.floor(b.i / 12) !== year || b.i !== a.i + 1) continue;
+      const n = dayN(b.d) - dayN(a.d); out.push({ from: a.d, to: b.d, days: n, long: n >= 35 });
+    }
+    return out;
+  }
   // MMC CPD cycle containing a date: 1 July to 30 June; it counts for the APC two years after the cycle starts [123]
   function cpdCycle(today) {
     const t = pd(today); if (!t) return null;
@@ -1014,7 +1052,7 @@
   }
 
   return {
-    schemeChoiceOpen, cpdCycle, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    schemeChoiceOpen, cpdCycle, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

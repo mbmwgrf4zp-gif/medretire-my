@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.49.0 (branch v2.49-paydate): tarikh gaji and pencen
+- Home: next gaji (or pencen, once retired on the pension scheme) with days to go, the expected take-home, and a warning when the following gap is 35 days or more
+- Tap it for the full table of gaji and pencen dates, and to add them to your phone calendar (.ics)
+- New ring: Next gaji, filling from the last pay day to the next
+- My service calendar marks gaji days; Reference has the same table
+- Dates from JANM SPANM 5/2025 and 5/2026 and JPA Bahagian Pencen; years not announced show nothing (SOURCES row 124)
+
 ## 2.48.0 (branch v2.48-rings2): three new ring choices
 - On-call claims paid: months this year with logged calls, against those marked received in My service
 - APC CPD points: points logged in the current MMC cycle (1 July to 30 June) against the 20 the APC needs, and which APC year they count for

@@ -1038,3 +1038,20 @@ test('accuracy: salary history follows the reconstruction confidence; projection
   const A = M.accuracy(v, M.idxOf('2026-12'), '2026-12-18');
   assert.strictEqual(A.history.lvl, 3); assert.strictEqual(A.projection.lvl, 2);
 });
+
+// ---------- Postings set location allowances (v2.35) [116] ----------
+test('postings: a Sabah posting gives a Peninsula doctor BIW only for its months; the latest posting wins', () => {
+  const v = base({ grade: 'UD12', sal: 6500, status: 'MO', workState: 'SGR', homeRegion: 'sem', c_biw: false, c_bipw: false,
+    posts: [{ place: 'Hospital Queen Elizabeth', from: '2027-01', to: '2028-12', state: 'SBH', area: 'town' }, { place: 'HKL', from: '2020-01', to: '', state: 'KUL' }] });
+  const inS = M.doctorAllow('UD12', M.idxOf('2027-06'), v), out = M.doctorAllow('UD12', M.idxOf('2026-06'), v);
+  assert.ok(inS.biw > 0, 'BIW in Sabah'); assert.equal(out.biw, 0, 'no BIW in KL');
+  assert.equal(M.postingAt(v, M.idxOf('2027-06')).state, 'SBH');
+  assert.equal(M.postingAt(v, M.idxOf('2029-06')).state, 'KUL'); // the open-ended KL posting covers later months
+});
+test('postings: interior area adds Insentif Pedalaman; postings without a state change nothing', () => {
+  const v = base({ grade: 'UD10', sal: 4500, status: 'MO', workState: 'PHG', homeRegion: 'sem' });
+  const plain = M.doctorAllow('UD10', M.idxOf('2027-03'), { ...v, posts: [{ place: 'KK Pos', from: '2027-01', to: '2027-12' }] });
+  const inner = M.doctorAllow('UD10', M.idxOf('2027-03'), { ...v, posts: [{ place: 'KK Pos', from: '2027-01', to: '2027-12', state: 'PHG', area: 'interior' }] });
+  assert.deepEqual(plain, M.doctorAllow('UD10', M.idxOf('2027-03'), v));
+  assert.ok(inner.ped > 0 && plain.ped === 0);
+});

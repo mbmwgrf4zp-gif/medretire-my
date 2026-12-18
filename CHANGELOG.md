@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.35.0 (branch v2.35-postings): postings on My Path
+- My Path has a postings lane beside the road: each posting is a coloured band at its dates (HO rotation, MO, Master's or training, gazetting, specialist)
+- Milestones show the posting you were in when it changed
+- Tap a band for the details and Edit in Service; each posting in Service has On path to jump back. Add a posting from either place
+- Postings can now have a type, a state and an area (town, rural, interior). A posting's state and area set the location allowances (BIW, BIPW, BIPP, BISH area, Insentif Pedalaman) for its months, past or future
+
 ## 2.34.0 (branch v2.34-accuracy): accuracy meter
 - Each headline figure shows Accuracy: High, Medium or Low, with three bars. Tap it for a pop-up with the reasons; it closes on a tap elsewhere, a scroll or Esc
 - On: payslip, this month's take-home, tax, salary history, retirement, Stay or Leave, Should I specialise and the career simulator

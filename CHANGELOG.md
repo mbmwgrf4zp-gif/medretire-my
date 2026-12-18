@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.44.0 (branch v2.44-about): About, disclaimer and privacy
+- New About this app page (profile menu, and #about): what the app is, disclaimer (estimates, not advice, rules change, no liability) and privacy (data stays on the phone, no server, analytics or cookies; GitHub Pages hosting; how to remove data)
+- Same text at the end of Reference
+- One line in setup: estimates only, answers stay on this phone, with a link
+
 ## 2.43.0 (branch v2.43-locum): private locum and FPP
 - Quick add in Other payslip lines: Private locum, or FPP. Enter the average a month; it is added as paid separately, taxed with your gaji, not counted for pension or KWSP
 - Note that locum outside KKM needs your Head of Department's written approval (SOURCES row 121)

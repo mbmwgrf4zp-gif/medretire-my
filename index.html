@@ -556,6 +556,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <div class="q" id="wzQ"></div>
   <div class="chips" id="wzChips"></div>
   <div class="act"><button type="button" class="btnk" id="wzNext">Continue</button><button type="button" class="lnk" id="wzBack">Back</button></div>
+  <p class="note wzd">Estimates only, not advice from KKM, JPA, KWSP or LHDN. Your answers stay on this phone. <a href="#about">Disclaimer and privacy</a></p>
 </div>
 </section>
 <section class="view" id="v-home" hidden>
@@ -1037,6 +1038,29 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="pnl" id="p-svp" hidden><section class="card sec" id="svPo"></section></div>
 <div class="pnl" id="p-svd" hidden><section class="card sec" id="svCpd"></section></div>
 </section>
+<section class="view" id="v-about" hidden>
+<div class="vh"><h1>About this app</h1><p>Disclaimer and privacy</p></div>
+<section class="card sec meth"><div class="abt">
+  <details open><summary>About this app<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
+    <p>MedRetire MY is a free calculator for doctors in the Malaysian government service. It estimates your pay, allowances, on-call, income tax, promotions, and your pension or KWSP at retirement, from the rules JPA, KKM, KWSP and LHDN publish.</p>
+    <p>It is an independent project. It is not made, endorsed or checked by KKM, JPA, KWAP, KWSP, LHDN or any other agency. It has no ads, no sign-up and no paid version.</p>
+    <p class="note" id="verAbt"></p>
+  </div></details>
+  <details open><summary>Disclaimer<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
+    <p><b>Estimates, not official figures.</b> Every number here is an estimate from the details you enter and the rules as the app understands them. Your payslip, your service record and letters from JPA, KWAP, KWSP and LHDN are what count. Check important figures with them.</p>
+    <p><b>Not financial, tax or legal advice.</b> The app does not know your whole situation and is not a licensed adviser. Before deciding to resign, retire early, specialise, withdraw KWSP or claim a tax relief, ask your HR unit, JPA, KWAP, KWSP or LHDN, or a licensed adviser.</p>
+    <p><b>Rules change.</b> Salary schedules, allowances, tax rates and reliefs change with circulars and budgets. Reference shows each rule's source and the date it was checked. Budget proposals are labelled until they become law. Future years assume today's rules unless the app says otherwise.</p>
+    <p><b>No liability.</b> You use the app at your own risk. The author accepts no liability for any loss or decision made on the strength of its estimates.</p>
+  </div></details>
+  <details open><summary>Privacy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body">
+    <p><b>Your details stay on your phone.</b> Everything you enter, including your details, logs and rings, is saved only in this browser's local storage. The app does not send it anywhere: it has no server, no account, no analytics, no tracking and no cookies.</p>
+    <p><b>No identity details.</b> The app asks for your date of birth and service dates because the rules depend on them. It never asks for your name, IC number, staff number or email.</p>
+    <p><b>Sharing and backups are yours.</b> A backup file, CSV export or shared image is only created when you tap for it. Where it goes after that is up to you.</p>
+    <p><b>Hosting.</b> The app is served by GitHub Pages. When you open it, GitHub receives the usual web request details, such as your IP address, under its own privacy statement. After the first visit the app also works offline.</p>
+    <p><b>Removing your data.</b> Your details → Reset clears your details, and can delete your service logs too. To remove everything, clear this site's data in your browser settings or uninstall the app.</p>
+  </div></details>
+</div></section>
+</section>
 <section class="view" id="v-reference" hidden>
 <div class="vh"><h1>The rules behind your pay</h1><p>Official sources, effective dates and the date each was checked</p></div>
 <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="refQ" placeholder="Search salary, pension, ETAP, tax" aria-label="Search the reference"></label>
@@ -1110,6 +1134,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     </ul>
     <p class="note" id="verRef"></p>
   </div></details>
+  <details id="refAbt"><summary>About, disclaimer and privacy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body" id="refAbtB"></div></details>
 </section>
 <p class="disc">Independent estimation tool, not a JPA, KKM, KWAP or KWSP service. Promotions, pay revisions and dividends are assumptions. Your inputs stay on this device.</p>
 </section>
@@ -1435,6 +1460,7 @@ document.addEventListener('change',e=>{if(!e.target.closest('#v-service'))return
 function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu</h2><div class="pmenu">
   <a href="#profile" data-a="close"><span>Your details<small>Grade, salary, allowances, promotions</small></span></a>
   <a href="#reference" data-a="close"><span>Reference<small>Rules, sources and how the app works</small></span></a>
+  <a href="#about" data-a="close"><span>About this app<small>Disclaimer and privacy</small></span></a>
   <button type="button" id="mBk"><span>Back up everything<small>One file with your details, logs and rings</small></span></button>
   <button type="button" id="mRs"><span>Restore from a backup<small>Replaces what is on this phone</small></span></button>
   <button type="button" id="mCsv"><span>Export logs as CSV<small>Calls, leave, postings and CPD for a spreadsheet</small></span></button>
@@ -2320,7 +2346,7 @@ function renderSz(){
 $('szRoute').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SZ.route=b.dataset.r;$('szRoute').querySelectorAll('button').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);x.setAttribute('aria-selected',on)});renderSz()});
 let szT0=0;$('p-sz').addEventListener('input',e=>{if(!e.target.closest('.szc'))return;clearTimeout(szT0);szT0=setTimeout(renderSz,150)});
 addEventListener('resize',()=>{if(!$('p-sz').hidden)renderSz()});
-const VIEWS=['home','setup','profile','income','career','compare','reference','service'];
+const VIEWS=['home','setup','profile','income','career','compare','reference','service','about'];
 function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0==='specialise'?'compare':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(h0==='specialise')setTimeout(()=>segSel('cmpSeg','sz'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0);{const el=$('v-'+v);if(el&&!REDQ()){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}setTimeout(()=>{staggerIn(el);drawLines()},60)}}
 window.addEventListener('hashchange',route);window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheetb').forEach(x=>x.remove());if(location.hash==='#service')setTimeout(renderService)});
 function segSel(id,p){if(id==='carSeg'&&p==='mp')setTimeout(()=>{const v=read();if(lastMine)renderPath(v,lastMine,nowIdx())});if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});setTimeout(()=>{staggerIn($('p-'+p));drawLines()},40);if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
@@ -2457,7 +2483,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.43.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:271},UPD={asked:false};
+const APP={ver:'2.44.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:271},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());
@@ -2467,6 +2493,8 @@ $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#F
   if(msg){l.textContent=msg;setTimeout(()=>l.textContent='Share',2000)}
   setTimeout(()=>{bt.classList.remove('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove())},900)});
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;
+$('verAbt').textContent=`Version ${APP.ver}, updated ${APP.date}`;
+{const src=document.querySelector('#v-about .abt');$('refAbtB').innerHTML=src.innerHTML.replace(/ id="verAbt"/,'');$('refAbtB').querySelectorAll('details').forEach(d=>{const p=document.createElement('div');p.innerHTML=`<h3 style="font-size:15px;font-weight:600;margin:12px 0 4px">${d.querySelector('summary').textContent}</h3>`+d.querySelector('.body').innerHTML;d.replaceWith(p)})}
 function chkShow(){let t='';try{t=localStorage.getItem('medretire-checked')||''}catch(e){}
   if(!t){$('chkL').textContent='';return}const d=new Date(+t),now=new Date(),same=d.toDateString()===now.toDateString();
   $('chkL').textContent='Last checked '+(same?'today':d.toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'}))+', '+d.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}

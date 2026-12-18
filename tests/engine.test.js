@@ -1055,3 +1055,9 @@ test('postings: interior area adds Insentif Pedalaman; postings without a state 
   assert.deepEqual(plain, M.doctorAllow('UD10', M.idxOf('2027-03'), v));
   assert.ok(inner.ped > 0 && plain.ped === 0);
 });
+
+test('on-call: 3 logged specialist weekday calls pay RM975; the running month keeps the usual 4-call estimate for income only', () => {
+  const i = M.idxOf('2026-12'), v = base({ status: 'SP', c_oc: true, oc_aw: 4, ocLog: { [i]: { aw: 3 } } });
+  assert.equal(M.onCall(i + 1, v), 975);                       // 3 x RM325 (ETAP specialist, active weekday)
+  assert.equal(M.onCall(i + 1, { ...v, ocOpen: i }), 1300);   // month still running: usual 4 x RM325 until the log passes it
+});

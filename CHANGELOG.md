@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.37.0 (branch v2.37-oncall): on-call claim shows your logged calls
+- Service, On-call: "Claim so far" now shows ETAP for the calls you logged (3 specialist weekday calls = RM975). It used to show your usual monthly estimate (for example 4 calls, RM1,300) until the logged calls passed it
+- The note under it says when the income estimate is still counting your usual calls for the running month
+
 ## 2.36.0 (branch v2.36-facilities): standard postings
 - Hospital or clinic: search KKM's facility list (1,678 hospitals, Klinik Kesihatan, KKIA, Klinik Komuniti, health offices, university and armed forces hospitals, registered to 31 Dec 2025). Short names work (HKL, HTAR, HQE). Picking one sets the state
 - Department: a standard list of specialties, or Other to type your own

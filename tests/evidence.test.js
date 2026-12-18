@@ -74,3 +74,20 @@ test('SSPA from the confirmed Nov 2024 basic: phase 1, 2025 KGT, phase 2 on 1 Ja
   const std = P({ salHist: JSON.stringify([{ d: '2024-11', sal: 8251 }]) });
   assert.strictEqual(M.reconstruct(std, at('2026-01')).sal, 10197.26, 'the quarter rule (January) puts the increment six months too early for this officer');
 });
+
+test('Payslips May 2023, Nov 2023, Apr 2024, Sep 2024: every total', () => {
+  const a = slip({ sal: 7261, grade: 'UD13' }, '2023-05'), b = slip({ sal: 7931 }, '2023-11'), c = slip({ sal: 8251 }, '2024-09');
+  assert.deepStrictEqual([a.gross, a.taxable, a.wage, a.ee], [12111, 8011, 11511, 1276]);
+  assert.deepStrictEqual([b.gross, b.taxable, b.wage, b.ee], [13481, 8681, 12681, 1397]); // Nov 2023 and Apr 2024 are identical
+  assert.deepStrictEqual([c.gross, c.taxable, c.wage, c.ee], [13801, 9001, 13001, 1441]);
+});
+test('The RM60 gap sits in the UD54 promotion itself (between May and Nov 2023)', () => {
+  // May 2023 still UD52 (7,261, ITP 700, ITK 600); Nov 2023 UD54 (7,931, ITP 900, ITK 800); Apr 2024 7,931; Sep 2024 8,251 (+320 by July).
+  // The rules (PGT brought forward 290 + higher of UD54 KGT 320 or last increment 290) give 7,871: the payslip has RM60 more. Cause unknown.
+  const base = { h_UD14: '2023-07-01', histTpg: '6' };
+  const est = M.reconstruct(P(base), at('2023-11'));
+  assert.strictEqual(est.sal, 7871);
+  const v = P({ ...base, salHist: JSON.stringify([{ d: '2023-11', sal: 7931 }]) }), sal = m => M.reconstruct(v, at(m)).sal;
+  assert.deepStrictEqual(['2024-04', '2024-06', '2024-07', '2024-09', '2024-11', '2025-07', '2026-01', '2026-07', '2026-12'].map(sal),
+    [7931, 7931, 8251, 8251, 8251, 9231.08, 9877.26, 10197.26, 10197.26]); // every later payslip, from one confirmed figure
+});

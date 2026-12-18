@@ -1723,6 +1723,9 @@ const RING_TYPES={
   leave:{t:'Annual leave used',grp:'l',inp:[['x','Days taken this year','number','0'],['g','Your yearly entitlement, days','number','e.g. 25']],d:'Days taken this year against your entitlement. Starts again each January'},
   oc:{t:'On-call this month',grp:'l',inp:[['x','Calls done this month','number','0'],['g','Your usual number','number','']],d:'Calls done this month against your usual number. Starts again each month'},
   cpd:{t:'CPD points',grp:'l',inp:[['x','Points this year','number','0'],['g','Yearly target','number','e.g. 20']],d:'CPD points this year against your target, for example what you need for your APC. Starts again each January'},
+  ocpaid:{t:'On-call claims paid',grp:'l',d:'Months this year with calls logged in My service, against those you marked as received. Catches ETAP that was never paid'},
+  apc:{t:'APC CPD points',grp:'l',d:'CPD points logged in the current MMC cycle (1 July to 30 June), against the 20 points the APC needs'},
+  gcrbank:{t:'GCR leave banked',grp:'m',d:'Leave days banked for GCR in My service, against the 180-day maximum'},
   cd:{t:'Countdown',grp:'l',cd:true,inp:[['nm','What for','text','e.g. MRCP Part 1'],['dt','Date','date','']],d:'Any date you choose: an exam, a wedding, a holiday'}};
 const RGRP={c:'Career and pay',m:'Money',l:'Life'};
 const RCOL=['pink','blue','amber','green','purple','teal'];
@@ -1760,6 +1763,13 @@ function ringsFor(v,mine,cur,ys){
     else if(c.t==='save'){const x=+c.x||0;o.p=o.g?x/o.g:0;o.s=o.g?`${RMc(x)} of ${RMc(o.g)}${c.nm?' for '+c.nm:''}`:'Tap to set your goal';o.need=!o.g;o.goal=true}
     else if(c.t==='emerg'){const x=+c.x||0,mo=+c.g||6,L0=mine.ledger[0],th=L0?L0.gross+L0.oncall-L0.ee-(L0.vol||0)-(y1?y1.tax.payable/12:0):0,tg=mo*th;o.p=tg?x/tg:0;o.s=`${RMc(x)} of ${RMc(tg)}, ${mo} months of take-home`;o.need=!c.x;o.goal=true}
     else if(c.t==='grat'){const s0=MR.idxOf(String(v.start).slice(0,7)),tot=Math.max(1,mine.ret-s0),so=Math.max(0,cur-s0),f=Math.min(1,so/tot),isP=v.scheme==='pencen',all=(isP?mine.grat||0:0)+(mine.gcr||0);o.p=f;o.s=`About ${RMc(all*f)} of ${RMc(all)} ${isP?'gratuity and GCR':'GCR'} built up`}
+    else if(c.t==='ocpaid'){// v2.48: months before this one, this year, with logged calls; how many claims are marked received
+      const LG=loadLog(),yr=Math.floor(cur/12),ms=[...new Set(LG.calls.map(q=>dIdx(q.d)))].filter(i=>i>=yr*12&&i<cur),rc=ms.filter(i=>(LG.claims[i]||{}).st==='recv').length;
+      o.p=ms.length?rc/ms.length:0;o.s=ms.length?`${rc} of ${ms.length} month${ms.length>1?'s':''} with calls marked received in ${yr}`:'Log calls in My service to track claims';o.need=!ms.length}
+    else if(c.t==='apc'){// MMC CPD cycle 1 July to 30 June; points count for the APC two years on [123]
+      const LG=loadLog(),C=MR.cpdCycle(todayISO()),pts=LG.cpd.filter(q=>String(q.d)>=C.from&&String(q.d)<=C.to).reduce((t,q)=>t+(+q.pts||0),0);
+      o.p=pts/C.need;o.g=C.need;o.goal=true;o.s=`${pts} of ${C.need} points, cycle ends 30 Jun ${C.apc-1}, for APC ${C.apc}`}
+    else if(c.t==='gcrbank'){const LG=loadLog(),bk=LG.bank.reduce((t,x)=>t+(+x.days||0),0);o.p=Math.min(1,bk/MR.GCR_MAX);o.s=bk?`${bk} of ${MR.GCR_MAX} days banked`:'Add banked leave in My service';o.need=!bk}
     else if(c.t==='relief'){const yr=Math.floor(cur/12),yy=ys.find(x=>x.year===yr)||y1,rl=yy?yy.tax.reliefs:{total:0},C=MRTax.CAPS,more=['lifestyle','sports','prs','medEduIns','lifeVol'].reduce((t,k)=>t+Math.max(0,(C[k]||0)-(rl[k]||0)),0);o.p=rl.total/Math.max(1,rl.total+more);o.s=`${RM(rl.total)} claimed · up to ${RM(more)} more you could claim`}
     else if(['leave','oc','cpd'].includes(c.t)){const d0=new Date(),fresh=c.t==='oc'?(+c.yr===d0.getFullYear()&&+c.mo===d0.getMonth()):(+c.yr===d0.getFullYear()),LG=loadLog(),yr0=d0.getFullYear();
       // Use My service logs when there are any
@@ -2495,7 +2505,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.47.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:272},UPD={asked:false};
+const APP={ver:'2.48.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:273},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

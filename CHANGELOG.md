@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.50.0 (branch v2.50-gajitile): rings first; Your service
+- Next gaji moves from above the rings to a stat tile beside Next increment: days to go, date and expected take-home. Tap it for the full table
+- Titles use "Your" throughout: My service is now Your service, My path is now Your path
+
 ## 2.49.0 (branch v2.49-paydate): tarikh gaji and pencen
 - Home: next gaji (or pencen, once retired on the pension scheme) with days to go, the expected take-home, and a warning when the following gap is 35 days or more
 - Tap it for the full table of gaji and pencen dates, and to add them to your phone calendar (.ics)

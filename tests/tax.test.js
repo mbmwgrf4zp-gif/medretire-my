@@ -60,10 +60,10 @@ test('annual tax aggregates gaji and separately paid income once per year', () =
   assert.ok(y27.tax.payable > 0 && y27.takeHome < y27.gaji + y27.separate + y27.allowEx);
   assert.ok(y27.allowEx > 0, 'exempt allowances are paid but not taxed [112]');
 });
-test('your profile, 2027: EPF relief capped at RM4,000; income includes on-call', () => {
+test('your profile, 2027: EPF relief capped at RM4,000; on-call is exempt, not taxable income', () => {
   const r = M.project(base(), 'kwsp', 5.75, CUR), y27 = T.byYear(r.ledger, base()).find(y => y.year === 2027);
   assert.equal(y27.tax.reliefs.epf, 4000);
-  assert.equal(y27.separate, 12 * 4 * 325);
+  assert.equal(y27.separate, 0); assert.ok(y27.allowEx >= 12 * 4 * 325, 'ETAP counted as exempt [118]');
 });
 test('retirement year is a partial year', () => {
   const r = M.project(base(), 'kwsp', 5.75, CUR), ys = T.byYear(r.ledger, base());
@@ -73,4 +73,16 @@ test('present value of tax uses each month\'s own date', () => {
   const r = M.project(base(), 'kwsp', 5.75, CUR), ys = T.byYear(r.ledger, base());
   let e = 0; for (const y of ys) for (const i of y.is) e += (y.tax.payable + y.tax.zakat) / y.months * Math.pow(1.03, -(i - CUR) / 12);
   near(T.taxPV(ys, CUR, 0.03), e);
+});
+
+test('on-call (ETAP) is tax-exempt; a separately paid locum line is not [118]', () => {
+  const MR = require('../engine.js');
+  const base = { dob: '1985-01-01', start: '2012-01-01', grade: 'UD12', sal: 9000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_bipk: true, bipkAmt: 750, c_bish: true, bishA: 'A', epf: 100000, kwV: 3 };
+  const cur = 2027 * 12;
+  const no = T.byYear(MR.project({ ...base, c_oc: false }, 'kwsp', 5.75, cur - 1).ledger, base).find(y => y.year === 2027);
+  const oc = T.byYear(MR.project({ ...base, c_oc: true, oc_aw: 4 }, 'kwsp', 5.75, cur - 1).ledger, base).find(y => y.year === 2027);
+  assert.ok(oc.allowEx > no.allowEx, 'ETAP counted as exempt');
+  assert.equal(oc.tax.payable, no.tax.payable, 'on-call adds no tax');
+  const lo = T.byYear(MR.project({ ...base, c_oc: false, ex: [{ name: 'Locum', amt: 2000, sep: true }] }, 'kwsp', 5.75, cur - 1).ledger, base).find(y => y.year === 2027);
+  assert.ok(lo.tax.payable > no.tax.payable, 'locum is taxed');
 });

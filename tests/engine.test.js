@@ -674,7 +674,7 @@ test('logged calls: paid the month after, at that month\'s rate; months without 
   assert.equal(M.onCall(i + 1, w), 4 * R.aw, 'next month has no log');
   const T = require('../tax.js'), cur = M.idxOf('2027-03');
   const a = T.byYear(M.project(v, 'kwsp', 5.75, cur).ledger, v)[0], b = T.byYear(M.project(v, 'kwsp', 5.75, cur).ledger, { ...v, ytdOc: 0 })[0];
-  assert.ok(a.tax.priorEstimate > b.tax.priorEstimate, 'year-to-date on-call from the log replaces the estimate');
+  assert.equal(a.tax.priorEstimate, b.tax.priorEstimate, 'year-to-date on-call is ETAP, exempt [118], so it does not change taxable income');
 });
 
 // ---------- v2.17 accuracy audit ----------

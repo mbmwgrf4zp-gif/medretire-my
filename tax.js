@@ -79,7 +79,7 @@
     for (const x of ledger) {
       const y = Math.floor(x.i / 12);
       const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, arrears: 0, exempt: 0, ee: 0, vol: 0, socso: 0 });
-      a.months++; a.is.push(x.i); a.gaji += x.taxable != null ? x.taxable : x.gross; a.allowEx = (a.allowEx || 0) + (x.taxable != null ? x.gross - x.taxable : 0); a.separate += x.oncall; a.arrears += (x.arrears || 0) + (x.lenc || 0); a.exempt += x.lump || 0; a.ee += x.ee; a.vol += x.vol; a.socso += x.socso || 0; // contract gratuity: exempt cash, not taxed
+      a.months++; a.is.push(x.i); a.gaji += x.taxable != null ? x.taxable : x.gross; a.allowEx = (a.allowEx || 0) + (x.taxable != null ? x.gross - x.taxable : 0); a.separate += x.oncall - (x.ocEx || 0); a.allowEx += x.ocEx || 0; /* ETAP is exempt [118]; other separate lines stay taxable */ a.arrears += (x.arrears || 0) + (x.lenc || 0); a.exempt += x.lump || 0; a.ee += x.ee; a.vol += x.vol; a.socso += x.socso || 0; // contract gratuity: exempt cash, not taxed
     }
     const list = Object.values(ys).sort((p, q) => p.year - q.year), first = list[0], last = list[list.length - 1];
     return list.map(a => {
@@ -89,7 +89,7 @@
         // Months already worked this calendar year: from January, or from the start of service if that came later.
         const x0 = ledger[0], sI = v && v.start ? (+String(v.start).slice(0, 4)) * 12 + (+String(v.start).slice(5, 7)) - 1 : NaN;
         const before = Math.max(0, Math.min(x0.i % 12, isNaN(sI) ? 12 : x0.i - sI));
-        prior = before * (x0.taxable != null ? x0.taxable : x0.gross) + (v && v.ytdOc != null && v.ytdOc !== '' && !isNaN(+v.ytdOc) ? +v.ytdOc : before * x0.oncall); priorEe = before * x0.ee; // logged calls, if any
+        prior = before * (x0.taxable != null ? x0.taxable : x0.gross) + before * (x0.oncall - (x0.ocEx || 0)); // ETAP so far this year is exempt [118] priorEe = before * x0.ee; // logged calls, if any
         // Actual year-to-date figures from payslips, when entered, replace the estimate.
         if (v.ytdInc !== '' && v.ytdInc != null && !isNaN(+v.ytdInc) && +v.ytdInc >= 0) { prior = +v.ytdInc; a.priorActual = true; }
         if (v.ytdEe !== '' && v.ytdEe != null && !isNaN(+v.ytdEe) && +v.ytdEe >= 0) priorEe = +v.ytdEe;

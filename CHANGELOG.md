@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.41.0 (branch v2.41-tax): tax fixes from the tax audit
+- On-call (ETAP) is now tax-exempt, as KKM's tax-exempt list says for Malaysian citizens in the public service (items 16 and 17, from YA 2005). Lines you add as paid separately (locum, FPP) stay taxable
+- Career Explorer now taxes taxable income only, the same as the main calculator. Before, it taxed gross pay, so BI Pakar, ITP, ITK and BISH were taxed too
+- Spouse relief: the tick box now says spouse with no income, or only tax-exempt income. Choosing separate assessment is not enough
+- SOURCES rows 118 and 119
+
 ## 2.40.0 (branch v2.40-whatif): more what-if comparisons
 - "Compare with" picks the extra column in Income, Today and at retirement
 - Specialists: UD15, or Gred Khas C (VK7), from a year you choose

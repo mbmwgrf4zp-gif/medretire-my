@@ -67,7 +67,7 @@
     KCH: ['Kuching, Miri, Bintulu', [2500, 2000, 1600, 1300, 900, 700, 600, 550, 500]], SWK: ['Sarawak, other areas', [900, 700, 500, 450, 400]]
   };
   const BIPW_COL = { VK5: 1, VU5: 1, VK6: 2, VU6: 2, VK7: 3, VU7: 3, UD14: 4, UD15: 4, UD12: 5, UD13: 5, UD9: 6, UD10: 6 };
-  // ---------- Clinical claims logged in My service ----------
+  // ---------- Clinical claims logged in Your service ----------
   // A68 extended hours (MO) RM80/h; A80 Saturday elective surgery MO RM80/h, specialist RM200/h; A33 air health RM100 per flight leg [86].
   const CLIN = { xh: 80, ssMO: 80, ssSP: 200, air: 100 };
   // HLP Master's study allowances, KKM guideline 2025 Lampiran A [87].
@@ -324,9 +324,9 @@
   }
   function etapRates(st, i) { return ETAP[i >= ETAP_CHANGE ? 'now' : 'old'][st === 'SP' ? 'SP' : 'MO']; }
   function onCall(i, v, ageAt) {
-    // Logged calls (My service): ETAP is paid separately, the month after the calls, so pay in month i comes from calls in month i-1,
+    // Logged calls (Your service): ETAP is paid separately, the month after the calls, so pay in month i comes from calls in month i-1,
     // at the rate and status of that month. Months with no log use your usual numbers.
-    // Claims you marked as received (My service) are paid in the month you received them, at the amount received.
+    // Claims you marked as received (Your service) are paid in the month you received them, at the amount received.
     const rc = v.ocRecv || {}; let got = 0;
     for (const m in rc) if (rc[m] && rc[m].pay === i) got += pos(rc[m].amt);
     // Clinical claims logged for the month before (assumed paid the next month, like ETAP).
@@ -418,7 +418,7 @@
     if (s && p && cmpD(p, s) > 0 && v.prevRecog !== 'y') return p;
     return s;
   }
-  // Unpaid leave as dated periods [{ d, to }] (from My service, approved, not counted for pension). Days inside [from, until) are taken off.
+  // Unpaid leave as dated periods [{ d, to }] (from Your service, approved, not counted for pension). Days inside [from, until) are taken off.
   function unpaidDays(v, from, until) {
     // Periods are merged first, so overlapping or repeated entries are counted once
     const L = (Array.isArray(v.unpaid) ? v.unpaid : []).map(x => { const a = pd(x.d), b = pd(x.to || x.d); return a && b ? [dnum(a), dnum(b) + 1] : null; }).filter(Boolean).sort((p, q) => p[0] - q[0]);
@@ -446,7 +446,7 @@
   // Leaving month: a contract that runs to completion ends on its expiry date, not on a birthday.
   function leaveIdx(v) { const d = leaveDate(v); return d ? d.y * 12 + d.m - 1 : null; } // the month of the first day out: same date as leaveDate
   const leaveDay = v => { const d = leaveDate(v); return d ? d.d : 1; }
-  // Pensionable (reckonable) service counts from its own date when HR recognises a later one; unpaid leave logged in My service is taken off.
+  // Pensionable (reckonable) service counts from its own date when HR recognises a later one; unpaid leave logged in Your service is taken off.
   const reckStartIdx = v => { const d = reckStartD(v); return d ? d.y * 12 + d.m - 1 : null; };
   const nonrecAll = v => pos(v.nonrec) + pos(v.nonrecLog);
 
@@ -795,7 +795,7 @@
     let gcrDays = 0;
     if (appt !== 'tetap') notes.push('GCR for contract officers depends on the contract terms: requires HR confirmation, not included.');
     else if (type === 'letak') notes.push('GCR is not paid on resignation.');
-    else gcrDays = Math.max(0, Math.min(Math.max(pos(v.gcr), pos(v.gcrBank)), GCR_MAX - Math.min(GCR_EARLY_MAX, pos(v.gcrEarly)))); // gcrBank: days banked, from My service
+    else gcrDays = Math.max(0, Math.min(Math.max(pos(v.gcr), pos(v.gcrBank)), GCR_MAX - Math.min(GCR_EARLY_MAX, pos(v.gcrEarly)))); // gcrBank: days banked, from Your service
     const gcr = r2(gcrDays / 30 * (fin + fx.sum));
     // Current contract: one-off gratuity at the end, never at a later retirement and never monthly.
     let cg = null;
@@ -1035,7 +1035,7 @@
     { k: 'bipw', name: 'Bayaran Imbuhan Perumahan Wilayah (BIPW)', grp: 'loc', fixed: false, kwsp: 'user', status: 'inferred', src: 83, note: 'Rates verified; grade columns inferred' },
     { k: 'ped', name: 'Bayaran Insentif Pedalaman', grp: 'loc', fixed: false, kwsp: 'user', status: 'verified', src: 84 },
     { k: 'bimltk', name: 'BIMLTK', grp: 'loc', fixed: false, kwsp: 'user', status: 'verified', src: 85 },
-    { k: 'xh', name: 'Extended-hours duty', grp: 'clin', fixed: false, kwsp: 'no', status: 'verified', src: 86, note: 'Logged in My service; payment month assumed' },
+    { k: 'xh', name: 'Extended-hours duty', grp: 'clin', fixed: false, kwsp: 'no', status: 'verified', src: 86, note: 'Logged in Your service; payment month assumed' },
     { k: 'ss', name: 'Saturday elective surgery', grp: 'clin', fixed: false, kwsp: 'no', status: 'verified', src: 86 },
     { k: 'air', name: 'Air health service', grp: 'clin', fixed: false, kwsp: 'no', status: 'verified', src: 86, note: 'Effective date not shown on the page read' },
     { k: 'act', name: 'Elaun Pemangkuan', grp: 'senior', fixed: false, kwsp: 'user', status: 'manual', src: 88, note: 'Formula branch A only; add as a payslip line' },

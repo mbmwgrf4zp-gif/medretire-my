@@ -426,7 +426,6 @@ svg path.ar.draw{animation:arIn 1.1s ease both}@keyframes arIn{from{opacity:0}}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.cal .dh{font:600 11px var(--sans);color:var(--mute);text-align:center;padding:4px 0}
 .cal button{all:unset;cursor:pointer;aspect-ratio:1/1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 14px var(--sans);font-variant-numeric:tabular-nums;background:var(--raised)}
 .cal button.pay{position:relative}.cal button.pay::after{content:'';position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
-.payl{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--amber) 16%,transparent);font:500 14px var(--sans);color:var(--ink)}.payl b{font-weight:600}.payl:focus-visible{outline:2px solid var(--acc)}
 .ptab{display:grid;gap:0;margin:8px 0 4px;font:400 14px var(--sans)}.ptab>div{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.ptab .ph{font-weight:600;color:var(--mute);font-size:12px}.ptab .past{color:var(--mute)}.ptab>div>span{display:flex;flex-direction:column;min-width:0}.ptab em.lg{position:static;display:block;font:500 12px/1.3 var(--sans);font-style:normal;color:var(--warn);white-space:nowrap}
 .cal button.o{opacity:.35}.cal button.t{box-shadow:inset 0 0 0 2px var(--brand)}.cal button.lv{background:light-dark(#E6EDFF,#1E2846)}.cal button:focus-visible{outline:2px solid var(--acc)}
 .cal i{display:flex;gap:2px;height:6px}.cal i b{width:6px;height:6px;border-radius:3px;background:var(--pink)}
@@ -628,7 +627,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <div class="two" style="margin-top:8px"><label>Permanent appointment<input type="date" id="apptPerm"></label><label>Confirmed in service<input type="month" id="confDate"></label></div>
       <label style="margin-top:8px">Pensionable status granted<input type="month" id="pensDate"><span class="help">Taraf berpencen, from your Buku Perkhidmatan</span></label>
     </details>
-    <label>Other non-reckonable months<input type="number" id="nonrec" min="0" value="0" inputmode="numeric"><span class="help">Only periods not logged in My service, so nothing is taken off twice. Unpaid leave approved on public-policy grounds still counts (Pension Regulations 1980, reg. 7(a)).</span></label>
+    <label>Other non-reckonable months<input type="number" id="nonrec" min="0" value="0" inputmode="numeric"><span class="help">Only periods not logged in Your service, so nothing is taken off twice. Unpaid leave approved on public-policy grounds still counts (Pension Regulations 1980, reg. 7(a)).</span></label>
     <details class="sub2"><summary style="cursor:pointer;font-weight:600;font-size:14px">Earlier contract service <small id="chSum" style="font-weight:400;color:var(--sec)"></small></summary>
       <p class="help" style="margin:8px 0">Each contract you finished before this appointment. Each has its own gratuity, worked out from its own final basic. Contract service only counts for pension if HR recognises it: enter that through the service start date above.</p>
       <div id="chList" class="exl"></div>
@@ -709,7 +708,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <div class="opt"><label class="chk"><input type="checkbox" id="c_pkd"><span><b>PKD incentive, non-specialist</b><span class="help">RM250 a month (E4-U27)</span></span></label></div>
     <div class="opt"><label class="chk"><input type="checkbox" id="c_hs"><span><b>Houseman flexi allowance</b><span class="help">RM600 a month while UD9 in housemanship</span></span></label></div>
     <div class="opt on" style="gap:8px"><b style="font-size:14px;font-weight:500">Other payslip lines</b>
-      <span class="help">Acting, covering a post, private locum, FPP and similar. Enter amounts from your payslip, with dates. Log extended hours, Saturday surgery and flying claims in My service.</span>
+      <span class="help">Acting, covering a post, private locum, FPP and similar. Enter amounts from your payslip, with dates. Log extended hours, Saturday surgery and flying claims in Your service.</span>
       <div class="qadd"><select id="qaT" aria-label="Quick add"><option value="epk">Covering a post, EPK</option><option value="act">Acting, Pemangkuan</option><option value="loc">Private locum</option><option value="fpp">FPP, Full Paying Patient</option></select>
         <label id="qaEpk">Starting salary of the post you cover, RM<input type="number" id="qaBase" min="0" inputmode="decimal"></label>
         <label id="qaAct" hidden>Grade you act in<select id="qaG"></select></label>
@@ -901,7 +900,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 </section>
 <section class="view" id="v-career" hidden>
 <div class="vh"><h1>Your career</h1><p>What each grade pays, your path from today, and what you leave with</p></div>
-<div class="seg" role="tablist" aria-label="Career sections" id="carSeg"><button type="button" role="tab" aria-selected="true" data-p="ex">Explore</button><button type="button" role="tab" aria-selected="false" data-p="mp">My path</button><button type="button" role="tab" aria-selected="false" data-p="rt">Retirement</button></div>
+<div class="seg" role="tablist" aria-label="Career sections" id="carSeg"><button type="button" role="tab" aria-selected="true" data-p="ex">Explore</button><button type="button" role="tab" aria-selected="false" data-p="mp">Your path</button><button type="button" role="tab" aria-selected="false" data-p="rt">Retirement</button></div>
 <div class="pnl" id="p-ex">
   <div class="hero" id="simHero" aria-live="polite"></div>
   <section class="card sec simc">
@@ -1033,7 +1032,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 </div>
 </section>
 <section class="view" id="v-service" hidden>
-<div class="vh"><h1>My service</h1><p>Your calls, leave, postings and CPD. Kept on this phone only</p></div>
+<div class="vh"><h1>Your service</h1><p>Your calls, leave, postings and CPD. Kept on this phone only</p></div>
 <div class="svq"><button type="button" class="bigbtn" id="svAddCall" style="background:var(--pink);color:#fff;box-shadow:0 4px 0 #C93A63">+ Call</button><button type="button" class="bigbtn" id="svAddLeave" style="background:var(--blue);color:#fff;box-shadow:0 4px 0 #2F55C7">+ Leave</button></div>
 <div class="seg" role="tablist" aria-label="Service sections" id="svSeg"><button type="button" role="tab" aria-selected="true" data-p="svc">On-call</button><button type="button" role="tab" aria-selected="false" data-p="svl" tabindex="-1">Leave</button><button type="button" role="tab" aria-selected="false" data-p="svp" tabindex="-1">Postings</button><button type="button" role="tab" aria-selected="false" data-p="svd" tabindex="-1">CPD</button></div>
 <div class="pnl" id="p-svc"><section class="card sec" id="svCalC"></section><section class="card sec" id="svOc"></section><section class="card sec" id="svCl"></section></div>
@@ -1275,7 +1274,7 @@ function shareDays(D,title){const c=document.createElement('canvas'),S=1080,H=13
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Day '+fmtD(D)});return}}catch(e){if(e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},'image/png');
   img.onload=()=>{x.drawImage(img,S/2-120,60,240,300);done()};img.onerror=done;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-// Tap: open your service record in My service (v2.19). Sharing moved there.
+// Tap: open your service record in Your service (v2.19). Sharing moved there.
 document.addEventListener('click',e=>{if(!e.target.closest('#dayP'))return;dayBubbleOff();location.hash='#service';setTimeout(()=>{segSel('svSeg','svp');const r=$('svRec');if(r)scrollTo({top:r.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})},260)});
 document.addEventListener('click',e=>{if(e.target.closest('#dayShare')){const D=dayCount(read());if(D>0)shareDays(D)}});
 // v2.22 tab bar: MR logo in the raised Home button; Service dot until today is logged or seen; hide while scrolling down
@@ -1317,7 +1316,7 @@ function dayBubble(){const p=$('dayP');if(!p||p.hidden||document.querySelector('
   b.addEventListener('click',dayBubbleOff);requestAnimationFrame(()=>b.classList.add('on'));dayBT=setTimeout(dayBubbleOff,5000)}
 addEventListener('scroll',()=>{const t=document.querySelector('.top');if(!t)return;const y=scrollY;if(y>48)t.classList.add('sm');else if(y<8)t.classList.remove('sm');if(y>8&&document.querySelector('.dayb'))dayBubbleOff()},{passive:true});
 addEventListener('load',()=>{if(!lastRings||!lastRings.length)hmRings();setTimeout(dayBubble,1200);svDot();if(location.hash==='#service')svSeen()});
-// ---------- My service: calls, leave, postings, CPD (v2.15). Stored on this phone only. ----------
+// ---------- Your service: calls, leave, postings, CPD (v2.15). Stored on this phone only. ----------
 const OCL={aw:'Active, weekday',ae:'Active, weekend or PH',p4w:'Passive, called 4h+, weekday',p4e:'Passive, called 4h+, weekend or PH',pw:'Passive, under 4h, weekday',pe:'Passive, under 4h, weekend or PH'};
 const LVT={al:'Annual leave',mc:'Medical leave (MC)',el:'Emergency leave',study:'Study leave',unpaid:'Unpaid leave',other:'Other leave'};
 let LOG=null,SVM=null,NEWD=null;
@@ -1745,9 +1744,9 @@ const RING_TYPES={
   oc:{t:'On-call this month',grp:'l',inp:[['x','Calls done this month','number','0'],['g','Your usual number','number','']],d:'Calls done this month against your usual number. Starts again each month'},
   cpd:{t:'CPD points',grp:'l',inp:[['x','Points this year','number','0'],['g','Yearly target','number','e.g. 20']],d:'CPD points this year against your target, for example what you need for your APC. Starts again each January'},
   pay:{t:'Next gaji',grp:'c',cd:true,d:'Fills from your last gaji to the next one, on the dates JANM sets'},
-  ocpaid:{t:'On-call claims paid',grp:'l',d:'Months this year with calls logged in My service, against those you marked as received. Catches ETAP that was never paid'},
+  ocpaid:{t:'On-call claims paid',grp:'l',d:'Months this year with calls logged in Your service, against those you marked as received. Catches ETAP that was never paid'},
   apc:{t:'APC CPD points',grp:'l',d:'CPD points logged in the current MMC cycle (1 July to 30 June), against the 20 points the APC needs'},
-  gcrbank:{t:'GCR leave banked',grp:'m',d:'Leave days banked for GCR in My service, against the 180-day maximum'},
+  gcrbank:{t:'GCR leave banked',grp:'m',d:'Leave days banked for GCR in Your service, against the 180-day maximum'},
   cd:{t:'Countdown',grp:'l',cd:true,inp:[['nm','What for','text','e.g. MRCP Part 1'],['dt','Date','date','']],d:'Any date you choose: an exam, a wedding, a holiday'}};
 const RGRP={c:'Career and pay',m:'Money',l:'Life'};
 const RCOL=['pink','blue','amber','green','purple','teal'];
@@ -1789,14 +1788,14 @@ function ringsFor(v,mine,cur,ys){
       if(!np){o.p=0;o.s='Next year\'s dates are not announced yet'}else{const span=pv?(new Date(np.d)-new Date(pv.d))/864e5:31;o.p=np.days===0?1:Math.max(0,Math.min(1,1-np.days/span));o.s=np.days===0?`${k==='gaji'?'Gaji':'Pencen'} today`:`${k==='gaji'?'Gaji':'Pencen'} in ${np.days} day${np.days>1?'s':''}, ${pdLabel(np.d)}`}}
     else if(c.t==='ocpaid'){// v2.48: months before this one, this year, with logged calls; how many claims are marked received
       const LG=loadLog(),yr=Math.floor(cur/12),ms=[...new Set(LG.calls.map(q=>dIdx(q.d)))].filter(i=>i>=yr*12&&i<cur),rc=ms.filter(i=>(LG.claims[i]||{}).st==='recv').length;
-      o.p=ms.length?rc/ms.length:0;o.s=ms.length?`${rc} of ${ms.length} month${ms.length>1?'s':''} with calls marked received in ${yr}`:'Log calls in My service to track claims';o.need=!ms.length}
+      o.p=ms.length?rc/ms.length:0;o.s=ms.length?`${rc} of ${ms.length} month${ms.length>1?'s':''} with calls marked received in ${yr}`:'Log calls in Your service to track claims';o.need=!ms.length}
     else if(c.t==='apc'){// MMC CPD cycle 1 July to 30 June; points count for the APC two years on [123]
       const LG=loadLog(),C=MR.cpdCycle(todayISO()),pts=LG.cpd.filter(q=>String(q.d)>=C.from&&String(q.d)<=C.to).reduce((t,q)=>t+(+q.pts||0),0);
       o.p=pts/C.need;o.g=C.need;o.goal=true;o.s=`${pts} of ${C.need} points, cycle ends 30 Jun ${C.apc-1}, for APC ${C.apc}`}
-    else if(c.t==='gcrbank'){const LG=loadLog(),bk=LG.bank.reduce((t,x)=>t+(+x.days||0),0);o.p=Math.min(1,bk/MR.GCR_MAX);o.s=bk?`${bk} of ${MR.GCR_MAX} days banked`:'Add banked leave in My service';o.need=!bk}
+    else if(c.t==='gcrbank'){const LG=loadLog(),bk=LG.bank.reduce((t,x)=>t+(+x.days||0),0);o.p=Math.min(1,bk/MR.GCR_MAX);o.s=bk?`${bk} of ${MR.GCR_MAX} days banked`:'Add banked leave in Your service';o.need=!bk}
     else if(c.t==='relief'){const yr=Math.floor(cur/12),yy=ys.find(x=>x.year===yr)||y1,rl=yy?yy.tax.reliefs:{total:0},C=MRTax.CAPS,more=['lifestyle','sports','prs','medEduIns','lifeVol'].reduce((t,k)=>t+Math.max(0,(C[k]||0)-(rl[k]||0)),0);o.p=rl.total/Math.max(1,rl.total+more);o.s=`${RM(rl.total)} claimed · up to ${RM(more)} more you could claim`}
     else if(['leave','oc','cpd'].includes(c.t)){const d0=new Date(),fresh=c.t==='oc'?(+c.yr===d0.getFullYear()&&+c.mo===d0.getMonth()):(+c.yr===d0.getFullYear()),LG=loadLog(),yr0=d0.getFullYear();
-      // Use My service logs when there are any
+      // Use Your service logs when there are any
       const lx=c.t==='oc'&&LG.calls.length?LG.calls.filter(q=>dIdx(q.d)===cur).length:c.t==='leave'&&LG.leave.length?LG.leave.filter(q=>q.t==='al'&&String(q.d).slice(0,4)==String(yr0)).reduce((t,q)=>t+(+q.n||0),0):c.t==='cpd'&&LG.cpd.length?LG.cpd.filter(q=>String(q.d).slice(0,4)==String(yr0)).reduce((t,q)=>t+(+q.pts||0),0):null;
       const x=lx!==null?lx:fresh?+c.x||0:0;
       let g=+c.g||(c.t==='leave'&&LG.ent[yr0]?(+LG.ent[yr0].ent||0)+(+LG.ent[yr0].cf||0):0)||(c.t==='cpd'?+LG.cpdTarget||0:0);if(c.t==='oc'&&!g)g=OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0);o.g=g;o.p=g?x/g:0;o.goal=true;o.need=!g;
@@ -1815,16 +1814,17 @@ function renderDash(v,mine,P,K,cur,ys){
   const needR=R.find(x=>x.need&&x.goal),done1=R.find(x=>x.p>=1);
   const nc=((needR||near||done1||R[0]||{}).col)||'amber';
   const nudge=needR?`Set a target to start filling your <b>${needR.col} ring</b>`:near&&near.type==='year'?`Your ${near.col} ring closes in <b>${near.days} day${near.days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near.col} ring is at <b>${pct(near)}</b>${near.end?`, closing ${MON[near.end%12]} ${Math.floor(near.end/12)}`:''}`:done1?`Your ${done1.col} ring is closed`:`Each ring fills as your career moves forward`;
+  const statPay=(()=>{const k=payKind(v,mine,cur),np=MR.nextPay(k,todayISO()),nm=k==='gaji'?'Next gaji':'Next pencen';
+    if(!np)return`<a class="stat" href="#" id="payBtn"><small>${nm}</small><span class="v">–</span><span class="s">${Math.floor(cur/12)+1} dates not announced yet</span></a>`;
+    const th=k==='gaji'?payTH(mine,np.i):0;return`<a class="stat" href="#" id="payBtn"><small>${nm}</small><span class="v">${np.days===0?'Today':`${np.days} day${np.days>1?'s':''}`}</span><span class="s">${pdLabel(np.d)}${th?` · about ${RM(Math.round(th))}`:''}</span></a>`})();
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   lastRings=R;hmRings(R);renderFab();
-  $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1>${(()=>{const k=payKind(v,mine,cur),np=MR.nextPay(k,todayISO()),nm=k==='gaji'?'Gaji':'Pencen';if(!np)return`<button type="button" class="payl" id="payBtn">${nm} dates for ${Math.floor(cur/12)+1} are not announced yet</button>`;
-    const L=MR.payList(k),j=L.findIndex(x=>x.d===np.d),nx=L[j+1],gapA=nx&&nx.i===np.i+1?(new Date(nx.d)-new Date(np.d))/864e5:0,th=k==='gaji'?payTH(mine,np.i):0;
-    return`<button type="button" class="payl" id="payBtn"><span>${np.days===0?`<b>${nm} today</b>`:`<b>${nm} in ${np.days} day${np.days>1?'s':''}</b>, ${pdLabel(np.d)}`}${th?` · about ${RM(Math.round(th))}`:''}${gapA>=35?` · then ${gapA} days to the next`:''}</span></button>`})()}</div>
+  $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
   <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your rings</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
   ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:${RC[x.col]}"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:${RC[x.col]}">${x.need&&x.goal?'Set':pct(x)}</span></button>`).join('')}
   <div class="nudge" style="background:color-mix(in srgb, ${RC[nc]} 14%, transparent)"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="color-mix(in srgb, ${RC[nc]} 25%, transparent)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="${RC[nc]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
   <div style="display:grid;gap:16px;align-content:start">
-  <div class="stats">${statInc}<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',y1?y1.takeHome/12:0)}</span><span class="s">${y1&&y1.arrears?'Average, includes '+RM(y1.arrears)+' arrears':'Monthly average'}</span></a></div>
+  <div class="stats">${statPay}${statInc}<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',y1?y1.takeHome/12:0)}</span><span class="s">${y1&&y1.arrears?'Average, includes '+RM(y1.arrears)+' arrears':'Monthly average'}</span></a></div>
   ${pro?`<a class="alert" href="#income"><span><b>${esc(pro.g)} promotion pending</b><small>Arrears about ${RM(mine.arrears)} once approved, from ${MONL[mine.arrFrom%12]} ${Math.floor(mine.arrFrom/12)}</small></span>${n(RM(mine.arrears))}</a>`:''}
   <a class="go" href="#career" data-path="1"><span class="ic" style="background:var(--amberT);color:light-dark(#9A5E00,var(--amber))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6"/></svg></span><span><b>Your career path</b><small>${esc($('pathTitle').textContent||'Every stop from housemanship to retirement')}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   <section class="card cl"><div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)">Your basic salary when you retire, ${ym(mine.ret)}</span><span class="big2" style="display:block">${tw('fin',mine.fin)}</span><span style="display:block;font-size:13px;line-height:18px;font-weight:400;color:var(--sec);margin-top:4px">From ${RM(mine.pts[0].s)} today${mine.grade!==v.grade?`, after promotions from ${v.grade} to ${mine.grade}`:''} and a yearly increment. Your ${v.scheme==='pencen'?'pension and gratuity are':'GCR is'} worked out from this.</span></span></div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span>${mine.ev.some(e=>e.k==='pro'&&e.auto)?'Promotions: KKM time-based to UD14':'Promotions as you entered them'}</span></div></section>
@@ -1834,7 +1834,7 @@ function renderDash(v,mine,P,K,cur,ys){
   {const k0=Math.max(0,R.findIndex(x=>x===(near||done1||R[0])));setTimeout(()=>{perch(k0);setTimeout(()=>{const b=$('mascotH');if(!b)return;if(R[k0]&&R[k0].p>=1){mood(b,'cheer');react(b,'hop',1300);setTimeout(()=>mood(b,'happy'),1400)}else react(b,'nod')},950)},1300)}
 }
 $('dash').addEventListener('click',e=>{
-  if(e.target.closest('#ringEdit')){ringEditor();return}if(e.target.closest('#ringShare')){ringShare();return}if(e.target.closest('#payBtn')){paySheet(read(),lastMine,nowIdx());return}
+  if(e.target.closest('#ringEdit')){ringEditor();return}if(e.target.closest('#ringShare')){ringShare();return}if(e.target.closest('#payBtn')){e.preventDefault();paySheet(read(),lastMine,nowIdx());return}
   const b=e.target.closest('[data-ring]');if(b){const R=lastRings[+b.dataset.ring];if(!R)return;perch(+b.dataset.ring);
     if(R.goal||R.need){ringEditor(+b.dataset.ring);return}
     if(['grade','promo','consult','pension'].includes(R.type)){location.hash='#career';setTimeout(()=>segSel('carSeg','mp'))}else if(R.type==='year')location.hash='#income';else ringEditor(+b.dataset.ring);return}
@@ -2185,7 +2185,7 @@ function onbCheck(gross){svSheet(`<h2 style="font-size:22px;font-weight:700">Doe
    bk.addEventListener('click',e=>{if(e.target===bk)setTimeout(onbTour,250)})})}
 const TOUR=[['.ringc','Your rings','Each ring fills as you near a goal. Tap one to see how; the pencil lets you choose your own.'],
   ['.tabs a[href="#income"]','Income','This month, this year and every payslip line, with tax and KWSP.'],
-  ['.tabs a[href="#service"]','My service','Log calls, leave and claims. Your numbers follow what you log.']];
+  ['.tabs a[href="#service"]','Your service','Log calls, leave and claims. Your numbers follow what you log.']];
 function onbTour(k){k=k||0;document.querySelectorAll('.tour').forEach(x=>x.remove());const T=TOUR[k],el=T&&document.querySelector(T[0]);if(!T){onbEnd();return}if(!el){onbTour(k+1);return}
   if(k===0)scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-70)});
   setTimeout(()=>{const r=el.getBoundingClientRect(),o=document.createElement('div');o.className='tour';o.setAttribute('role','dialog');o.setAttribute('aria-label',T[1]);
@@ -2443,7 +2443,7 @@ const STEPS=[
     ${L.c_bipw?`<label>BIPW locality<select id="wzBipw">${MR.bipwLocsFor(a.workState).concat(Object.keys(MR.BIPW).filter(k=>!MR.bipwLocsFor(a.workState).includes(k))).map(k=>`<option value="${k}"${L.bipwLoc===k?' selected':''}>${esc(MR.BIPW[k][0])}</option>`).join('')}</select></label>`:''}
     ${L.bimltk?`<label>BIMLTK level<select id="wzBim">${['P1','P2','P3'].map(k=>`<option${L.bimltk===k?' selected':''}>${k}</option>`).join('')}</select></label>`:''}
     <p class="help" style="margin-top:16px">Gross gaji this month, estimate: <b class="num" id="wzGross">–</b>. Amounts you can fine-tune later in Your details.</p>`}},
- {t:'How often are you on call?',s:'A usual month. Logged calls in My service replace this later',ok:a=>a.oc!=null,why:'ETAP is paid separately, the month after. It is often the biggest swing in what you take home.',
+ {t:'How often are you on call?',s:'A usual month. Logged calls in Your service replace this later',ok:a=>a.oc!=null,why:'ETAP is paid separately, the month after. It is often the biggest swing in what you take home.',
   h:a=>a.status==='HO'?`<p class="note" style="margin-top:20px">House officers are not paid ordinary ETAP in this app, so on-call is left out until housemanship ends. You can set it now for later.</p>${wzOc(a)}`:wzOc(a)},
  {t:'What have you built up so far?',s:'Optional. Leave blank if you don\'t know',ok:()=>true,why:'Your real balances make the projection yours. Blank stays blank: the app won\'t invent savings for you.',
   h:a=>`<label>KWSP balance, RM<input type="number" id="wzEpf" min="0" inputmode="decimal" value="${esc(a.epf??'')}" placeholder="From the KWSP app"></label>${a.appt==='tetap'||!a.appt?`<label>Leave days you expect to bank for GCR<input type="number" id="wzGcr" min="0" max="180" inputmode="numeric" value="${esc(a.gcr??'')}" placeholder="Up to 180"><span class="help">Blank: no GCR counted until you add it</span></label>`:''}`}];
@@ -2531,7 +2531,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.49.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:274},UPD={asked:false};
+const APP={ver:'2.50.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:274},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.31.0 (branch v2.31-payroll): real payslips, KWSP wages and tax
+- KWSP: ITK is no longer counted as a KWSP wage, and BIPK now is by default (JANM payslips and EC guidance). Existing profiles move to the new default once
+- Tax: only taxable pay is taxed. ITP, ITK, ITKA, BISH and BI Pakar are shown as exempt allowances, as on Borang EC; take-home still includes them
+- New optional "Appointment date on your EC form": your salary history follows it for increments, service dates stay as they are
+- Payslip now shows taxable pay (Pendapatan Bercukai) next to the KWSP wage
+- De-identified evidence tests: five payslips and three annual statements reproduce exactly, with two known gaps recorded (RM2,000 in 2022, RM60 by Nov 2024)
+
 ## 2.30.0 (branch v2.30-history): salary history accuracy sprint
 - Adds the permanent salary adjustments the history was missing: one KGT on 1 July 2013 (PP 5/2013), one KGT on 1 July 2016 with October increments brought forward (PP 1/2016), and RM100 on 1 January 2023 (PP 2/2022)
 - New doctors on SSPA start at RM3,130, not RM2,250. Phase 1 only for officers appointed before 1 Dec 2024; phase 2 only for those appointed before 1 Jan 2026

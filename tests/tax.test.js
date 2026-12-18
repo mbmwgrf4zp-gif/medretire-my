@@ -57,7 +57,8 @@ test('annual tax aggregates gaji and separately paid income once per year', () =
   near(y27.tax.income, y27.gaji + y27.separate);
   const expected = T.assess(base(), 2027, y27.gaji + y27.separate, y27.ee, 0);
   assert.equal(y27.tax.payable, expected.payable);
-  assert.ok(y27.tax.payable > 0 && y27.takeHome < y27.gaji + y27.separate);
+  assert.ok(y27.tax.payable > 0 && y27.takeHome < y27.gaji + y27.separate + y27.allowEx);
+  assert.ok(y27.allowEx > 0, 'exempt allowances are paid but not taxed [112]');
 });
 test('your profile, 2027: EPF relief capped at RM4,000; income includes on-call', () => {
   const r = M.project(base(), 'kwsp', 5.75, CUR), y27 = T.byYear(r.ledger, base()).find(y => y.year === 2027);

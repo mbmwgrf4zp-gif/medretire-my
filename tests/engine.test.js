@@ -370,7 +370,7 @@ test('payslip lines: dates, KWSP flag, paid separately', () => {
 test('doctor allowances count as KWSP wages only when classified', () => {
   const r0 = M.project(base(), 'kwsp', 5.75, CUR), r1 = M.project(base({ kw_inc: true }), 'kwsp', 5.75, CUR);
   assert.ok(r1.emp > r0.emp);
-  assert.equal(r0.ledger[0].wage, r0.ledger[0].basic + 1700);
+  assert.equal(r0.ledger[0].wage, r0.ledger[0].basic + 1700 - r0.ledger[0].itk); // ITK is not a KWSP wage [111]
 });
 
 test('retirement month prorated to days before the birthday, after the final increment', () => {
@@ -615,7 +615,7 @@ test('tax: a doctor who started this year is not assumed to have earned from Jan
   const v = { gcr: 180, dob: '2001-03-01', start: '2026-06-01', grade: 'UD9', sal: 3130, tpg: '3', status: 'HO', retAge: 60, retType: 'wajib', appt: 'tetap', scheme: 'pencen', epf: 0, inf: 3, house: 'full' };
   const cur = M.idxOf('2026-06'), r = M.project(v, 'pencen', 5.75, cur), y = T.byYear(r.ledger, v)[0];
   assert.equal(y.year, 2026);
-  assert.equal(y.tax.priorEstimate, r.ledger[0].gross + r.ledger[0].oncall, 'only June before the projection starts in July');
+  assert.equal(y.tax.priorEstimate, r.ledger[0].taxable + r.ledger[0].oncall, 'only June (taxable pay) before the projection starts in July');
 });
 
 // ---------- Gratuity, contract gratuity and GCR [70][71][72] ----------

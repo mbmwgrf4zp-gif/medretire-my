@@ -50,7 +50,44 @@ test('With the first-duty date instead, September 2022 is RM290 too high: increm
   const v = P({ apptEff: '' });
   assert.strictEqual(M.reconstruct(v, at('2022-09')).sal, 7161);
 });
-test('Known gap: confirmed Dec 2025 basic 9,231.08 implies RM8,251 on 30 Nov 2024; the rebuilt estimate is RM8,191', () => {
+test('Known gap: Nov 2024 payslip confirms RM8,251; the rebuilt estimate is RM8,191 (RM60 between Mar 2023 and Nov 2024, unexplained)', () => {
   assert.strictEqual(M.reconstruct(P({}), at('2024-11')).sal, 8191);
   assert.strictEqual(M.reconstruct(P({ salHist: JSON.stringify([{ d: '2025-12', sal: 9231.08 }]) }), at('2026-12')).sal, 10197.26);
+});
+
+test('Payslips Nov 2024 and Jan 2026: every total', () => {
+  const a = slip({ sal: 8251 }, '2024-11'), b = slip({ sal: 9877.26 }, '2026-01');
+  assert.deepStrictEqual([a.gross, a.taxable, a.wage, a.ee], [13801, 9001, 13001, 1441]);
+  assert.deepStrictEqual([b.gross, b.taxable, b.wage, b.ee], [15427.26, 10627.26, 14627.26, 1617]);
+});
+test('SSPA from the confirmed Nov 2024 basic: phase 1, 2025 KGT, phase 2 on 1 Jan 2026 with no January increment', () => {
+  // Payslips: Nov 2024 8,251; Oct and Dec 2025 9,231.08 (= 8,251 x 1.08 + 320); Jan, May and Jun 2026 9,877.26 (= 9,231.08 x 1.07); Nov and Dec 2026 10,197.26.
+  // So the increment month since the UD54 promotion is July or October, not the January the quarter rule gives for a March promotion.
+  // Jul, Aug, Sep 2025 payslips: already 9,231.08, so the 2025 increment came by July; the 2026 one came after June: 1 July.
+  {
+    const v = P({ histTpg: '6', salHist: JSON.stringify([{ d: '2024-11', sal: 8251 }]) }), sal = m => M.reconstruct(v, at(m)).sal;
+    assert.deepStrictEqual(['2025-06', '2025-07', '2025-08', '2025-09'].map(sal), [8911.08, 9231.08, 9231.08, 9231.08]);
+    const oct = P({ histTpg: '9', salHist: JSON.stringify([{ d: '2024-11', sal: 8251 }]) });
+    assert.strictEqual(M.reconstruct(oct, at('2025-07')).sal, 8911.08, 'October would leave July 2025 RM320 short of the payslip');
+    assert.deepStrictEqual(['2025-10', '2025-12', '2026-01', '2026-05', '2026-06', '2026-11', '2026-12'].map(sal), [9231.08, 9231.08, 9877.26, 9877.26, 9877.26, 10197.26, 10197.26]);
+  }
+  const std = P({ salHist: JSON.stringify([{ d: '2024-11', sal: 8251 }]) });
+  assert.strictEqual(M.reconstruct(std, at('2026-01')).sal, 10197.26, 'the quarter rule (January) puts the increment six months too early for this officer');
+});
+
+test('Payslips May 2023, Nov 2023, Apr 2024, Sep 2024: every total', () => {
+  const a = slip({ sal: 7261, grade: 'UD13' }, '2023-05'), b = slip({ sal: 7931 }, '2023-11'), c = slip({ sal: 8251 }, '2024-09');
+  assert.deepStrictEqual([a.gross, a.taxable, a.wage, a.ee], [12111, 8011, 11511, 1276]);
+  assert.deepStrictEqual([b.gross, b.taxable, b.wage, b.ee], [13481, 8681, 12681, 1397]); // Nov 2023 and Apr 2024 are identical
+  assert.deepStrictEqual([c.gross, c.taxable, c.wage, c.ee], [13801, 9001, 13001, 1441]);
+});
+test('The RM60 gap sits in the UD54 promotion itself (between May and Nov 2023)', () => {
+  // May 2023 still UD52 (7,261, ITP 700, ITK 600); Nov 2023 UD54 (7,931, ITP 900, ITK 800); Apr 2024 7,931; Sep 2024 8,251 (+320 by July).
+  // The rules (PGT brought forward 290 + higher of UD54 KGT 320 or last increment 290) give 7,871: the payslip has RM60 more. Cause unknown.
+  const base = { h_UD14: '2023-07-01', histTpg: '6' };
+  const est = M.reconstruct(P(base), at('2023-11'));
+  assert.strictEqual(est.sal, 7871);
+  const v = P({ ...base, salHist: JSON.stringify([{ d: '2023-11', sal: 7931 }]) }), sal = m => M.reconstruct(v, at(m)).sal;
+  assert.deepStrictEqual(['2024-04', '2024-06', '2024-07', '2024-09', '2024-11', '2025-07', '2026-01', '2026-07', '2026-12'].map(sal),
+    [7931, 7931, 8251, 8251, 8251, 9231.08, 9877.26, 10197.26, 10197.26]); // every later payslip, from one confirmed figure
 });

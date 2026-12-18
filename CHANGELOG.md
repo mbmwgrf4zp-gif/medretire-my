@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.34.0 (branch v2.34-accuracy): accuracy meter
+- Each headline figure shows Accuracy: High, Medium or Low, with three bars. Tap it for a pop-up with the reasons; it closes on a tap elsewhere, a scroll or Esc
+- On: payslip, this month's take-home, tax, salary history, retirement, Stay or Leave, Should I specialise and the career simulator
+- High only where real payslips were matched; it drops to Medium for anything not yet checked (other grades, contract, regional allowances, tax) and Low for long-range scenarios
+
 ## 2.33.0 (branch v2.33-evidence): RM60 gap explained
 - A real payslip's arrears showed a UD54 promotion took effect earlier than gazettement. With that date the rules reproduce every basic, both arrears totals and the KWSP to the sen; the RM60 gap and the doubt about the quarter rule are withdrawn
 

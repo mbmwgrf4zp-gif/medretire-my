@@ -1019,3 +1019,22 @@ test('pension 60% cap at 360 months; gratuity grows to 420 months', () => {
   const r = M.project(v, 'pencen', 5.75, M.idxOf('2026-12'));
   assert.equal(r.months, 420); near(r.pension, r.fin * 0.6); near(r.grat, 0.075 * 420 * r.fin);
 });
+
+// ---------- Accuracy meter (v2.34) [115] ----------
+test('accuracy: UD14 standard payslip high, tax medium, far-off projection low', () => {
+  const v = { grade: 'UD14', start: '2012-02-01', dob: '1985-05-20', retAge: 60, appt: 'tetap', status: 'SP', gaz: '2020-04', house: 'full' };
+  const A = M.accuracy(v, M.idxOf('2026-12'), '2026-12-18');
+  assert.deepStrictEqual([A.payslip.lvl, A.tax.lvl, A.income.lvl, A.projection.lvl], [3, 2, 2, 1]);
+});
+test('accuracy: anything not checked against a payslip drops the payslip to medium, with the reason', () => {
+  const base = { grade: 'UD14', start: '2012-02-01', dob: '1985-05-20', retAge: 60, appt: 'tetap', status: 'SP', gaz: '2020-04', house: 'full' };
+  for (const o of [{ grade: 'UD10', status: 'MO' }, { grade: 'VK7' }, { appt: 'kontrak' }, { c_biw: true }, { house: 'q' }]) {
+    const A = M.accuracy({ ...base, ...o }, M.idxOf('2026-12'), '2026-12-18');
+    assert.strictEqual(A.payslip.lvl, 2, JSON.stringify(o)); assert.ok(A.payslip.why.length >= 1 && !A.payslip.why.some(w => /Matches real/.test(w)));
+  }
+});
+test('accuracy: salary history follows the reconstruction confidence; projection medium within two years of retirement', () => {
+  const v = { grade: 'UD14', start: '2016-01-04', dob: '1966-06-01', retAge: 60, appt: 'tetap', status: 'SP', h_UD10: '2018-01-01', h_UD12: '2021-01-01', h_UD13: '2023-01-01', h_UD14: '2025-01-01', salHist: JSON.stringify([{ d: '2026-06', sal: 9000 }]) };
+  const A = M.accuracy(v, M.idxOf('2026-12'), '2026-12-18');
+  assert.strictEqual(A.history.lvl, 3); assert.strictEqual(A.projection.lvl, 2);
+});

@@ -35,6 +35,20 @@ h1,h2,h3,p{margin:0}
 .g{display:inline-block;font:500 11px/16px var(--mono);padding:0 6px;border-radius:4px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--hair);color:var(--sec);vertical-align:1px;white-space:nowrap}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.accm{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;padding:4px 10px 4px 8px;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:999px;background:transparent;color:var(--mute);font:500 12px/16px var(--sans);cursor:pointer}
+.accm .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}.accm .bars i{width:3px;border-radius:1px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.accm .bars i:nth-child(1){height:5px}.accm .bars i:nth-child(2){height:8px}.accm .bars i:nth-child(3){height:12px}
+.accm[data-l="3"] .bars i,.accm[data-l="2"] .bars i:nth-child(-n+2),.accm[data-l="1"] .bars i:nth-child(1){background:currentColor}
+.accm[data-l="3"]{color:var(--acc)}.accm[data-l="2"]{color:#B7791F}.accm[data-l="1"]{color:#C2410C}
+.hero .accm{border-color:rgba(255,255,255,.28);color:#fff}.hero .accm .bars i{background:rgba(255,255,255,.3)}.hero .accm[data-l="3"] .bars i,.hero .accm[data-l="2"] .bars i:nth-child(-n+2),.hero .accm[data-l="1"] .bars i:nth-child(1){background:#fff}
+.accp{position:fixed;z-index:60;padding:14px 16px;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.18);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font:400 14px/20px var(--sans);animation:accIn .16s var(--ease)}
+.accp b{display:block;margin:4px 0 6px;font-weight:600}.accp ul{margin:0;padding-left:18px;color:var(--mute)}.accp li+li{margin-top:4px}
+.accph{display:flex;align-items:center;gap:8px;font:500 12px/16px var(--sans)}.accph .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}.accph .bars i{width:3px;border-radius:1px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.accph .bars i:nth-child(1){height:5px}.accph .bars i:nth-child(2){height:8px}.accph .bars i:nth-child(3){height:12px}
+.accph[data-l="3"] .bars i,.accph[data-l="2"] .bars i:nth-child(-n+2),.accph[data-l="1"] .bars i:nth-child(1){background:currentColor}
+.accph[data-l="3"]{color:var(--acc)}.accph[data-l="2"]{color:#B7791F}.accph[data-l="1"]{color:#C2410C}
+@keyframes accIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.accp{animation:none}}
 </style>
 </head>
 <body>
@@ -1400,7 +1414,7 @@ function run(save){
   const tsum=r=>{const ys=MRTax.byYear(r.ledger,v);return{ys,tax:ys.reduce((t,y)=>t+y.tax.payable,0),home:ys.reduce((t,y)=>t+y.takeHome,0)}};
   const TP=tsum(P),TK=tsum(K),TM=v.scheme==='pencen'?TP:TK;
   {const tby={};TM.ys.forEach(y=>tby[y.year]=y.tax.payable/y.months);mine.ledger.forEach(x=>x.tax=Math.round((tby[Math.floor(x.i/12)]||0)*100)/100)}
-  renderTax(v,TM.ys,cur);
+  renderTax(v,TM.ys,cur);setTimeout(paintAcc,0);
   warnings([...val.map(w=>w.msg),...mine.notes,...flags]);
   lastLedger=mine.ledger;lastMine=mine;if($('ledgD').open)renderLedger();
   {const ymS=x=>{const i=MR.idxOf(String(x||'').slice(0,7));return i===null?'':ym(i)};const al=[v.c_bipk&&'BIPK',v.c_bish&&'BISH',v.c_bipp&&'BIPP',v.c_adm&&'admin allowance',v.c_pkd&&'PKD',v.c_oc&&`on-call ${OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0)} nights`].filter(Boolean);
@@ -1795,6 +1809,24 @@ function pathStops(v,mine,cur){
 
 // Salary history (v2.28): rebuilt from your first appointment with the rules in force each year. A confirmed salary replaces the estimate from that month on.
 function histAnchors(){try{return JSON.parse($('salHist').value||'[]')}catch(e){return[]}}
+
+// Accuracy meter (v2.34): the engine grades each figure; the page only shows it. Tap for the reasons.
+const ACC_L={3:'Checked against real payslips',2:'Based on official rules',1:'A scenario, not a forecast'};
+const ACC_T=[['#slip','payslip'],['#incHero','income'],['#taxHero','tax'],['#histCard','history'],['#hero','projection'],['#slHero','projection'],['#simHero','projection'],['#szHero','projection']];
+let ACC=null;
+function paintAcc(){if(!hasProfile())return;const v=read(),cur=nowIdx();try{ACC=MR.accuracy(v,cur,todayISO())}catch(e){return}
+  for(const[sel,k] of ACC_T){const el=document.querySelector(sel);if(!el||!ACC[k])continue;const a=ACC[k];
+    let b=el.querySelector(':scope>.accm');if(!b){b=document.createElement('button');b.type='button';b.className='accm';if(sel==='#histCard'){const sm=el.querySelector('summary');sm.after(b)}else el.prepend(b)}
+    b.dataset.l=a.lvl;b.dataset.k=k;b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Accuracy '+ACC_L[a.lvl]+'. Tap for reasons');b.innerHTML=`<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Accuracy: ${['','Low','Medium','High'][a.lvl]}`;}}
+let accT=0;new MutationObserver(()=>{if(accT)return;if(ACC_T.some(([sel])=>{const el=document.querySelector(sel);return el&&el.childElementCount&&!el.querySelector(':scope>.accm')}))accT=setTimeout(()=>{accT=0;paintAcc()},50)}).observe(document.body,{childList:true,subtree:true});
+function accClose(){const p=$('accPop');if(p){p.remove();document.querySelectorAll('.accm[aria-expanded="true"]').forEach(x=>x.setAttribute('aria-expanded','false'))}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.accm');if(!b){if(!(e.target.closest&&e.target.closest('#accPop')))accClose();return}if(!ACC)return;
+  const open=b.getAttribute('aria-expanded')==='true';accClose();if(open)return;
+  const a=ACC[b.dataset.k],d=document.createElement('div');d.id='accPop';d.className='accp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Accuracy');
+  d.innerHTML=`<div class="accph" data-l="${a.lvl}"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>${['','Low','Medium','High'][a.lvl]} accuracy</div><b>${ACC_L[a.lvl]}</b><ul>${a.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  document.body.appendChild(d);const r=b.getBoundingClientRect(),w=Math.min(320,innerWidth-32),left=Math.max(16,Math.min(r.left,innerWidth-16-w));
+  d.style.width=w+'px';d.style.left=left+'px';const below=r.bottom+8,h=d.offsetHeight;d.style.top=(below+h>innerHeight-90&&r.top-8-h>60?r.top-8-h:below)+'px';b.setAttribute('aria-expanded','true')});
+addEventListener('scroll',accClose,{passive:true});addEventListener('keydown',e=>{if(e.key==='Escape')accClose()});
 function renderHist(v,cur){const T=$('histT');if(!T)return;const R=MR.reconstruct(v,cur,todayISO());if(!R){$('histCard').hidden=true;return}$('histCard').hidden=false;
   const A=histAnchors(),f=x=>x?x.toFixed(2):'–',L={UD10:'UD44',UD12:'UD48',UD13:'UD52',UD14:'UD54'},chain=['UD10','UD12','UD13','UD14'];
   const P=chain.filter(g=>MR.ORDER.indexOf(g)<=MR.ORDER.indexOf(chain.includes(v.grade)?v.grade:'UD14'));
@@ -2107,7 +2139,7 @@ function renderExplore(){
   $('exHero').innerHTML=`<div class="top2"><span class="lab">Gazetted specialist, UD14, gross from</span><span class="chip">SSPA 2024</span></div><span class="big">${RM(sp.gross)}</span><p class="sub">A month before on-call. A new houseman starts from ${RM(ho.gross)} gross.</p>`;
   $('explore').innerHTML=gr.map((x,k)=>`<div class="it" style="align-items:center"><span style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:28px;height:28px;border-radius:14px;background:var(--accSoft);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font:600 13px var(--sans)">${k+1}</span><span>Gred ${x.g}<small>Basic ${RM(x.min)} to ${RM(x.G.max)} · as ${x.t.toLowerCase()}</small></span></span><span style="text-align:right">${n(RM(x.gross))}<small>gross from</small></span></div>`).join('');
 }
-function renderSim(){
+function renderSim(){setTimeout(paintAcc,0);
   const Y=+$('simY').value,o={hoYears:+$('simHo').value||2,gazAfter:+$('simG').value||10,scheme:$('simS').value,oc:+$('simOc').value||0,bishA:$('simA').value,promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value}};
   const ud15=+$('simP15').value||null,cur=nowIdx();o.promoSP={};if($('simS13').value)o.promoSP.UD13=$('simS13').value;if($('simS14').value)o.promoSP.UD14=$('simS14').value;o.khasC=+$('simK7').value||null;o.khasB=+$('simK6').value||null;
   const A=MRSim.simulate({...o,path:'MO'},cur),B=MRSim.simulate({...o,path:'SP',ud15After:ud15},cur);
@@ -2319,7 +2351,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.33.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:256},UPD={asked:false};
+const APP={ver:'2.34.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:259},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

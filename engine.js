@@ -909,6 +909,32 @@
     return { rows: list, sal, grade: g, tpg, promos, flags: [...new Set(flags)], gradeMatches: g === v.grade, confidence, invalid: false, errors: [] };
   }
 
+  // ---------- Accuracy meter (v2.34) ----------
+  // How far each figure has been checked: 3 = matches real payslips, 2 = official rules not yet checked against a payslip,
+  // 1 = a scenario that rests on assumptions. Reasons are shown with the meter [115].
+  function accuracy(v, cur, today) {
+    const g = v.grade, std = ['UD13', 'UD14'].includes(g), out = {};
+    const slip = { lvl: 3, why: ['Matches real JANM payslips to the sen for UD13 and UD14 doctors on standard allowances.'] };
+    const down = w => { if (slip.lvl === 3) slip.why = []; slip.lvl = 2; slip.why.push(w); };
+    if (!std) down(CHAIN.includes(g) ? `No ${g} payslip has been checked yet.` : 'Senior-grade allowances have not been checked against a payslip.');
+    if (v.appt && v.appt !== 'tetap') down('Contract payslips have not been checked yet.');
+    if (v.status === 'HO') down('Houseman payslips have not been checked yet.');
+    if (v.c_biw || v.c_bipw || v.c_ped || v.bimltk || v.c_bipp) down('Regional and rural allowances use the circular rates; their tax and KWSP treatment is unconfirmed.');
+    if (inQuarters(v.house)) down('Quarters deductions have not been checked against a payslip.');
+    if (pos(v.allow) > 0) down('The extra allowance you entered is treated as taxable and counted for KWSP.');
+    out.payslip = slip;
+    const tax = { lvl: 2, why: ['Uses LHDN\'s official rates, bands and reliefs.', 'Not yet compared with the PCB on an actual payslip.'] };
+    if (v.c_oc) tax.why.push('On-call pay is taxable and is based on your log or usual pattern.');
+    out.tax = tax;
+    out.income = { lvl: Math.min(slip.lvl, tax.lvl), why: [slip.lvl === 3 ? 'Your pay matches real payslips.' : 'Your pay follows the official rules but has not been checked against a payslip.', 'Tax is estimated and has not been compared with your PCB.'] };
+    const R = idxOf(v.start) !== null && G[g] ? reconstruct(v, cur, today) : null;
+    out.history = !R ? { lvl: 1, why: ['Enter your first appointment date.'] } : R.invalid ? { lvl: 1, why: ['Some of your dates conflict. Check them in the salary history.'] }
+      : { lvl: { high: 3, medium: 2, low: 1 }[R.confidence] || 1, why: [R.confidence === 'high' ? 'Anchored by a payslip you confirmed in the last two years.' : R.confidence === 'medium' ? 'Uses your promotion dates, but no recent payslip has been confirmed.' : 'Some promotion dates are estimated, or your service began before 2013.'] };
+    const dob = idxOf(v.dob), retI = dob !== null ? dob + 12 * num(v.retAge, 60) : null, yrs = retI !== null ? Math.max(0, (retI - cur) / 12) : 30;
+    out.projection = { lvl: yrs <= 2 ? 2 : 1, why: ['Pension, gratuity and KWSP follow the official formulas.', 'The result depends on future pay revisions, promotions, on-call, inflation, KWSP dividends and tax rules.', yrs <= 2 ? 'Close to retirement, so fewer assumptions apply.' : `${Math.round(yrs)} years ahead: treat this as a scenario. It may differ by 10 to 30%.`] };
+    return out;
+  }
+
   // ---------- Payslip (v2.25): one month's lines from the same functions as the ledger, so every display reconciles ----------
   // Codes as on KKM slips where known; blank where not confirmed.
   function payslip(v, i, sal) {
@@ -957,7 +983,7 @@
   }
 
   return {
-    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

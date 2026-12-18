@@ -1,0 +1,111 @@
+/* MedRetire MY tax engine, v0.8. Resident individual, annual assessment.
+ * Based on the reviewed starter module (16 Dec 2026). Rules versioned by year of assessment.
+ * Sources: SOURCES.md rows 44–52. Not a PCB payroll calculation and not e-Filing.
+ */
+(function (root, factory) {
+  const m = factory();
+  if (typeof module === 'object' && module.exports) module.exports = m; else root.MRTax = m;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const BANDS_2026 = [[5000, 0], [20000, 1], [35000, 3], [50000, 6], [70000, 11], [100000, 19], [400000, 25], [600000, 26], [2000000, 28], [Infinity, 30]]; // [44]
+  const BANDS_2027 = [[5000, 0], [20000, 1], [35000, 3], [50000, 6], [70000, 11], [100000, 18], [150000, 24], [400000, 25], [600000, 26], [1000000, 28], [Infinity, 30]]; // [45]
+  // Relief caps [46][48]. YA 2027 keeps the YA 2026 caps apart from self relief (Budget 2027 changes not otherwise modelled).
+  const CAPS = { epf: 4000, lifeVol: 3000, medEduIns: 4000, spouse: 4000, child: 2000, childTertiary: 8000, lifestyle: 2500, sports: 1000, prs: 3000, sspn: 8000, socso: 350, edu: 7000 };
+  const RULES = {
+    2026: { self: 9000, bands: BANDS_2026, status: 'current' },
+    2027: { self: 12000, bands: BANDS_2027, status: 'LHDN PCB 2027 specification' } // checked 17 Dec 2026 against the spec published 14 Dec 2026 [45][102]
+  };
+  const LATEST = 2027;
+  const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
+  const pos = x => { const n = Number(x); return Number.isFinite(n) && n > 0 ? n : 0; };
+
+  function rulesFor(year) {
+    if (RULES[year]) return Object.assign({ year, assumed: false }, RULES[year]);
+    if (year > LATEST) return Object.assign({ year, assumed: true, basedOn: LATEST }, RULES[LATEST]); // projection: latest published rules, labelled
+    throw new RangeError('No tax rules before YA 2026 in this app');
+  }
+  function taxOnChargeable(income, year) {
+    const { bands } = rulesFor(year), x = pos(income);
+    let lower = 0, tax = 0, marginal = 0;
+    for (const [upper, rate] of bands) {
+      const part = Math.max(0, Math.min(x, upper) - lower);
+      if (part > 0) { tax += part * rate / 100; marginal = rate; }
+      lower = upper; if (x <= upper) break;
+    }
+    return { tax: r2(tax), marginal };
+  }
+  // Reliefs from the profile, each capped. Only what the user enters is claimed: no automatic maximums except self.
+  function reliefs(v, year, employeeEpf, voluntaryEpf, socsoPaid) {
+    const R = rulesFor(year);
+    const mand = Math.min(CAPS.epf, pos(employeeEpf));
+    const volToEpf = Math.min(CAPS.epf - mand, pos(voluntaryEpf));                         // voluntary EPF fills the RM4,000 first
+    const lifeVol = Math.min(CAPS.lifeVol, pos(v.tx_life) + pos(voluntaryEpf) - volToEpf); // then life insurance / remaining voluntary, RM3,000
+    const out = {
+      self: R.self,
+      epf: mand + volToEpf,
+      lifeVol,
+      medEduIns: Math.min(CAPS.medEduIns, pos(v.tx_medins)),
+      spouse: v.tx_spouse ? CAPS.spouse : 0,
+      children: Math.floor(pos(v.tx_kids)) * CAPS.child + Math.floor(pos(v.tx_kidsTert)) * CAPS.childTertiary,
+      lifestyle: Math.min(CAPS.lifestyle, pos(v.tx_lifestyle)),
+      sports: Math.min(CAPS.sports, pos(v.tx_sports)),
+      prs: Math.min(CAPS.prs, pos(v.tx_prs)),
+      sspn: Math.min(CAPS.sspn, pos(v.tx_sspn)),
+      socso: Math.min(CAPS.socso, pos(v.tx_socso) || pos(socsoPaid)), // PERKESO deducted for contract staff, unless you enter your own
+      edu: Math.min(CAPS.edu, pos(v.tx_edu)),           // own education fees: Master's or doctorate, any field [63]
+      other: pos(v.tx_other)
+    };
+    out.total = Object.values(out).reduce((t, x) => t + x, 0);
+    return out;
+  }
+  // One year's assessment. income = all employment and other taxable income for the year, aggregated once.
+  function assess(v, year, income, employeeEpf, voluntaryEpf, socsoPaid) {
+    const R = rulesFor(year), rel = reliefs(v, year, employeeEpf, voluntaryEpf, socsoPaid);
+    const chargeable = Math.max(0, pos(income) - rel.total);
+    const { tax, marginal } = taxOnChargeable(chargeable, year);
+    const selfRebate = chargeable <= 35000 ? 400 : 0, spouseRebate = chargeable <= 35000 && v.tx_spouse ? 400 : 0; // [49]
+    const ordinary = Math.min(tax, selfRebate + spouseRebate);
+    const zakat = pos(v.tx_zakat), zakatRebate = Math.min(zakat, tax - ordinary); // [50]
+    const payable = r2(Math.max(0, tax - ordinary - zakatRebate));
+    return { year, assumed: R.assumed, status: R.status, income: r2(pos(income)), reliefs: rel, chargeable: r2(chargeable), taxBeforeRebates: tax, rebates: r2(ordinary + zakatRebate), zakat, payable, monthly: r2(payable / 12), marginal, effective: income > 0 ? payable / income : 0 };
+  }
+  // Group the engine's monthly ledger by calendar year and assess each full or partial year.
+  // Pension, gratuity, GCR and KWSP withdrawals after retirement are treated as exempt [51].
+  // Tax is assessed per calendar year on all income. If the first projected year is partial (projection starts mid-year),
+  // income already earned this year is estimated at the first projected month's rate, so the year is assessed in full;
+  // only the projected months' share of that tax is charged to the projection. Promotion arrears are taxed in the year paid.
+  function byYear(ledger, v) {
+    const ys = {};
+    for (const x of ledger) {
+      const y = Math.floor(x.i / 12);
+      const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, arrears: 0, exempt: 0, ee: 0, vol: 0, socso: 0 });
+      a.months++; a.is.push(x.i); a.gaji += x.taxable != null ? x.taxable : x.gross; a.allowEx = (a.allowEx || 0) + (x.taxable != null ? x.gross - x.taxable : 0); a.separate += x.oncall; a.arrears += (x.arrears || 0) + (x.lenc || 0); a.exempt += x.lump || 0; a.ee += x.ee; a.vol += x.vol; a.socso += x.socso || 0; // contract gratuity: exempt cash, not taxed
+    }
+    const list = Object.values(ys).sort((p, q) => p.year - q.year), first = list[0], last = list[list.length - 1];
+    return list.map(a => {
+      const proj = a.gaji + a.separate + a.arrears;
+      let prior = 0, priorEe = 0;
+      if (a === first && a.months < 12) { // also when the projection starts and ends in the same year
+        // Months already worked this calendar year: from January, or from the start of service if that came later.
+        const x0 = ledger[0], sI = v && v.start ? (+String(v.start).slice(0, 4)) * 12 + (+String(v.start).slice(5, 7)) - 1 : NaN;
+        const before = Math.max(0, Math.min(x0.i % 12, isNaN(sI) ? 12 : x0.i - sI));
+        prior = before * (x0.taxable != null ? x0.taxable : x0.gross) + (v && v.ytdOc != null && v.ytdOc !== '' && !isNaN(+v.ytdOc) ? +v.ytdOc : before * x0.oncall); priorEe = before * x0.ee; // logged calls, if any
+        // Actual year-to-date figures from payslips, when entered, replace the estimate.
+        if (v.ytdInc !== '' && v.ytdInc != null && !isNaN(+v.ytdInc) && +v.ytdInc >= 0) { prior = +v.ytdInc; a.priorActual = true; }
+        if (v.ytdEe !== '' && v.ytdEe != null && !isNaN(+v.ytdEe) && +v.ytdEe >= 0) priorEe = +v.ytdEe;
+      }
+      const tAll = assess(v, Math.max(2026, a.year), proj + prior, a.ee + priorEe, a.vol, a.socso * (a.months ? (a.months + (prior > 0 ? Math.min(12 - a.months, 12) : 0)) / a.months : 1));
+      const share = prior > 0 ? proj / (proj + prior) : 1;
+      const t = Object.assign({}, tAll, { payable: r2(tAll.payable * share), zakat: r2(tAll.zakat * share), yearPayable: tAll.payable, priorEstimate: r2(prior) });
+      return Object.assign(a, { tax: t, takeHome: r2(proj + (a.allowEx || 0) + a.exempt - a.ee - a.socso - a.vol - t.payable - t.zakat) });
+    });
+  }
+  // Present value of tax paid, spread evenly over each year's months
+  function taxPV(years, cur, inf) {
+    return years.reduce((t, y) => {
+      const per = (y.tax.payable + y.tax.zakat) / y.months;
+      return t + y.is.reduce((s, i) => s + per * Math.pow(1 + inf, -(i - cur) / 12), 0);
+    }, 0);
+  }
+  return { RULES, CAPS, LATEST, rulesFor, taxOnChargeable, reliefs, assess, byYear, taxPV };
+});

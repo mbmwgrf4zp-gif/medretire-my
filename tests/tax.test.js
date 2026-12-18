@@ -1,0 +1,76 @@
+// Run: node --test tests/
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const T = require('../tax.js');
+const M = require('../engine.js');
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 0.005, `${msg || ''} expected ${b}, got ${a}`);
+
+test('YA 2026 cumulative tax matches LHDN table at each band edge', () => {
+  for (const [x, t] of [[0, 0], [5000, 0], [20000, 150], [35000, 600], [50000, 1500], [70000, 3700], [100000, 9400], [400000, 84400], [600000, 136400], [2000000, 528400], [2000001, 528400.30]])
+    assert.equal(T.taxOnChargeable(x, 2026).tax, t, `RM${x}`);
+});
+test('YA 2027 cumulative tax matches the PCB 2027 specification (M/B columns)', () => {
+  for (const [x, t] of [[70000, 3700], [100000, 9100], [150000, 21100], [400000, 83600], [600000, 135600], [1000000, 247600], [1000001, 247600.30]])
+    assert.equal(T.taxOnChargeable(x, 2027).tax, t, `RM${x}`);
+});
+test('marginal rate reported', () => {
+  assert.equal(T.taxOnChargeable(120000, 2027).marginal, 24);
+  assert.equal(T.taxOnChargeable(120000, 2026).marginal, 25);
+});
+test('self relief RM9,000 in 2026, RM12,000 from 2027; later years labelled as assumed', () => {
+  assert.equal(T.rulesFor(2026).self, 9000); assert.equal(T.rulesFor(2027).self, 12000);
+  assert.equal(T.rulesFor(2030).assumed, true); assert.equal(T.rulesFor(2030).self, 12000);
+  assert.throws(() => T.rulesFor(2025));
+});
+test('EPF RM4,000 cap shared with voluntary EPF; life insurance and remaining voluntary RM3,000', () => {
+  let r = T.reliefs({ tx_life: 1000 }, 2026, 2000, 6000); assert.equal(r.epf, 4000); assert.equal(r.lifeVol, 3000);
+  r = T.reliefs({}, 2026, 8000, 1000); assert.equal(r.epf, 4000); assert.equal(r.lifeVol, 1000);
+  r = T.reliefs({ tx_life: 5000 }, 2026, 0, 0); assert.equal(r.epf, 0); assert.equal(r.lifeVol, 3000, 'pensionable officer: life insurance still capped at RM3,000');
+});
+test('only reliefs the user enters are claimed, each capped', () => {
+  const r = T.reliefs({ tx_medins: 9000, tx_lifestyle: 100, tx_sports: 5000, tx_kids: 2, tx_kidsTert: 1, tx_spouse: true, tx_socso: 999 }, 2026, 0, 0);
+  assert.equal(r.medEduIns, 4000); assert.equal(r.lifestyle, 100); assert.equal(r.sports, 1000);
+  assert.equal(r.children, 2 * 2000 + 8000); assert.equal(r.spouse, 4000); assert.equal(r.socso, 350);
+  assert.equal(T.reliefs({}, 2026, 0, 0).total, 9000);
+});
+test('rebate RM400 at chargeable income up to RM35,000; zakat rebate up to tax', () => {
+  assert.equal(T.assess({}, 2026, 44000, 0, 0).payable, 200);       // chargeable 35,000: 600 − 400
+  assert.equal(T.assess({}, 2026, 44001, 0, 0).payable, 600.06);    // above threshold: no rebate
+  const z = T.assess({ tx_zakat: 50000 }, 2026, 180000, 0, 0); assert.equal(z.payable, 0);
+});
+test('starter example: RM180,000 with RM10,000 other reliefs, YA 2026', () => {
+  const t = T.assess({ tx_other: 10000 }, 2026, 180000, 0, 0);
+  assert.equal(t.chargeable, 161000); assert.equal(t.payable, 24650);
+});
+
+// Integration with the engine's ledger
+const base = o => Object.assign({
+  dob: '1985-05-20', retAge: 60, retType: 'wajib', scheme: 'kwsp', start: '2012-02-01', grade: 'UD14', sal: 9950, tpg: '0',
+  house: 'full', status: 'SP', gaz: '2021-06', c_bipk: true, bipkAmt: 750, c_bish: true, bishA: 'A', c_oc: true, ocEnd: 60, oc_aw: 4,
+  gcr: 180, epf: 0, vol: 0, inf: 3, life: 80
+}, o);
+const CUR = 2026 * 12 + 11;
+test('annual tax aggregates gaji and separately paid income once per year', () => {
+  const r = M.project(base(), 'kwsp', 5.75, CUR), ys = T.byYear(r.ledger, base());
+  const y27 = ys.find(y => y.year === 2027);
+  assert.equal(y27.months, 12);
+  near(y27.tax.income, y27.gaji + y27.separate);
+  const expected = T.assess(base(), 2027, y27.gaji + y27.separate, y27.ee, 0);
+  assert.equal(y27.tax.payable, expected.payable);
+  assert.ok(y27.tax.payable > 0 && y27.takeHome < y27.gaji + y27.separate + y27.allowEx);
+  assert.ok(y27.allowEx > 0, 'exempt allowances are paid but not taxed [112]');
+});
+test('your profile, 2027: EPF relief capped at RM4,000; income includes on-call', () => {
+  const r = M.project(base(), 'kwsp', 5.75, CUR), y27 = T.byYear(r.ledger, base()).find(y => y.year === 2027);
+  assert.equal(y27.tax.reliefs.epf, 4000);
+  assert.equal(y27.separate, 12 * 4 * 325);
+});
+test('retirement year is a partial year', () => {
+  const r = M.project(base(), 'kwsp', 5.75, CUR), ys = T.byYear(r.ledger, base());
+  assert.equal(ys[ys.length - 1].year, 2045); assert.equal(ys[ys.length - 1].months, 5);
+});
+test('present value of tax uses each month\'s own date', () => {
+  const r = M.project(base(), 'kwsp', 5.75, CUR), ys = T.byYear(r.ledger, base());
+  let e = 0; for (const y of ys) for (const i of y.is) e += (y.tax.payable + y.tax.zakat) / y.months * Math.pow(1.03, -(i - CUR) / 12);
+  near(T.taxPV(ys, CUR, 0.03), e);
+});

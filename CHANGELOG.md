@@ -1,0 +1,515 @@
+# Changelog
+
+## 2.33.0 (branch v2.33-evidence): RM60 gap explained
+- A real payslip's arrears showed a UD54 promotion took effect earlier than gazettement. With that date the rules reproduce every basic, both arrears totals and the KWSP to the sen; the RM60 gap and the doubt about the quarter rule are withdrawn
+
+## 2.32.0 (branch v2.32-tpg): increment month after promotion
+- Salary history: new "Increment month since your last promotion". The standard quarter rule stays the default; your payslip's month overrides it and also sets your increment date in Your details
+- Evidence: Nov 2024 and Jan, May, Jun 2026 payslips. Confirms phase 2 (x1.07 on the 31 Dec 2025 salary, no January increment) and RM320 UD14 increments; Jul to Sep 2025 payslips fix the month at 1 July. May and Nov 2023 payslips place the RM60 gap inside the UD54 promotion (RM670 paid, RM610 by the rules)
+
+## 2.31.0 (branch v2.31-payroll): real payslips, KWSP wages and tax
+- KWSP: ITK is no longer counted as a KWSP wage, and BIPK now is by default (JANM payslips and EC guidance). Existing profiles move to the new default once
+- Tax: only taxable pay is taxed. ITP, ITK, ITKA, BISH and BI Pakar are shown as exempt allowances, as on Borang EC; take-home still includes them
+- New optional "Appointment date on your EC form": your salary history follows it for increments, service dates stay as they are
+- Payslip now shows taxable pay (Pendapatan Bercukai) next to the KWSP wage
+- De-identified evidence tests: five payslips and three annual statements reproduce exactly, with two known gaps recorded (RM2,000 in 2022, RM60 by Nov 2024)
+
+## 2.30.0 (branch v2.30-history): salary history accuracy sprint
+- Adds the permanent salary adjustments the history was missing: one KGT on 1 July 2013 (PP 5/2013), one KGT on 1 July 2016 with October increments brought forward (PP 1/2016), and RM100 on 1 January 2023 (PP 2/2022)
+- New doctors on SSPA start at RM3,130, not RM2,250. Phase 1 only for officers appointed before 1 Dec 2024; phase 2 only for those appointed before 1 Jan 2026
+- UD15, Gred Khas and Gred Utama: rebuilt only from an appointment date you enter, with 4% and 3% SSPA rates for top management and 9% Gred Khas increments
+- Exact dates: a promotion dated later this month is not counted yet; dates out of order or before your first appointment are rejected with a reason
+- Add a confirmed payslip for any month, not only December. Confidence (low, medium, high) shown. Labelled experimental; replacing your basic now asks first
+- Onboarding asks for the gazettement date before predicting a specialist's salary
+- 21 new tests from the 20-scenario audit; SOURCES rows 108 to 110
+
+## 2.29.0 (branch v2.29-history): salary history, remaining inputs
+- New "Accepted SSPA" question: if you stayed on SSM, the history keeps SSM tables and grades after 30 Nov 2024 with no phase 1 or 2 adjustment, and says so
+- Promotion dates can be corrected inside the salary history; later years recalculate. Each shows whether it is your date or an estimate
+- A RM60 difference in November 2024 grows to RM69.34 through both SSPA phases; 2 new tests
+
+## 2.28.0 (branch v2.28-history): salary history
+- New salary history in My Path: your basic rebuilt year by year from your first appointment, with grade, increment, promotion, government revision, December basic, increment month, source and confirmed or estimated status
+- Uses the salary tables in force each year: SSM JGMM to 30 Nov 2024, SSPA phase 1 on 1 Dec 2024 (8%, or RM240 at RM3,000 or less), phase 2 on 1 Jan 2026 (7%), then SSPA. SSPA is never applied before its dates
+- Type a December payslip basic to confirm a year; later years recalculate from it. Your payslip always wins: the rebuilt figure only replaces your basic when you tap "Use"
+- Onboarding: "Predict it from my dates" fills an estimated basic and increment month
+- Flags, not guesses: tables before 2013, promotion rules before 2017, salary at the SSM grade maximum, and promotion dates you have not entered
+- SOURCES rows 105 to 107; 7 new tests
+
+## 2.27.0 (branch v2.27-ledger): money after leaving, and the 25-scenario fixes
+- The ledger keeps running after you leave: rows marked "left" carry payments still due with no salary
+- On-call (ETAP) paid in your last month is for the month before and is no longer cut by the days you worked; your last month's calls are paid the month after you leave (logged calls in full, planned calls for the days served)
+- Promotion arrears paid after you leave stay in that month, with their KWSP collected and credited there; their present value uses the actual payment month
+- Confirmed gratuity from an earlier contract now counts in the lifetime comparison, once, at its date
+- Contract gratuity uses the employer KWSP rate for the full KWSP wage (12% above RM5,000)
+- Overlapping unpaid leave entries are merged before counting days
+- Accelerated (gazetted) promotions keep the exact date: grade from 28 July 2025 gives eligibility 28 July 2027, pay from August 2027
+- HLP allowances worked out by the month: 42 months at Kadar A is RM45,075 with a thesis; thesis only where the programme requires one
+- Voluntary KWSP limit counted by calendar year (new optional "paid so far this year"), not RM8,333 a month
+- Tax tab: this year is shown even in December (from this month's payslip, or your year-to-date figures) and is the default
+- 25 golden fixtures with hand-worked expected values (tests/golden.test.js); 220 tests in all; SOURCES row 104
+
+## 2.26.0 (branch v2.26-reconcile): reconciliation fixes from the 10-scenario stress test
+- KWSP on contract leave cash is now credited to your KWSP before the final balance, access and present values are worked out (balance = every contribution, checked month by month)
+- A BIPW amount typed from a payslip that is below ITP no longer replaces ITP
+- PERKESO is taken off in every take-home figure, including Stay or leave; it has its own column in the ledger table and CSV
+- PERKESO uses the official small bands below RM1,000, is worked out on the wages actually paid in a part month, and counts ETAP as wages (PERKESO includes overtime)
+- Resigning or retiring before 55: Akaun Fleksibel counts as money on hand at leaving in the present-value comparison; the rest waits for 55 and 60
+- Promotion arrears: new "Arrears paid in" month. Arrears and their KWSP go in that month; a month already passed means they were paid and are not projected again
+- KWSP bonus rule now also applies when the bonus month goes above RM20,000
+- Tax tab: choose this year, next year or the year after; labels say which year and how many months are projected
+- Ledger table: ITJU and regional allowances now included in the Fixed and Doctor columns
+- 10 golden fixtures (tests/golden.test.js) with expected values worked out by hand; 205 tests in all; SOURCES row 103
+
+## 2.25.0 (branch v2.25-payroll): payroll accuracy
+- Payslip comes from one engine function shared with the ledger: ITJU, BIW, BIPW, Insentif Pedalaman, BIMLTK and the houseman allowance now appear, and the lines always add up to the total. Gred Khas C on RM16,000 shows RM23,900
+- BIW recipients no longer get BISH (JPA A73 para 2(iv)); BIPW is used only when it is at least the ITP rate, otherwise ITP stays (JPA A67)
+- KWSP: nil up to RM10; the bonus rule (13% employer when a bonus lifts wages of RM5,000 or less above RM5,000); KWSP on promotion arrears and on contract leave cash; voluntary contributions capped at RM100,000 a year
+- KWSP setting per allowance: BIW, BIPW, Insentif Pedalaman and BIMLTK each have their own tick (old shared setting carried over). The payslip check now says when several mixes of allowances match and that it is arithmetic, not your payroll's rule
+- PERKESO (Act 4) deducted for contract and temporary doctors (0.5% employee, RM6,000 ceiling); shown on the payslip, in take-home and as SOCSO tax relief. Permanent officers exempt
+- YA 2027 tax rates and RM12,000 individual relief checked against LHDN's PCB 2027 specification
+- 10 new tests (195 in all); SOURCES rows 98 to 102
+
+## 2.24.0 (branch v2.24-dates): one service chronology
+- Contract end: "Last day of this contract" is a full date. You leave the day after; a contract ending 30 June pays all of June whatever your birthday, and nothing in July. Older month-only entries mean the contract runs to that month's last day. Contract months for gratuity and leave cash come from the same dates
+- One leaving date drives the projection month, the last month's pay, My Path, gratuity, KWSP and tax
+- Pensionable service no longer silently counts contract years: with a later permanent appointment it counts from that date unless you confirm HR recognised earlier service (new question in Your details), and a warning asks until you do. An HR-confirmed date always wins
+- Unpaid leave from My service is now dated: only days inside pensionable service count, part months are kept, HR-exempt leave is left out, and today's figures ignore leave not yet taken
+- Promotions count from your exact first day or grade date; eligibility mid-month is shown by date and paid from the next full month (labelled)
+- Grade start, permanent appointment and contract start take full dates; new "Past promotions" dates make history confirmed on My Path
+- My Path: three separate bars (career or this contract, towards maximum pension, next time-based promotion); past and future decided by exact date; UD15 and Gred Khas never get an invented start date ("Grade date not recorded"); age at the end is completed age; no gazetting stop after gazettement; contract and retirement ends say benefits depend on eligibility and processing
+- 5 new tests (185 in all); SOURCES rows 95 to 97
+
+## 2.23.1 (branch v2.23.1-chips): floating log button
+- The big On call and On leave buttons at the top of Home are replaced by a round + button floating on the right, above the tab bar, on Home only
+- Tap + and two chips fan out: On call (pink) and On leave (blue). They open the same short sheets as before
+- Once today is logged, the + gets a small pink or blue tick; open it to see "On call · 3rd this month" or "On leave · 5 days this year" and tap to undo
+- The button drops down when the tab bar hides on scroll; Steth's messages make room for it
+- On-call in the month still running: logged calls replace your usual estimate only once they pass it, so one early log no longer shrinks this month's pay and the year ring. Marking the month as no calls still counts as none. 1 new test (180 in all)
+
+## 2.23.0 (branch v2.23-steth-logo): Steth is the logo
+- Header logo is Steth on his own, no box. iPhone and Android home-screen icons (including the maskable icon), browser tab icon and the logo on share images are Steth, happy, in his usual colours on the app's warm off-white
+- The header Steth blinks now and then; the icons are still
+- New icon files st-32, st-180, st-192, st-512 and st-512-mask replace the mrb- files, so phones fetch the new icon
+
+## 2.22.0 (branch v2.22-tabs): tab bar and today buttons
+- Tab bar: Income, Career, Home, Compare, Service, with Home as a raised round button in the centre showing mini versions of your first three rings, filled to their real progress (orange ring around it when you are on Home)
+- Active tab icon fills in orange; tabs still pop when tapped
+- Service shows a pink dot until today is logged or you have looked at My service today
+- The bar slides away while scrolling down and comes back on scroll up (phones)
+- Home: "I'm on call today" and "I'm on leave today" under the date. Each opens a short sheet with the call or leave type picked for today; Steth cheers or naps
+- Once logged, the buttons become a status line ("On call today · Active, weekday · 3rd call this month", or leave with days this year) with Undo
+
+## 2.21.0 (branch v2.21-mypath): My Path 2.0, accurate service dates
+- Shared date engine: completed years, months and days by calendar date (no month subtraction, no 365.25); Day 1 is your first day; day counter, My Path and pension all use it
+- Reckonable months for pension and gratuity are completed months from the pensionable start to the day before leaving (JPA FAQ 21, Pension Regulations 1980), so a start late in the month no longer gains a month
+- My Path header: exact service done and left, age, current grade and time in it, reckonable months for pension officers, career done %; asks to confirm a first day stored as the 1st
+- Today is its own stop. Every stop shows its date, age and service then; the road shows the time between stops
+- Stop states: confirmed, estimated history (dashed, "estimate"), approved or projected, eligible awaiting approval (with the original eligibility date), conditional, end
+- New stops: housemanship completion, earlier grades (estimated, not your record), current grade start, permanent appointment, confirmation, pensionable status, bond end, contract expiry, optional retirement eligibility, 300 and 360 reckonable months, KWSP at 50, 55 and 60
+- End labelled by how you leave: compulsory or optional retirement, resignation, contract ends; nothing shown after you leave
+- Promotions: original eligibility date kept and never moves; a confirmed promotion date restarts the count (non-qualifying months no longer carry into the next grade); gazetted specialists without a date are estimated on the specialist pathway, disclosed
+- Setup asks for the exact first day; pensionable start takes a full date; unpaid leave can be marked as counting for pension when HR confirms it; manual non-reckonable months exclude what is logged, so nothing is taken off twice
+- 10 new tests (179 in all); SOURCES rows 92 to 94
+
+## 2.20.1 (branch v2.20.1-ho): new recruits and housemanship
+- Earnings explorer and Should I specialise now default to KWSP, as most new doctors are; a new house officer takes home about RM4,858 a month instead of RM5,276
+- Housemanship length is a choice: 2 years (the usual), 2.5, 3, 4 or 5 years. House officer pay, no on-call, and UD10 waits until it ends
+- Setup: house officers can enter a later housemanship end date if theirs is extended; a note says passing housemanship is needed to continue as a medical officer
+- 2 new tests (169 in all)
+
+## 2.20.0 (branch v2.20-onboarding): onboarding
+- Welcome: the main button now starts setup ("ten short questions, about two minutes, nothing leaves your phone"); exploring stays one tap away
+- Three new setup steps, one question a screen: where you work (state, home region, quarters, BISH area); which allowances are on your payslip, pre-ticked from your answers with a live gross estimate; how often you are on call (count and active or passive)
+- Allowances and on-call no longer come from the sample doctor
+- After setup: a reveal (day count, retirement month and age, pension or KWSP, gross now), a payslip check that explains a gap and links to your allowances, and a three-stop tour (rings, Income, My service). Other celebrations wait until it ends
+- 3 new tests (167 in all); SOURCES row 91
+
+## 2.19.0 (branch v2.19-header): header
+- Day pill explains itself: on every visit a bubble says "N days in service since <first day>", then goes after 5 seconds, on tap or on scroll
+- Tapping the pill opens your service record in My service; sharing your day count moved to a Share button there
+- Header shrinks as you scroll: wordmark folds away, logo and profile button get smaller, day pill stays
+- Pill stays hidden until a profile with a first day exists
+
+## 2.18.0 (branch v2.18-allowances): allowance engine
+- Gred Khas and Utama: ITJU added as a fixed allowance (C RM1,000, B RM1,500, A RM2,500), counted for GCR. Standard senior allowances now RM7,900, RM9,250 and RM11,600
+- Hospital administration allowance: Utama and Khas RM2,480 instead of RM0; RM250 option for a hospital director without the qualification
+- BIPP extended to Gred Khas C, B and A (not Utama)
+- New posting and location allowances: BIW (new rates, protected-rate override), BIPW by locality (replaces ITP; none in quarters), Insentif Pedalaman and BIMLTK (never both)
+- Quick add for acting (Pemangkuan, verified branch only) and covering a post (EPK, 25%) as dated payslip lines, so nothing is counted twice
+- My service: extended-hours, Saturday elective surgery and air health claims per month, paid with on-call the month after
+- Should I specialise: HLP study allowances (Kadar A or B, books, equipment, thesis) added to training years
+- Central allowance registry with group, GCR treatment and source status, shown in Reference
+- Payslip, ledger CSV and KWSP wage settings include ITJU and the new location allowances
+- 13 new tests (164 in all); 12 allowance benchmarks in REGRESSION.md; SOURCES rows 79 to 90
+
+## 2.17.0 (branch v2.17-accuracy): financial accuracy audit
+- Contract gratuity is now tax-exempt (Income Tax Act Sch. 6 para 25B, confirmed on LHDN's site): kept as exempt cash in take-home, never taxed or treated as arrears
+- Contract leave cash (JPA Ceraian UP.1.1.12): up to 8 days or a quarter of yearly leave, whichever is lower, 75 days over all contracts, days ÷ 30 × (basic + fixed allowances), only for contracts of a year or more and not on resignation; shown separately from gratuity and GCR (taxed: assumption)
+- Contract expiry date of its own, not derived from your birthday; months that don't count come off the contract
+- Earlier contracts: employer KWSP rate and dividend overrides, fixed allowances, leave cash and payment date; HR-confirmed unpaid gratuity is paid once, exempt, on its date
+- Service dates kept apart: first day (promotions, day counter), pensionable service start (pension and gratuity), permanent appointment, confirmation, pensionable status
+- Optional retirement eligibility now takes off unpaid leave logged in My service
+- Onboarding: asks appointment (and contract end), increment month, and what you've built up; blank balances stay blank instead of the sample's RM20,000 and 180 GCR days; contracts are set to KWSP
+- Income: this month, this calendar year and next year shown separately; monthly tax now adds up to each year's tax in partial years; year-to-date income kept when a projection starts and ends in the same year
+- Promotions: a gazetted doctor with no gazettement date is told the standard pathway is used; an eligibility date that has passed is flagged as pending approval
+- My service: mark a month as no calls; claim status Estimated, Claimed or Received with amount and date (received claims replace the estimate in the month received); unpaid leave can be planned or approved (only approved counts)
+- Reset asks whether to delete service logs too; restoring a backup without logs clears the old logs
+- CSV export adds claims, no-call months, contract gratuity and leave cash; ledger CSV has separate columns for exempt gratuity and leave cash
+- 10 new tests (151 in all); SOURCES rows 76 to 78
+
+## 2.16.0 (branch v2.16-motion): playful motion everywhere
+- Tab switches: pages bounce in, tab icons pop when tapped
+- Numbers roll to their new value whenever an input changes, across every page
+- List rows (payslip, tax, retirement) slide in one after another when a page or section opens
+- Chart lines draw from left to right when they change
+- My service: a logged call drops onto the calendar; leave days fill in like a highlighter; Steth pops up with a tick ("Call logged · 4 this month. Steady lah!")
+- Empty lists show a sleeping Steth with a friendly line
+- Retirement: a year of pension drops in as 12 coins; lump sums (gratuity, GCR, KWSP, contract gratuity) stack up; both play when scrolled into view
+- Saved, backup and CSV export confirmations with a tick and Steth
+- Light vibration on logging, tab taps and celebrations, where the phone supports it (Android; iPhone web apps cannot vibrate)
+- Reduce motion turns all of it off
+
+## 2.15.0 (branch v2.15-service): My service
+- New Service tab replaces Reference in the tab bar; Reference, Your details, backup and CSV export move under the profile button
+- On-call log: + Call or tap a day; six ETAP types (weekend days preselect the weekend rate). Shows calls this month, the claim estimate and when it is paid: separately, not in your slip gaji, by about the 10th of the next month
+- Logged calls feed your numbers: next month's on-call pay and this year's tax use your actual calls; months without a log use your usual number
+- Leave log: annual, MC, emergency, study, unpaid, other; entitlement and carried forward; balance; unpaid leave becomes non-reckonable months for pension and gratuity; days banked for GCR (capped at 180) used when more than the days in Your details
+- Postings and a service record (first day, housemanship, past promotions, gazettement, days in service)
+- CPD log with a yearly target
+- The leave, on-call and CPD rings use your logs when you have them
+- Backup and restore of everything in one file, and CSV export of logs; all data stays on this phone
+
+## 2.14.0 (branch v2.14-contract): contract gratuity
+- Contract gratuity (ganjaran tamat kontrak) for contract and interim officers, on the official SSPA formula: (17.5% − employer KWSP rate) × final basic × completed months, less dividends on the employer's KWSP share; never below zero
+- Eligibility by how the contract ends: completion or the government ending it early: yes; resigning to take a public sector post: yes; resigning for private practice or any other reason, misconduct or poor performance: no; not sure: requires HR confirmation
+- Paid once at the end of the contract, counted in lump sums and taxed in the year paid (assumption, flagged); never monthly and never again at retirement
+- Earlier contract service: add each past contract with its own final basic, how it ended and whether the gratuity was estimated, confirmed or received; received ones are never counted again
+- Contract GCR shows "requires HR confirmation" instead of assuming the permanent officer rules
+- Pension gratuity checked: 7.5% × months × final basic with no 360-month cap; KWSP-scheme officers get none but keep GCR
+- Auto-projected promotions after a contract ends no longer raise warnings
+- 5 new tests (140 in all); Reference and SOURCES rows 70 to 75
+
+## 2.13.0 (branch v2.13-rings)
+- 12 new ring types, grouped in the ring editor as Career and pay, Money, and Life (22 in all; still up to four at once)
+- Career and pay: Next increment, Gazettement, Next 1,000 days, Housemanship
+- Money: Savings goal (your own goal and name), Emergency fund (months of take-home), Gratuity and GCR built up, Tax relief used (and what you could still claim)
+- Life: Annual leave used (resets each January), On-call this month (resets monthly), CPD points (resets each January), Countdown to any date you choose
+- House officers now get a Housemanship ring by default
+
+## 2.12.0 (branch v2.12-days)
+- Day counter: a small pill beside MedRetire with a beating heart line and "Day 5,587", counted from your first day of service (your own profile only, not the sample)
+- Tap it: Steth says when you first reported for duty and how many days of looking after patients that is, with a share button
+- Celebrations at every 1,000 days and on each service anniversary; if several were missed, only the latest of each shows
+- Shareable "Day N" image: Steth, the number, a heartbeat line and the logo, no money figures
+
+## 2.11.0 (branch v2.11-steth)
+- The stethoscope is now Steth: its tips are signed "Steth" and use a light Manglish touch ("Steady lah", "Careful ah")
+- Steth levels up with your career: a coloured ring for your stage, a name tag with your grade, and an outfit: house officer lanyard, medical officer white coat collar, gazetting purple ring, specialist scrub cap, consultant gold badge
+- A "Steth levelled up" celebration the first time you see a new stage
+- On the career path Steth wears the look for each stop as it walks: what you were then, or what you could be later
+- Fixed: with reduce motion on, career path stops and labels were invisible
+
+## 2.10.2 (branch v2.10.2-yearring, includes 2.10.1)
+- Fixed: "This year's pay" ring now counts only this calendar year, from your first day if you joined this year. A house officer starting in December saw about RM57,000; it now shows about one month's take-home
+- Fixed: tax for a doctor who joined this year no longer assumes income from January
+- Fixed: a saved profile, or the setup wizard, no longer picks up the sample doctor's promotion dates (this caused a "UD13 must come after UD12" error for new users)
+- Home salary card says what it means: "Your basic salary when you retire, Mmm YYYY", from today's salary through promotions and yearly increments; promotion labels no longer overlap
+
+## 2.10.1 (branch v2.10.1-brand)
+- Deeper brand orange #F28C00 for the logo, MY badge and orange accents (title bar, tab underline, tab dot); white letters on the icon now have better contrast
+- Ring and chart colours keep the brighter amber
+- Icon files renamed (mrb-*) so phones fetch the new colour
+
+## 2.10.0 (branch v2.10-timebased): KKM time-based promotion by default
+- Promotions UD9 to UD14 now follow KKM's time-based career pathway automatically: 2 + 3 + 4 + 3 years (12), or faster once gazetted (9). Shown as "projected eligibility"
+- Counts from the effective date of your current grade (new field), plus extended housemanship and months that don't count
+- A date you enter always wins, and later steps count from it. A missed eligibility date is placed next month, never backdated, so it never creates arrears
+- Stops at UD14: UD15, Gred Khas, Utama and JUSA are never added automatically
+- Fixed: the setup wizard cleared all promotion dates, leaving a junior doctor at the same grade until 60. Now blank means projected, and dates are kept unless the grade changes
+- Career explorer and Should I specialise use the same engine; the specialist path now gets the faster pathway after gazettement
+- Wording: "depends on vacancies" replaced with "subject to qualifying service, performance, eligibility and formal approval"; vacancy warnings kept for UD15 and senior grades
+- 11 new tests (134 in all)
+
+## 2.9.1 (branch v2.9.1-bars)
+- Fixed: money columns in the stories are now drawn to scale. The "+RM… for B" label was squeezing the taller column, so RM5.50m looked shorter than RM4.79m
+
+## 2.9.0 (branch v2.9-warm)
+- Warm theme to sit with the orange logo: warm off-white background in light mode, warm charcoal in dark mode
+- Orange as a brand accent only: a short bar under page titles, an underline on the selected tab, a dot over the current bottom tab. Teal stays for buttons and links; hero cards stay dark teal
+
+## 2.8.0 (branch v2.8-stories)
+- Explain first, then show, on every main page: Specialise, Stay or leave, Pension or KWSP, Income, Tax and the career path; plus a plain line on the Home rings
+- Stories play as you scroll: each step slides in, career bars grow by age, money columns fill and count up, and the stethoscope moves to each step with a matching face (worried at a bond, sad at tax, cheering at a win)
+- Changing an input morphs the story: bars slide to new lengths and numbers roll to the new value
+- Reduce motion shows everything at once, still
+
+## 2.7.0 (branch v2.7-explain)
+- Should I specialise: explains first, then shows. A short story of two doctors (A stays MO, B specialises), a picture of both careers by age, then the answer in plain words
+- Ages instead of "years of service" throughout the page; a tiny dip during funded training is no longer reported as "behind by RM62"
+
+## 2.6.0 (branch v2.6-logo)
+- New MR logo replaces the salary steps everywhere: header, home-screen and app icons, and the ring share image
+- Phone and browser icons renamed (mr-180, mr-192, mr-512, mr-32) so iPhones and Android fetch the new logo instead of a cached one
+- White MR on an amber square for the app icon; amber MR on its own elsewhere (logo-mr.svg); the arrow is the cut-out, as drawn
+
+## 2.5.0 (branch v2.4-share): third audit fixes, plus share card
+- Fixed: a new appointee no longer gets an annual increment in the appointment year; the first one comes on the TPG of the following year (reg. 27). Tested for all 12 appointment months
+- Fixed: an agreed bond settlement of RM0 now counts (blank still means no agreement)
+- Stay or leave: an optional retirement before a bond ends now counts damages; compulsory retirement before a bond ends shows a note instead
+- Stay or leave: promotion arrears now count in earnings as well as in tax
+- Should I specialise: a negative result now shows as a cost, not RM0; break-even is the year after the last year behind; fees can be claimed as education relief when the course qualifies (opt-in)
+- KWSP: optional Akaun Fleksibel balance, counted as money you can withdraw if you leave before 55; 10% of new contributions added to it
+- Tax: optional income and KWSP paid so far this year replace the first-year estimate
+## 2.4.0
+- Share: a small button in the footer on every tab; a paper plane flies off with a little confetti, then the share sheet opens (or the link is copied)
+- Header: "MY" is a small orange badge sitting above the "re" of MedRetire
+
+## 2.3.0 (branch v2.3-alive)
+- Ring buttons: Share and Customise are now two small icon buttons side by side in the rings header
+- Mascot comes alive: blinks, breathes, earpieces sway; reduce-motion keeps it still
+- Reactions: hops when a ring closes, waves when tapped, nods at tips, cheers on celebration screens
+- Six faces: happy, thinking, surprised, cheer, worried (bond damages), sad (tax and drops)
+- Home: the mascot sits on the tip of a ring and climbs to whichever ring you tap
+- Career path: the mascot walks from stop to stop as you scroll, with a face for each stop
+- Heads-up messages peek in from the screen edge; the guide panel closes when you change tabs
+
+## 2.2.0 (review branch, not deployed)
+The mascot gets a job.
+
+- Guide on tap: tap the pocket stethoscope beside your rings for a tip about each ring, or the one on the career path for where you are and the next stop. "Next tip" cycles through.
+- What changed: on your first visit each session, a short note of what moved since last time (grade, basic, rings).
+- Heads-up: a pink dot on the mascot when something is close: increment next month, promotion within 3 months, bond ending or consultant eligibility within 12 months, retirement within a year. Shown automatically when nothing has changed.
+- Tap-to-explain: the first mention of terms like KGT, KGM, TPG, GCR, BIP, BIPPW, BIPK, BISH, ITP, ITK, ETAP, HLP, MDAC and Akaun Emas is underlined in Income, Retirement, Stay or leave, the timeline and Reference; tap for a one-line explanation.
+- The guide closes itself after 14 seconds or with ×. Figures unchanged; 116 tests.
+
+## 2.1.1
+- Ring card has a clear "Your rings" header with a Customise button at the top; Share renamed "Share my rings".
+
+## 2.1.0
+Personalised rings.
+
+- Edit rings: choose 1 to 4 rings, their order (first is outside) and colour from a palette of six, and goals or targets where a ring needs one.
+- Ring types: retirement money, grade progress, this year's pay, monthly take-home (estimate vs target), pension service (months toward 360), KWSP balance (vs target), voluntary KWSP this year (vs target), and countdowns that fill as the day approaches: next promotion, consultant eligibility (10 years from gazettement), bond ends.
+- Defaults by career stage: gazetted specialists and anyone 45 or older get retirement money, pension service and consultant eligibility (or grade progress); others get this year's pay, grade progress and next promotion (or pension service).
+- A countdown ring that closes since your last visit gets a celebration.
+- Share: an image of your rings with percentages only, no ringgit (phone share sheet, or a PNG download).
+- No streaks. Figures unchanged; 116 tests.
+
+## 2.0.0
+New look: rings, career path, celebrations.
+
+- Bold palette on top of teal: pink, blue, amber and green for rings, milestones and celebrations; light and dark.
+- New logo: salary steps with an amber dot (header, home-screen icons, theme colour).
+- Home: three rings that sweep closed on open. Pink = retirement money (lump sums, KWSP and pension to your plan-to age) against a goal you set; blue = progress through your grade's salary range; amber = this year's take-home so far. Tap a ring to set the goal or open the related tab; a nudge shows the ring closest to closing.
+- Career, My path: your career as a winding path (house officer, MO, gazetting, gazetted, promotions, consultant eligibility, Gred Khas, retirement). Passed stops filled, your stop glows, future stops outlined, possibilities dashed; the path draws as you scroll and stops pop in. Tap a stop for that month's estimated take-home with growing bars. Chart and timeline moved under "Salary chart and timeline".
+- Celebrations with a small pocket-stethoscope character: a newly entered or reached promotion, gazettement reached since your last visit, and reaching your retirement goal. Shown once each, on Home.
+- Reduce motion turns animations off. Tax, bond damages and Stay or leave stay calm.
+- New field: retirement money goal. Engine and figures unchanged; 116 tests.
+
+## 1.5.0
+Accuracy fixes from the second external audit. No new features or visual changes.
+
+Calculations
+- Earnings explorer: the first month of service is now included; income tax is assessed by calendar year and shared to months by income; the specialist path can have its own UD13 and UD14 timings; promotion intervals labelled as unverified assumptions.
+- Projections starting mid-year: income already earned that year is estimated, so the year is taxed in full and only the projected share is charged.
+- Promotion arrears are now taxable income (assumed paid in the first projected month, taxed in that year), shown in the ledger, tax card and Home.
+- KWSP in "today's money" is now valued from when it can be withdrawn (55 or 60), not from the leaving date.
+- Service bonds: up to two bonds from your own agreement (start, years, damages, agreed settlement, optional halfway reduction only if your agreement says so). Replaces the single fixed RM350,000 field; earlier entries are converted.
+- Gred Utama C, B and A added as a separate pathway with the same pay table. Warnings for Gred Khas or Utama promotions (vacancy, assumed promotion rule between senior grades, mixed pathways).
+- Tax: education fees relief for your own Master's or doctorate (up to RM7,000).
+
+Governance
+- REGRESSION.md: 19 expected-versus-calculated checks (all pass), generated by tools/regression.js.
+- SOURCES.md: ETAP row updated; new rows 63–66 for the education relief, bond prorating (unverified), arrears timing and senior promotion assumptions; "Not modelled" list rewritten.
+- 22 new tests (116).
+
+## 1.4.0
+Gred Khas and the HLP training bond.
+
+- Gred Khas C, B and A (VK7, VK6, VK5) are now projected. Annual increment 9% of current salary; near the maximum the para 54 rule applies with that 9%; promotion into Gred Khas adds 9% of the new grade minimum (higher of that or the last increment). From KKM's SSPA briefing slides, simulations 8, 9 and 13.
+- Gred Khas pay: Keraian, Housing and BI Pakar RM3,100 from JPA's allowance tables; no BIPK or BISH. Designation shows Consultant at Khas C and Senior consultant at Khas B and above.
+- Your details: Gred Khas promotions appear under Expected promotions. New field: KKM-funded training bond end date. Stay or leave subtracts RM350,000 damages from resigning or retiring before it ends.
+- Explorer and Should I specialise?: optional Gred Khas C and B years on the specialist path. Specialise shows the bond (7 years after training, or RM350,000) for KKM-funded Master's.
+- Negative amounts now show as −RM.
+- 6 new tests (100).
+
+## 1.3.0
+Should I specialise?
+
+- Compare opens on Specialise (no profile needed); Home links to it. Same hypothetical doctor on a career MO and a specialist path, using the earnings explorer and the verified engines.
+- Training route: KKM-funded Master's (no fees; service bond noted, not modelled) or parallel pathway (user's own exam and course fees, spread over training years, paid from take-home).
+- Inputs: training start, length, gazetting length (defaults 5, 4, 1: gazetted at year 10); active weekday calls as MO, in training and as specialist (defaults 4, 6, 4); scheme; BISH area. Promotion timings shared with Explore.
+- Results: after-tax amount specialising adds by 60, worst shortfall during training and the year it is level again, extra a month at 20 years, milestones at 5–30 years, running-difference chart.
+- Engine: optional on-call schedule by period (ocSched) used only by the explorer. 4 new tests (94).
+
+## 1.2.0
+Career earnings explorer.
+
+- Career > Explore opens on "How much will I earn?": a slider from 0 to 34 completed years of service, side by side for a career MO and a specialist pathway. No profile needed. Home links to it.
+- sim.js builds a hypothetical doctor appointed this month at UD9 RM3,130 and runs the existing salary, allowance, on-call, KWSP and tax engines (no separate calculator). Each service year is averaged and taxed as one year of assessment.
+- Shows grade and role, basic, fixed allowances, specialist allowance (BIPPW while gazetting, then BIP), BIPK and BISH, gross, on-call, KWSP both shares for KWSP-scheme officers, tax, take-home, take-home to date, pension or KWSP and GCR at 60, and a year-by-year chart.
+- Editable assumptions: gazettement year (gazetting 6 months before), active weekday calls, scheme, BISH area, promotion years (defaults UD10 at 2, UD12 at 5, UD13 at 9, UD14 at 12; UD15 only if entered, specialists only). Labelled as assumptions, not entitlements.
+- Today's pay rules throughout; no pay revisions; Gred Khas not projected.
+- 7 new tests (90 in total).
+
+## 1.1.0
+Designations and senior grades. Includes 1.0.1.
+
+- Role and grade are now separate. Roles: House officer (HO), Medical officer (MO), Gazetting specialist, Gazetted specialist. "Specialist trainee" removed: doctors in postgraduate training are medical officers. Saved trainee profiles become MO and keep their gazetting and gazettement dates.
+- Consultant recognition (Surat Pekeliling KPK Bil. 24/2022): new fields for route (MDAC assessment after more than 10 years gazetted, or Director-General appointment) and date. Shown as Consultant from that date; Gred Khas or Utama C shows Consultant and B and above Senior consultant. Eligibility date shown in Your details and on the career timeline; never automatic; no change to pay.
+- Career timeline adds gazetting, gazettement and consultant milestones.
+- Explore lists grades with the usual role as an assumption, plus Gred Khas C, B and A with gross from = minimum + Keraian + Housing + BI Pakar (JPA PPSM tables). BIPK and BISH not applied (not listed for these grades). Not projected.
+- Reference: consultant recognition topic (routes, MDAC process, ten assessment areas) and the Gred Khas and Gred Utama table.
+- Not done yet: Gred Khas and Utama projections (how the 9% increment is applied is not yet verified against an official circular; ITJU not found) and the senior-doctor comparison.
+- 83 tests.
+
+## 1.0.0
+Visual upgrade, phases 2 and 3.
+
+- Career split into Explore, My path and Retirement. Explore works without a profile: UD14 gross-from summary and six career stages with basic range and gross from (grade minimums, not promotion salaries). My path: salary chart and timeline. Retirement: pension or KWSP summary card, GCR and gratuity or drawdown, lump sums.
+- Your details in collapsible sections, each with a one-line summary of what is entered. All fields and validation kept.
+- Compare split into Stay or leave and Pension or KWSP. Summary card: government money that work after resigning would need to make up, in today's money. Private offer and break-even stay hidden until built.
+- Reference: search across topics and sources.
+- Narrow screens (320 px) checked on every view.
+- Engine, tax and figures unchanged. 77 tests.
+
+## 0.10.0
+Visual upgrade, phase 1 of 3: design system, Home and Income.
+
+- New tokens: soft green-grey background, deep teal summary cards with a subtle tone shift, mint and sand bar colours. Light and dark.
+- Components: summary card, stat pair, section heading with link, list card, journey row, segmented control, animated figures (off with reduced motion).
+- Header: logo mark and a round Your details button.
+- Home without a profile: journey choice, Explore doctor salaries, quick reference, privacy note.
+- Home with a profile adapts by career stage: gazetted specialists and anyone 45 or older lead with retirement money; housemen, medical officers and trainees lead with take-home pay. Stat pair, pending promotion, career outlook chart, Stay or leave.
+- Income split into Overview, Tax and Ledger. Overview: average cash after estimated tax, payslip, EPF check, paid separately, deductions. Tax: year's tax, income and chargeable, reliefs. PCB is not compared.
+- Private offer and break-even stay hidden until their engines exist.
+- Engine, tax and figures unchanged. 77 tests.
+
+## 0.9.1
+- Footer on every screen: date and version of the app, when it last checked for updates, and a Check for updates button. A new version found this way loads straight away; offline it says the saved version is in use.
+
+## 0.9.0
+Redesign around retirement money.
+
+- Setup interview: five questions, one per screen, with the retirement figure updating at the top. Replaces the full form as the first step for new users; the full form stays in Your details.
+- Home: retirement figure first, then basic salary to retirement as a step line with the pending or next promotion badge, then next increment, arrears, take-home and drawdown.
+- Income: this month's pay shown as a payslip. EPF check: confirm it matches, or enter the payslip figure and the app works out which allowances KWSP counts and offers to apply them.
+- Grade badge used on Home; bottom tabs hidden during setup.
+- Engine, tax and figures unchanged. 77 tests.
+
+## 0.8.1
+- KWSP wage defaults now match a real payslip: BIP/BIPPW/admin allowance and BISH count, BIPK does not (checked against a real UD14 payslip). Saved profiles are moved to the new defaults once; each box can still be changed.
+- Personal deductions (PCB, PTPTN, Tabung Haji) deliberately not modelled: the app is for public use.
+- 77 tests.
+
+## 0.8.0
+Income tax.
+
+Added
+- tax.js: resident individual tax by year of assessment. YA 2026 current LHDN rates; YA 2027 rates and RM12,000 self relief from LHDN's PCB 2027 specification (published Budget 2027 proposal); later years assume 2027 rules, labelled.
+- All income for a calendar year is taxed once: gaji, on-call and other payslip lines together.
+- Reliefs: self automatically; KWSP and voluntary KWSP up to RM4,000; life insurance and remaining voluntary KWSP up to RM3,000; spouse, children, medical and education insurance, lifestyle, sports, PRS, SSPN, SOCSO and other checked reliefs only as entered, each capped. RM400 rebate and zakat rebate.
+- Income tab: tax for the first full year with reliefs, chargeable income, tax, effective and top rates, average monthly tax and take-home.
+- Home dashboard: tax and take-home for an average month.
+- Ledger and CSV: income tax column (year's tax spread evenly).
+- Compare: income tax rows; take-home after tax; stay-or-leave values now after tax.
+- 12 tax tests, including LHDN's cumulative tax at every band edge for both years. 76 tests in total.
+
+Reviewed starter package
+- Rate tables and relief allocation confirmed. The relief caps that looked reversed in LHDN's newsletter are confirmed by LHDN's TP1 form 2026.
+
+Not modelled
+- Exact monthly PCB, joint assessment, non-residents, private practice business income, per-allowance exemptions, the year in which promotion arrears are taxed.
+
+
+## 0.7.0 (review branch, not deployed)
+New structure, chosen from three mock-ups: question-led home for new visitors, personal dashboard once details are entered, career timeline in the Career tab.
+
+Changed
+- Five tabs: Home, Income, Career, Compare, Reference, with hash routes (#income and so on). Bottom tab bar on phones, tab row under the header on desktop.
+- Your details moved to their own screen (#profile). One shared profile for every tab; saved only when you change something, so first-time visitors see a sample and a clear "sample doctor" banner.
+- Home: three entry points and common questions without a profile; with a profile, a dashboard of this month's gross gaji, your KWSP, pending promotion and arrears, next increment, retirement and GCR.
+- Compare: new Stay or leave table for any age, comparing staying, approved optional retirement and resignation, with government money in today's value. Private-offer comparison planned.
+- Career: retirement benefits, timeline, salary chart and a pay-by-grade explorer that needs no profile.
+- Reference: method and source notes.
+
+Fixed
+- Housemanship ends on a date you enter; medical officer rules apply after it, including on-call and no flexi allowance.
+- Existing Akaun Emas balance can be entered for doctors aged 55 and over.
+- Retirement month: the brought-forward increment counts only for the day before retirement.
+- Officers appointed from 1 January 2012 can only retire compulsorily at 60.
+- Optional retirement carries a note that it needs approval and differs from resignation.
+- Promotion salaries above a grade maximum are marked as JPA-determined placeholders.
+- Totals include on-call and separately paid lines; present value of pay added.
+
+Tax
+- The supplied tax starter was reviewed. Its YA 2026 and YA 2027 rate tables match LHDN. Relief caps could not be confirmed from LHDN's newsletter, so tax is not yet shown in the app.
+
+Tests: 64.
+
+
+## 0.6.0 (review branch, not deployed)
+Second audit. Each finding checked against sources first (SOURCES.md rows 7, 10, 26, 32–43).
+
+Fixed
+- Increment date after promotion now follows the promotion quarter (P.U. (A) 1/2012). Your own case: promotion in June moves the increment to 1 April.
+- Promotion salary uses the last annual increment actually received (KGT, KUP, KGM or gap), compared with the new grade KGT (P.U. (A) 163/2017). New optional input for the last increment received.
+- KWSP contributions use integer arithmetic and are checked against every band boundary and the official October 2025 rows.
+- Invalid inputs now hide all figures and list what to fix: promotion order, UD15 before gazettement, future service start, invalid retirement age, medical retirement, contract with pension, impossible on-call.
+- Appointment type (permanent, contract, interim) separated from retirement scheme and reason for leaving (compulsory, optional, resignation, end of contract, medical).
+- Compulsory retirement under 10 years is now "not modelled" instead of "not eligible". Minimum pension added (RM1,350 from 2027).
+- No on-call during housemanship. BISH halved only in quarters within 25 km. Other fixed allowances can end on a date.
+- Retirement month prorated to the days before the birthday; the final increment is applied first.
+- KWSP: savings split into Akaun 55 and Akaun Emas; amount accessible on leaving shown; drawdown starts at 60.
+- Take-home before tax deducts employee KWSP and voluntary contributions.
+
+Added
+- Monthly calculation ledger with CSV download and copy.
+- Per-allowance KWSP classification, replacing the single checkbox.
+- Other payslip lines with dates, KWSP flag and paid-separately flag, for locum, elective surgery, pedalaman, wilayah and similar.
+- 19 more tests, 55 in total.
+
+Not done, with reason
+- Elaun Tugas Bius: paid to Penolong Pegawai Perubatan, not doctors.
+- Fixed rates for location and hourly allowances: they vary by posting and hours, so they are entered as payslip lines.
+- Bayaran Insentif Akademik: lecturers, outside MOH scope.
+
+
+## 0.5.0 (review branch, not deployed)
+Accuracy release following an external audit of 0.4. Each audit finding was checked against sources before changing code (see SOURCES.md).
+
+Fixed
+- GCR maximum raised from 150 to 180 days (from 1 Jan 2023). Early encashment of up to 90 days now counts toward the 180. No GCR on resignation.
+- Promotion salary: old-grade increment brought forward when promotion is on or before the increment date; increment is the higher of new and previous grade KGT; above-maximum cases flagged for JPA. Previously: always new-grade KGT, never brought forward.
+- Increment near the maximum: added para 54(b)(ii), paying the gap up to the maximum when it lies between KGM and KGT. Affects UD15 in particular.
+- On-call (ETAP) rates updated to those in force from 1 Oct 2025. Old rates kept for months before that date.
+- Specialist status is now its own input (houseman, MO, trainee, SWE, gazetted) and no longer follows the BIP tick box. Added BIPPW during SWE. SWE doctors use MO on-call rates.
+- Pension is no longer shown when the doctor is not eligible: under 10 years of service or resignation. Medical retirement flagged as not fully modelled.
+- Inflation: each future pension payment is now discounted from its own date, to today's money. Previously the whole stream was discounted only to the retirement date, which overstated the pension.
+- Backdated promotion arrears now rebuilt month by month, correct when the period spans an increment.
+- KWSP contributions computed in wage bands with rounding, as in the Third Schedule (banding still to be verified).
+- On-call has an end age and is shown in lifetime totals separately from gaji.
+- Validation added for impossible or inconsistent inputs.
+
+Added
+- engine.js: calculation engine separate from the page.
+- tests/engine.test.js: 36 regression tests, including Lampiran D3-7 and D3-9 worked examples and the payslip of December 2026. Run with `node --test tests/engine.test.js`.
+- SOURCES.md, SPEC.md, this changelog.
+
+Known gaps
+- Increment date after promotion other than on the increment date is not yet verified.
+- Full ETAP table and the Third Schedule bands still need the official documents.
+- Not modelled: minimum and survivor pension, contract gratuity, JUSA, regional allowances, KWSP withdrawals and account splits, income tax.
+
+## 0.4.2
+Backdated pending promotions with arrears estimate.
+
+## 0.4.1
+BIPK and BISH; payslip-coded pay lines; on-call separate from gaji.
+
+## 0.4.0
+Doctor allowances and monthly pay card.
+
+## 0.3.x
+Redesign, bundled IBM Plex fonts, teal icon.

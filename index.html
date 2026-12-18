@@ -11,9 +11,9 @@
 <meta property="og:title" content="MedRetire MY: your KKM career, day to day and to retirement">
 <meta property="og:description" content="Log calls and leave, track gaji and on-call claims, and see your take-home, promotions and pension or KWSP at 60. Free, no sign-up, data stays on your phone.">
 <meta property="og:url" content="https://mbmwgrf4zp-gif.github.io/medretire-my/">
-<meta property="og:image" content="https://mbmwgrf4zp-gif.github.io/medretire-my/og.jpg">
+<meta property="og:image" content="https://mbmwgrf4zp-gif.github.io/medretire-my/og.jpg?v=2.52">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MedRetire MY on a phone, showing career rings">
+<meta property="og:image:alt" content="MedRetire MY on two phones: the Your service calendar with calls and leave, and Home with on-call, pay and leave rings">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
@@ -2531,7 +2531,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.51.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:274},UPD={asked:false};
+const APP={ver:'2.52.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:274},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

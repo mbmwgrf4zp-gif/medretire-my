@@ -10,7 +10,12 @@
   const BANDS_2026 = [[5000, 0], [20000, 1], [35000, 3], [50000, 6], [70000, 11], [100000, 19], [400000, 25], [600000, 26], [2000000, 28], [Infinity, 30]]; // [44]
   const BANDS_2027 = [[5000, 0], [20000, 1], [35000, 3], [50000, 6], [70000, 11], [100000, 18], [150000, 24], [400000, 25], [600000, 26], [1000000, 28], [Infinity, 30]]; // [45]
   // Relief caps [46][48]. YA 2027 keeps the YA 2026 caps apart from self relief (Budget 2027 changes not otherwise modelled).
-  const CAPS = { epf: 4000, lifeVol: 3000, medEduIns: 4000, spouse: 4000, child: 2000, childTertiary: 8000, lifestyle: 2500, sports: 1000, prs: 3000, sspn: 8000, socso: 350, edu: 7000 };
+  const CAPS = { epf: 4000, lifeVol: 3000, medEduIns: 4000, spouse: 4000, child: 2000, childTertiary: 8000, lifestyle: 2500, sports: 1000, prs: 3000, sspn: 8000, socso: 350, edu: 7000,
+    med: 10000, parents: 8000, childcare: 3000, oku: 7000, okuSpouse: 6000, okuChild: 8000, okuChildTert: 16000, okuEquip: 6000, breast: 1000, ev: 2500, tour: 1000, homeLo: 7000, homeHi: 5000 }; // [120]
+  // Reliefs that only run for some years of assessment [120]: SSPN YA 2025-2027, PRS YA 2026-2030 (Budget 2025);
+  // EV charging, composter, grinder and CCTV to YA 2027; tourism entry fees YA 2026 (extended to YA 2027 by Budget 2027).
+  const UNTIL = { sspn: 2027, prs: 2030, ev: 2027, tour: 2027 };
+  const live = (k, year) => !UNTIL[k] || year <= UNTIL[k];
   const RULES = {
     2026: { self: 9000, bands: BANDS_2026, status: 'current' },
     2027: { self: 12000, bands: BANDS_2027, status: 'LHDN PCB 2027 specification' } // checked 17 Dec 2026 against the spec published 14 Dec 2026 [45][102]
@@ -49,14 +54,38 @@
       children: Math.floor(pos(v.tx_kids)) * CAPS.child + Math.floor(pos(v.tx_kidsTert)) * CAPS.childTertiary,
       lifestyle: Math.min(CAPS.lifestyle, pos(v.tx_lifestyle)),
       sports: Math.min(CAPS.sports, pos(v.tx_sports)),
-      prs: Math.min(CAPS.prs, pos(v.tx_prs)),
-      sspn: Math.min(CAPS.sspn, pos(v.tx_sspn)),
+      prs: live('prs', year) ? Math.min(CAPS.prs, pos(v.tx_prs)) : 0,
+      sspn: live('sspn', year) ? Math.min(CAPS.sspn, pos(v.tx_sspn)) : 0,
       socso: Math.min(CAPS.socso, pos(v.tx_socso) || pos(socsoPaid)), // PERKESO deducted for contract staff, unless you enter your own
       edu: Math.min(CAPS.edu, pos(v.tx_edu)),           // own education fees: Master's or doctorate, any field [63]
+      // From YA 2027 breastfeeding equipment moves inside the RM10,000 health and well-being relief [120]
+      med: Math.min(CAPS.med, pos(v.tx_med) + (year >= 2027 ? Math.min(CAPS.breast, pos(v.tx_breast)) : 0)),
+      breast: year >= 2027 ? 0 : Math.min(CAPS.breast, pos(v.tx_breast)),
+      parents: Math.min(CAPS.parents, pos(v.tx_parents)),
+      childcare: Math.min(CAPS.childcare, pos(v.tx_childcare)),
+      oku: (v.tx_oku ? CAPS.oku : 0) + (v.tx_oku_sp && v.tx_spouse ? CAPS.okuSpouse : 0)
+        + Math.floor(pos(v.tx_kidsOku)) * CAPS.okuChild + Math.floor(pos(v.tx_kidsOkuTert)) * CAPS.okuChildTert,
+      okuEquip: Math.min(CAPS.okuEquip, pos(v.tx_okuEquip)),
+      ev: live('ev', year) ? Math.min(CAPS.ev, pos(v.tx_ev)) : 0,
+      tour: live('tour', year) && year >= 2026 ? Math.min(CAPS.tour, pos(v.tx_tour)) : 0,
+      home: homeInterest(v, year),
       other: pos(v.tx_other)
     };
     out.total = Object.values(out).reduce((t, x) => t + x, 0);
     return out;
+  }
+  // First-home loan interest [120]: SPA signed 2025-2027, three consecutive years from the first year interest is paid.
+  function homeInterest(v, year) {
+    const y0 = Math.floor(Number(v.tx_homeY)); if (!pos(v.tx_home) || !Number.isFinite(y0) || year < y0 || year > y0 + 2) return 0;
+    return Math.min(v.tx_homeHi ? CAPS.homeHi : CAPS.homeLo, pos(v.tx_home));
+  }
+  // PCB reconciliation for one year: PCB already deducted plus this month's PCB for the months left, against the year's tax.
+  function pcbBalance(yearTax, v, monthsLeft) {
+    const ytd = Number(v.pcbYtd), mo = Number(v.pcbMo);
+    if (!(v.pcbYtd !== '' && v.pcbYtd != null && Number.isFinite(ytd) && ytd >= 0)) return null;
+    const paid = r2(ytd + (Number.isFinite(mo) && mo > 0 ? mo * Math.max(0, monthsLeft) : 0));
+    const diff = r2(paid - pos(yearTax));
+    return { paid, refund: diff > 0 ? diff : 0, owe: diff < 0 ? -diff : 0 };
   }
   // One year's assessment. income = all employment and other taxable income for the year, aggregated once.
   function assess(v, year, income, employeeEpf, voluntaryEpf, socsoPaid) {
@@ -107,5 +136,5 @@
       return t + y.is.reduce((s, i) => s + per * Math.pow(1 + inf, -(i - cur) / 12), 0);
     }, 0);
   }
-  return { RULES, CAPS, LATEST, rulesFor, taxOnChargeable, reliefs, assess, byYear, taxPV };
+  return { RULES, CAPS, UNTIL, LATEST, homeInterest, pcbBalance, rulesFor, taxOnChargeable, reliefs, assess, byYear, taxPV };
 });

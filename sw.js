@@ -1,6 +1,6 @@
 // Offline cache. Bump CACHE when any file changes so phones pick up the new version.
 const PREFIX = "medretire-my-";
-const CACHE = PREFIX + "v2.41.0";
+const CACHE = PREFIX + "v2.42.0";
 const FILES = ["./", "index.html", "engine.js", "facilities.js", "tax.js", "sim.js", "manifest.json", "st-32.png", "st-180.png", "st-192.png", "st-512.png", "st-512-mask.png",
   "fonts/plex-sans-118b75.woff2", "fonts/plex-mono-db14f4.woff2", "fonts/plex-mono-ed96d0.woff2"];
 self.addEventListener("install", e => {

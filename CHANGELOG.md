@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.42.0 (branch v2.42-reliefs): relief categories, Budget 2027 reliefs, PCB refund
+- New relief fields, each capped at LHDN's limit: medical, parents and grandparents, childcare, breastfeeding equipment, disability (self, spouse, children), disability equipment, EV charger and home equipment, entry fees, first-home loan interest
+- Time limits: SSPN stops after YA 2027, PRS after YA 2030, EV and entry fees after YA 2027; first-home loan interest for three years from the first
+- YA 2027 (Budget 2027 proposal): breastfeeding equipment counts inside the RM10,000 health relief; entry-fee relief extended to YA 2027
+- PCB: enter PCB so far and this month's PCB to see an estimated refund or balance to pay for this year
+- SOURCES row 120
+
 ## 2.41.0 (branch v2.41-tax): tax fixes from the tax audit
 - On-call (ETAP) is now tax-exempt, as KKM's tax-exempt list says for Malaysian citizens in the public service (items 16 and 17, from YA 2005). Lines you add as paid separately (locum, FPP) stay taxable
 - Career Explorer now taxes taxable income only, the same as the main calculator. Before, it taxed gross pay, so BI Pakar, ITP, ITK and BISH were taxed too

@@ -86,3 +86,25 @@ test('on-call (ETAP) is tax-exempt; a separately paid locum line is not [118]', 
   const lo = T.byYear(MR.project({ ...base, c_oc: false, ex: [{ name: 'Locum', amt: 2000, sep: true }] }, 'kwsp', 5.75, cur - 1).ledger, base).find(y => y.year === 2027);
   assert.ok(lo.tax.payable > no.tax.payable, 'locum is taxed');
 });
+
+test('relief categories are capped, and time-limited reliefs stop after their last year [120]', () => {
+  const v = { tx_med: 15000, tx_parents: 9000, tx_childcare: 5000, tx_okuEquip: 7000, tx_ev: 3000, tx_tour: 2000, tx_sspn: 9000, tx_prs: 4000, tx_breast: 1500 };
+  const r26 = T.reliefs(v, 2026, 0, 0), r28 = T.reliefs(v, 2028, 0, 0), r31 = T.reliefs(v, 2031, 0, 0);
+  assert.deepEqual([r26.med, r26.parents, r26.childcare, r26.okuEquip, r26.ev, r26.tour, r26.sspn, r26.prs, r26.breast], [10000, 8000, 3000, 6000, 2500, 1000, 8000, 3000, 1000]);
+  assert.deepEqual([r28.ev, r28.tour, r28.sspn, r28.prs, r28.breast, r28.med], [0, 0, 0, 3000, 0, 10000], 'breastfeeding inside the RM10,000 health relief from YA 2027');
+  assert.equal(r31.prs, 0);
+});
+test('disability reliefs: self, spouse only with spouse relief, children [120]', () => {
+  assert.equal(T.reliefs({ tx_oku: true, tx_oku_sp: true }, 2026, 0, 0).oku, 7000, 'no spouse relief, no disabled-spouse relief');
+  assert.equal(T.reliefs({ tx_oku: true, tx_oku_sp: true, tx_spouse: true, tx_kidsOku: 1, tx_kidsOkuTert: 1 }, 2026, 0, 0).oku, 7000 + 6000 + 8000 + 16000);
+});
+test('first-home loan interest: three years from the first, RM5,000 cap over RM500,000 [120]', () => {
+  const v = { tx_home: 9000, tx_homeY: 2026 };
+  assert.deepEqual([2025, 2026, 2028, 2029].map(y => T.homeInterest(v, y)), [0, 7000, 7000, 0]);
+  assert.equal(T.homeInterest({ ...v, tx_homeHi: true }, 2027), 5000);
+});
+test('PCB reconciliation: refund or balance to pay [120]', () => {
+  assert.equal(T.pcbBalance(10000, { pcbYtd: '' }, 1), null);
+  assert.deepEqual(T.pcbBalance(10000, { pcbYtd: 9900, pcbMo: 900 }, 1), { paid: 10800, refund: 800, owe: 0 });
+  assert.deepEqual(T.pcbBalance(10000, { pcbYtd: 8000, pcbMo: 500 }, 2), { paid: 9000, refund: 0, owe: 1000 });
+});

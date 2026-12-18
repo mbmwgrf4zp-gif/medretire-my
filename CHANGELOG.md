@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.37.0 (branch v2.37-stethway): MedRetire MY is now Stethway
+- New name: Stethway, built on Steth and the career road. Tagline: pay, KWSP and pension for Malaysian government doctors
+- Header, home-screen name, page title, share images and backups use the new name. Old MedRetire backups still restore
+- Saved data is untouched: storage keys and cache names keep their old internal names
+- redirect-kit/ holds the page and service worker that forward the old address once the repository is renamed
+
 ## 2.36.0 (branch v2.36-facilities): standard postings
 - Hospital or clinic: search KKM's facility list (1,678 hospitals, Klinik Kesihatan, KKIA, Klinik Komuniti, health offices, university and armed forces hospitals, registered to 31 Dec 2025). Short names work (HKL, HTAR, HQE). Picking one sets the state
 - Department: a standard list of specialties, or Other to type your own

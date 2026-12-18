@@ -1,4 +1,4 @@
-# MedRetire MY
+# Stethway (formerly MedRetire MY)
 
 Pension, gratuity, GCR and KWSP estimator for Malaysian government doctors (UD9–UD15) under SSPA.
 

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MedRetire MY</title>
+<title>Stethway</title>
+<meta name="apple-mobile-web-app-title" content="Stethway">
 <meta name="claude:search" content="A money and career guide for Malaysian government doctors, from housemanship to retirement. Five tabs cover monthly pay and payslip lines, career timeline with pension and KWSP, stay-or-leave comparisons and official references; a career explorer works without a profile. Quiet grey mobile app with a bottom tab bar. Also known as a kalkulator gaji dan pencen doktor.">
-<meta name="description" content="Estimate pension, gratuity, GCR and KWSP for Malaysian government doctors under SSPA. Works offline.">
+<meta name="description" content="Stethway: pay, KWSP and pension for Malaysian government doctors. Works offline, keeps your data on your phone.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13120F" media="(prefers-color-scheme: dark)">
@@ -79,7 +80,7 @@ h1,h2,h3,p{margin:0}
 .dayb.on{opacity:1;transform:none}.dayb b{font-weight:600}.dayb::before{content:'';position:absolute;top:-6px;left:var(--ax,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
 </style>
 <header class="top"><div class="in">
-  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg class="lgs" viewBox="12 0 68 96"><g class="ears"><path d="M22 8 v14 q0 18 18 22 q18 -4 18 -22 v-14" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="22" cy="7" r="5" fill="#FFAA1F"/><circle cx="58" cy="7" r="5" fill="#FFAA1F"/></g><path d="M40 44 v6" stroke="#0E7A6B" stroke-width="5"/><circle cx="40" cy="70" r="22" fill="#00A88F"/><circle cx="40" cy="70" r="16" fill="#E9FFF9"/><circle cx="29" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><circle cx="51" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><g fill="#10201D"><g class="eyes"><circle cx="34" cy="64" r="2.8"/><circle cx="46" cy="64" r="2.8"/></g><path d="M33 66 q7 7 14 0" stroke="#10201D" stroke-width="3" fill="none" stroke-linecap="round"/></g><g><path d="M61 64 q8 -4 10 -16" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="71.5" cy="45" r="4.5" fill="#0E7A6B"/></g></svg></i><b class="wm">MedRetire<span>MY</span></b></a>
+  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg class="lgs" viewBox="12 0 68 96"><g class="ears"><path d="M22 8 v14 q0 18 18 22 q18 -4 18 -22 v-14" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="22" cy="7" r="5" fill="#FFAA1F"/><circle cx="58" cy="7" r="5" fill="#FFAA1F"/></g><path d="M40 44 v6" stroke="#0E7A6B" stroke-width="5"/><circle cx="40" cy="70" r="22" fill="#00A88F"/><circle cx="40" cy="70" r="16" fill="#E9FFF9"/><circle cx="29" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><circle cx="51" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><g fill="#10201D"><g class="eyes"><circle cx="34" cy="64" r="2.8"/><circle cx="46" cy="64" r="2.8"/></g><path d="M33 66 q7 7 14 0" stroke="#10201D" stroke-width="3" fill="none" stroke-linecap="round"/></g><g><path d="M61 64 q8 -4 10 -16" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="71.5" cy="45" r="4.5" fill="#0E7A6B"/></g></svg></i><b class="wm">Stethway</b></a>
   <button type="button" class="dayp" id="dayP" hidden aria-label="Days in service. Opens your service record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span id="dayN"></span></button>
   <a href="#profile" class="pbtn" id="pbtn" aria-label="Your details" title="Your details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></a>
 </div></header>
@@ -1199,7 +1200,7 @@ function shareDays(D,title){const c=document.createElement('canvas'),S=1080,H=13
   x.fillStyle='#FFFFFF';x.textAlign='center';let fs=210;x.font=`800 ${fs}px "IBM Plex Sans", sans-serif`;while(x.measureText('Day '+fmtD(D)).width>S-140&&fs>80){fs-=10;x.font=`800 ${fs}px "IBM Plex Sans", sans-serif`}x.fillText('Day '+fmtD(D),S/2,600);
   x.fillStyle='rgba(255,255,255,.82)';x.font='500 44px "IBM Plex Sans", sans-serif';x.fillText(title||'of looking after patients',S/2,1000);
   drawLogo(x,S/2-44,1100,88);
-  x.fillStyle='rgba(255,255,255,.7)';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('MedRetire MY',S/2,1270);
+  x.fillStyle='rgba(255,255,255,.7)';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('Stethway',S/2,1270);
   const img=new Image(),svg=CHR('','cheer',STETH).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" ');
   const done=()=>c.toBlob(async b=>{const f=new File([b],'medretire-day-'+D+'.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Day '+fmtD(D)});return}}catch(e){if(e.name==='AbortError')return}
@@ -1397,12 +1398,12 @@ function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu<
   <button type="button" id="mCsv"><span>Export logs as CSV<small>Calls, leave, postings and CPD for a spreadsheet</small></span></button>
   </div><input type="file" id="mFile" accept=".json,application/json" hidden>`,'Menu',(bk,close)=>{
   bk.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>close()));
-  bk.querySelector('#mBk').addEventListener('click',()=>{const o={app:'MedRetire MY',ver:APP.ver,at:new Date().toISOString(),profile:localStorage.getItem('medretire'),log:localStorage.getItem('medretire-log'),cel:localStorage.getItem('medretire-cel')};dl(new Blob([JSON.stringify(o)],{type:'application/json'}),`medretire-backup-${todayISO()}.json`);close();buzz(12);toast('Backup saved. Keep it somewhere safe, ya.','cheer')});
+  bk.querySelector('#mBk').addEventListener('click',()=>{const o={app:'Stethway',ver:APP.ver,at:new Date().toISOString(),profile:localStorage.getItem('medretire'),log:localStorage.getItem('medretire-log'),cel:localStorage.getItem('medretire-cel')};dl(new Blob([JSON.stringify(o)],{type:'application/json'}),`stethway-backup-${todayISO()}.json`);close();buzz(12);toast('Backup saved. Keep it somewhere safe, ya.','cheer')});
   bk.querySelector('#mCsv').addEventListener('click',()=>{const L=loadLog(),q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',rows=[['Type','Date','To','Detail','Days or points']];
     L.calls.forEach(c=>rows.push(['Call',c.d,'',OCL[c.k],1]));L.leave.forEach(x=>rows.push(['Leave',x.d,x.to,LVT[x.t],x.n]));L.post.forEach(x=>rows.push(['Posting',x.from,x.to,[x.place,x.dept].filter(Boolean).join(', '),'']));L.cpd.forEach(x=>rows.push(['CPD',x.d,'',x.what,x.pts]));L.bank.forEach(x=>rows.push(['GCR banked',x.y,'','',x.days]));Object.entries(L.claims).forEach(([m,c])=>rows.push(['On-call claim',`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}`,c.on||'',c.st+(c.amt?' RM'+c.amt:''),'']));Object.entries(L.clin).forEach(([m,c])=>{if(+c.xh||+c.ss||+c.air)rows.push(['Clinical claims',`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}`,'',`extended hours ${+c.xh||0}, Saturday surgery hours ${+c.ss||0}, flight legs ${+c.air||0}`,''])});L.zero.forEach(m=>rows.push(['No calls',`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}`,'','','0']));{const v=read(),H=MR.pastContracts(v,+v.dMid);H.rows.forEach(x=>rows.push(['Contract gratuity',x.from!==null?ym(x.from):'',x.to!==null?ym(x.to):'',x.status+(x.eligible!=='yes'?' ('+x.eligible+')':''),x.amount]));const P=MR.project(v,v.scheme,+v.dMid,nowIdx());if(P.cg){rows.push(['Contract gratuity, this contract',ym(P.cg.i),'','estimate, tax-exempt',P.cg.amount]);rows.push(['Contract leave cash',ym(P.cg.i),'',P.cg.leave.days+' days',P.cg.leave.amount])}}
     dl(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),`medretire-logs-${todayISO()}.csv`);close();toast('Logs exported as CSV','happy')});
   const f=bk.querySelector('#mFile');bk.querySelector('#mRs').addEventListener('click',()=>f.click());
-  f.addEventListener('change',async()=>{const file=f.files[0];if(!file)return;try{const o=JSON.parse(await file.text());if(o.app!=='MedRetire MY'||!o.profile)throw 0;
+  f.addEventListener('change',async()=>{const file=f.files[0];if(!file)return;try{const o=JSON.parse(await file.text());if(!['Stethway','MedRetire MY'].includes(o.app)||!o.profile)throw 0;
     close();svSheet(`<h2 style="font-size:22px;font-weight:700">Restore this backup?</h2><p class="sub" style="margin-top:6px;color:var(--sec)">From ${esc(String(o.at||'').slice(0,10))}. It replaces your details and logs on this phone. This can't be undone.</p><div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Cancel</button><button type="button" class="bigbtn" id="rsGo" style="background:var(--ink);color:var(--card)">Restore</button></div>`,'Restore',(b2)=>{
       b2.querySelector('#rsGo').addEventListener('click',()=>{localStorage.setItem('medretire',o.profile);if(o.log)localStorage.setItem('medretire-log',o.log);else localStorage.removeItem('medretire-log');if(o.cel)localStorage.setItem('medretire-cel',o.cel);else localStorage.removeItem('medretire-cel');location.hash='#home';location.reload()})})}catch(e){alert('That file is not a MedRetire MY backup.')}})})}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
@@ -1775,7 +1776,7 @@ function ringShare(){
   const n=R.length,W=n>3?62:76,gp=20;R.forEach((r,k)=>{const rad=400-W/2-k*(W+gp),cx=S/2,cy=520;x.lineCap='round';x.lineWidth=W;x.strokeStyle=RC[r.col]+'33';x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.stroke();x.strokeStyle=RC[r.col];x.beginPath();x.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,r.p));x.stroke()});
   x.fillStyle='#E9F2EF';x.font='700 56px "IBM Plex Sans", sans-serif';x.textAlign='left';
   R.forEach((r,k)=>{const y=1010+k*72;x.fillStyle=RC[r.col];x.beginPath();x.arc(110,y-16,14,0,Math.PI*2);x.fill();x.fillStyle='#E9F2EF';x.font='600 40px "IBM Plex Sans", sans-serif';x.fillText(r.t,145,y);x.textAlign='right';x.fillStyle=RC[r.col];x.font='700 44px "IBM Plex Sans", sans-serif';x.fillText(Math.round(r.p*100)+'%',S-100,y);x.textAlign='left'});
-  drawLogo(x,110,48,64);x.fillStyle='#8FA39F';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('MedRetire MY · my career rings',196,94);
+  drawLogo(x,110,48,64);x.fillStyle='#8FA39F';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('Stethway · my career rings',196,94);
   c.toBlob(async b=>{const f=new File([b],'medretire-rings.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My career rings'});return}}catch(e){if(e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='medretire-rings.png';document.body.appendChild(a);a.click();a.remove()},'image/png');
@@ -2399,13 +2400,13 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.36.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:261},UPD={asked:false};
+const APP={ver:'2.37.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:261},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());
   bt.insertAdjacentHTML('beforeend',Array.from({length:10},(_,k)=>{const a=Math.random()*Math.PI*2,d=18+Math.random()*26;return `<i class="cf" style="background:${col[k%5]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-10}px;--r:${Math.random()*360}deg"></i>`}).join(''));
   const url=location.origin+location.pathname,text='My stethoscope buddy tracks my pension. Get yours.',l=bt.querySelector('span');
-  let msg='';try{if(navigator.share){await new Promise(res=>setTimeout(res,350));await navigator.share({title:'MedRetire MY',text,url})}else{await navigator.clipboard.writeText(text+' '+url);msg='Copied'}}catch(e){}
+  let msg='';try{if(navigator.share){await new Promise(res=>setTimeout(res,350));await navigator.share({title:'Stethway',text,url})}else{await navigator.clipboard.writeText(text+' '+url);msg='Copied'}}catch(e){}
   if(msg){l.textContent=msg;setTimeout(()=>l.textContent='Share',2000)}
   setTimeout(()=>{bt.classList.remove('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove())},900)});
 $('verRef').textContent=`Version ${APP.ver}, updated ${APP.date} · rules checked ${APP.rules} · ${APP.tests} automated tests`;

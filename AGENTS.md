@@ -1,4 +1,4 @@
-# Working on MedRetire MY
+# Working on Stethway (formerly MedRetire MY)
 
 - Calculations live in `engine.js` (salary, allowances, pension, KWSP) and `tax.js` (income tax). The page (`index.html`) must not compute rules itself.
 - Every rule needs a row in `SOURCES.md` with its verification status. Do not mark a rule verified unless the official text was read.

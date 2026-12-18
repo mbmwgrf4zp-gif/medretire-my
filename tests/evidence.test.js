@@ -63,8 +63,12 @@ test('Payslips Nov 2024 and Jan 2026: every total', () => {
 test('SSPA from the confirmed Nov 2024 basic: phase 1, 2025 KGT, phase 2 on 1 Jan 2026 with no January increment', () => {
   // Payslips: Nov 2024 8,251; Oct and Dec 2025 9,231.08 (= 8,251 x 1.08 + 320); Jan, May and Jun 2026 9,877.26 (= 9,231.08 x 1.07); Nov and Dec 2026 10,197.26.
   // So the increment month since the UD54 promotion is July or October, not the January the quarter rule gives for a March promotion.
-  for (const t of ['6', '9']) {
-    const v = P({ histTpg: t, salHist: JSON.stringify([{ d: '2024-11', sal: 8251 }]) }), sal = m => M.reconstruct(v, at(m)).sal;
+  // Jul, Aug, Sep 2025 payslips: already 9,231.08, so the 2025 increment came by July; the 2026 one came after June: 1 July.
+  {
+    const v = P({ histTpg: '6', salHist: JSON.stringify([{ d: '2024-11', sal: 8251 }]) }), sal = m => M.reconstruct(v, at(m)).sal;
+    assert.deepStrictEqual(['2025-06', '2025-07', '2025-08', '2025-09'].map(sal), [8911.08, 9231.08, 9231.08, 9231.08]);
+    const oct = P({ histTpg: '9', salHist: JSON.stringify([{ d: '2024-11', sal: 8251 }]) });
+    assert.strictEqual(M.reconstruct(oct, at('2025-07')).sal, 8911.08, 'October would leave July 2025 RM320 short of the payslip');
     assert.deepStrictEqual(['2025-10', '2025-12', '2026-01', '2026-05', '2026-06', '2026-11', '2026-12'].map(sal), [9231.08, 9231.08, 9877.26, 9877.26, 9877.26, 10197.26, 10197.26]);
   }
   const std = P({ salHist: JSON.stringify([{ d: '2024-11', sal: 8251 }]) });

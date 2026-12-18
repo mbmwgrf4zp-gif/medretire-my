@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.46.0 (branch v2.46-onescheme): one scheme, no hypothetical
+- Compare → Pension or KWSP is now shown only to officers who can still choose: permanent, appointed before 1 Feb 2024, not yet confirmed. For everyone else the scheme is final and the tab is hidden
+- SOURCES row 122
+
 ## 2.45.0 (branch v2.45-backup): easier backups to iCloud Drive or Google Drive
 - On phones, Back up everything opens the share sheet: Save to Files, then iCloud Drive. Elsewhere it downloads as before
 - The menu shows the date of your last backup

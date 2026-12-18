@@ -1073,3 +1073,13 @@ test('what-if: a promotion delay pushes the next time-based promotion and those 
   const a = M.timeBased(v, CUR), b = M.timeBased({ ...v, tbDelay: 12 }, CUR);
   assert.equal(b[0].i - a[0].i, 12); assert.equal(b[1].i - a[1].i, 12);
 });
+
+test('scheme choice is open only to permanent officers appointed before 1 Feb 2024 and not yet confirmed [122]', () => {
+  const T = '2026-12-18', f = o => M.schemeChoiceOpen({ appt: 'tetap', ...o }, T);
+  assert.equal(f({ start: '2024-01-15' }), true, 'under 3 years, no confirmation date');
+  assert.equal(f({ start: '2022-03-01' }), false, 'past 3 years: assumed chosen');
+  assert.equal(f({ start: '2016-03-01', confDate: '2027-03-01' }), true, 'confirmation still ahead');
+  assert.equal(f({ start: '2016-03-01', confDate: '2018-01-01' }), false);
+  assert.equal(f({ start: '2024-03-01' }), false, 'after interim contracts began');
+  assert.equal(f({ appt: 'kontrak', start: '2023-01-01' }), false);
+});

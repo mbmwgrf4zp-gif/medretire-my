@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.47.0 (branch v2.47-rings): new default rings
+- Home rings for everyone, outside to inside: On-call this month, This year's pay, Annual leave used. Without on-call, Next increment replaces it
+- Rings you already changed stay as you set them
+
 ## 2.46.0 (branch v2.46-onescheme): one scheme, no hypothetical
 - Compare → Pension or KWSP is now shown only to officers who can still choose: permanent, appointed before 1 Feb 2024, not yet confirmed. For everyone else the scheme is final and the tab is hidden
 - SOURCES row 122

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.45.0 (branch v2.45-backup): easier backups to iCloud Drive or Google Drive
+- On phones, Back up everything opens the share sheet: Save to Files, then iCloud Drive. Elsewhere it downloads as before
+- The menu shows the date of your last backup
+- A reminder once a day when your last backup (or first use) is 30 days old or more
+- Backups now include your Compare with choice
+
 ## 2.44.0 (branch v2.44-about): About, disclaimer and privacy
 - New About this app page (profile menu, and #about): what the app is, disclaimer (estimates, not advice, rules change, no liability) and privacy (data stays on the phone, no server, analytics or cookies; GitHub Pages hosting; how to remove data)
 - Same text at the end of Reference

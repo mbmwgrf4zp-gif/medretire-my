@@ -1061,3 +1061,15 @@ test('on-call: 3 logged specialist weekday calls pay RM975; the running month ke
   assert.equal(M.onCall(i + 1, v), 975);                       // 3 x RM325 (ETAP specialist, active weekday)
   assert.equal(M.onCall(i + 1, { ...v, ocOpen: i }), 1300);   // month still running: usual 4 x RM325 until the log passes it
 });
+
+// ---------- What-if comparisons (v2.40) ----------
+test('what-if: admin post from a later month pays Elaun Pentadbiran only from then', () => {
+  const v = base({ grade: 'UD12', sal: 7000, status: 'MO', gaz: '', c_adm: true, admFrom: '2028-01' });
+  assert.equal(M.doctorAllow('UD12', M.idxOf('2027-12'), v).inc, 0);
+  assert.equal(M.doctorAllow('UD12', M.idxOf('2028-01'), v).inc, 1760); // ADM UD12
+});
+test('what-if: a promotion delay pushes the next time-based promotion and those after it', () => {
+  const v = base({ grade: 'UD10', sal: 5000, status: 'MO', gaz: '', start: '2024-01-02', gradeFrom: '2026-01-01', autoPromo: true });
+  const a = M.timeBased(v, CUR), b = M.timeBased({ ...v, tbDelay: 12 }, CUR);
+  assert.equal(b[0].i - a[0].i, 12); assert.equal(b[1].i - a[1].i, 12);
+});

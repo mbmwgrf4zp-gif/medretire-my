@@ -893,6 +893,10 @@
         R.promo += r2(sal - b); R.events.push(`${ssmNow ? (SSM_CODE[p.g] || p.g) : p.g}${p.est ? ' (estimated date)' : ''}: +${(sal - b).toFixed(2)}`); R.src.add(p.est ? 'Estimated promotion date' : 'Your promotion date');
         if (i < 2017 * 12) flags.push('Promotions before 2017 use the 2017 rule (higher of new-grade KGT or last increment): the earlier rule is not verified.');
         g = p.g; tpg = quarterStart(m); incYear = y;
+        if (p === promos[promos.length - 1] && v.histTpg !== undefined && v.histTpg !== '' && !isNaN(+v.histTpg) && +v.histTpg !== tpg) { // your payslip's increment month since this promotion overrides the quarter rule [114]
+          flags.push(`Increment month since your ${p.g} promotion set by you: 1 ${['January', 'April', 'July', 'October'][+v.histTpg / 3]} (the standard quarter rule gives 1 ${['January', 'April', 'July', 'October'][tpg / 3]}).`);
+          tpg = +v.histTpg; R.tpgOwn = true;
+        }
       }
       if (m === tpg && incYear < y) { const t = tab(g, i); if (t) { const a = inc(g, sal, i); if (a === 0 && t.ssm) flags.push(`At the ${SSM_CODE[g] || g} maximum in ${y}: SSM movement at the maximum is not modelled.`); sal = r2(sal + a); if (a > 0) last = a; R.inc += a; } incYear = y; }
       if (anchors[i] != null) { R.events.push(`Confirmed RM${anchors[i].toFixed(2)} (estimate was RM${sal.toFixed(2)})`); sal = anchors[i]; R.confirmed = true; R.cMonth = m; }

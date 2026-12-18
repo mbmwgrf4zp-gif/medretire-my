@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.32.0 (branch v2.32-tpg): increment month after promotion
+- Salary history: new "Increment month since your last promotion". The standard quarter rule stays the default; your payslip's month overrides it and also sets your increment date in Your details
+- Evidence: Nov 2024 and Jan, May, Jun 2026 payslips. Confirms phase 2 (x1.07 on the 31 Dec 2025 salary, no January increment) and RM320 UD14 increments; the RM60 gap by Nov 2024 is real and still unexplained
+
 ## 2.31.0 (branch v2.31-payroll): real payslips, KWSP wages and tax
 - KWSP: ITK is no longer counted as a KWSP wage, and BIPK now is by default (JANM payslips and EC guidance). Existing profiles move to the new default once
 - Tax: only taxable pay is taxed. ITP, ITK, ITKA, BISH and BI Pakar are shown as exempt allowances, as on Borang EC; take-home still includes them

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.51.0 (branch v2.51-companion): a daily companion first
+- Bottom bar: Income, Service, Home, Career, Compare. Your service now sits beside Home
+- New tagline: "Your KKM career, day to day and to retirement", in the setup page, About, link previews, the app's install description and the share text
+
 ## 2.50.0 (branch v2.50-gajitile): rings first; Your service
 - Next gaji moves from above the rings to a stat tile beside Next increment: days to go, date and expected take-home. Tap it for the full table
 - Titles use "Your" throughout: My service is now Your service, My path is now Your path

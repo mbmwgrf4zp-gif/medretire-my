@@ -1325,7 +1325,6 @@ function calHTML(id){const L=loadLog(),m=SVM??nowIdx(),y=Math.floor(m/12),mo=m%1
   return h+'</div><p class="help" style="margin-top:8px">Tap a day to log or remove. Pink dots are calls, blue days are leave.</p>'}
 function clearNew(){setTimeout(()=>{NEWD=null},50)}
 function ocMonthPay(v,i){return MR.onCall(i+1,Object.assign({},v,{ocOpen:null}))-MR.clinClaims(v.clLog&&v.clLog[i],statusAt0(v,i))} // ETAP for the calls actually logged in month i (paid in month i+1); the usual-estimate floor is for income projections only
-function ocMonthEst(v,i){return MR.onCall(i+1,v)-MR.clinClaims(v.clLog&&v.clLog[i],statusAt0(v,i))}
 function renderService(){const sv=$('v-service');if(!sv||sv.hidden)return;{const L0=loadLog();if(facMigrate(L0)){try{localStorage.setItem('medretire-log',JSON.stringify(L0))}catch(e){}}}const L=loadLog(),v=read(),cur=nowIdx(),m=SVM??cur,yr=Math.floor(cur/12);
   $('svCalC').innerHTML=calHTML('c');$('svCalL').innerHTML=calHTML('l');clearNew();
   // On-call
@@ -1334,7 +1333,7 @@ function renderService(){const sv=$('v-service');if(!sv||sv.hidden)return;{const
   let ytd=0;for(let i=yr*12;i<=cur;i++)if(inM(i-1).length)ytd+=MR.onCall(i,v);
   const nx=new Date(Math.floor((m+1)/12),(m+1)%12,10);
   $('svOc').innerHTML=`<h2>${MONL[m%12]} ${Math.floor(m/12)} on-call</h2><div class="big3"><div><small>Calls</small><b>${cm.length}</b></div><div><small>Claim so far</small><b>${RMc(pay)}</b></div><div><small>Calls in ${yr}</small><b>${yrCalls}</b></div></div>
-   <p class="help" style="margin-top:10px">ETAP is paid separately, not in your slip gaji, usually by the 10th of the next month: <b>${RM(pay)}</b> for the calls logged, by ${nx.getDate()} ${MON[nx.getMonth()]} ${nx.getFullYear()}. Rates follow your status that month.${m===cur&&v.c_oc&&ocMonthEst(v,m)>pay?` Until this month ends, your income estimate still counts your usual calls (${RM(ocMonthEst(v,m))}).`:''}${statusAt0(v,m)==='HO'?' House officers are not paid ordinary ETAP in this app.':''}</p>
+   <p class="help" style="margin-top:10px">ETAP is paid separately, not in your slip gaji, usually by the 10th of the next month: <b>${RM(pay)}</b> for the calls logged, by ${nx.getDate()} ${MON[nx.getMonth()]} ${nx.getFullYear()}. Rates follow your status that month.${statusAt0(v,m)==='HO'?' House officers are not paid ordinary ETAP in this app.':''}</p>
    <div class="svl">${Object.entries(by).map(([k,n])=>`<div class="r"><span>${OCL[k]}</span><b>${n}</b></div>`).join('')||emptyHTML('No calls logged this month. Lucky you! Tap + Call when you are on.')}</div>
    ${!cm.length?`<button type="button" class="btn" id="ocZero" style="margin-top:8px">${L.zero.includes(m)?'✓ Marked: no calls this month':'Mark this month as no calls'}</button><p class="help">Unmarked months without calls use your usual number for forecasts.</p>`:''}
    ${cm.length?`<h3 style="margin-top:16px;font-size:16px">This month's claim</h3><div class="chips" id="ocSt">${[['est','Estimated'],['claimed','Claimed'],['recv','Received']].map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${(L.claims[m]||{}).st===k||(!L.claims[m]&&k==='est')}">${l}</button>`).join('')}</div>

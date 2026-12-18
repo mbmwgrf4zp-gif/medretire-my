@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2.34.0 (branch v2.34-accuracy): accuracy meter
-- Each headline figure shows Accuracy: High, Medium or Low, with three bars. Tap it for the reasons
+- Each headline figure shows Accuracy: High, Medium or Low, with three bars. Tap it for a pop-up with the reasons; it closes on a tap elsewhere, a scroll or Esc
 - On: payslip, this month's take-home, tax, salary history, retirement, Stay or Leave, Should I specialise and the career simulator
 - High only where real payslips were matched; it drops to Medium for anything not yet checked (other grades, contract, regional allowances, tax) and Low for long-range scenarios
 

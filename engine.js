@@ -914,25 +914,24 @@
   // 1 = a scenario that rests on assumptions. Reasons are shown with the meter [115].
   function accuracy(v, cur, today) {
     const g = v.grade, std = ['UD13', 'UD14'].includes(g), out = {};
-    const slip = { lvl: 3, why: ['Gross pay, KWSP wage, KWSP and taxable pay matched real JANM payslips to the sen'] };
-    const down = w => { slip.lvl = Math.min(slip.lvl, 2); slip.why.push(w); };
-    if (!std) down(CHAIN.includes(g) ? `Same rules as the payslips checked, but no ${g} payslip tested yet` : 'Senior-grade allowances not yet checked against a payslip');
-    if (v.appt && v.appt !== 'tetap') down('Contract payslips not yet checked');
-    if (v.status === 'HO') down('Houseman payslip not yet checked');
-    if (v.c_biw || v.c_bipw || v.c_ped || v.bimltk || v.c_bipp) down('Regional and rural allowances: rates from circulars, tax and KWSP treatment not payslip-checked');
-    if (inQuarters(v.house)) down('Quarters adjustments not payslip-checked');
-    if (pos(v.allow) > 0) down('Other allowance you typed: treated as taxable and a KWSP wage');
-    if (slip.lvl === 3) slip.why[0] += ' (UD13 and UD14 with standard allowances)';
+    const slip = { lvl: 3, why: ['Matches real JANM payslips to the sen for UD13 and UD14 doctors on standard allowances.'] };
+    const down = w => { if (slip.lvl === 3) slip.why = []; slip.lvl = 2; slip.why.push(w); };
+    if (!std) down(CHAIN.includes(g) ? `No ${g} payslip has been checked yet.` : 'Senior-grade allowances have not been checked against a payslip.');
+    if (v.appt && v.appt !== 'tetap') down('Contract payslips have not been checked yet.');
+    if (v.status === 'HO') down('Houseman payslips have not been checked yet.');
+    if (v.c_biw || v.c_bipw || v.c_ped || v.bimltk || v.c_bipp) down('Regional and rural allowances use the circular rates; their tax and KWSP treatment is unconfirmed.');
+    if (inQuarters(v.house)) down('Quarters deductions have not been checked against a payslip.');
+    if (pos(v.allow) > 0) down('The extra allowance you entered is treated as taxable and counted for KWSP.');
     out.payslip = slip;
-    const tax = { lvl: 2, why: ['LHDN rates, bands and reliefs from official sources', 'Not yet checked against the monthly PCB on a payslip'] };
-    if (v.c_oc) tax.why.push('On-call is taxable: the amount comes from your log or your usual numbers');
+    const tax = { lvl: 2, why: ['Uses LHDN\'s official rates, bands and reliefs.', 'Not yet compared with the PCB on an actual payslip.'] };
+    if (v.c_oc) tax.why.push('On-call pay is taxable and is based on your log or usual pattern.');
     out.tax = tax;
-    out.income = { lvl: Math.min(slip.lvl, tax.lvl), why: ['Payslip: ' + ['', 'scenario', 'official rules', 'matches payslips'][slip.lvl], 'Tax: an estimate until checked against your PCB'] };
+    out.income = { lvl: Math.min(slip.lvl, tax.lvl), why: [slip.lvl === 3 ? 'Your pay matches real payslips.' : 'Your pay follows the official rules but has not been checked against a payslip.', 'Tax is estimated and has not been compared with your PCB.'] };
     const R = idxOf(v.start) !== null && G[g] ? reconstruct(v, cur, today) : null;
-    out.history = !R ? { lvl: 1, why: ['Enter your first appointment date'] } : R.invalid ? { lvl: 1, why: R.errors.slice(0, 2) }
-      : { lvl: { high: 3, medium: 2, low: 1 }[R.confidence] || 1, why: (R.confidence === 'high' ? ['A confirmed payslip in the last two years anchors it'] : R.confidence === 'medium' ? ['Your promotion dates are entered; no recent confirmed payslip'] : ['Some promotion dates are estimated or the history starts before 2013']).concat(R.flags.slice(0, 2)) };
+    out.history = !R ? { lvl: 1, why: ['Enter your first appointment date.'] } : R.invalid ? { lvl: 1, why: ['Some of your dates conflict. Check them in the salary history.'] }
+      : { lvl: { high: 3, medium: 2, low: 1 }[R.confidence] || 1, why: [R.confidence === 'high' ? 'Anchored by a payslip you confirmed in the last two years.' : R.confidence === 'medium' ? 'Uses your promotion dates, but no recent payslip has been confirmed.' : 'Some promotion dates are estimated, or your service began before 2013.'] };
     const dob = idxOf(v.dob), retI = dob !== null ? dob + 12 * num(v.retAge, 60) : null, yrs = retI !== null ? Math.max(0, (retI - cur) / 12) : 30;
-    out.projection = { lvl: yrs <= 2 ? 2 : 1, why: ['Pension, gratuity and KWSP formulas follow the official rules', 'The result depends on future pay revisions, promotions, on-call, inflation, KWSP dividends and tax law', yrs <= 2 ? 'Close to retirement: fewer assumptions left' : `About ${Math.round(yrs)} years ahead: treat it as a scenario, it could be 10 to 30% off`] };
+    out.projection = { lvl: yrs <= 2 ? 2 : 1, why: ['Pension, gratuity and KWSP follow the official formulas.', 'The result depends on future pay revisions, promotions, on-call, inflation, KWSP dividends and tax rules.', yrs <= 2 ? 'Close to retirement, so fewer assumptions apply.' : `${Math.round(yrs)} years ahead: treat this as a scenario. It may differ by 10 to 30%.`] };
     return out;
   }
 

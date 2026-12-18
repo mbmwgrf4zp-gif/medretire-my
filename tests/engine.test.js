@@ -1030,7 +1030,7 @@ test('accuracy: anything not checked against a payslip drops the payslip to medi
   const base = { grade: 'UD14', start: '2012-02-01', dob: '1985-05-20', retAge: 60, appt: 'tetap', status: 'SP', gaz: '2020-04', house: 'full' };
   for (const o of [{ grade: 'UD10', status: 'MO' }, { grade: 'VK7' }, { appt: 'kontrak' }, { c_biw: true }, { house: 'q' }]) {
     const A = M.accuracy({ ...base, ...o }, M.idxOf('2026-12'), '2026-12-18');
-    assert.strictEqual(A.payslip.lvl, 2, JSON.stringify(o)); assert.ok(A.payslip.why.length > 1);
+    assert.strictEqual(A.payslip.lvl, 2, JSON.stringify(o)); assert.ok(A.payslip.why.length >= 1 && !A.payslip.why.some(w => /Matches real/.test(w)));
   }
 });
 test('accuracy: salary history follows the reconstruction confidence; projection medium within two years of retirement', () => {

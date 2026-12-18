@@ -108,3 +108,10 @@ test('PCB reconciliation: refund or balance to pay [120]', () => {
   assert.deepEqual(T.pcbBalance(10000, { pcbYtd: 9900, pcbMo: 900 }, 1), { paid: 10800, refund: 800, owe: 0 });
   assert.deepEqual(T.pcbBalance(10000, { pcbYtd: 8000, pcbMo: 500 }, 2), { paid: 9000, refund: 0, owe: 1000 });
 });
+
+test('private locum line: taxed, not a KWSP wage [121]', () => {
+  const base = { dob: '1985-01-01', start: '2012-01-01', grade: 'UD12', sal: 9000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_oc: false, epf: 100000, kwV: 3 };
+  const a = M.project(base, 'kwsp', 5.75, 2027 * 12 - 1).ledger[0], b = M.project({ ...base, ex: [{ name: 'Private locum', amt: 3000, sep: true, kwsp: false }] }, 'kwsp', 5.75, 2027 * 12 - 1).ledger[0];
+  assert.equal(b.wage, a.wage); assert.equal(b.ee, a.ee); assert.equal(b.gross, a.gross);
+  assert.equal(b.oncall - a.oncall, 3000); assert.equal(b.ocEx, a.ocEx, 'not exempt');
+});

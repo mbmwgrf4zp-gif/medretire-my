@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.43.0 (branch v2.43-locum): private locum and FPP
+- Quick add in Other payslip lines: Private locum, or FPP. Enter the average a month; it is added as paid separately, taxed with your gaji, not counted for pension or KWSP
+- Note that locum outside KKM needs your Head of Department's written approval (SOURCES row 121)
+
 ## 2.42.0 (branch v2.42-reliefs): relief categories, Budget 2027 reliefs, PCB refund
 - New relief fields, each capped at LHDN's limit: medical, parents and grandparents, childcare, breastfeeding equipment, disability (self, spouse, children), disability equipment, EV charger and home equipment, entry fees, first-home loan interest
 - Time limits: SSPN stops after YA 2027, PRS after YA 2030, EV and entry fees after YA 2027; first-home loan interest for three years from the first

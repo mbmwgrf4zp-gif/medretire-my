@@ -705,10 +705,11 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
     <div class="opt"><label class="chk"><input type="checkbox" id="c_pkd"><span><b>PKD incentive, non-specialist</b><span class="help">RM250 a month (E4-U27)</span></span></label></div>
     <div class="opt"><label class="chk"><input type="checkbox" id="c_hs"><span><b>Houseman flexi allowance</b><span class="help">RM600 a month while UD9 in housemanship</span></span></label></div>
     <div class="opt on" style="gap:8px"><b style="font-size:14px;font-weight:500">Other payslip lines</b>
-      <span class="help">Acting, covering a post, FPP and similar. Enter amounts from your payslip, with dates. Log extended hours, Saturday surgery and flying claims in My service.</span>
-      <div class="qadd"><select id="qaT" aria-label="Quick add"><option value="epk">Covering a post, EPK</option><option value="act">Acting, Pemangkuan</option></select>
+      <span class="help">Acting, covering a post, private locum, FPP and similar. Enter amounts from your payslip, with dates. Log extended hours, Saturday surgery and flying claims in My service.</span>
+      <div class="qadd"><select id="qaT" aria-label="Quick add"><option value="epk">Covering a post, EPK</option><option value="act">Acting, Pemangkuan</option><option value="loc">Private locum</option><option value="fpp">FPP, Full Paying Patient</option></select>
         <label id="qaEpk">Starting salary of the post you cover, RM<input type="number" id="qaBase" min="0" inputmode="decimal"></label>
         <label id="qaAct" hidden>Grade you act in<select id="qaG"></select></label>
+        <label id="qaSep" hidden>Average a month, RM<input type="number" id="qaAmt" min="0" inputmode="decimal"></label>
         <span class="help" id="qaOut"></span><button type="button" class="btn" id="qaAdd">Add this line</button></div>
       <div id="exList" class="exl"></div>
       <datalist id="exNames"><option value="Elaun Bertugas Selepas Waktu Pejabat (locum)"><option value="Elaun Pembedahan Elektif"><option value="Bayaran Insentif Pedalaman"><option value="Bayaran Insentif Mengikut Lokasi dan Tahap Kesusahan"><option value="Bayaran Imbuhan Wilayah"><option value="Bayaran Imbuhan Perumahan Wilayah"><option value="Bayaran Insentif Perkhidmatan Kesihatan Udara"></datalist>
@@ -2438,13 +2439,14 @@ $('chList').addEventListener('click',e=>{const d=e.target.closest('[data-delch]'
 // Quick add: acting and covering-a-post allowances become dated payslip lines, so they are never counted twice.
 {const L=MR.BIPW;$('bipwLoc').innerHTML=Object.keys(L).map(k=>`<option value="${k}">${esc(L[k][0])}</option>`).join('');
  $('qaG').innerHTML=ORDER.filter(g=>g!=='UD9').map(g=>`<option>${g}</option>`).join('');}
-function qaCalc(){const v=read(),t=$('qaT').value;$('qaEpk').hidden=t!=='epk';$('qaAct').hidden=t!=='act';
+function qaCalc(){const v=read(),t=$('qaT').value;$('qaEpk').hidden=t!=='epk';$('qaAct').hidden=t!=='act';$('qaSep').hidden=t!=='loc'&&t!=='fpp';
+  if(t==='loc'||t==='fpp'){const a=+$('qaAmt').value||0,nm=t==='loc'?'Private locum':'FPP, Full Paying Patient';return a?{name:nm,amt:a,sep:true,msg:`${RM(a)} a month, paid separately: taxed with your gaji, not counted for pension or KWSP`}:{msg:t==='loc'?'Locum outside KKM needs your Head of Department\'s approval. Enter your average monthly earnings.':'Your share of FPP fees. Enter your average monthly payment.'}}
   if(t==='epk'){const b=+$('qaBase').value||0;return b?{name:'Elaun Penanggungan Kerja',amt:MR.epkAllow(b),msg:`25% of ${RM(b)} = ${RM(MR.epkAllow(b))} a month`}:{msg:'25% of the starting salary of the post you cover (PO.1.1.6(B))'}}
   const a=MR.actingAllow(v.sal,v.grade,$('qaG').value);
   return a?{name:'Elaun Pemangkuan',amt:a,msg:`${$('qaG').value} minimum less your salary = ${RM(a)} a month (UP.3.1.3)`}:{msg:'The difference is below your annual increment, or nothing. Another rule applies that the app does not have: enter the amount from your acting letter as a line.'}}
 function qaShow(){const q=qaCalc();$('qaOut').textContent=q.msg;$('qaAdd').disabled=!q.amt}
-['qaT','qaBase','qaG'].forEach(id=>$(id).addEventListener('input',qaShow));
-$('qaAdd').addEventListener('click',()=>{const q=qaCalc();if(!q.amt)return;const l=readEx();{const c=nowIdx();l.push({name:q.name,amt:q.amt,from:`${Math.floor(c/12)}-${String(c%12+1).padStart(2,'0')}`,to:'',kwsp:false,sep:false})};renderEx(l);run(true);toast('Line added. Set its end date.')});
+['qaT','qaBase','qaG','qaAmt'].forEach(id=>$(id).addEventListener('input',qaShow));
+$('qaAdd').addEventListener('click',()=>{const q=qaCalc();if(!q.amt)return;const l=readEx();{const c=nowIdx();l.push({name:q.name,amt:q.amt,from:`${Math.floor(c/12)}-${String(c%12+1).padStart(2,'0')}`,to:'',kwsp:false,sep:!!q.sep})};renderEx(l);run(true);toast(q.sep?'Line added, paid separately. Set an end date if it stops.':'Line added. Set its end date.')});
 $('exAdd').addEventListener('click',()=>{const l=readEx();l.push({name:'',amt:'',from:'',to:'',kwsp:false,sep:false});renderEx(l);run(true)});
 $('exList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const l=readEx();l.splice(+d.dataset.del,1);renderEx(l);run(true)});
 fill(load());renderExplore();renderSim();run();route();segSel('carSeg',hasProfile()?'mp':'ex');segSel('cmpSeg',hasProfile()?'sl':'sz');if(!hasProfile()){const f=document.querySelector('.grp[data-first]');if(f)f.open=true}
@@ -2455,7 +2457,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.42.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:270},UPD={asked:false};
+const APP={ver:'2.43.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:271},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

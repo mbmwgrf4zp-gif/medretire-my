@@ -86,7 +86,7 @@ test('explorer tax is by calendar year: sum of service-year tax equals calendar-
   const r = S.simulate(base({ scheme: 'pencen', oc: 4 }), CUR);
   const T = require('../tax.js');
   const led = M.project(r.v, 'pencen', 5.75, r.start - 1).ledger, cal = {};
-  for (const x of led) { const c = Math.floor(x.i / 12); cal[c] = (cal[c] || 0) + x.gross + x.oncall; }
+  for (const x of led) { const c = Math.floor(x.i / 12); cal[c] = (cal[c] || 0) + x.taxable + x.oncall - (x.ocEx || 0); } // taxable income only [118]
   const total = Object.entries(cal).reduce((t, [c, inc]) => t + T.assess(r.v, Math.max(2026, +c), inc, 0, 0).payable, 0);
   const sum = r.years.reduce((t, y) => t + y.tax, 0);
   assert.ok(Math.abs(total - sum) < 1, `${total} vs ${sum}`);
@@ -153,4 +153,14 @@ test('explorer: extended housemanship of 4 years keeps UD9 house officer and del
   assert.equal(r.years[4].lastGrade, 'UD10');
   const d = S.simulate({ path: 'MO', oc: 4 }, CUR);
   assert.equal(d.years[2].lastGrade, 'UD10');
+});
+
+test('Career Explorer taxes taxable income only, not gross [118]', () => {
+  const T = require('../tax.js');
+  const r = S.simulate(base({ path: 'SP', gazAfter: 10 }), CUR);
+  const y = r.years.find(z => z && z.lastStatus === 'SP' && z.months === 12);
+  assert.ok(y, 'a full specialist year');
+  // A gazetted specialist's BI Pakar and ETAP are exempt, so tax is far below tax on gross
+  const t = T.assess({}, y.cal, y.gross + y.oncall, y.ee, 0).payable;
+  assert.ok(y.tax < t - 1000, `explorer tax ${y.tax} should be well below tax on gross ${t}`);
 });

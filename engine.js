@@ -652,7 +652,7 @@
     let earn = 0, take = 0, ocSum = 0, emp = 0, er = 0, volSum = 0, socso = 0; const volYr = {};
     const monthRow = (i, frac, evs, basicOverride) => {
       const fx = fixedAllow(st.grade, v, i), dc = doctorAllow(st.grade, i, v), ex = extrasAt(v, i);
-      const oc = onCall(i, v, ageAt) + ex.sep * frac; // on-call paid this month is for last month's duties: never cut by days worked this month
+      const etap = onCall(i, v, ageAt), oc = etap + ex.sep * frac; // ETAP is exempt from income tax for Malaysian citizens in the public service [118]; on-call paid this month is for last month's duties: never cut by days worked this month
       const basic = basicOverride !== undefined ? basicOverride : st.sal * frac, fixedSum = fx.sum * frac, docSum = dc.sum * frac, exG = ex.gaji * frac;
       const gross = basic + fixedSum + docSum + exG;
       const wage = basic + kwFixed(fx) * frac + (dc.kw + ex.kw) * frac, taxable = gross - taxExempt(fx, dc) * frac;
@@ -674,7 +674,7 @@
         promo: r2(evs.filter(e => e.k === 'pro').reduce((t, e) => t + e.a, 0)),
         itp: r2(fx.itp * frac), itk: r2(fx.itk * frac), itka: r2(fx.itka * frac), itju: r2(fx.itju * frac), otherFixed: r2(fx.other * frac),
         bip: r2(dc.inc * frac), bipk: r2(dc.bipk * frac), bish: r2(dc.bish * frac), bipp: r2(dc.bipp * frac), reg: r2(dc.reg * frac), pkdHs: r2(dc.other * frac),
-        extras: r2(exG), gross: r2(gross), taxable: r2(taxable), oncall: r2(oc), wage: r2(wage), ee: c.ee, er: c.er, socso: soEe, vol, div: r2(divC), bal: r2(pre + emas + accP + accE)
+        extras: r2(exG), gross: r2(gross), taxable: r2(taxable), oncall: r2(oc), ocEx: r2(etap), wage: r2(wage), ee: c.ee, er: c.er, socso: soEe, vol, div: r2(divC), bal: r2(pre + emas + accP + accE)
       });
     };
     for (let i = cur + 1; i < ret; i++) {
@@ -706,7 +706,7 @@
     const tail = i => { let x = ledger.find(y => y.i === i); if (!x) { x = { i, grade: st.grade, status: 'left', tpg: st.tpg, basic: 0, inc: 0, promo: 0, itp: 0, itk: 0, itka: 0, itju: 0, otherFixed: 0, bip: 0, bipk: 0, bish: 0, bipp: 0, reg: 0, pkdHs: 0, extras: 0, gross: 0, oncall: 0, wage: 0, ee: 0, er: 0, socso: 0, vol: 0, div: 0, bal: r2(pre + emas), after: true }; ledger.push(x); ledger.sort((p, q) => p.i - q.i); } return x; };
     if (lastWorked >= cur + 1 || (lastWorked === cur && empRows)) { // ETAP for duties in the last month worked, paid the month after: logged calls in full, planned calls for the days served
       const lg = v.ocLog && v.ocLog[lastWorked], ocT = r2(onCall(lastWorked + 1, v, ageAt) * (lg ? 1 : fracL));
-      if (ocT > 0) { const x = tail(lastWorked + 1); x.oncall = r2(x.oncall + ocT); ocSum += ocT; }
+      if (ocT > 0) { const x = tail(lastWorked + 1); x.oncall = r2(x.oncall + ocT); x.ocEx = r2((x.ocEx || 0) + ocT); ocSum += ocT; }
     }
     let arrRowI = null;
     if (arrears > 0 && ledger.length) { // paid in the month you enter (also after leaving), or assumed in the first projected month; taxable; KWSP goes with it
@@ -940,7 +940,7 @@
     if (pos(v.allow) > 0) down('The extra allowance you entered is treated as taxable and counted for KWSP.');
     out.payslip = slip;
     const tax = { lvl: 2, why: ['Uses LHDN\'s official rates, bands and reliefs.', 'Not yet compared with the PCB on an actual payslip.'] };
-    if (v.c_oc) tax.why.push('On-call pay is taxable and is based on your log or usual pattern.');
+    if (v.c_oc) tax.why.push('On-call (ETAP) is treated as tax-exempt, as for Malaysian citizens in the public service.');
     out.tax = tax;
     out.income = { lvl: Math.min(slip.lvl, tax.lvl), why: [slip.lvl === 3 ? 'Your pay matches real payslips.' : 'Your pay follows the official rules but has not been checked against a payslip.', 'Tax is estimated and has not been compared with your PCB.'] };
     const R = idxOf(v.start) !== null && G[g] ? reconstruct(v, cur, today) : null;

@@ -48,7 +48,7 @@
     const r = MR.project(v, v.scheme, 5.75, start - 1), years = [];
     // Income tax by calendar year (each year assessed once on all its income), then shared to months by income.
     const cal = {};
-    for (const x of r.ledger) { const c = Math.floor(x.i / 12), a = cal[c] || (cal[c] = { inc: 0, ee: 0 }); a.inc += x.gross + x.oncall; a.ee += x.ee; }
+    for (const x of r.ledger) { const c = Math.floor(x.i / 12), a = cal[c] || (cal[c] = { inc: 0, ee: 0 }); a.inc += (x.taxable != null ? x.taxable : x.gross) + x.oncall - (x.ocEx || 0); a.ee += x.ee; /* taxable income only, as in the main calculator [118] */ }
     // Optional: training fees as LHDN education relief (self), capped each year, only if the user says the course qualifies [63].
     const feeCal = {};
     if (tr && +o.fees > 0 && o.feesRelief) { const per = +o.fees / Math.max(1, tr.b - tr.a); for (let i = tr.a; i < tr.b; i++) { const c = Math.floor(i / 12); feeCal[c] = (feeCal[c] || 0) + per; } }
@@ -60,7 +60,7 @@
       const y = years[k] || (years[k] = { k, grade: x.grade, status: x.status, months: 0, basic: 0, fixed: 0, bip: 0, bipk: 0, bish: 0, other: 0, gross: 0, oncall: 0, ee: 0, er: 0, cal: Math.floor(x.i / 12) });
       y.months++; y.basic += x.basic; y.fixed += x.itp + x.itk + x.itka + (x.itju || 0) + x.otherFixed; y.bip += x.bip; y.bipk += x.bipk; y.bish += x.bish;
       y.other += x.bipp + (x.reg || 0) + x.pkdHs + x.extras; y.gross += x.gross; y.oncall += x.oncall; y.ee += x.ee; y.er += x.er; y.lastGrade = x.grade; y.lastStatus = x.status; y.lastDesig = MR.designation(v, x.i, x.grade);
-      const c = cal[Math.floor(x.i / 12)]; y.tax = (y.tax || 0) + (c.inc > 0 ? c.tax * (x.gross + x.oncall) / c.inc : 0);
+      const c = cal[Math.floor(x.i / 12)]; y.tax = (y.tax || 0) + (c.inc > 0 ? c.tax * ((x.taxable != null ? x.taxable : x.gross) + x.oncall - (x.ocEx || 0)) / c.inc : 0);
     }
     for (const y of years) {
       if (!y) continue;

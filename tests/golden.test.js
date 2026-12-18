@@ -36,18 +36,20 @@ test('3. UD12 gazetting specialist: BIPPW, four active weekday calls', () => {
   const v = P({ sal: 7000, status: 'MO', swe: '2026-01', c_oc: true, oc_aw: 4 });
   const S = M.payslip(v, CUR);
   assert.equal(S.gross, 7000 + 550 + 700 + 2200 + 750 + 300);           // BIPPW RM2,200 = 11,500
-  assert.equal(S.ee, 1188);                                             // wage 10,750 (BIPK out): band 10,700-10,800 at 11%
+  assert.equal(S.ee, 1122);                                             // wage 10,200 (BIPK not ticked, ITK 550 not a KWSP wage [111]): band 10,100-10,200 at 11%
 });
 test('4. UD14 payslip benchmark: gross RM15,747.26, employee KWSP RM1,650', () => {
-  const v = P({ grade: 'UD14', sal: 10197.26, status: 'SP', gaz: '2021-06' });
+  // v2.31: the owner's actual JANM payslips (Nov and Dec 2026) show Pendapatan carum KWSP 14,947.26 = gross less ITK 800 (BIPK included)
+  // and Pendapatan Bercukai 10,947.26 = basic + BIPK. The earlier note (BIPK out) reached the same band for the wrong reason.
+  const v = P({ grade: 'UD14', sal: 10197.26, status: 'SP', gaz: '2021-06', kw_bipk: true });
   const S = M.payslip(v, CUR);
-  assert.equal(S.gross, 15747.26); assert.equal(S.ee, 1650);           // 15,747.26 less BIPK 750 = 14,997.26: band 14,900-15,000
+  assert.equal(S.gross, 15747.26); assert.equal(S.wage, 14947.26); assert.equal(S.ee, 1650); assert.equal(S.er, 1800); assert.equal(S.taxable, 10947.26);
 });
 test('5. Gred Khas C in Sabah: ITJU, rural BIPP, BIW', () => {
   const v = P({ grade: 'VK7', sal: 16000, status: 'SP', gaz: '2010-01', c_bipk: false, c_bish: false, c_bipp: true, area: 'r', c_biw: true });
   const S = M.payslip(v, CUR);
   assert.equal(S.gross, 16000 + 2500 + 1300 + 1000 + 3100 + 1900 + 960); // 26,760
-  assert.deepEqual([S.ee, S.er], [2629, 2868]);                         // KWSP wage 23,900 (BIPP and BIW not ticked): above RM20,000, 11% and 12% rounded up
+  assert.deepEqual([S.ee, S.er], [2354, 2568]);                         // KWSP wage 21,400 (BIPP and BIW not ticked, ITK 2,500 out [111]): above RM20,000, 11% and 12% rounded up
 });
 test('6. contract years then permanent: 300 reckonable months; pension, gratuity and GCR from the same final salary', () => {
   const v = P({ scheme: 'pencen', dob: '1987-01-15', start: '2017-01-15', apptPerm: '2022-01-01', grade: 'UD14', sal: 12000, status: 'MO', gcr: 180 });
@@ -85,7 +87,7 @@ test('10. partial last month: PERKESO on wages actually paid; age-55 split; PERK
   assert.equal(last.i, M.idxOf('2027-06'));
   assert.equal(last.socso, M.socsoAct4(last.gross + last.oncall).ee, 'on actual wages, not a prorated full month');
   const ys = T.byYear(r.ledger, v), y = ys.find(z => z.year === 2027);
-  near(y.takeHome, y.gaji + y.separate + y.arrears + y.exempt - y.ee - y.socso - y.vol - y.tax.payable - y.tax.zakat, 0.05, 'take-home');
+  near(y.takeHome, y.gaji + y.separate + y.arrears + y.allowEx + y.exempt - y.ee - y.socso - y.vol - y.tax.payable - y.tax.zakat, 0.05, 'take-home');
   assert.ok(y.tax.reliefs.socso > 0, 'PERKESO as SOCSO relief');
   near(r.bal, reconcileKwsp(r), 0.05);
 });
@@ -103,11 +105,11 @@ test('12. contract ends 15 Jan 2027: December calls paid in full in January, Jan
   assert.ok(feb && feb.after, 'a February row after leaving'); assert.equal(feb.oncall, 2 * 280); assert.equal(feb.gross, 0);
   near(r.ocSum, 1680);
 });
-test('13. contract gratuity: employer rate from the full KWSP wage (above RM5,000: 12%), 24 months', () => {
+test('13. contract gratuity: employer rate from the full KWSP wage (RM4,800 with ITK out [111]: 13%), 24 months', () => {
   const v = P({ appt: 'kontrak', retType: 'tamat', grade: 'UD10', sal: 4100, tpg: '6', cStart: '2025-02-01', cEnd: '2027-01-31', cF: 0, cReason: 'complete' });
   const r = M.project(v, 'kwsp', 0, CUR);
-  assert.equal(r.cg.M, 24); assert.equal(r.cg.E, 0.12);
-  near(r.cg.amount, (0.175 - 0.12) * 4100 * 24);  // RM5,412
+  assert.equal(r.cg.M, 24); assert.equal(r.cg.E, 0.13);   // 4,100 + ITP 400 + BISH 300 = 4,800, below RM5,000
+  near(r.cg.amount, (0.175 - 0.13) * 4100 * 24);  // RM4,428
 });
 test('14. 420 reckonable months: pension capped at 60%, gratuity on all 420', () => {
   const v = P({ scheme: 'pencen', dob: '1967-02-15', start: '1992-02-15', grade: 'UD14', sal: 15000 });

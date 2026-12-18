@@ -180,6 +180,11 @@
     const itju = t.itju || 0; // ITJU: fixed remuneration of Utama/Khas posts, counts for GCR [79]
     return { itka: t.itka, itk: t.itk, itp, itju, other, sum: t.itka + t.itk + itp + itju + other };
   }
+  // KWSP and tax treatment of fixed pay (v2.31) [111][112]:
+  // ITK is not a KWSP wage (JANM EC note E.2); ITP, ITKA and BISH are (E.1). Tax: imbuhan tetap, BISH, BI Pakar and the regional
+  // payments are reported as exempt on Borang EC; basic, BIPK and other incentives are taxable. Checked against JANM payslips and EC forms.
+  const kwFixed = fx => fx.sum - fx.itk;
+  const taxExempt = (fx, dc) => fx.itka + fx.itk + fx.itp + fx.itju + dc.bish + (dc.st === 'SP' ? dc.inc : 0) + dc.biw + dc.bipw;
   // BIPW: only when you transferred region and do not live in government or spouse's quarters (then ITP instead) [83].
   function bipwAmt(grade, v) {
     if (!v.c_bipw || inQuarters(v.house)) return 0;
@@ -609,7 +614,7 @@
         stepMonth(oldS, i, v, [], null); stepMonth(newS, i, v, past, bev);
         arrears += gross(newS, i) - gross(oldS, i);
         if (scheme === 'kwsp') { // arrears are KWSP wages of the months they belong to: the difference in each month's contribution [101]
-          const kw = s => s.sal + fixedAllow(s.grade, v, i).sum + doctorAllow(s.grade, i, v).kw, a = kwspContrib(kw(newS)), b = kwspContrib(kw(oldS));
+          const kw = s => s.sal + kwFixed(fixedAllow(s.grade, v, i)) + doctorAllow(s.grade, i, v).kw, a = kwspContrib(kw(newS)), b = kwspContrib(kw(oldS));
           arrEe += a.ee - b.ee; arrEr += a.er - b.er;
         }
       }
@@ -634,7 +639,7 @@
       const oc = onCall(i, v, ageAt) + ex.sep * frac; // on-call paid this month is for last month's duties: never cut by days worked this month
       const basic = basicOverride !== undefined ? basicOverride : st.sal * frac, fixedSum = fx.sum * frac, docSum = dc.sum * frac, exG = ex.gaji * frac;
       const gross = basic + fixedSum + docSum + exG;
-      const wage = basic + fixedSum + (dc.kw + ex.kw) * frac;
+      const wage = basic + kwFixed(fx) * frac + (dc.kw + ex.kw) * frac, taxable = gross - taxExempt(fx, dc) * frac;
       let c = scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 };
       if (i === arrAt && (arrEe || arrEr)) c = { ee: c.ee + arrEe, er: c.er + arrEr }; // arrears KWSP, paid with the arrears
       const so = socsoApplies(v) && ageAt(i) < 60 ? socsoAct4(gross + oc) : { ee: 0, er: 0 }; // on the wages actually paid this month
@@ -653,7 +658,7 @@
         promo: r2(evs.filter(e => e.k === 'pro').reduce((t, e) => t + e.a, 0)),
         itp: r2(fx.itp * frac), itk: r2(fx.itk * frac), itka: r2(fx.itka * frac), itju: r2(fx.itju * frac), otherFixed: r2(fx.other * frac),
         bip: r2(dc.inc * frac), bipk: r2(dc.bipk * frac), bish: r2(dc.bish * frac), bipp: r2(dc.bipp * frac), reg: r2(dc.reg * frac), pkdHs: r2(dc.other * frac),
-        extras: r2(exG), gross: r2(gross), oncall: r2(oc), wage: r2(wage), ee: c.ee, er: c.er, socso: soEe, vol, div: r2(divC), bal: r2(pre + emas + accP + accE)
+        extras: r2(exG), gross: r2(gross), taxable: r2(taxable), oncall: r2(oc), wage: r2(wage), ee: c.ee, er: c.er, socso: soEe, vol, div: r2(divC), bal: r2(pre + emas + accP + accE)
       });
     };
     for (let i = cur + 1; i < ret; i++) {
@@ -728,7 +733,7 @@
     if (appt !== 'tetap') {
       const cSD = pd(v.cStart) || pd(v.start), LD = leaveDate(v), M = cSD && LD ? Math.max(0, monthsDone(cSD, LD) - pos(v.cNq)) : 0; // completed months by date
       const reason = type === 'tamat' ? 'complete' : (v.cReason || 'resign');
-      const wageF = fin + fx.sum + doctorAllow(st.grade, ret, v).kw, E = erRate(wageF), contrib = scheme === 'kwsp'; // the employer rate follows the full KWSP wage [73]
+      const wageF = fin + kwFixed(fx) + doctorAllow(st.grade, ret, v).kw, E = erRate(wageF), contrib = scheme === 'kwsp'; // the employer rate follows the full KWSP wage [73]
       const er = contrib ? kwspContrib(wageF).er : 0, Fin = v.cF !== '' && v.cF != null && !isNaN(+v.cF);
       const F = contrib ? (Fin ? pos(v.cF) : erDividendEstimate(er, M, div)) : 0;
       cg = Object.assign(contractGratuity({ S: fin, M, E, F, contributes: contrib, reason }), { Fest: !Fin, i: ret, reason });
@@ -848,6 +853,7 @@
     return { list: out, errors };
   }
   function reconstruct(v, asOf, asOfDay) {
+    if (v.apptEff && idxOf(v.apptEff) !== null) v = Object.assign({}, v, { start: v.apptEff }); // salary and increments run from the effective appointment date on your EC form or letter, if it differs [113]
     const s0 = idxOf(v.start); if (s0 === null || !G[v.grade]) return null;
     const H = histPromos(v, asOf, asOfDay), promos = H.list, anchors = {};
     if (H.errors.length) return { invalid: true, errors: H.errors, rows: [], flags: [], promos, sal: null, gradeMatches: false };
@@ -909,16 +915,16 @@
       ['', 'Insentif Pedalaman', A.ped], ['', 'BIMLTK', A.bimltk], ['', 'Insentif PKD', A.pkd], ['', 'Elaun houseman', A.hs]);
     ex.rows.filter(e => !e.sep).forEach(e => L.push(['', e.name, e.amt]));
     const lines = L.filter(x => x[2] > 0).map(x => [x[0], x[1], r2(x[2])]), gross = r2(lines.reduce((t, x) => t + x[2], 0));
-    const wage = basic + fx.sum + A.kw + ex.kw, k = v.scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 };
+    const wage = basic + kwFixed(fx) + A.kw + ex.kw, k = v.scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 }, taxable = r2(gross - taxExempt(fx, A));
     const so = socsoApplies(v) ? socsoAct4(gross + onCall(i, v) + ex.sep) : { ee: 0, er: 0 }; // PERKESO counts ETAP as wages [103]
-    return { lines, gross, wage: r2(wage), ee: k.ee, er: k.er, socso: so.ee, socsoEr: so.er, net: r2(gross - k.ee - so.ee), sep: ex.sep };
+    return { lines, gross, taxable, wage: r2(wage), ee: k.ee, er: k.er, socso: so.ee, socsoEr: so.er, net: r2(gross - k.ee - so.ee), sep: ex.sep };
   }
 
   // ---------- Allowance registry ----------
   // One place that says what each allowance is, how it is treated, and how sure we are. The calculations above read the rates;
   // the page reads this to label and explain. status: verified (official text read), secondary, inferred, assumption, manual.
   const ALLOWANCES = [
-    { k: 'itk', name: 'Imbuhan Tetap Keraian (ITK)', grp: 'std', fixed: true, kwsp: 'yes', status: 'verified', src: 12 },
+    { k: 'itk', name: 'Imbuhan Tetap Keraian (ITK)', grp: 'std', fixed: true, kwsp: 'no', tax: 'exempt', status: 'verified', src: 12, note: 'Not a KWSP wage (JANM) [111]' },
     { k: 'itp', name: 'Imbuhan Tetap Perumahan (ITP)', grp: 'std', fixed: true, kwsp: 'yes', status: 'verified', src: 12, note: 'Not paid with BIPW' },
     { k: 'itju', name: 'Imbuhan Tetap Jawatan Utama (ITJU)', grp: 'senior', fixed: true, kwsp: 'yes', status: 'secondary', src: 79, note: 'Utama and Khas A, B, C; Turus not confirmed' },
     { k: 'bip', name: 'BI Pakar, BIPPW or hospital administration', grp: 'prof', fixed: false, kwsp: 'user', status: 'verified', src: 13 },
@@ -938,7 +944,7 @@
     { k: 'hlp', name: 'HLP study allowances', grp: 'train', fixed: false, kwsp: 'no', status: 'verified', src: 87, note: 'Used in Should I specialise' }
   ];
 
-  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'itju', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'reg', 'pkdHs', 'extras', 'gross', 'oncall', 'wage', 'ee', 'er', 'socso', 'vol', 'arrears', 'lump', 'lenc', 'tax', 'div', 'bal'];
+  const LEDGER_COLS = ['basic', 'inc', 'promo', 'itp', 'itk', 'itka', 'itju', 'otherFixed', 'bip', 'bipk', 'bish', 'bipp', 'reg', 'pkdHs', 'extras', 'gross', 'taxable', 'oncall', 'wage', 'ee', 'er', 'socso', 'vol', 'arrears', 'lump', 'lenc', 'tax', 'div', 'bal'];
   const LEDGER_HEAD = ['Month', 'Grade', 'Status', 'TPG', 'Basic', 'Increment', 'Promotion adj', 'ITP', 'Keraian', 'ITKA', 'ITJU', 'Other fixed', 'BIP/BIPPW/admin', 'BIPK', 'BISH', 'BIPP', 'BIW/BIPW/rural', 'PKD/houseman', 'Other payslip lines', 'Gross gaji', 'On-call and separate', 'KWSP wage', 'Employee KWSP', 'Employer KWSP', 'PERKESO (employee)', 'Voluntary', 'Promotion arrears', 'Contract gratuity (tax-exempt)', 'Contract leave cash', 'Income tax, month share', 'Dividend credited', 'KWSP balance'];
   function ledgerCSV(rows) {
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

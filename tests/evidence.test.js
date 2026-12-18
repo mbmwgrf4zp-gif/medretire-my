@@ -1,0 +1,56 @@
+// v2.31: de-identified real payroll evidence from one UD14 specialist (JANM payslips and Borang EC / Penyata Tahunan).
+// Only figures and dates are kept: no names, identity, tax, KWSP or bank numbers, and the documents are not in the repository.
+// Career: first duty 16 Sep 2011; effective appointment on Borang EC 11 Oct 2011; gazetted 21 Mar 2023.
+const test = require('node:test'), assert = require('node:assert');
+const M = require('../engine.js');
+const at = s => M.idxOf(s);
+const P = o => Object.assign({
+  dob: '1986-05-15', retAge: 60, retType: 'wajib', scheme: 'kwsp', appt: 'tetap', start: '2011-09-16', apptEff: '2011-10-11', startOk: '1', nonrec: 0,
+  grade: 'UD14', tpg: '0', kup: '', allow: 0, house: 'full', status: 'SP', swe: '', gaz: '2023-03-21', autoPromo: false,
+  c_bipk: true, bipkAmt: 750, c_bish: true, bishA: 'A', c_oc: false, c_bipp: false, area: 'u', c_adm: false, c_pkd: false,
+  kw_inc: true, kw_bish: true, kw_bipk: true, gcr: 0, epf: 0, vol: 0, inf: 0, rev: 0, revN: 8, pg: 0, life: 80
+}, o);
+const slip = (o, m) => M.payslip(P(o), at(m));
+
+test('Payslip Dec 2025: every line, gross, KWSP wage, employee KWSP and taxable pay', () => {
+  const S = slip({ sal: 9231.08 }, '2025-12');
+  assert.deepStrictEqual(S.lines.map(x => x[2]), [9231.08, 900, 800, 2800, 300, 750]); // basic, ITP, ITK, BI Pakar, BISH, BIPK
+  assert.strictEqual(S.gross, 14781.08);   // Jumlah Pendapatan
+  assert.strictEqual(S.wage, 13981.08);    // Pendapatan carum KWSP = gross less ITK
+  assert.strictEqual(S.ee, 1540);          // EPF EE Contr.
+  assert.strictEqual(S.taxable, 9981.08);  // Pendapatan Bercukai = basic + BIPK
+});
+test('Payslips Nov and Dec 2026', () => {
+  const S = slip({ sal: 10197.26 }, '2026-12');
+  assert.deepStrictEqual([S.gross, S.wage, S.ee, S.taxable], [15747.26, 14947.26, 1650, 10947.26]);
+});
+test('Payslip Mar 2023 (UD52, gazetted 21 March, promotion not yet paid)', () => {
+  const S = slip({ sal: 7261, grade: 'UD13' }, '2023-03');
+  assert.deepStrictEqual([S.gross, S.wage, S.ee, S.taxable], [12111, 11511, 1276, 8011]);
+});
+test('Payslip Sep 2022 (UD52 MO): with RM677.42 arrears in the KWSP wage, not in monthly taxable pay', () => {
+  const S = slip({ sal: 6871, grade: 'UD13', status: 'MO', gaz: '' }, '2022-09');
+  assert.strictEqual(S.gross + 677.42, 9898.42);
+  assert.strictEqual(M.kwspContrib(S.wage + 677.42).ee, 1023); // Pendapatan carum KWSP 9,298.42
+  assert.strictEqual(S.taxable, 7621);
+});
+test('Salary history from the effective appointment date reproduces the confirmed basics', () => {
+  const v = P({}), sal = m => M.reconstruct(v, at(m)).sal;
+  assert.strictEqual(sal('2022-09'), 6871);
+  assert.strictEqual(sal('2023-02'), 7261); // Oct 2022 KGT 290, Jan 2023 RM100
+});
+test('Annual basic salary matches Borang EC and Penyata Tahunan', () => {
+  const v = P({}), yr = y => { let s = 0; for (let m = 1; m <= 12; m++) s += M.reconstruct(v, at(`${y}-${String(m).padStart(2, '0')}`)).sal; return Math.round(s * 100) / 100; };
+  assert.strictEqual(yr(2017), 63342);          // Penyata Tahunan 2017, Gaji (A)
+  assert.strictEqual(yr(2021) + 12 * 750, 88842); // EC 2021 B1(a) = basic + BIPK
+  // EC 2022 B1(a) 94,322 is RM2,000 above basic + BIPK (83,322 + 9,000): a taxable payment not modelled here, recorded as a known gap.
+  assert.strictEqual(yr(2022) + 12 * 750, 92322);
+});
+test('With the first-duty date instead, September 2022 is RM290 too high: increments follow the EC date', () => {
+  const v = P({ apptEff: '' });
+  assert.strictEqual(M.reconstruct(v, at('2022-09')).sal, 7161);
+});
+test('Known gap: confirmed Dec 2025 basic 9,231.08 implies RM8,251 on 30 Nov 2024; the rebuilt estimate is RM8,191', () => {
+  assert.strictEqual(M.reconstruct(P({}), at('2024-11')).sal, 8191);
+  assert.strictEqual(M.reconstruct(P({ salHist: JSON.stringify([{ d: '2025-12', sal: 9231.08 }]) }), at('2026-12')).sal, 10197.26);
+});

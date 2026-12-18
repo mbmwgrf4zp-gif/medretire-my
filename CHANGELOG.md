@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.38.0 (branch v2.38-share): app description and WhatsApp preview
+- New description everywhere: your real take-home, next promotion and pension or KWSP at 60; free, no sign-up, data stays on your phone
+- Links pasted in WhatsApp and other apps now show a preview card with a phone screenshot (og.jpg, made from a sample profile)
+- Share message is friendlier and says what the app does
+
 ## 2.37.0 (branch v2.37-oncall): on-call claim shows your logged calls
 - Service, On-call: "Claim so far" now shows ETAP for the calls you logged (3 specialist weekday calls = RM975). It used to show your usual monthly estimate (for example 4 calls, RM1,300) until the logged calls passed it
 

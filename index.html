@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MedRetire MY</title>
 <meta name="claude:search" content="A money and career guide for Malaysian government doctors, from housemanship to retirement. Five tabs cover monthly pay and payslip lines, career timeline with pension and KWSP, stay-or-leave comparisons and official references; a career explorer works without a profile. Quiet grey mobile app with a bottom tab bar. Also known as a kalkulator gaji dan pencen doktor.">
-<meta name="description" content="Estimate pension, gratuity, GCR and KWSP for Malaysian government doctors under SSPA. Works offline.">
+<meta name="description" content="Free app for Malaysian government doctors: your real take-home, next promotion and pension or KWSP at 60. No sign-up, works offline, data stays on your phone.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MedRetire MY">
+<meta property="og:title" content="MedRetire MY: take-home, promotions and pension for KKM doctors">
+<meta property="og:description" content="Your real take-home, next promotion and pension or KWSP at 60. Free, no sign-up, data stays on your phone.">
+<meta property="og:url" content="https://mbmwgrf4zp-gif.github.io/medretire-my/">
+<meta property="og:image" content="https://mbmwgrf4zp-gif.github.io/medretire-my/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MedRetire MY on a phone, showing career rings">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13120F" media="(prefers-color-scheme: dark)">
@@ -2399,12 +2408,12 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.37.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:262},UPD={asked:false};
+const APP={ver:'2.38.0',date:'18 Dec 2026',rules:'18 Dec 2026',tests:262},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());
   bt.insertAdjacentHTML('beforeend',Array.from({length:10},(_,k)=>{const a=Math.random()*Math.PI*2,d=18+Math.random()*26;return `<i class="cf" style="background:${col[k%5]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-10}px;--r:${Math.random()*360}deg"></i>`}).join(''));
-  const url=location.origin+location.pathname,text='My stethoscope buddy tracks my pension. Get yours.',l=bt.querySelector('span');
+  const url=location.origin+location.pathname,text='Found this app for KKM doctors: it shows your real take-home, next promotion and pension or KWSP at 60. Free, no sign-up, nothing leaves your phone.',l=bt.querySelector('span');
   let msg='';try{if(navigator.share){await new Promise(res=>setTimeout(res,350));await navigator.share({title:'MedRetire MY',text,url})}else{await navigator.clipboard.writeText(text+' '+url);msg='Copied'}}catch(e){}
   if(msg){l.textContent=msg;setTimeout(()=>l.textContent='Share',2000)}
   setTimeout(()=>{bt.classList.remove('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove())},900)});

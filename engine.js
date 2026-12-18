@@ -251,6 +251,12 @@
   }
   // Pension or KWSP is still a choice only for permanent officers appointed before interim contracts began (1 Feb 2024)
   // who are not yet confirmed in service; for everyone else the scheme is final [122].
+  // MMC CPD cycle containing a date: 1 July to 30 June; it counts for the APC two years after the cycle starts [123]
+  function cpdCycle(today) {
+    const t = pd(today); if (!t) return null;
+    const y0 = t.m >= 7 ? t.y : t.y - 1;
+    return { from: `${y0}-07-01`, to: `${y0 + 1}-06-30`, apc: y0 + 2, need: 20 };
+  }
   function schemeChoiceOpen(v, today) {
     if ((v.appt || 'tetap') !== 'tetap') return false;
     const a = pd(v.apptPerm) || pd(v.start), c = pd(v.confDate), t = pd(today);
@@ -1008,7 +1014,7 @@
   }
 
   return {
-    schemeChoiceOpen, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    schemeChoiceOpen, cpdCycle, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

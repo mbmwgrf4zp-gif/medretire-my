@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.48.0 (branch v2.48-rings2): three new ring choices
+- On-call claims paid: months this year with logged calls, against those marked received in My service
+- APC CPD points: points logged in the current MMC cycle (1 July to 30 June) against the 20 the APC needs, and which APC year they count for
+- GCR leave banked: banked days against the 180-day maximum
+- SOURCES row 123
+
 ## 2.47.0 (branch v2.47-rings): new default rings
 - Home rings for everyone, outside to inside: On-call this month, This year's pay, Annual leave used. Without on-call, Next increment replaces it
 - Rings you already changed stay as you set them

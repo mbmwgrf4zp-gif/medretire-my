@@ -1083,3 +1083,9 @@ test('scheme choice is open only to permanent officers appointed before 1 Feb 20
   assert.equal(f({ start: '2024-03-01' }), false, 'after interim contracts began');
   assert.equal(f({ appt: 'kontrak', start: '2023-01-01' }), false);
 });
+
+test('MMC CPD cycle runs 1 July to 30 June and counts for the APC two years on [123]', () => {
+  assert.deepEqual(M.cpdCycle('2026-12-18'), { from: '2026-07-01', to: '2027-06-30', apc: 2028, need: 20 });
+  assert.deepEqual(M.cpdCycle('2026-06-30'), { from: '2025-07-01', to: '2026-06-30', apc: 2027, need: 20 });
+  assert.equal(M.cpdCycle('2024-07-01').apc, 2026, 'points from 1 July 2024 count for APC 2026');
+});

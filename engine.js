@@ -175,6 +175,7 @@
     return 'SP';
   }
   function fixedAllow(grade, v, i) { // imbuhan tetap, counts for GCR [12]
+    v = postingView(v, i);
     const t = IT[grade], itp = bipwAmt(grade, v) > 0 ? 0 : t.itp * (inQuarters(v.house) ? 0.25 : 1); // BIPW instead of ITP, only when BIPW is higher [83][99]
     const to = idxOf(v.allowTo), other = (i === undefined || to === null || i <= to) ? pos(v.allow) : 0;
     const itju = t.itju || 0; // ITJU: fixed remuneration of Utama/Khas posts, counts for GCR [79]
@@ -235,7 +236,21 @@
     }
     return out;
   }
+  // Postings (v2.35): a posting with a state sets the location allowances for its months, through the same rules as the setup
+  // questions (BIW, BIPW, BIPP, BISH area A). Area: rural sets the rural BIPP rate; interior adds Insentif Pedalaman [116].
+  function postingAt(v, i) {
+    if (!Array.isArray(v.posts) || i === undefined || i === null) return null; let best = null;
+    for (const p of v.posts) { const a = idxOf(p.from), b = p.to ? idxOf(p.to) : null; if (!p.state || a === null || a > i || (b !== null && b < i)) continue; if (!best || a >= idxOf(best.from)) best = p; }
+    return best;
+  }
+  function postingView(v, i) {
+    const p = postingAt(v, i); if (!p || !STATES[p.state]) return v;
+    const o = suggestAllow({ status: v.status, grade: v.grade, workState: p.state, homeRegion: v.homeRegion, quarters: inQuarters(v.house) });
+    return Object.assign({}, v, { posts: null, workState: p.state, c_biw: o.c_biw, c_bipw: o.c_bipw, bipwLoc: o.c_bipw ? (v.workState === p.state && v.bipwLoc ? v.bipwLoc : o.bipwLoc) : '',
+      c_bipp: o.c_bipp, area: p.area === 'rural' || p.area === 'interior' ? 'r' : 'u', c_ped: p.area === 'interior' ? true : (v.workState === p.state ? v.c_ped : false), bishA: o.bishA || (v.workState === p.state ? v.bishA : v.bishA === 'A' ? '' : v.bishA) });
+  }
   function doctorAllow(grade, i, v) {
+    v = postingView(v, i);
     const st = statusAt(v, i);
     const bip = st === 'SP' ? BIP[grade] : 0;
     const bippw = st === 'SWE' && BIPPW_GRADES.includes(grade) ? BIP[grade] : 0;
@@ -983,7 +998,7 @@
   }
 
   return {
-    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

@@ -5,7 +5,7 @@ const test = require('node:test'), assert = require('node:assert');
 const M = require('../engine.js');
 const at = s => M.idxOf(s);
 const P = o => Object.assign({
-  dob: '1986-05-15', retAge: 60, retType: 'wajib', scheme: 'kwsp', appt: 'tetap', start: '2011-09-16', apptEff: '2011-10-11', startOk: '1', nonrec: 0,
+  dob: '1985-01-15', retAge: 60, retType: 'wajib', scheme: 'kwsp', appt: 'tetap', start: '2011-09-16', apptEff: '2011-10-11', startOk: '1', nonrec: 0,
   grade: 'UD14', tpg: '0', kup: '', allow: 0, house: 'full', status: 'SP', swe: '', gaz: '2023-03-21', autoPromo: false,
   c_bipk: true, bipkAmt: 750, c_bish: true, bishA: 'A', c_oc: false, c_bipp: false, area: 'u', c_adm: false, c_pkd: false,
   kw_inc: true, kw_bish: true, kw_bipk: true, gcr: 0, epf: 0, vol: 0, inf: 0, rev: 0, revN: 8, pg: 0, life: 80
@@ -81,13 +81,19 @@ test('Payslips May 2023, Nov 2023, Apr 2024, Sep 2024: every total', () => {
   assert.deepStrictEqual([b.gross, b.taxable, b.wage, b.ee], [13481, 8681, 12681, 1397]); // Nov 2023 and Apr 2024 are identical
   assert.deepStrictEqual([c.gross, c.taxable, c.wage, c.ee], [13801, 9001, 13001, 1441]);
 });
-test('The RM60 gap sits in the UD54 promotion itself (between May and Nov 2023)', () => {
-  // May 2023 still UD52 (7,261, ITP 700, ITK 600); Nov 2023 UD54 (7,931, ITP 900, ITK 800); Apr 2024 7,931; Sep 2024 8,251 (+320 by July).
-  // The rules (PGT brought forward 290 + higher of UD54 KGT 320 or last increment 290) give 7,871: the payslip has RM60 more. Cause unknown.
-  const base = { h_UD14: '2023-07-01', histTpg: '6' };
-  const est = M.reconstruct(P(base), at('2023-11'));
-  assert.strictEqual(est.sal, 7871);
-  const v = P({ ...base, salHist: JSON.stringify([{ d: '2023-11', sal: 7931 }]) }), sal = m => M.reconstruct(v, at(m)).sal;
-  assert.deepStrictEqual(['2024-04', '2024-06', '2024-07', '2024-09', '2024-11', '2025-07', '2026-01', '2026-07', '2026-12'].map(sal),
-    [7931, 7931, 8251, 8251, 8251, 9231.08, 9877.26, 10197.26, 10197.26]); // every later payslip, from one confirmed figure
+test('Jul 2023 payslip: UD54 promotion backdated to 15 Jul 2021, arrears reproduce to the sen', () => {
+  // Arrears lines: basic this year 2,100 (6 x 350), basic previous years 7,404.52; ITP and ITK 200 a month (3,509.68 = 17 17/31 months);
+  // that fraction puts the effective date at 15 July 2021. With that date the published rules give every figure, with no gap.
+  const v = P({ h_UD14: '2021-07-15' }), sal = m => M.reconstruct(v, at(m)).sal, old = P({ grade: 'UD13' });
+  assert.strictEqual(M.reconstruct(v, at('2021-07')).tpg, 6, 'promoted in Jul to Sep: increments on 1 July (row 40)');
+  assert.deepStrictEqual(['2021-06', '2021-07', '2022-07', '2023-01', '2023-07', '2024-07', '2025-07', '2026-01', '2026-07'].map(sal),
+    [6581, 7191, 7511, 7611, 7931, 8251, 9231.08, 9877.26, 10197.26]); // 6,581 + 290 brought forward + 320 = 7,191
+  // basic arrears for 2021-2022: new path minus the UD52 path actually paid (6,581, then 6,871 from Oct 2021, 7,161 from Oct 2022)
+  const oldSal = m => M.reconstruct(old, at(m)).sal;
+  let tl = 0; for (let i = at('2021-07'); i <= at('2022-12'); i++) { const m = `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`; tl += (sal(m) - oldSal(m)) * (m === '2021-07' ? 17 / 31 : 1); }
+  assert.strictEqual(Math.round(tl * 100) / 100, 7404.52);
+  let ts = 0; for (let k = 1; k <= 6; k++) ts += sal(`2023-0${k}`) - oldSal(`2023-0${k}`);
+  assert.strictEqual(ts, 2100);
+  // KWSP on the arrears month: ITK and its arrears are not KWSP wages; 39,469.40 - 800 - 3,509.68 - 1,200 = 33,959.72 -> RM3,736
+  assert.strictEqual(M.kwspContrib(39469.40 - 800 - 3509.68 - 1200).ee, 3736);
 });

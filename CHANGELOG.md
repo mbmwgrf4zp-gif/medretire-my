@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.33.0 (branch v2.33-evidence): RM60 gap explained
+- The Jul 2023 payslip's arrears show the UD54 promotion took effect on 15 Jul 2021, not at gazettement. With that date the rules reproduce every basic, both arrears totals and the KWSP to the sen; the RM60 gap and the doubt about the quarter rule are withdrawn
+
 ## 2.32.0 (branch v2.32-tpg): increment month after promotion
 - Salary history: new "Increment month since your last promotion". The standard quarter rule stays the default; your payslip's month overrides it and also sets your increment date in Your details
 - Evidence: Nov 2024 and Jan, May, Jun 2026 payslips. Confirms phase 2 (x1.07 on the 31 Dec 2025 salary, no January increment) and RM320 UD14 increments; Jul to Sep 2025 payslips fix the month at 1 July. May and Nov 2023 payslips place the RM60 gap inside the UD54 promotion (RM670 paid, RM610 by the rules)

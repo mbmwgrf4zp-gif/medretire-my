@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.30.0 (branch v2.30-history): salary history accuracy sprint
+- Adds the permanent salary adjustments the history was missing: one KGT on 1 July 2013 (PP 5/2013), one KGT on 1 July 2016 with October increments brought forward (PP 1/2016), and RM100 on 1 January 2023 (PP 2/2022)
+- New doctors on SSPA start at RM3,130, not RM2,250. Phase 1 only for officers appointed before 1 Dec 2024; phase 2 only for those appointed before 1 Jan 2026
+- UD15, Gred Khas and Gred Utama: rebuilt only from an appointment date you enter, with 4% and 3% SSPA rates for top management and 9% Gred Khas increments
+- Exact dates: a promotion dated later this month is not counted yet; dates out of order or before your first appointment are rejected with a reason
+- Add a confirmed payslip for any month, not only December. Confidence (low, medium, high) shown. Labelled experimental; replacing your basic now asks first
+- Onboarding asks for the gazettement date before predicting a specialist's salary
+- 21 new tests from the 20-scenario audit; SOURCES rows 108 to 110
+
 ## 2.29.0 (branch v2.29-history): salary history, remaining Test 26 inputs
 - New "Accepted SSPA" question: if you stayed on SSM, the history keeps SSM tables and grades after 30 Nov 2024 with no phase 1 or 2 adjustment, and says so
 - Promotion dates can be corrected inside the salary history; later years recalculate. Each shows whether it is your date or an estimate

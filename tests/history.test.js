@@ -6,20 +6,23 @@ const dec = (R, y) => R.rows.find(r => r.year === y).basic;
 
 test('Hand-worked UD41 to UD44 path through SSPA phases 1 and 2', () => {
   // Jan 2014 UD41 2,947. Jan 2015 +225 = 3,172. Jan 2016 promotion on the TPG: +225 brought forward = 3,397, then +250 = 3,647.
-  // +250 each January to 5,647 (2024). 1 Dec 2024 x1.08 = 6,098.76. Jan 2025 +250 = 6,348.76. 1 Jan 2026 x1.07 = 6,793.17, then +250 = 7,043.17.
+  // 1 Jul 2016 PP 1/2016: 3,647 is above the UD44 minimum, so +1 KGT = 3,897. +250 each Jan to 5,397 (2022).
+  // 1 Jan 2023 PP 2/2022 +100 = 5,497, then +250 = 5,747. Jan 2024 5,997. 1 Dec 2024 x1.08 = 6,476.76. Jan 2025 6,726.76.
+  // 1 Jan 2026 x1.07 = 7,197.63, then +250 = 7,447.63.
   const R = MR.reconstruct({ start: '2014-01-01', grade: 'UD10', h_UD10: '2016-01' }, at('2026-12'));
   assert.strictEqual(dec(R, 2015), 3172);
-  assert.strictEqual(dec(R, 2016), 3647);
-  assert.strictEqual(dec(R, 2024), 6098.76);
-  assert.strictEqual(dec(R, 2025), 6348.76);
-  assert.strictEqual(R.sal, 7043.17);
+  assert.strictEqual(dec(R, 2016), 3897);
+  assert.strictEqual(dec(R, 2023), 5747);
+  assert.strictEqual(dec(R, 2024), 6476.76);
+  assert.strictEqual(dec(R, 2025), 6726.76);
+  assert.strictEqual(R.sal, 7447.63);
   assert.ok(R.gradeMatches);
 });
 
 test('SSPA is never applied before 1 December 2024', () => {
   const R = MR.reconstruct({ start: '2014-01-01', grade: 'UD10', h_UD10: '2016-01' }, at('2026-12'));
-  for (const r of R.rows) if (r.year < 2024) { assert.strictEqual(r.rev, 0); assert.strictEqual(r.era, 'SSM'); assert.match(r.grade, /^UD4/); }
-  assert.strictEqual(R.rows.find(r => r.year === 2024).rev, 451.76); // 5,647 x 8%
+  for (const r of R.rows) if (r.year < 2024) { assert.ok(!r.events.some(e => /SSPA/.test(e))); assert.strictEqual(r.era, 'SSM'); assert.match(r.grade, /^UD4/); }
+  assert.strictEqual(R.rows.find(r => r.year === 2024).rev, 479.76); // 5,997 x 8%
 });
 
 test('RM240 instead of 8% when the salary is RM3,000 or less', () => {
@@ -30,11 +33,11 @@ test('RM240 instead of 8% when the salary is RM3,000 or less', () => {
 });
 
 test('A confirmed salary replaces the estimate and later years recalculate', () => {
-  // Confirmed 5,000 in Dec 2020. +250 each Jan to 6,000 (2024). x1.08 = 6,480. 2025 6,730. x1.07 = 7,201.10, +250 = 7,451.10.
+  // Confirmed 5,000 in Dec 2020. 2021 5,250; 2022 5,500; Jan 2023 +100 +250 = 5,850; 2024 6,100. x1.08 = 6,588. 2025 6,838. x1.07 = 7,316.66, +250 = 7,566.66.
   const R = MR.reconstruct({ start: '2014-01-01', grade: 'UD10', h_UD10: '2016-01', salHist: JSON.stringify([{ d: '2020-12', sal: 5000 }]) }, at('2026-12'));
   assert.strictEqual(R.rows.find(r => r.year === 2020).status, 'confirmed');
   assert.strictEqual(R.rows.find(r => r.year === 2021).status, 'estimated');
-  assert.strictEqual(R.sal, 7451.1);
+  assert.strictEqual(R.sal, 7566.66);
 });
 
 test('Test 26: first appointment 16 Sep 2011, gazetted 21 Mar 2023, assessed Dec 2026', () => {
@@ -66,11 +69,11 @@ test('Entered promotion dates are used and are not flagged as estimates', () => 
 });
 
 test('Not opted for SSPA: SSM tables continue after November 2024 with no phase adjustments', () => {
-  // As the hand-worked UD44 path to Jan 2024 (5,647), then SSM KGT 250 each January: 5,897 (2025), 6,147 (2026).
+  // As the hand-worked UD44 path to Jan 2024 (5,997), then SSM KGT 250 each January: 6,247 (2025), 6,497 (2026).
   const R = MR.reconstruct({ start: '2014-01-01', grade: 'UD10', h_UD10: '2016-01', sspa: 'no' }, at('2026-12'));
-  assert.strictEqual(dec(R, 2024), 5647);
-  assert.strictEqual(R.sal, 6147);
-  assert.ok(R.rows.every(r => r.rev === 0 && r.era === 'SSM'));
+  assert.strictEqual(dec(R, 2024), 5997);
+  assert.strictEqual(R.sal, 6497);
+  assert.ok(R.rows.every(r => r.era === 'SSM' && !r.events.some(e => /SSPA/.test(e))));
   assert.strictEqual(R.rows.at(-1).grade, 'UD44');
   assert.ok(R.flags.some(f => /did not opt for SSPA/.test(f)));
 });

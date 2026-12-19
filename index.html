@@ -1722,37 +1722,37 @@ function react(el,kind,ms){const sv=el&&el.querySelector?el.querySelector('svg.m
 const RC={pink:'#FF5C8A',blue:'#4C7DFF',amber:'#FFAA1F',green:'#1ED6A6',purple:'#A66BFF',teal:'#00B39B'};
 const arcs=(list)=>{const n=list.length,W=n>3?18:22,g=n>3?6:6,R=list.map((_,k)=>118-W/2-k*(W+g));return `<svg class="rg" viewBox="0 0 260 260" role="img" aria-label="${list.map(x=>x.t+' '+Math.round(x.p*100)+'%').join(', ')}">`+list.map((x,k)=>{const r=R[k],C=2*Math.PI*r,o=C*(1-Math.max(0,Math.min(1,x.p)));return `<circle cx="130" cy="130" r="${r}" fill="none" stroke="color-mix(in srgb, ${RC[x.col]} 18%, transparent)" stroke-width="${W}"/><circle class="arc" cx="130" cy="130" r="${r}" fill="none" stroke="${RC[x.col]}" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 130 130)" style="--c:${C.toFixed(1)};--o:${o.toFixed(1)};animation-delay:${.1+k*.15}s"/>`}).join('')+'</svg>'};
 const RING_TYPES={
-  money:{t:'Retirement money',goal:true,unit:'RM',d:'Lump sums, KWSP and pension to your plan-to age, against your goal'},
-  grade:{t:'Grade progress',d:'How far through your grade\'s salary range'},
-  year:{t:"This year's pay",d:'Take-home so far this year, against the year\'s estimate'},
-  month:{t:'Monthly take-home',goal:true,unit:'RM',d:'Estimated take-home next month, against a target you set'},
-  pension:{t:'Pension service',d:'Months of service toward the 360-month maximum'},
-  kwsp:{t:'KWSP balance',goal:true,unit:'RM',d:'KWSP today, against a target you set'},
-  vol:{t:'Voluntary KWSP',goal:true,unit:'RM',d:'Voluntary top-ups this year, against a target you set'},
-  promo:{t:'Next promotion',cd:true,d:'Fills as your next entered promotion date approaches'},
-  consult:{t:'Consultant eligibility',cd:true,d:'Fills over the 10 years from gazettement to MDAC eligibility'},
-  bond:{t:'Bond ends',cd:true,d:'Fills as your service bond runs out'},
-  inc:{t:'Next increment',grp:'c',cd:true,d:'Fills through the year to your next yearly increment'},
-  gaz:{t:'Gazettement',grp:'c',cd:true,d:'Fills from gazetting to gazettement, using the dates in Your details'},
+  money:{t:'Retirement war chest',goal:true,unit:'RM',d:'Lump sums, KWSP and pension to your plan-to age, against your goal'},
+  grade:{t:'Grade climb',d:'How far through your grade\'s salary range'},
+  year:{t:'Pay collected',d:'Take-home so far this year, against the year\'s estimate'},
+  month:{t:'Monthly drip',goal:true,unit:'RM',d:'Estimated take-home next month, against a target you set'},
+  pension:{t:'Service mileage',d:'Months of service toward the 360-month maximum'},
+  kwsp:{t:'KWSP piggy bank',goal:true,unit:'RM',d:'KWSP today, against a target you set'},
+  vol:{t:'KWSP top-up',goal:true,unit:'RM',d:'Voluntary top-ups this year, against a target you set'},
+  promo:{t:'Next level up',cd:true,d:'Fills as your next entered promotion date approaches'},
+  consult:{t:'Road to consultant',cd:true,d:'Fills over the 10 years from gazettement to MDAC eligibility'},
+  bond:{t:'Bond freedom',cd:true,d:'Fills as your service bond runs out'},
+  inc:{t:'Next pay bump',grp:'c',cd:true,d:'Fills through the year to your next yearly increment'},
+  gaz:{t:'Gazettement watch',grp:'c',cd:true,d:'Fills from gazetting to gazettement, using the dates in Your details'},
   days:{t:'Next 1,000 days',grp:'c',d:'Fills toward your next 1,000-day mark in service'},
-  ho:{t:'Housemanship',grp:'c',cd:true,d:'Fills from your first day to the end of housemanship'},
-  save:{t:'Savings goal',grp:'m',goal:true,unit:'RM',inp:[['nm','What for','text','e.g. House deposit'],['x','Saved so far, RM','number','0']],d:'Your own goal: what you have saved against the amount you need'},
-  emerg:{t:'Emergency fund',grp:'m',inp:[['x','Saved so far, RM','number','0'],['g','Months of take-home to keep','number','6']],d:'Savings against a number of months of your take-home pay'},
-  grat:{t:'Gratuity and GCR',grp:'m',d:'How much of your projected gratuity and GCR you have built up so far, by service'},
-  relief:{t:'Tax relief used',grp:'m',d:'Reliefs entered for this year, against what you could still claim for lifestyle, sports, PRS and insurance'},
-  leave:{t:'Annual leave used',grp:'l',inp:[['x','Days taken this year','number','0'],['g','Your yearly entitlement, days','number','e.g. 25']],d:'Days taken this year against your entitlement. Starts again each January'},
-  oc:{t:'On-call this month',grp:'l',inp:[['x','Calls done this month','number','0'],['g','Your usual number','number','']],d:'Calls done this month against your usual number. Starts again each month'},
-  cpd:{t:'CPD points',grp:'l',inp:[['x','Points this year','number','0'],['g','Yearly target','number','e.g. 20']],d:'CPD points this year against your target, for example what you need for your APC. Starts again each January'},
-  pay:{t:'Next gaji',grp:'c',cd:true,d:'Fills from your last gaji to the next one, on the dates JANM sets'},
-  ocpaid:{t:'On-call claims paid',grp:'l',d:'Months this year with calls logged in Your service, against those you marked as received. Catches ETAP that was never paid'},
-  apc:{t:'APC CPD points',grp:'l',d:'CPD points logged in the current MMC cycle (1 July to 30 June), against the 20 points the APC needs'},
-  gcrbank:{t:'GCR leave banked',grp:'m',d:'Leave days banked for GCR in Your service, against the 180-day maximum'},
+  ho:{t:'HO survival',grp:'c',cd:true,d:'Fills from your first day to the end of housemanship'},
+  save:{t:'Savings jar',grp:'m',goal:true,unit:'RM',inp:[['nm','What for','text','e.g. House deposit'],['x','Saved so far, RM','number','0']],d:'Your own goal: what you have saved against the amount you need'},
+  emerg:{t:'Emergency kit',grp:'m',inp:[['x','Saved so far, RM','number','0'],['g','Months of take-home to keep','number','6']],d:'Savings against a number of months of your take-home pay'},
+  grat:{t:'Gratuity jackpot',grp:'m',d:'How much of your projected gratuity and GCR you have built up so far, by service'},
+  relief:{t:'Tax relief bingo',grp:'m',d:'Reliefs entered for this year, against what you could still claim for lifestyle, sports, PRS and insurance'},
+  leave:{t:'Escape days used',grp:'l',inp:[['x','Days taken this year','number','0'],['g','Your yearly entitlement, days','number','e.g. 25']],d:'Days taken this year against your entitlement. Starts again each January'},
+  oc:{t:'Calls survived',grp:'l',inp:[['x','Calls done this month','number','0'],['g','Your usual number','number','']],d:'Calls done this month against your usual number. Starts again each month'},
+  cpd:{t:'Brain gains',grp:'l',inp:[['x','Points this year','number','0'],['g','Yearly target','number','e.g. 20']],d:'CPD points this year against your target, for example what you need for your APC. Starts again each January'},
+  pay:{t:'Payday countdown',grp:'c',cd:true,d:'Fills from your last gaji to the next one, on the dates JANM sets'},
+  ocpaid:{t:'On-call money in',grp:'l',d:'Months this year with calls logged in Your service, against those you marked as received. Catches ETAP that was never paid'},
+  apc:{t:'APC points',grp:'l',d:'CPD points logged in the current MMC cycle (1 July to 30 June), against the 20 points the APC needs'},
+  gcrbank:{t:'GCR leave vault',grp:'m',d:'Leave days banked for GCR in Your service, against the 180-day maximum'},
   cd:{t:'Countdown',grp:'l',cd:true,inp:[['nm','What for','text','e.g. MRCP Part 1'],['dt','Date','date','']],d:'Any date you choose: an exam, a wedding, a holiday'}};
 const RGRP={c:'Career and pay',m:'Money',l:'Life'};
 const RCOL=['pink','blue','amber','green','purple','teal'];
 function ringDefaults(v,mine,cur){
-  // v2.47: the same three for everyone, outside to inside: on-call this month (next increment if no on-call), this year's pay, annual leave used
-  const L=[v.c_oc?'oc':'inc','year','leave'];
+  // v2.53: the same three for everyone, outside to inside: on-call this month (next increment if no on-call), next gaji, annual leave used
+  const L=[v.c_oc?'oc':'inc','pay','leave'];
   return L.map((t,k)=>({t,col:RCOL[k],g:''}));
 }
 function ringCfg(v,mine,cur){let c=null;try{c=JSON.parse(v.ringsCfg||'null')}catch(e){}return Array.isArray(c)&&c.length?c.slice(0,4):ringDefaults(v,mine,cur)}
@@ -1820,7 +1820,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   lastRings=R;hmRings(R);renderFab();
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
-  <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your rings</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
+  <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your vitals</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
   ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:${RC[x.col]}"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:${RC[x.col]}">${x.need&&x.goal?'Set':pct(x)}</span></button>`).join('')}
   <div class="nudge" style="background:color-mix(in srgb, ${RC[nc]} 14%, transparent)"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="color-mix(in srgb, ${RC[nc]} 25%, transparent)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="${RC[nc]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
   <div style="display:grid;gap:16px;align-content:start">
@@ -1846,7 +1846,7 @@ function saveRings(cfg){$('ringsCfg').value=JSON.stringify(cfg);const m=cfg.find
 function ringEditor(focusK){
   const v=read(),cfg=ringCfg(v,lastMine,nowIdx()).map(c=>Object.assign({},c));
   const bk=document.createElement('div');bk.className='sheetb';
-  const draw=()=>{bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Edit rings"><div class="grab"></div><h2 style="font-size:22px;font-weight:700">Your rings</h2><p class="sub" style="margin-top:4px;color:var(--sec);font-size:14px">Up to four. The first is the outside ring.</p>
+  const draw=()=>{bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Edit rings"><div class="grab"></div><h2 style="font-size:22px;font-weight:700">Your vitals</h2><p class="sub" style="margin-top:4px;color:var(--sec);font-size:14px">Up to four. The first is the outside ring.</p>
     ${cfg.map((c,k)=>{const T=RING_TYPES[c.t];return `<div style="padding:14px 0;border-bottom:1px solid var(--hair)">
       <div style="display:flex;gap:8px;align-items:center"><select data-k="${k}" data-f="t" aria-label="Ring ${k+1} type" style="flex:1">${['c','m','l'].map(gk=>`<optgroup label="${RGRP[gk]}">${Object.entries(RING_TYPES).filter(([id,t])=>(t.grp||(['money','kwsp','vol','month'].includes(id)?'m':'c'))===gk).map(([id,t])=>`<option value="${id}"${id===c.t?' selected':''}>${t.t}</option>`).join('')}</optgroup>`).join('')}</select>
       <button type="button" class="btn" data-k="${k}" data-a="up" aria-label="Move up" ${k?'':'disabled'} style="width:40px;padding:0;justify-content:center">↑</button><button type="button" class="btn" data-k="${k}" data-a="rm" aria-label="Remove" ${cfg.length>1?'':'disabled'} style="width:40px;padding:0;justify-content:center">✕</button></div>
@@ -1906,9 +1906,9 @@ function ringShare(){
   const n=R.length,W=n>3?62:76,gp=20;R.forEach((r,k)=>{const rad=400-W/2-k*(W+gp),cx=S/2,cy=520;x.lineCap='round';x.lineWidth=W;x.strokeStyle=RC[r.col]+'33';x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.stroke();x.strokeStyle=RC[r.col];x.beginPath();x.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,r.p));x.stroke()});
   x.fillStyle='#E9F2EF';x.font='700 56px "IBM Plex Sans", sans-serif';x.textAlign='left';
   R.forEach((r,k)=>{const y=1010+k*72;x.fillStyle=RC[r.col];x.beginPath();x.arc(110,y-16,14,0,Math.PI*2);x.fill();x.fillStyle='#E9F2EF';x.font='600 40px "IBM Plex Sans", sans-serif';x.fillText(r.t,145,y);x.textAlign='right';x.fillStyle=RC[r.col];x.font='700 44px "IBM Plex Sans", sans-serif';x.fillText(Math.round(r.p*100)+'%',S-100,y);x.textAlign='left'});
-  drawLogo(x,110,48,64);x.fillStyle='#8FA39F';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('MedRetire MY · my career rings',196,94);
+  drawLogo(x,110,48,64);x.fillStyle='#8FA39F';x.font='500 30px "IBM Plex Sans", sans-serif';x.fillText('MedRetire MY · my vitals',196,94);
   c.toBlob(async b=>{const f=new File([b],'medretire-rings.png',{type:'image/png'});
-    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My career rings'});return}}catch(e){if(e.name==='AbortError')return}
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My vitals'});return}}catch(e){if(e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='medretire-rings.png';document.body.appendChild(a);a.click();a.remove()},'image/png');
 }
 let LM=null;addEventListener('resize',()=>{if(LM&&$('cline'))careerLine($('cline'),LM)});
@@ -2128,7 +2128,7 @@ function whatChanged(v,mine,cur,R){
 }
 function homeGuide(v,mine,cur,R){
   const H=headsUp(v,mine,cur);HEADS.dot=H.length>0;
-  const tips=[...H.map(h=>['Coming up',h]),...R.map(x=>[x.t,`${esc(x.s)}. ${RING_TYPES[x.type].d}.`]),['Your rings','Tap <b>Customise</b> to choose up to four rings, their colours and goals.']];
+  const tips=[...H.map(h=>['Coming up',h]),...R.map(x=>[x.t,`${esc(x.s)}. ${RING_TYPES[x.type].d}.`]),['Your vitals','Tap <b>Customise</b> to choose up to four rings, their colours and goals.']];
   let k=0;const next=()=>{const t=tips[k%tips.length];k++;say(t[0],t[1],tips.length>1?'Next tip':null,t[0]==='Coming up'?moodFor(t[1]):'happy')};GQ=next;return {H,next};
 }
 function pathGuide(){
@@ -2183,7 +2183,7 @@ function onbCheck(gross){svSheet(`<h2 style="font-size:22px;font-weight:700">Doe
    bk.querySelector('#ocFix').addEventListener('click',()=>{close();onbEnd();location.hash='#profile';setTimeout(()=>{const f=$('docfs');if(f){f.closest('details').open=true;scrollTo({top:f.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}},300)});
    bk.querySelector('#ocLater').addEventListener('click',done);
    bk.addEventListener('click',e=>{if(e.target===bk)setTimeout(onbTour,250)})})}
-const TOUR=[['.ringc','Your rings','Each ring fills as you near a goal. Tap one to see how; the pencil lets you choose your own.'],
+const TOUR=[['.ringc','Your vitals','Each ring fills as you near a goal. Tap one to see how; the pencil lets you choose your own.'],
   ['.tabs a[href="#income"]','Income','This month, this year and every payslip line, with tax and KWSP.'],
   ['.tabs a[href="#service"]','Your service','Log calls, leave and claims. Your numbers follow what you log.']];
 function onbTour(k){k=k||0;document.querySelectorAll('.tour').forEach(x=>x.remove());const T=TOUR[k],el=T&&document.querySelector(T[0]);if(!T){onbEnd();return}if(!el){onbTour(k+1);return}
@@ -2531,7 +2531,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.52.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:274},UPD={asked:false};
+const APP={ver:'2.53.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:274},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

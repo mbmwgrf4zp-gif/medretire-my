@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.53.0 (branch v2.53-vitals): Your vitals
+- The ring card is now Your vitals
+- Default rings, outside to inside: Calls survived (on-call this month; Next pay bump if no on-call), Payday countdown (next gaji), Escape days used (annual leave). Rings you already changed stay as you set them
+- Every ring has a lighter name, e.g. Pay collected, KWSP piggy bank, Brain gains, Tax relief bingo; the description under each name stays plain
+
 ## 2.52.0 (branch v2.52-og): new link preview image
 - og.jpg shows the new tagline with the Your service calendar and the Home rings (sample profile, no real data); image address versioned so WhatsApp fetches the new one
 

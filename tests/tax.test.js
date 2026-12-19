@@ -125,7 +125,7 @@ test('locum and FPP: taxed with gaji in the year entered, carried forward only i
   assert.ok(y(b, 2027).tax.payable > y(a, 2027).tax.payable);
   assert.equal(y(b, 2028).tax.payable, y(a, 2028).tax.payable, 'not carried forward');
   assert.equal(y(c, 2028).tax.income - y(a, 2028).tax.income, 30000, 'carried forward');
-  assert.deepEqual(T.otherIncome({ inc_loc: 5000 }, 2027), { loc: 0, fpp: 0, sum: 0 }, 'no year: ignored');
+  assert.equal(T.otherIncome({ inc_loc: 5000 }, 2027).sum, 0, 'no year: ignored');
 });
 test('current year (December): locum added once, the same as the main calculator [125]', () => {
   const v = { dob: '1985-01-01', start: '2012-01-01', grade: 'UD12', sal: 9000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_oc: false, kwV: 3 };
@@ -142,13 +142,42 @@ test('first projected year counts KWSP already paid this year in the EPF relief 
   assert.equal(y.tax.reliefs.epf, 4000, 'six months already paid plus the rest reach the RM4,000 cap');
 });
 
-test('claims log: received locum and FPP count in the year received and replace the yearly totals [125]', () => {
+test('claims log: FPP by year received; locum (business) by month worked; each kind on its own [125]', () => {
   const v = { incY: 2027, inc_loc: 50000, inc_carry: true, xcl: [
-    { k: 'loc', rcv: 3000, rcvD: '2027-01-20' }, { k: 'loc', rcv: 2500, rcvD: '2027-03-02' }, { k: 'fpp', rcv: 1200, rcvD: '2027-02-28' },
-    { k: 'loc', rcv: 4000, rcvD: '2028-01-05' }, { k: 'loc', rcv: '', rcvD: '' }] };
-  assert.deepEqual(T.otherIncome(v, 2027), { loc: 5500, fpp: 1200, sum: 6700, src: 'log' });
-  assert.deepEqual(T.otherIncome(v, 2028), { loc: 4000, fpp: 0, sum: 4000, src: 'log' }, 'December work paid in January counts next year');
-  assert.equal(T.otherIncome(v, 2029).sum, 50000, 'no received claims: yearly total carried forward');
+    { k: 'fpp', m: '2026-12', amt: 1200, pay: [{ rcv: 1200, d: '2027-02-28' }] },
+    { k: 'fpp', m: '2027-11', amt: 4000, pay: [{ rcv: 4000, d: '2028-01-05' }] },
+    { k: 'loc', m: '2027-03', amt: 3000, pay: [] }, { k: 'loc', m: '2027-05', amt: 2500, pay: [{ rcv: 2000, d: '2027-08-01' }], done: true }] };
+  const y27 = T.otherIncome(v, 2027);
+  assert.deepEqual([y27.loc, y27.fpp, y27.src.loc, y27.src.fpp], [5000, 1200, 'log', 'log'], 'locum earned in 2027: 3,000 claimed (unpaid) + 2,000 settled');
+  assert.deepEqual([T.otherIncome(v, 2028).fpp, T.otherIncome(v, 2028).loc, T.otherIncome(v, 2028).src.loc], [4000, 50000, 'manual'], 'December work paid in January: FPP next year; locum total carried forward');
+  const e = T.otherIncome({ ...v, locBasis: 'emp' }, 2027);
+  assert.equal(e.loc, 2000, 'locum as employment income: only what was received in 2027');
+  assert.equal(T.otherIncome({ xcl: [{ k: 'loc', rcv: 900, rcvD: '2027-04-01' }], locBasis: 'emp' }, 2027).loc, 900, 'old one-payment entries still read');
+});
+test('audit 7: manual locum and logged FPP in the same year are both counted [125]', () => {
+  const o = T.otherIncome({ incY: 2027, inc_loc: 12000, xcl: [{ k: 'fpp', m: '2027-04', amt: 20000, pay: [{ rcv: 20000, d: '2027-05-01' }] }] }, 2027);
+  assert.deepEqual([o.loc, o.fpp, o.sum], [12000, 20000, 32000]);
+});
+test('audit 8: one FPP claim paid in two instalments across two years [125]', () => {
+  const v = { xcl: [{ k: 'fpp', m: '2026-11', amt: 20000, pay: [{ rcv: 10000, d: '2026-12-20' }, { rcv: 10000, d: '2027-01-25' }] }] };
+  assert.deepEqual([T.otherIncome(v, 2026).fpp, T.otherIncome(v, 2027).fpp], [10000, 10000]);
+});
+test('audit 9: a locum payslip line is skipped when the claims log or totals cover locum [125]', () => {
+  const base = { dob: '1985-01-01', start: '2012-01-01', grade: 'UD12', sal: 9000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_oc: false, kwV: 3,
+    ex: [{ name: 'Private locum', amt: 1000, sep: true, kind: 'loc' }] };
+  const y = r => T.byYear(M.project(r, 'kwsp', 5.75, 2027 * 12 - 1).ledger, r).find(z => z.year === 2027);
+  const lineOnly = y(base), both = y({ ...base, incY: 2027, inc_loc: 12000 });
+  assert.equal(both.tax.income, lineOnly.tax.income, '12,000 counted once, not twice');
+  assert.equal(both.dupSkipped, 12000);
+  assert.equal(M.exKind({ name: 'Elaun Bertugas Selepas Waktu Pejabat (locum)' }), '', 'KKM after-hours allowance is not private locum');
+});
+test('audit 10 and outstanding: full-year tax kept, incremental tax, part-paid claims still outstanding [125]', () => {
+  const v = { dob: '1985-01-01', start: '2012-01-01', grade: 'UD12', sal: 9000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_oc: false, kwV: 3, incY: 2027, inc_loc: 20000 };
+  const y = T.byYear(M.project(v, 'kwsp', 5.75, 2027 * 12 + 5).ledger, v)[0];
+  assert.ok(y.months < 12 && y.tax.yearPayable > y.tax.payable, 'the year figure is the whole year');
+  assert.ok(y.otherTax > 0 && y.otherTax < 20000 * 0.3);
+  assert.deepEqual(T.claimStatus({ amt: 17035, pay: [{ rcv: 14670, d: '2026-12-01' }] }), { got: 14670, amt: 17035, out: 2365, adj: 0 });
+  assert.deepEqual(T.claimStatus({ amt: 17035, pay: [{ rcv: 14670, d: '2026-12-01' }], done: true }), { got: 14670, amt: 17035, out: 0, adj: 2365 });
 });
 test('claims log reaches the tax for that year through the ledger [125]', () => {
   const base = { dob: '1985-01-01', start: '2012-01-01', grade: 'UD12', sal: 9000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_oc: false, kwV: 3 };

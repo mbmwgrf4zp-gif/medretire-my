@@ -811,6 +811,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 
 <details class="grp"><summary><span><b>Tax: other income and reliefs</b><small id="gs7"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <fieldset>
+<legend>Other income and tax reliefs <span class="tagq">Optional</span></legend>
     <div class="opt on" style="gap:8px;margin-bottom:12px"><b style="font-size:14px;font-weight:500">Other income, taxed with your gaji</b>
       <div class="two">
         <label>Private locum, RM this year<input type="number" id="inc_loc" min="0" inputmode="decimal" placeholder="0"><span class="help">Total for the year, before tax</span></label>
@@ -819,7 +820,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
       <label class="chk"><input type="checkbox" id="inc_carry"><span>Assume the same every year<span class="help">Off: next year onward has no locum or FPP</span></span></label>
       <input type="hidden" id="incY">
       <span class="help">Locum outside KKM needs your Head of Department's written approval. Don't also add these as payslip lines, or they count twice.</span>
-    </div><legend>Tax reliefs <span class="tagq">Optional</span></legend>
+    </div>
     <p class="note">Enter what you actually pay in a year. Self relief and KWSP relief are added for you. Each amount is capped at LHDN's limit.</p>
     <label class="chk"><input type="checkbox" id="tx_spouse"><span>Spouse has no income, or only tax-exempt income<span class="help">RM4,000 spouse relief. Not if your spouse has taxable income and you are assessed separately. Joint assessment is not modelled.</span></span></label>
     <div class="two">

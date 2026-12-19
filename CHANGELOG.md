@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.55.0 (branch v2.55-fx): 12 new animations
+- Big moments: Gaji day (RM notes rain, Steth dances), any ring reaching 100% (ECG flatline, "Clear!", zap, heartbeat back), Day 1,000s and service anniversaries (fireworks)
+- Small scenes: call logged (coffee fills), leave logged (plane, escape mode), 20 CPD points for the APC (cap toss), level up the month before an increment or promotion, post-call survivor (the day after a logged call), 3am mode (dim screen, "Go sleep, doctor"), Friday after 5pm (weekend sway), Maggi season (last days of a 35-day gaji gap), tax refund boomerang
+- Each at most once a day (level up once a month, rings once per period); tap to skip; reduced-motion users get the text without movement
+
 ## 2.54.0 (branch v2.54-notile): one place for next gaji
 - The Next gaji tile is gone from Home; the Payday countdown ring shows it
 - Tap the Payday countdown ring for the full gaji and pencen table and the calendar buttons (also in Reference)

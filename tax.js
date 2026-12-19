@@ -79,8 +79,14 @@
     const y0 = Math.floor(Number(v.tx_homeY)); if (!pos(v.tx_home) || !Number.isFinite(y0) || year < y0 || year > y0 + 2) return 0;
     return Math.min(v.tx_homeHi ? CAPS.homeHi : CAPS.homeLo, pos(v.tx_home));
   }
-  // Locum and FPP for a year [125]: yearly totals for the year they were entered (incY); later years only if carried forward.
+  // Locum and FPP for a year [125]. Claims log first: amounts received in that year (cash basis), when any were logged.
+  // Otherwise the yearly totals for the year they were entered (incY); later years only if carried forward.
   function otherIncome(v, year) {
+    const got = (v && Array.isArray(v.xcl) ? v.xcl : []).filter(x => x && x.rcvD && +String(x.rcvD).slice(0, 4) === year);
+    if (got.length) {
+      const s = k => r2(got.filter(x => x.k === k).reduce((t, x) => t + pos(x.rcv), 0)), loc = s('loc'), fpp = s('fpp');
+      return { loc, fpp, sum: r2(loc + fpp), src: 'log' };
+    }
     const y0 = Math.floor(Number(v && v.incY)); if (!y0) return { loc: 0, fpp: 0, sum: 0 };
     const on = year === y0 || (!!v.inc_carry && year > y0), loc = on ? pos(v.inc_loc) : 0, fpp = on ? pos(v.inc_fpp) : 0;
     return { loc, fpp, sum: loc + fpp };

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.59.0 (branch v2.59-claims): locum and FPP claims log
+- Your service → Claims: log each locum or FPP claim by the month you worked, with the amount claimed. Mark received when the money comes in (amount and date); part payments show as part paid
+- Summary: locum and FPP received this year, and how much is still waiting
+- Tax: amounts received in a year count in that year (December work paid in January counts next year) and replace the yearly totals in Your details for that year
+
 ## 2.58.0 (branch v2.58-otherinc): locum and FPP for tax
 - Your details → Tax: other income and reliefs now starts with Private locum and FPP, as totals for this year. They are added to that year's income and taxed once with your gaji, and shown in the tax breakdown
 - Next year onward: none, unless you tick Assume the same every year

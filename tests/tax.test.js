@@ -141,3 +141,17 @@ test('first projected year counts KWSP already paid this year in the EPF relief 
   assert.equal(y.year, 2027); assert.ok(y.months < 12);
   assert.equal(y.tax.reliefs.epf, 4000, 'six months already paid plus the rest reach the RM4,000 cap');
 });
+
+test('claims log: received locum and FPP count in the year received and replace the yearly totals [125]', () => {
+  const v = { incY: 2027, inc_loc: 50000, inc_carry: true, xcl: [
+    { k: 'loc', rcv: 3000, rcvD: '2027-01-20' }, { k: 'loc', rcv: 2500, rcvD: '2027-03-02' }, { k: 'fpp', rcv: 1200, rcvD: '2027-02-28' },
+    { k: 'loc', rcv: 4000, rcvD: '2028-01-05' }, { k: 'loc', rcv: '', rcvD: '' }] };
+  assert.deepEqual(T.otherIncome(v, 2027), { loc: 5500, fpp: 1200, sum: 6700, src: 'log' });
+  assert.deepEqual(T.otherIncome(v, 2028), { loc: 4000, fpp: 0, sum: 4000, src: 'log' }, 'December work paid in January counts next year');
+  assert.equal(T.otherIncome(v, 2029).sum, 50000, 'no received claims: yearly total carried forward');
+});
+test('claims log reaches the tax for that year through the ledger [125]', () => {
+  const base = { dob: '1985-01-01', start: '2012-01-01', grade: 'UD12', sal: 9000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_oc: false, kwV: 3 };
+  const y = r => T.byYear(M.project(r, 'kwsp', 5.75, 2027 * 12 - 1).ledger, r).find(z => z.year === 2027);
+  assert.equal(y({ ...base, xcl: [{ k: 'fpp', rcv: 8000, rcvD: '2027-06-30' }] }).tax.income - y(base).tax.income, 8000);
+});

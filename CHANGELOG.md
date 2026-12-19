@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.57.0 (branch v2.57-editpost): edit postings
+- Every posting has an Edit button: the form fills in, Save posting updates it in place (Cancel leaves it as it was)
+- Postings not yet matched to the KKM list say Edit or match
+
 ## 2.55.0 (branch v2.55-fx): 12 new animations
 - Big moments: Gaji day (RM notes rain, Steth dances), any ring reaching 100% (ECG flatline, "Clear!", zap, heartbeat back), Day 1,000s and service anniversaries (fireworks)
 - Small scenes: call logged (coffee fills), leave logged (plane, escape mode), 20 CPD points for the APC (cap toss), level up the month before an increment or promotion, post-call survivor (the day after a logged call), 3am mode (dim screen, "Go sleep, doctor"), Friday after 5pm (weekend sway), Maggi season (last days of a 35-day gaji gap), tax refund boomerang

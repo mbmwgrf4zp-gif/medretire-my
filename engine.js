@@ -226,13 +226,19 @@
     if (!lg) return 0;
     return pos(lg.xh) * (st === 'SP' ? 0 : CLIN.xh) + pos(lg.ss) * (st === 'SP' ? CLIN.ssSP : CLIN.ssMO) + pos(lg.air) * CLIN.air;
   }
+  // A payslip line that is really locum or FPP (quick add, or named so), so tax can skip it when the claims log or yearly totals cover it [125]
+  function exKind(e) {
+    if (e && (e.kind === 'loc' || e.kind === 'fpp')) return e.kind;
+    const n = String(e && e.name || '').toLowerCase();
+    return /\bfpp\b|full paying/.test(n) ? 'fpp' : /private locum|\blocum\b/.test(n) && !/selepas waktu/.test(n) ? 'loc' : '';
+  }
   function extrasAt(v, i) { // user payslip lines with dates
-    const out = { gaji: 0, sep: 0, kw: 0, rows: [] };
+    const out = { gaji: 0, sep: 0, kw: 0, rows: [], sepLoc: 0, sepFpp: 0 };
     for (const e of (Array.isArray(v.ex) ? v.ex : [])) {
       const f = idxOf(e.from), t = idxOf(e.to), a = pos(e.amt);
       if (!a || (f !== null && i < f) || (t !== null && i > t)) continue;
       out.rows.push({ name: String(e.name || 'Other'), amt: a, sep: !!e.sep });
-      if (e.sep) out.sep += a; else { out.gaji += a; if (e.kwsp) out.kw += a; }
+      if (e.sep) { out.sep += a; const k = exKind(e); if (k === 'loc') out.sepLoc += a; else if (k === 'fpp') out.sepFpp += a; } else { out.gaji += a; if (e.kwsp) out.kw += a; }
     }
     return out;
   }
@@ -727,7 +733,7 @@
         promo: r2(evs.filter(e => e.k === 'pro').reduce((t, e) => t + e.a, 0)),
         itp: r2(fx.itp * frac), itk: r2(fx.itk * frac), itka: r2(fx.itka * frac), itju: r2(fx.itju * frac), otherFixed: r2(fx.other * frac),
         bip: r2(dc.inc * frac), bipk: r2(dc.bipk * frac), bish: r2(dc.bish * frac), bipp: r2(dc.bipp * frac), reg: r2(dc.reg * frac), pkdHs: r2(dc.other * frac),
-        extras: r2(exG), gross: r2(gross), taxable: r2(taxable), oncall: r2(oc), ocEx: r2(etap), wage: r2(wage), ee: c.ee, er: c.er, socso: soEe, vol, div: r2(divC), bal: r2(pre + emas + accP + accE)
+        extras: r2(exG), gross: r2(gross), taxable: r2(taxable), oncall: r2(oc), ocEx: r2(etap), sepLoc: r2(ex.sepLoc * frac), sepFpp: r2(ex.sepFpp * frac), wage: r2(wage), ee: c.ee, er: c.er, socso: soEe, vol, div: r2(divC), bal: r2(pre + emas + accP + accE)
       });
     };
     for (let i = cur + 1; i < ret; i++) {
@@ -1016,7 +1022,7 @@
     const lines = L.filter(x => x[2] > 0).map(x => [x[0], x[1], r2(x[2])]), gross = r2(lines.reduce((t, x) => t + x[2], 0));
     const wage = basic + kwFixed(fx) + A.kw + ex.kw, k = v.scheme === 'kwsp' ? kwspContrib(wage) : { ee: 0, er: 0 }, taxable = r2(gross - taxExempt(fx, A));
     const so = socsoApplies(v) ? socsoAct4(gross + onCall(i, v) + ex.sep) : { ee: 0, er: 0 }; // PERKESO counts ETAP as wages [103]
-    return { lines, gross, taxable, wage: r2(wage), ee: k.ee, er: k.er, socso: so.ee, socsoEr: so.er, net: r2(gross - k.ee - so.ee), sep: ex.sep };
+    return { lines, gross, taxable, wage: r2(wage), ee: k.ee, er: k.er, socso: so.ee, socsoEr: so.er, net: r2(gross - k.ee - so.ee), sep: ex.sep, sepLoc: ex.sepLoc, sepFpp: ex.sepFpp };
   }
 
   // ---------- Allowance registry ----------
@@ -1052,7 +1058,7 @@
   }
 
   return {
-    schemeChoiceOpen, cpdCycle, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

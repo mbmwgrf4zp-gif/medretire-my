@@ -79,26 +79,45 @@
     const y0 = Math.floor(Number(v.tx_homeY)); if (!pos(v.tx_home) || !Number.isFinite(y0) || year < y0 || year > y0 + 2) return 0;
     return Math.min(v.tx_homeHi ? CAPS.homeHi : CAPS.homeLo, pos(v.tx_home));
   }
-  // Locum and FPP for a year [125]. Claims log first: amounts received in that year (cash basis), when any were logged.
-  // Otherwise the yearly totals for the year they were entered (incY); later years only if carried forward.
+  // Claims log entries, old (one payment) or new (payments list) [125]
+  function claimPays(x) {
+    if (Array.isArray(x.pay)) return x.pay.filter(p => p && pos(p.rcv) > 0 && p.d);
+    return x.rcvD && pos(x.rcv) > 0 ? [{ rcv: x.rcv, d: x.rcvD }] : [];
+  }
+  function claimStatus(x) {
+    const got = r2(claimPays(x).reduce((t, p) => t + pos(p.rcv), 0)), amt = pos(x.amt);
+    return { got, amt, out: x.done ? 0 : r2(Math.max(0, amt - got)), adj: x.done ? r2(Math.max(0, amt - got)) : 0 };
+  }
+  // Locum and FPP for a year [125], each kind on its own.
+  // FPP is employment income, taxed in the year received (s. 25(1)). Locum: as employment income (year received), or as
+  // business income (s. 4(a)), taxed in the year it is earned, i.e. the month worked: the amount claimed, or what was finally
+  // received once the claim is settled. A kind with log entries for the year uses the log; otherwise the yearly total entered
+  // for that year (incY), and later years only if carried forward.
   function otherIncome(v, year) {
-    const got = (v && Array.isArray(v.xcl) ? v.xcl : []).filter(x => x && x.rcvD && +String(x.rcvD).slice(0, 4) === year);
-    if (got.length) {
-      const s = k => r2(got.filter(x => x.k === k).reduce((t, x) => t + pos(x.rcv), 0)), loc = s('loc'), fpp = s('fpp');
-      return { loc, fpp, sum: r2(loc + fpp), src: 'log' };
-    }
-    const y0 = Math.floor(Number(v && v.incY)); if (!y0) return { loc: 0, fpp: 0, sum: 0 };
-    const on = year === y0 || (!!v.inc_carry && year > y0), loc = on ? pos(v.inc_loc) : 0, fpp = on ? pos(v.inc_fpp) : 0;
-    return { loc, fpp, sum: loc + fpp };
+    const L = v && Array.isArray(v.xcl) ? v.xcl : [], biz = (v && v.locBasis) !== 'emp';
+    const fromLog = k => {
+      const C = L.filter(x => x && x.k === k);
+      if (k === 'loc' && biz) {
+        const Y = C.filter(x => x.m && +String(x.m).slice(0, 4) === year);
+        return Y.length ? r2(Y.reduce((t, x) => { const s = claimStatus(x); return t + (x.done ? s.got : Math.max(s.amt, s.got)); }, 0)) : null;
+      }
+      const P = [].concat(...C.map(claimPays)).filter(p => +String(p.d).slice(0, 4) === year);
+      return P.length ? r2(P.reduce((t, p) => t + pos(p.rcv), 0)) : null;
+    };
+    const y0 = Math.floor(Number(v && v.incY)), manOn = !!y0 && (year === y0 || (!!(v && v.inc_carry) && year > y0));
+    const one = k => { const g = fromLog(k); return g !== null ? { amt: g, src: 'log' } : { amt: manOn ? pos(v[k === 'loc' ? 'inc_loc' : 'inc_fpp']) : 0, src: manOn ? 'manual' : '' }; };
+    const a = one('loc'), b = one('fpp');
+    return { loc: a.amt, fpp: b.amt, sum: r2(a.amt + b.amt), src: { loc: a.src, fpp: b.src }, locBasis: biz ? 'business' : 'employment' };
   }
   // This calendar year when the projection has already moved on (December): this month's payslip for the whole year,
   // or year-to-date figures plus this month; plus locum and FPP. Moved here from the page (v2.58).
   function currentYear(v, P, oc, year) {
     const ok = x => x !== '' && x != null && !isNaN(+x), hasY = ok(v.ytdInc), oi = otherIncome(v, year);
-    const sep = hasY ? P.sep : 12 * P.sep, inc = (hasY ? +v.ytdInc + P.taxable : 12 * P.taxable) + sep;
+    const dupM = (oi.src.loc ? P.sepLoc || 0 : 0) + (oi.src.fpp ? P.sepFpp || 0 : 0);
+    const sep = (hasY ? 1 : 12) * (P.sep - dupM), inc = (hasY ? +v.ytdInc + P.taxable : 12 * P.taxable) + sep;
     const exA = 12 * (P.gross - P.taxable) + (hasY ? oc : 12 * oc), ee = ok(v.ytdEe) ? +v.ytdEe + P.ee : 12 * P.ee;
-    const t = assess(v, year, inc + oi.sum, ee, 0, 12 * P.socso);
-    return { year, months: 12, gaji: inc - sep, separate: sep, arrears: 0, exempt: 0, ee, vol: 0, socso: 12 * P.socso, otherInc: oi,
+    const t = assess(v, year, inc + oi.sum, ee, 0, 12 * P.socso), tNo = oi.sum ? assess(v, year, inc, ee, 0, 12 * P.socso) : t;
+    return { year, months: 12, gaji: inc - sep, separate: sep, arrears: 0, exempt: 0, ee, vol: 0, socso: 12 * P.socso, otherInc: oi, otherTax: r2(t.payable - tNo.payable), dupSkipped: r2((hasY ? 1 : 12) * dupM),
       tax: Object.assign({}, t, { priorEstimate: 0, yearPayable: t.payable }), allowEx: exA, takeHome: r2(inc + oi.sum + exA - ee - 12 * P.socso - t.payable), current: true, priorActual: hasY };
   }
   // PCB reconciliation for one year: PCB already deducted plus this month's PCB for the months left, against the year's tax.
@@ -130,10 +149,12 @@
     for (const x of ledger) {
       const y = Math.floor(x.i / 12);
       const a = ys[y] || (ys[y] = { year: y, months: 0, is: [], gaji: 0, separate: 0, arrears: 0, exempt: 0, ee: 0, vol: 0, socso: 0 });
-      a.months++; a.is.push(x.i); a.gaji += x.taxable != null ? x.taxable : x.gross; a.allowEx = (a.allowEx || 0) + (x.taxable != null ? x.gross - x.taxable : 0); a.separate += x.oncall - (x.ocEx || 0); a.allowEx += x.ocEx || 0; /* ETAP is exempt [118]; other separate lines stay taxable */ a.arrears += (x.arrears || 0) + (x.lenc || 0); a.exempt += x.lump || 0; a.ee += x.ee; a.vol += x.vol; a.socso += x.socso || 0; // contract gratuity: exempt cash, not taxed
+      a.months++; a.is.push(x.i); a.gaji += x.taxable != null ? x.taxable : x.gross; a.allowEx = (a.allowEx || 0) + (x.taxable != null ? x.gross - x.taxable : 0); a.separate += x.oncall - (x.ocEx || 0); a.sepLoc = (a.sepLoc || 0) + (x.sepLoc || 0); a.sepFpp = (a.sepFpp || 0) + (x.sepFpp || 0); a.allowEx += x.ocEx || 0; /* ETAP is exempt [118]; other separate lines stay taxable */ a.arrears += (x.arrears || 0) + (x.lenc || 0); a.exempt += x.lump || 0; a.ee += x.ee; a.vol += x.vol; a.socso += x.socso || 0; // contract gratuity: exempt cash, not taxed
     }
     const list = Object.values(ys).sort((p, q) => p.year - q.year), first = list[0], last = list[list.length - 1];
     return list.map(a => {
+      const oi0 = otherIncome(v, a.year), dup = (oi0.src.loc ? a.sepLoc || 0 : 0) + (oi0.src.fpp ? a.sepFpp || 0 : 0); // payslip lines that the log or totals already cover [125]
+      a.separate = r2(a.separate - dup); a.dupSkipped = r2(dup);
       const proj = a.gaji + a.separate + a.arrears;
       let prior = 0, priorEe = 0;
       if (a === first && a.months < 12) { // also when the projection starts and ends in the same year
@@ -146,9 +167,11 @@
         if (v.ytdInc !== '' && v.ytdInc != null && !isNaN(+v.ytdInc) && +v.ytdInc >= 0) { prior = +v.ytdInc; a.priorActual = true; }
         if (v.ytdEe !== '' && v.ytdEe != null && !isNaN(+v.ytdEe) && +v.ytdEe >= 0) priorEe = +v.ytdEe;
       }
-      const oi = otherIncome(v, a.year), oiHere = oi.sum * a.months / 12; a.otherInc = oi;
+      const oi = oi0, oiHere = oi.sum * a.months / 12; a.otherInc = oi;
       const tAll = assess(v, Math.max(2026, a.year), proj + prior + oi.sum, a.ee + priorEe, a.vol, a.socso * (a.months ? (a.months + (prior > 0 ? Math.min(12 - a.months, 12) : 0)) / a.months : 1));
       const tot = proj + prior + oi.sum, share = tot > 0 && (prior > 0 || oi.sum > 0) ? (proj + oiHere) / tot : 1;
+      const tNo = oi.sum ? assess(v, Math.max(2026, a.year), proj + prior, a.ee + priorEe, a.vol, a.socso * (a.months ? (a.months + (prior > 0 ? Math.min(12 - a.months, 12) : 0)) / a.months : 1)) : tAll;
+      a.otherTax = r2(tAll.payable - tNo.payable); // tax that locum and FPP add to the year
       const t = Object.assign({}, tAll, { payable: r2(tAll.payable * share), zakat: r2(tAll.zakat * share), yearPayable: tAll.payable, priorEstimate: r2(prior) });
       return Object.assign(a, { tax: t, takeHome: r2(proj + oiHere + (a.allowEx || 0) + a.exempt - a.ee - a.socso - a.vol - t.payable - t.zakat) });
     });
@@ -160,5 +183,5 @@
       return t + y.is.reduce((s, i) => s + per * Math.pow(1 + inf, -(i - cur) / 12), 0);
     }, 0);
   }
-  return { RULES, CAPS, UNTIL, LATEST, homeInterest, pcbBalance, otherIncome, currentYear, rulesFor, taxOnChargeable, reliefs, assess, byYear, taxPV };
+  return { RULES, CAPS, UNTIL, LATEST, homeInterest, pcbBalance, otherIncome, claimPays, claimStatus, currentYear, rulesFor, taxOnChargeable, reliefs, assess, byYear, taxPV };
 });

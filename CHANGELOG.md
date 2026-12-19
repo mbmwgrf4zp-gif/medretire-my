@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.60.0 (branch v2.60-claims2): fixes from the locum and FPP tax audit
+- Claims now take several payments each, with their own dates, so one claim can be paid across two tax years. Older entries convert automatically
+- Waiting shows the unpaid balance of part-paid claims; Settled marks a claim closed and shows the balance as not paid
+- Locum and FPP are reconciled separately: yearly locum total plus logged FPP both count (audit scenario 7)
+- Payslip lines for locum or FPP are left out of tax when the claims log or yearly totals cover them (scenario 9)
+- Tax screen shows the whole year's tax, with the share that falls in the months ahead (scenario 10), and how much tax locum and FPP add; the Claims tab suggests what share of each payment to set aside
+- New setting: locum taxed as business income (by month worked, the default) or employment income (by month paid). FPP is always counted when paid
+- SOURCES row 125 updated
+
 ## 2.59.0 (branch v2.59-claims): locum and FPP claims log
 - Your service → Claims: log each locum or FPP claim by the month you worked, with the amount claimed. Mark received when the money comes in (amount and date); part payments show as part paid
 - Summary: locum and FPP received this year, and how much is still waiting

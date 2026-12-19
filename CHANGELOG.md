@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.62.0: Claims are the one source for locum and FPP
+- Once a year has a locum or FPP claim in Your service → Claims, the yearly box in Your details shows the claims total, greyed out. The figure typed there is now called an estimate, and it is kept: it is used again only if those claims are removed
+- The Tax tab says which figure it uses for locum and FPP. If your claims differ from the estimate, it names the estimate that is not used and suggests logging any claims still to come
+- The Claims card says when its claims replace an estimate
+- 1 new test
+
 ## 2.61.0 (branch fix/contract-tax-firstlaunch): fixes from the live test of 2.60.0
 - Contract end date from setup is kept. Setup asked for a month, and the date box in Your details only takes a full date, so the end was dropped and every screen ran a contract officer to age 60. A month now means that month's last day, and the leaving age follows it. Setup's figure is labelled KWSP when this contract ends
 - Tax: one figure for a month everywhere. This year is assessed once (earlier months at this month's pay, or your year-to-date figures) and spread evenly over the months worked, and the Income hero, This year card, payslip deduction, Tax tab and rings all use it. The This year card no longer back-projects the year with an increment you have not had

@@ -79,6 +79,22 @@
     const y0 = Math.floor(Number(v.tx_homeY)); if (!pos(v.tx_home) || !Number.isFinite(y0) || year < y0 || year > y0 + 2) return 0;
     return Math.min(v.tx_homeHi ? CAPS.homeHi : CAPS.homeLo, pos(v.tx_home));
   }
+  // Locum and FPP for a year [125]: yearly totals for the year they were entered (incY); later years only if carried forward.
+  function otherIncome(v, year) {
+    const y0 = Math.floor(Number(v && v.incY)); if (!y0) return { loc: 0, fpp: 0, sum: 0 };
+    const on = year === y0 || (!!v.inc_carry && year > y0), loc = on ? pos(v.inc_loc) : 0, fpp = on ? pos(v.inc_fpp) : 0;
+    return { loc, fpp, sum: loc + fpp };
+  }
+  // This calendar year when the projection has already moved on (December): this month's payslip for the whole year,
+  // or year-to-date figures plus this month; plus locum and FPP. Moved here from the page (v2.58).
+  function currentYear(v, P, oc, year) {
+    const ok = x => x !== '' && x != null && !isNaN(+x), hasY = ok(v.ytdInc), oi = otherIncome(v, year);
+    const sep = hasY ? P.sep : 12 * P.sep, inc = (hasY ? +v.ytdInc + P.taxable : 12 * P.taxable) + sep;
+    const exA = 12 * (P.gross - P.taxable) + (hasY ? oc : 12 * oc), ee = ok(v.ytdEe) ? +v.ytdEe + P.ee : 12 * P.ee;
+    const t = assess(v, year, inc + oi.sum, ee, 0, 12 * P.socso);
+    return { year, months: 12, gaji: inc - sep, separate: sep, arrears: 0, exempt: 0, ee, vol: 0, socso: 12 * P.socso, otherInc: oi,
+      tax: Object.assign({}, t, { priorEstimate: 0, yearPayable: t.payable }), allowEx: exA, takeHome: r2(inc + oi.sum + exA - ee - 12 * P.socso - t.payable), current: true, priorActual: hasY };
+  }
   // PCB reconciliation for one year: PCB already deducted plus this month's PCB for the months left, against the year's tax.
   function pcbBalance(yearTax, v, monthsLeft) {
     const ytd = Number(v.pcbYtd), mo = Number(v.pcbMo);
@@ -118,15 +134,17 @@
         // Months already worked this calendar year: from January, or from the start of service if that came later.
         const x0 = ledger[0], sI = v && v.start ? (+String(v.start).slice(0, 4)) * 12 + (+String(v.start).slice(5, 7)) - 1 : NaN;
         const before = Math.max(0, Math.min(x0.i % 12, isNaN(sI) ? 12 : x0.i - sI));
-        prior = before * (x0.taxable != null ? x0.taxable : x0.gross) + before * (x0.oncall - (x0.ocEx || 0)); // ETAP so far this year is exempt [118] priorEe = before * x0.ee; // logged calls, if any
+        prior = before * (x0.taxable != null ? x0.taxable : x0.gross) + before * (x0.oncall - (x0.ocEx || 0)); /* ETAP so far this year is exempt [118] */
+        priorEe = before * x0.ee;
         // Actual year-to-date figures from payslips, when entered, replace the estimate.
         if (v.ytdInc !== '' && v.ytdInc != null && !isNaN(+v.ytdInc) && +v.ytdInc >= 0) { prior = +v.ytdInc; a.priorActual = true; }
         if (v.ytdEe !== '' && v.ytdEe != null && !isNaN(+v.ytdEe) && +v.ytdEe >= 0) priorEe = +v.ytdEe;
       }
-      const tAll = assess(v, Math.max(2026, a.year), proj + prior, a.ee + priorEe, a.vol, a.socso * (a.months ? (a.months + (prior > 0 ? Math.min(12 - a.months, 12) : 0)) / a.months : 1));
-      const share = prior > 0 ? proj / (proj + prior) : 1;
+      const oi = otherIncome(v, a.year), oiHere = oi.sum * a.months / 12; a.otherInc = oi;
+      const tAll = assess(v, Math.max(2026, a.year), proj + prior + oi.sum, a.ee + priorEe, a.vol, a.socso * (a.months ? (a.months + (prior > 0 ? Math.min(12 - a.months, 12) : 0)) / a.months : 1));
+      const tot = proj + prior + oi.sum, share = tot > 0 && (prior > 0 || oi.sum > 0) ? (proj + oiHere) / tot : 1;
       const t = Object.assign({}, tAll, { payable: r2(tAll.payable * share), zakat: r2(tAll.zakat * share), yearPayable: tAll.payable, priorEstimate: r2(prior) });
-      return Object.assign(a, { tax: t, takeHome: r2(proj + (a.allowEx || 0) + a.exempt - a.ee - a.socso - a.vol - t.payable - t.zakat) });
+      return Object.assign(a, { tax: t, takeHome: r2(proj + oiHere + (a.allowEx || 0) + a.exempt - a.ee - a.socso - a.vol - t.payable - t.zakat) });
     });
   }
   // Present value of tax paid, spread evenly over each year's months
@@ -136,5 +154,5 @@
       return t + y.is.reduce((s, i) => s + per * Math.pow(1 + inf, -(i - cur) / 12), 0);
     }, 0);
   }
-  return { RULES, CAPS, UNTIL, LATEST, homeInterest, pcbBalance, rulesFor, taxOnChargeable, reliefs, assess, byYear, taxPV };
+  return { RULES, CAPS, UNTIL, LATEST, homeInterest, pcbBalance, otherIncome, currentYear, rulesFor, taxOnChargeable, reliefs, assess, byYear, taxPV };
 });

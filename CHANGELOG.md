@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.61.0 (branch fix/contract-tax-firstlaunch): fixes from the live test of 2.60.0
+- Contract end date from setup is kept. Setup asked for a month, and the date box in Your details only takes a full date, so the end was dropped and every screen ran a contract officer to age 60. A month now means that month's last day, and the leaving age follows it. Setup's figure is labelled KWSP when this contract ends
+- Tax: one figure for a month everywhere. This year is assessed once (earlier months at this month's pay, or your year-to-date figures) and spread evenly over the months worked, and the Income hero, This year card, payslip deduction, Tax tab and rings all use it. The This year card no longer back-projects the year with an increment you have not had
+- Take-home everywhere now takes off PERKESO for contract staff (Income, rings, gaji-day message, career stops)
+- Reference: tax page now lists the allowances the app leaves out of taxable income (ITP, ITK, ITKA, ITJU, BISH, BIW, BIPW), matching the calculation (SOURCES row 112)
+- First launch: figures no longer animate from the sample doctor's numbers after setup, and a figure only rolls from its own earlier value. Automatic tips, daily scenes and the day bubble wait until the setup reveal, payslip check and tour are done, so only one popup shows at a time. The tour starts on Home or not at all
+- SOURCES row 126 added; 2 new tests
+
 ## 2.60.0 (branch v2.60-claims2): fixes from the locum and FPP tax audit
 - Claims now take several payments each, with their own dates, so one claim can be paid across two tax years. Older entries convert automatically
 - Waiting shows the unpaid balance of part-paid claims; Settled marks a claim closed and shows the balance as not paid

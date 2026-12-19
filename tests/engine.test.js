@@ -1099,3 +1099,27 @@ test('pay dates: next gaji and pencen, nothing assumed after the last announced 
   const long = M.payGaps('gaji', 2027).filter(g => g.long).map(g => g.to);
   assert.deepEqual(long, ['2027-01-25', '2027-06-17', '2027-08-25', '2027-11-25'], '35 days or more');
 });
+
+// ---------- One figure for a month's tax [126] ----------
+test('tax: the year\'s tax is spread evenly, so this month, the months ahead and the whole year agree', () => {
+  const T = require('../tax.js');
+  const v = { dob: '2001-05-10', start: '2025-12-01', retAge: 28, retType: 'tamat', appt: 'kontrak', cEnd: '2029-12-31', scheme: 'kwsp', grade: 'UD9', sal: 3130, tpg: '0', status: 'HO', epf: 0, inf: 3, house: 'full' };
+  for (const m of ['2026-03', '2026-12']) {
+    const cur = M.idxOf(m), r = M.project(v, 'kwsp', 5.75, cur - 1), y = T.byYear(r.ledger, v)[0];
+    assert.equal(r.ledger[0].i, cur);
+    assert.equal(y.yearMonths, 12, m);
+    near(y.tax.perMonth, y.tax.yearPayable / 12, m + ' per month');
+    assert.ok(Math.abs(y.tax.payable - y.tax.perMonth * y.months) < 0.1, m + ' months ahead');
+  }
+  // December: the same as this month's payslip for 12 months
+  const cur = M.idxOf('2026-12'), r = M.project(v, 'kwsp', 5.75, cur - 1), y = T.byYear(r.ledger, v)[0];
+  const c = T.currentYear(v, M.payslip(v, cur), M.onCall(cur, v), 2026);
+  near(y.tax.yearPayable, c.tax.payable, 'matches currentYear');
+});
+test('tax: whole-year take-home counts PERKESO for contract staff', () => {
+  const T = require('../tax.js');
+  const v = { dob: '2001-05-10', start: '2025-12-01', retAge: 28, retType: 'tamat', appt: 'kontrak', cEnd: '2029-12-31', scheme: 'kwsp', grade: 'UD9', sal: 3130, tpg: '0', status: 'HO', epf: 0, inf: 3, house: 'full' };
+  const cur = M.idxOf('2026-12'), r = M.project(v, 'kwsp', 5.75, cur - 1), x = r.ledger[0], y = T.byYear(r.ledger, v)[0];
+  assert.ok(x.socso > 0, 'contract staff pay PERKESO');
+  near(y.yearTakeHome, 12 * (x.gross + x.oncall - x.ee - x.socso - (x.vol || 0)) - y.tax.yearPayable, 'twelve equal months less the year\'s tax');
+});

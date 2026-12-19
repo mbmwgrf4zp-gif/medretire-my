@@ -215,7 +215,7 @@ input::placeholder{color:var(--mute)}
 .kwc b{font-size:14px;font-weight:500;color:var(--ink)}
 .kwc .chk{grid-template-columns:20px minmax(0,1fr)}
 .tagq{font:500 11px/16px var(--mono);color:var(--mute);border:1px dashed var(--hair2);border-radius:4px;padding:0 6px;white-space:nowrap}
-.note{font-size:12px;line-height:16px;color:var(--mute)}
+.note{font-size:12px;line-height:16px;color:var(--mute)}input.logv{background:var(--raised);color:var(--sec);opacity:1;cursor:default}
 .itbox{padding:12px;border-radius:8px;background:var(--raised);font-size:13px;line-height:20px;color:var(--sec)}
 .itbox .num{color:var(--ink)}
 .btn{font:500 14px/20px var(--sans);height:40px;padding:0 16px;border-radius:8px;border:0;background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background-color .15s var(--ease),transform .12s var(--ease)}
@@ -815,13 +815,13 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <legend>Other income and tax reliefs <span class="tagq">Optional</span></legend>
     <div class="opt on" style="gap:8px;margin-bottom:12px"><b style="font-size:14px;font-weight:500">Other income, taxed with your gaji</b>
       <div class="two">
-        <label>Private locum, RM this year<input type="number" id="inc_loc" min="0" inputmode="decimal" placeholder="0"><span class="help">Total for the year, before tax</span></label>
-        <label>FPP, RM this year<input type="number" id="inc_fpp" min="0" inputmode="decimal" placeholder="0"><span class="help">Your share of Full Paying Patient fees</span></label>
+        <label>Private locum, RM this year<input type="number" id="inc_loc" min="0" inputmode="decimal" placeholder="0"><input type="text" id="inc_locLog" class="logv" disabled hidden><span class="help" id="inc_locH" data-h="Your estimate for the year, before tax">Your estimate for the year, before tax</span></label>
+        <label>FPP, RM this year<input type="number" id="inc_fpp" min="0" inputmode="decimal" placeholder="0"><input type="text" id="inc_fppLog" class="logv" disabled hidden><span class="help" id="inc_fppH" data-h="Your estimated share of Full Paying Patient fees">Your estimated share of Full Paying Patient fees</span></label>
       </div>
       <label style="margin-top:4px">Locum is taxed as<select id="locBasis"><option value="biz">Business income: by the month you worked (contract for service)</option><option value="emp">Employment income: by the month you are paid</option></select><span class="help">How you declare it to LHDN: business income on Form B, or employment income with an EA form from the clinic. FPP is always counted when paid</span></label>
       <label class="chk"><input type="checkbox" id="inc_carry"><span>Assume the same every year<span class="help">Off: next year onward has no locum or FPP</span></span></label>
       <input type="hidden" id="incY">
-      <span class="help">Or log each payment in Your service → Claims: amounts received in a year replace these totals for that year. Locum outside KKM needs your Head of Department's written approval. Don't also add these as payslip lines, or they count twice.</span>
+      <span class="help">These are estimates. Once you log a claim in Your service → Claims, your claims are used for that year instead, and the box shows their total. Locum outside KKM needs your Head of Department's written approval. Don't also add these as payslip lines, or they count twice.</span>
     </div>
     <p class="note">Enter what you actually pay in a year. Self relief and KWSP relief are added for you. Each amount is capped at LHDN's limit.</p>
     <label class="chk"><input type="checkbox" id="tx_spouse"><span>Spouse has no income, or only tax-exempt income<span class="help">RM4,000 spouse relief. Not if your spouse has taxable income and you are assessed separately. Joint assessment is not modelled.</span></span></label>
@@ -935,6 +935,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="pnl needs" id="p-tx" hidden>
   <section class="card story" id="taxStory"></section>
   <div class="hero" id="taxHero"></div>
+  <p class="warn" id="taxOther" hidden></p>
   <div class="stats" id="taxStats"></div>
   <div class="sh"><h2 id="taxTitle">Reliefs and rebates</h2><a href="#profile">Edit</a></div>
   <section class="card lst" id="tax"></section>
@@ -1527,6 +1528,7 @@ function renderService(){const sv=$('v-service');if(!sv||sv.hidden)return;{const
    $('svX').innerHTML=`<h2>Locum and FPP claims</h2><p class="help" style="margin:0 0 8px">One entry per claim, by the month you worked. Add each payment as it comes in, even in parts. Mark it settled when no more is coming.</p>
     <div class="big3"><div><small>Locum received ${yr}</small><b>${RM(sumK('loc'))}</b></div><div><small>FPP received ${yr}</small><b>${RM(sumK('fpp'))}</b></div><div><small>Waiting${outN?`, ${outN} claim${outN>1?'s':''}`:''}</small><b>${outRM?RM(outRM):'–'}</b></div></div>
     ${ot?`<p class="note" style="margin:10px 0 0">Locum and FPP add about <b>${RM(ot.otherTax)}</b> to your ${yr} tax, ${rate}% of ${RM(ot.otherInc.sum)}. Set aside about <b>${rate}%</b> of each payment, unless PCB was already taken from it.</p>`:''}
+    ${ot&&ot.otherInc.est&&['loc','fpp'].some(k=>ot.otherInc.src[k]==='log'&&ot.otherInc.est[k]>0)?`<p class="note" style="margin:8px 0 0">For ${yr}, these claims replace the yearly estimate in Your details (${['loc','fpp'].filter(k=>ot.otherInc.src[k]==='log'&&ot.otherInc.est[k]>0).map(k=>(k==='loc'?'locum ':'FPP ')+RM(ot.otherInc.est[k])).join(', ')}). The estimate is kept and comes back only if you remove these claims.</p>`:''}
     ${XE>=0?'<p class="help" style="margin:8px 0 6px">Editing a claim: change it or add a payment below, then Save claim.</p>':''}
     <div class="svl">${rows.map(([x,k])=>{const c=MRTax.claimStatus(x);return`<div class="r"><span><b>${XK[x.k]||'Claim'} · ${esc(x.m?ym(MR.idxOf(x.m)):'?')}</b><small>${[x.note?esc(x.note):'',x.amt!==''&&x.amt!=null?'Claimed '+RM(+x.amt):''].filter(Boolean).join(' · ')}<br>${st(x,c)}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${XE===k?'<small style="color:var(--acc);font-weight:600">Editing</small>':`<button type="button" class="x" data-xe="${k}">${c.out>0?'Add payment':'Edit'}</button>`}<button type="button" class="x" data-dx="${k}">Remove</button></span></div>`}).join('')||emptyHTML('No claims yet. Add one for each month of locum or FPP.')}</div>
     <div class="two" style="margin-top:10px"><label>Type<select id="xK"><option value="loc">Private locum</option><option value="fpp">FPP</option></select></label><label>Month worked<input type="month" id="xM"></label></div>
@@ -1619,8 +1621,19 @@ function drawLines(){if(REDQ())return;document.querySelectorAll('.view:not([hidd
 // List rows slide in, staggered, when a page or section is shown
 function staggerIn(root){if(!root||REDQ())return;root.querySelectorAll('.lst .it').forEach((x,k)=>{x.classList.remove('sl');void x.offsetWidth;x.style.setProperty('--i',Math.min(k,12));x.classList.add('sl')})}
 function hasProfile(){try{return localStorage.getItem('medretire')!==null}catch(e){return false}}
+// Locum and FPP: Claims are the one source once a year has them. The yearly box then shows the claims total, greyed out;
+// the estimate typed there is kept (not lost) and used again only if those claims are removed.
+function incBoxes(v,cur){const yr=Math.floor(cur/12),oi=MRTax.otherIncome(v,yr);
+  for(const k of ['loc','fpp']){const inp=$('inc_'+k),lg=$('inc_'+k+'Log'),h=$('inc_'+k+'H');if(!inp||!lg||!h)continue;const on=oi.src[k]==='log',e=oi.est[k];
+   inp.hidden=on;lg.hidden=!on;lg.value=on?`${RM(oi[k])} from your ${yr} claims`:'';
+   h.textContent=on?`From Your service → Claims.${e>0?` Your estimate of ${RM(e)} is kept, but not used for ${yr}.`:''}`:h.dataset.h}}
+function otherNote(y){const o=y&&y.otherInc;if(!o||!o.src)return '';const N={loc:'Locum',fpp:'FPP'},out=[];let warn=false;
+  for(const k of ['loc','fpp']){const a=o[k],e=(o.est||{})[k]||0;
+   if(o.src[k]==='log'){out.push(`${N[k]} ${RM(a)}: from your ${y.year} claims in Your service.${e>0&&Math.abs(e-a)>=1?` Your yearly estimate of ${RM(e)} in Your details is not used for ${y.year}.${e>a?' If more is coming, log those claims too.':''}`:''}`);if(e>0&&Math.abs(e-a)>=1)warn=true}
+   else if(o.src[k]==='manual'&&a>0)out.push(`${N[k]} ${RM(a)}: your yearly estimate in Your details. Claims you log for ${y.year} will replace it.`)}
+  return out.length?(warn?WI:'<span></span>')+`<span>${out.join('<br>')}</span>`:''}
 function run(save){
-  const v=read();if(save){try{const sv=Object.assign({},v);['ocLog','ytdOc','nonrecLog','gcrBank','unpaid','ocOpen','clLog','ocRecv','ytdInc','ytdEe'].forEach(k=>delete sv[k]);localStorage.setItem('medretire',JSON.stringify(sv))}catch(e){}}
+  const v=read();incBoxes(v,nowIdx());if(save){try{const sv=Object.assign({},v);['ocLog','ytdOc','nonrecLog','gcrBank','unpaid','ocOpen','clLog','ocRecv','ytdInc','ytdEe'].forEach(k=>delete sv[k]);localStorage.setItem('medretire',JSON.stringify(sv))}catch(e){}}
   const prof=hasProfile();dayPill(v);
   {const cb=$('cBox');if(cb)cb.hidden=v.appt==='tetap';const H=MR.pastContracts(v,+v.dMid);if($('chSum'))$('chSum').textContent=H.rows.length?`${H.rows.length} contract${H.rows.length>1?'s':''}${H.outstanding?', '+RM(H.outstanding)+' to be paid':''}`:'';
    H.rows.forEach((x,k)=>{const e=$('chE'+k);if(e)e.textContent=x.eligible==='no'?'No gratuity':x.eligible==='hr'?'Requires HR confirmation':x.status==='est'?`About ${RM(x.amount)}${x.Fest?', estimate':''}`:''})}
@@ -2392,6 +2405,7 @@ function renderTax(v,ys,cur){
   if(T)yrs=[Object.assign(T.Y,{current:true})].concat(ys.filter(y=>y.year>nowY)).slice(0,3);
   TAXYRS=yrs;
   const y=yrs.find(z=>z.year===(TAXY??nowY))||cashYear(ys);if(!y){$('tax').innerHTML='';return}
+  {const h=otherNote(y),el=$('taxOther');if(el){el.hidden=!h;el.innerHTML=h}}
   const yl=z=>z.year===nowY?`This year, YA ${z.year}`:z.year===nowY+1?`Next year, YA ${z.year}`:`YA ${z.year}`;
   const t=y.tax,rl=t.reliefs,it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
   $('taxHero').innerHTML=`<div class="top2"><span class="lab">Estimated tax, ${yl(y).split(',')[0].toLowerCase()}</span><span class="chip">YA ${y.year}</span></div><div class="tyc" role="group" aria-label="Year of assessment">${yrs.map(z=>`<button type="button" data-ty="${z.year}" aria-pressed="${z===y}">${yl(z)}${z.current?(z.priorActual?' · from your payslips':' · estimate'):z.months<12?` · ${z.months} mo projected`:''}</button>`).join('')}</div><span class="big">${tw('tax',t.yearPayable??t.payable)}</span><p class="sub">For the whole year · ${(t.effective*100).toFixed(1)}% of income · top rate ${t.marginal}% · about ${RM(t.perMonth??(t.yearPayable??t.payable)/12)} a month${t.yearPayable!=null&&t.payable<t.yearPayable-0.5?(y.current?` · ${RM(t.payable)} of it from this month to December`:` · ${RM(t.payable)} of it falls in the ${y.months} month${y.months>1?'s':''} ahead`):''}</p>`;
@@ -2665,7 +2679,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.61.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:286},UPD={asked:false};
+const APP={ver:'2.62.0',date:'20 Dec 2026',rules:'19 Dec 2026',tests:287},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

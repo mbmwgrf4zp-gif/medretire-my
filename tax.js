@@ -105,9 +105,11 @@
       return P.length ? r2(P.reduce((t, p) => t + pos(p.rcv), 0)) : null;
     };
     const y0 = Math.floor(Number(v && v.incY)), manOn = !!y0 && (year === y0 || (!!(v && v.inc_carry) && year > y0));
-    const one = k => { const g = fromLog(k); return g !== null ? { amt: g, src: 'log' } : { amt: manOn ? pos(v[k === 'loc' ? 'inc_loc' : 'inc_fpp']) : 0, src: manOn ? 'manual' : '' }; };
+    const est = k => manOn ? pos(v[k === 'loc' ? 'inc_loc' : 'inc_fpp']) : 0; // the yearly estimate typed in Your details
+    const one = k => { const g = fromLog(k); return g !== null ? { amt: g, src: 'log' } : { amt: est(k), src: manOn ? 'manual' : '' }; };
     const a = one('loc'), b = one('fpp');
-    return { loc: a.amt, fpp: b.amt, sum: r2(a.amt + b.amt), src: { loc: a.src, fpp: b.src }, locBasis: biz ? 'business' : 'employment' };
+    // Claims are the one source once a kind has entries for the year; the estimate is kept (est) but not used, so the page can say so.
+    return { loc: a.amt, fpp: b.amt, sum: r2(a.amt + b.amt), src: { loc: a.src, fpp: b.src }, est: { loc: est('loc'), fpp: est('fpp') }, locBasis: biz ? 'business' : 'employment' };
   }
   // This calendar year when the projection has already moved on (December): this month's payslip for the whole year,
   // or year-to-date figures plus this month; plus locum and FPP. Moved here from the page (v2.58).

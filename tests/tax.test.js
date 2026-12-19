@@ -142,6 +142,14 @@ test('first projected year counts KWSP already paid this year in the EPF relief 
   assert.equal(y.tax.reliefs.epf, 4000, 'six months already paid plus the rest reach the RM4,000 cap');
 });
 
+test('claims are the one source: an estimate is kept and reported but not added once the year has claims [125]', () => {
+  const v = { incY: 2026, inc_loc: 20000, inc_fpp: 3000, xcl: [{ k: 'loc', m: '2026-11', amt: 500, pay: [] }] };
+  const o = T.otherIncome(v, 2026);
+  assert.deepEqual([o.loc, o.src.loc, o.est.loc], [500, 'log', 20000], 'claims replace the locum estimate, which is still known');
+  assert.deepEqual([o.fpp, o.src.fpp, o.est.fpp, o.sum], [3000, 'manual', 3000, 3500], 'FPP has no claims, so its estimate counts');
+  const n = T.otherIncome({ ...v, xcl: [] }, 2026);
+  assert.deepEqual([n.loc, n.src.loc], [20000, 'manual'], 'remove the claims and the estimate is used again');
+});
 test('claims log: FPP by year received; locum (business) by month worked; each kind on its own [125]', () => {
   const v = { incY: 2027, inc_loc: 50000, inc_carry: true, xcl: [
     { k: 'fpp', m: '2026-12', amt: 1200, pay: [{ rcv: 1200, d: '2027-02-28' }] },

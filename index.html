@@ -1814,9 +1814,6 @@ function renderDash(v,mine,P,K,cur,ys){
   const needR=R.find(x=>x.need&&x.goal),done1=R.find(x=>x.p>=1);
   const nc=((needR||near||done1||R[0]||{}).col)||'amber';
   const nudge=needR?`Set a target to start filling your <b>${needR.col} ring</b>`:near&&near.type==='year'?`Your ${near.col} ring closes in <b>${near.days} day${near.days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near.col} ring is at <b>${pct(near)}</b>${near.end?`, closing ${MON[near.end%12]} ${Math.floor(near.end/12)}`:''}`:done1?`Your ${done1.col} ring is closed`:`Each ring fills as your career moves forward`;
-  const statPay=(()=>{const k=payKind(v,mine,cur),np=MR.nextPay(k,todayISO()),nm=k==='gaji'?'Next gaji':'Next pencen';
-    if(!np)return`<a class="stat" href="#" id="payBtn"><small>${nm}</small><span class="v">–</span><span class="s">${Math.floor(cur/12)+1} dates not announced yet</span></a>`;
-    const th=k==='gaji'?payTH(mine,np.i):0;return`<a class="stat" href="#" id="payBtn"><small>${nm}</small><span class="v">${np.days===0?'Today':`${np.days} day${np.days>1?'s':''}`}</span><span class="s">${pdLabel(np.d)}${th?` · about ${RM(Math.round(th))}`:''}</span></a>`})();
   const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   lastRings=R;hmRings(R);renderFab();
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
@@ -1824,7 +1821,7 @@ function renderDash(v,mine,P,K,cur,ys){
   ${R.map((x,k)=>`<button type="button" class="rl" data-ring="${k}" style="animation-delay:${.5+k*.1}s"><span style="display:flex;align-items:center;gap:12px"><span class="dot" style="background:${RC[x.col]}"></span><span><b>${x.t}</b><small>${esc(x.s)}</small></span></span><span class="pc" style="color:${RC[x.col]}">${x.need&&x.goal?'Set':pct(x)}</span></button>`).join('')}
   <div class="nudge" style="background:color-mix(in srgb, ${RC[nc]} 14%, transparent)"><svg width="30" height="30" viewBox="0 0 30 30" style="flex:none" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="color-mix(in srgb, ${RC[nc]} 25%, transparent)" stroke-width="5"/><circle cx="15" cy="15" r="11" fill="none" stroke="${RC[nc]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="8" transform="rotate(-90 15 15)"/></svg><span>${nudge}</span></div></section>
   <div style="display:grid;gap:16px;align-content:start">
-  <div class="stats">${statPay}${statInc}<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',y1?y1.takeHome/12:0)}</span><span class="s">${y1&&y1.arrears?'Average, includes '+RM(y1.arrears)+' arrears':'Monthly average'}</span></a></div>
+  <div class="stats">${statInc}<a class="stat" href="#income"><small>Take-home, ${y1?y1.year:''}</small><span class="v">${tw('th2',y1?y1.takeHome/12:0)}</span><span class="s">${y1&&y1.arrears?'Average, includes '+RM(y1.arrears)+' arrears':'Monthly average'}</span></a></div>
   ${pro?`<a class="alert" href="#income"><span><b>${esc(pro.g)} promotion pending</b><small>Arrears about ${RM(mine.arrears)} once approved, from ${MONL[mine.arrFrom%12]} ${Math.floor(mine.arrFrom/12)}</small></span>${n(RM(mine.arrears))}</a>`:''}
   <a class="go" href="#career" data-path="1"><span class="ic" style="background:var(--amberT);color:light-dark(#9A5E00,var(--amber))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6"/></svg></span><span><b>Your career path</b><small>${esc($('pathTitle').textContent||'Every stop from housemanship to retirement')}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   <section class="card cl"><div class="hd"><span><span style="display:block;font-size:14px;font-weight:400;color:var(--sec)">Your basic salary when you retire, ${ym(mine.ret)}</span><span class="big2" style="display:block">${tw('fin',mine.fin)}</span><span style="display:block;font-size:13px;line-height:18px;font-weight:400;color:var(--sec);margin-top:4px">From ${RM(mine.pts[0].s)} today${mine.grade!==v.grade?`, after promotions from ${v.grade} to ${mine.grade}`:''} and a yearly increment. Your ${v.scheme==='pencen'?'pension and gratuity are':'GCR is'} worked out from this.</span></span></div><svg id="cline" role="img" aria-label="Basic salary from ${RM(mine.pts[0].s)} today to ${RM(mine.fin)} at retirement"></svg><div class="ft"><span>Increments each ${MONL[(mine.ledger.at(-1)||{}).tpg??+v.tpg]||'year'}</span><span>${mine.ev.some(e=>e.k==='pro'&&e.auto)?'Promotions: KKM time-based to UD14':'Promotions as you entered them'}</span></div></section>
@@ -1834,10 +1831,10 @@ function renderDash(v,mine,P,K,cur,ys){
   {const k0=Math.max(0,R.findIndex(x=>x===(near||done1||R[0])));setTimeout(()=>{perch(k0);setTimeout(()=>{const b=$('mascotH');if(!b)return;if(R[k0]&&R[k0].p>=1){mood(b,'cheer');react(b,'hop',1300);setTimeout(()=>mood(b,'happy'),1400)}else react(b,'nod')},950)},1300)}
 }
 $('dash').addEventListener('click',e=>{
-  if(e.target.closest('#ringEdit')){ringEditor();return}if(e.target.closest('#ringShare')){ringShare();return}if(e.target.closest('#payBtn')){e.preventDefault();paySheet(read(),lastMine,nowIdx());return}
+  if(e.target.closest('#ringEdit')){ringEditor();return}if(e.target.closest('#ringShare')){ringShare();return}
   const b=e.target.closest('[data-ring]');if(b){const R=lastRings[+b.dataset.ring];if(!R)return;perch(+b.dataset.ring);
     if(R.goal||R.need){ringEditor(+b.dataset.ring);return}
-    if(['grade','promo','consult','pension'].includes(R.type)){location.hash='#career';setTimeout(()=>segSel('carSeg','mp'))}else if(R.type==='year')location.hash='#income';else ringEditor(+b.dataset.ring);return}
+    if(['grade','promo','consult','pension'].includes(R.type)){location.hash='#career';setTimeout(()=>segSel('carSeg','mp'))}else if(R.type==='year')location.hash='#income';else if(R.type==='pay')paySheet(read(),lastMine,nowIdx());else ringEditor(+b.dataset.ring);return}
   if(e.target.closest('[data-path]'))setTimeout(()=>segSel('carSeg','mp'))});
 let lastRings=[];
 function perch(k){const R=lastRings,b=$('mascotH');if(!b||!R||!R[k])return;const n=R.length,W=n>3?18:22,g=6,rad=118-W/2-k*(W+g),a=(Math.min(1,R[k].p)*360-90)*Math.PI/180;
@@ -2531,7 +2528,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.53.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:274},UPD={asked:false};
+const APP={ver:'2.54.0',date:'19 Dec 2026',rules:'19 Dec 2026',tests:274},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

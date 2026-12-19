@@ -1039,6 +1039,18 @@ test('accuracy: salary history follows the reconstruction confidence; projection
   assert.strictEqual(A.history.lvl, 3); assert.strictEqual(A.projection.lvl, 2);
 });
 
+test('accuracy: contract first, permanent later marks the salary history as a scenario until a payslip or EC date anchors it [127]', () => {
+  const v = { grade: 'UD12', start: '2017-01-03', dob: '1991-04-10', retAge: 60, appt: 'tetap', status: 'MO', apptPerm: '2023-06-01' };
+  const A = M.accuracy(v, M.idxOf('2026-12'), '2026-12-18');
+  assert.strictEqual(A.history.lvl, 1); assert.ok(A.history.why.some(w => /contract before your permanent appointment/.test(w)));
+  const B = M.accuracy({ ...v, apptPerm: '' }, M.idxOf('2026-12'), '2026-12-18');
+  assert.ok(!B.history.why.some(w => /contract before/.test(w)));
+  const C = M.accuracy({ ...v, salHist: JSON.stringify([{ d: '2026-06', sal: 6000 }]) }, M.idxOf('2026-12'), '2026-12-18');
+  assert.ok(!C.history.why.some(w => /contract before/.test(w)));
+  const D = M.accuracy({ ...v, apptEff: '2023-06-01' }, M.idxOf('2026-12'), '2026-12-18');
+  assert.ok(!D.history.why.some(w => /contract before/.test(w)));
+});
+
 // ---------- Postings set location allowances (v2.35) [116] ----------
 test('postings: a Sabah posting gives a Peninsula doctor BIW only for its months; the latest posting wins', () => {
   const v = base({ grade: 'UD12', sal: 6500, status: 'MO', workState: 'SGR', homeRegion: 'sem', c_biw: false, c_bipw: false,

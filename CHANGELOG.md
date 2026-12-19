@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.54.0 (branch v2.54-notile): one place for next gaji
+- The Next gaji tile is gone from Home; the Payday countdown ring shows it
+- Tap the Payday countdown ring for the full gaji and pencen table and the calendar buttons (also in Reference)
+
 ## 2.53.0 (branch v2.53-vitals): Your vitals
 - The ring card is now Your vitals
 - Default rings, outside to inside: Calls survived (on-call this month; Next pay bump if no on-call), Payday countdown (next gaji), Escape days used (annual leave). Rings you already changed stay as you set them

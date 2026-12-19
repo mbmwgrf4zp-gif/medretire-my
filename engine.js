@@ -1005,6 +1005,11 @@
     const R = idxOf(v.start) !== null && G[g] ? reconstruct(v, cur, today) : null;
     out.history = !R ? { lvl: 1, why: ['Enter your first appointment date.'] } : R.invalid ? { lvl: 1, why: ['Some of your dates conflict. Check them in the salary history.'] }
       : { lvl: { high: 3, medium: 2, low: 1 }[R.confidence] || 1, why: [R.confidence === 'high' ? 'Anchored by a payslip you confirmed in the last two years.' : R.confidence === 'medium' ? 'Uses your promotion dates, but no recent payslip has been confirmed.' : 'Some promotion dates are estimated, or your service began before 2013.'] };
+    // Contract first, permanent later: the rebuilt history treats contract years like permanent service. How KKM set the salary on
+    // permanent appointment is not confirmed, so without a recent payslip or an EC appointment date the history is a scenario [127].
+    { const s1 = pd(v.start), p1 = pd(v.apptPerm);
+      if (R && !R.invalid && (v.appt || 'tetap') === 'tetap' && s1 && p1 && cmpD(p1, s1) > 0 && !(v.apptEff && idxOf(v.apptEff) !== null) && R.confidence !== 'high')
+        out.history = { lvl: 1, why: out.history.why.concat('You were on contract before your permanent appointment. The history counts those years like permanent service; how your salary was set when you were made permanent is not confirmed. Type a recent payslip basic to anchor it.') }; }
     const dob = idxOf(v.dob), retI = dob !== null ? dob + 12 * num(v.retAge, 60) : null, yrs = retI !== null ? Math.max(0, (retI - cur) / 12) : 30;
     out.projection = { lvl: yrs <= 2 ? 2 : 1, why: ['Pension, gratuity and KWSP follow the official formulas.', 'The result depends on future pay revisions, promotions, on-call, inflation, KWSP dividends and tax rules.', yrs <= 2 ? 'Close to retirement, so fewer assumptions apply.' : `${Math.round(yrs)} years ahead: treat this as a scenario. It may differ by 10 to 30%.`] };
     return out;

@@ -156,11 +156,12 @@
       const oi0 = otherIncome(v, a.year), dup = (oi0.src.loc ? a.sepLoc || 0 : 0) + (oi0.src.fpp ? a.sepFpp || 0 : 0); // payslip lines that the log or totals already cover [125]
       a.separate = r2(a.separate - dup); a.dupSkipped = r2(dup);
       const proj = a.gaji + a.separate + a.arrears;
-      let prior = 0, priorEe = 0;
+      let prior = 0, priorEe = 0, before = 0, priorNet = 0;
       if (a === first && a.months < 12) { // also when the projection starts and ends in the same year
         // Months already worked this calendar year: from January, or from the start of service if that came later.
         const x0 = ledger[0], sI = v && v.start ? (+String(v.start).slice(0, 4)) * 12 + (+String(v.start).slice(5, 7)) - 1 : NaN;
-        const before = Math.max(0, Math.min(x0.i % 12, isNaN(sI) ? 12 : x0.i - sI));
+        before = Math.max(0, Math.min(x0.i % 12, isNaN(sI) ? 12 : x0.i - sI));
+        priorNet = before * (x0.gross + x0.oncall - x0.ee - (x0.socso || 0) - (x0.vol || 0)); // cash before tax in those months, at the first month's rate
         prior = before * (x0.taxable != null ? x0.taxable : x0.gross) + before * (x0.oncall - (x0.ocEx || 0)); /* ETAP so far this year is exempt [118] */
         priorEe = before * x0.ee;
         // Actual year-to-date figures from payslips, when entered, replace the estimate.
@@ -169,11 +170,15 @@
       }
       const oi = oi0, oiHere = oi.sum * a.months / 12; a.otherInc = oi;
       const tAll = assess(v, Math.max(2026, a.year), proj + prior + oi.sum, a.ee + priorEe, a.vol, a.socso * (a.months ? (a.months + (prior > 0 ? Math.min(12 - a.months, 12) : 0)) / a.months : 1));
-      const tot = proj + prior + oi.sum, share = tot > 0 && (prior > 0 || oi.sum > 0) ? (proj + oiHere) / tot : 1;
+      // The year's tax is spread evenly over the months worked in it, so every screen shows the same figure for a month.
+      const yearMonths = a.months + before, share = before > 0 ? a.months / yearMonths : 1;
       const tNo = oi.sum ? assess(v, Math.max(2026, a.year), proj + prior, a.ee + priorEe, a.vol, a.socso * (a.months ? (a.months + (prior > 0 ? Math.min(12 - a.months, 12) : 0)) / a.months : 1)) : tAll;
       a.otherTax = r2(tAll.payable - tNo.payable); // tax that locum and FPP add to the year
-      const t = Object.assign({}, tAll, { payable: r2(tAll.payable * share), zakat: r2(tAll.zakat * share), yearPayable: tAll.payable, priorEstimate: r2(prior) });
-      return Object.assign(a, { tax: t, takeHome: r2(proj + oiHere + (a.allowEx || 0) + a.exempt - a.ee - a.socso - a.vol - t.payable - t.zakat) });
+      const t = Object.assign({}, tAll, { payable: r2(tAll.payable * share), zakat: r2(tAll.zakat * share), yearPayable: tAll.payable, priorEstimate: r2(prior), perMonth: r2(tAll.payable / Math.max(1, yearMonths)) });
+      const takeHome = r2(proj + oiHere + (a.allowEx || 0) + a.exempt - a.ee - a.socso - a.vol - t.payable - t.zakat);
+      // The whole calendar year, earlier months included, for "this year" figures.
+      const oiBefore = oi.sum * before / 12, yearTakeHome = r2(takeHome + priorNet + oiBefore - (tAll.payable - t.payable) - (tAll.zakat - t.zakat));
+      return Object.assign(a, { tax: t, takeHome, yearMonths, yearTakeHome });
     });
   }
   // Present value of tax paid, spread evenly over each year's months

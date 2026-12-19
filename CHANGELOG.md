@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.58.0 (branch v2.58-otherinc): locum and FPP for tax
+- Your details → Tax: other income and reliefs now starts with Private locum and FPP, as totals for this year. They are added to that year's income and taxed once with your gaji, and shown in the tax breakdown
+- Next year onward: none, unless you tick Assume the same every year
+- Fix: the first projected year again counts KWSP already paid earlier that year in the EPF relief (lost in 2.41.0)
+- This year's tax (December) is now worked out in tax.js, not in the page
+- SOURCES row 125
+
 ## 2.57.0 (branch v2.57-editpost): edit postings
 - Every posting has an Edit button: the form fills in, Save posting updates it in place (Cancel leaves it as it was)
 - Postings not yet matched to the KKM list say Edit or match

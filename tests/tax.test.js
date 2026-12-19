@@ -115,3 +115,29 @@ test('private locum line: taxed, not a KWSP wage [121]', () => {
   assert.equal(b.wage, a.wage); assert.equal(b.ee, a.ee); assert.equal(b.gross, a.gross);
   assert.equal(b.oncall - a.oncall, 3000); assert.equal(b.ocEx, a.ocEx, 'not exempt');
 });
+
+test('locum and FPP: taxed with gaji in the year entered, carried forward only if asked [125]', () => {
+  const base = { dob: '1985-01-01', start: '2012-01-01', grade: 'UD12', sal: 9000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_oc: false, epf: 100000, kwV: 3 };
+  const ys = v => T.byYear(M.project(v, 'kwsp', 5.75, 2027 * 12 - 1).ledger, v);
+  const a = ys(base), b = ys({ ...base, inc_loc: 24000, inc_fpp: 6000, incY: 2027 }), c = ys({ ...base, inc_loc: 24000, inc_fpp: 6000, incY: 2027, inc_carry: true });
+  const y = (r, yr) => r.find(z => z.year === yr);
+  assert.equal(y(b, 2027).tax.income - y(a, 2027).tax.income, 30000);
+  assert.ok(y(b, 2027).tax.payable > y(a, 2027).tax.payable);
+  assert.equal(y(b, 2028).tax.payable, y(a, 2028).tax.payable, 'not carried forward');
+  assert.equal(y(c, 2028).tax.income - y(a, 2028).tax.income, 30000, 'carried forward');
+  assert.deepEqual(T.otherIncome({ inc_loc: 5000 }, 2027), { loc: 0, fpp: 0, sum: 0 }, 'no year: ignored');
+});
+test('current year (December): locum added once, the same as the main calculator [125]', () => {
+  const v = { dob: '1985-01-01', start: '2012-01-01', grade: 'UD12', sal: 9000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_oc: false, kwV: 3 };
+  const P = M.payslip(v, 2026 * 12 + 11);
+  const a = T.currentYear(v, P, 0, 2026), b = T.currentYear({ ...v, inc_loc: 12000, incY: 2026 }, P, 0, 2026);
+  assert.equal(b.tax.income - a.tax.income, 12000);
+  assert.equal(b.otherInc.loc, 12000);
+});
+test('first projected year counts KWSP already paid this year in the EPF relief (fix for v2.41)', () => {
+  const v = { dob: '1995-01-01', start: '2020-01-01', grade: 'UD9', sal: 4000, tpg: '1', scheme: 'kwsp', status: 'MO', retAge: 60, c_oc: false, kwV: 3 };
+  const y = T.byYear(M.project(v, 'kwsp', 5.75, 2027 * 12 + 5).ledger, v)[0];
+  assert.ok(y.ee < 4000, 'the projected months alone stay under the cap');
+  assert.equal(y.year, 2027); assert.ok(y.months < 12);
+  assert.equal(y.tax.reliefs.epf, 4000, 'six months already paid plus the rest reach the RM4,000 cap');
+});

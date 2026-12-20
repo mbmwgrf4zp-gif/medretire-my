@@ -1457,7 +1457,7 @@ function monthTH(x){return x&&x.gross?cashNet(x)-(x.tax||0):0}
 // This calendar year, assessed once on all its income (earlier months at this month's rate, or your year-to-date figures).
 // Every screen takes this month's tax and this year's tax from here, so they agree.
 let TYC=null;function thisYear(v,cur){const key=cur+'|'+JSON.stringify(v);if(TYC&&TYC.key===key)return TYC.r;const r=thisYear0(v,cur);TYC={key,r};return r}
-function thisYear0(v,cur){try{const P=MR.project(v,v.scheme,+v.dMid||5.75,cur-1),x=P.ledger[0];if(!x||x.i!==cur)return null;const Y=MRTax.byYear(P.ledger,v)[0];if(!Y||Y.year!==Math.floor(cur/12))return null;x.tax=Y.tax.perMonth;return{Y,x}}catch(e){return null}}
+function thisYear0(v,cur){try{const P=MR.project(MR.withPromos(v,cur),v.scheme,+v.dMid||5.75,cur-1),x=P.ledger[0];if(!x||x.i!==cur)return null;const Y=MRTax.byYear(P.ledger,v)[0];if(!Y||Y.year!==Math.floor(cur/12))return null;x.tax=Y.tax.perMonth;return{Y,x}}catch(e){return null}}
 function payTH(mine,i){const Lg=mine&&mine.ledger||[],x=Lg.find(r=>r.i===i)||(Lg[0]&&i<Lg[0].i&&i>=Lg[0].i-1?Lg[0]:null);return monthTH(x)}
 function payTable(yr){const G=MR.PAYDATES.gaji[yr],P=MR.PAYDATES.pencen[yr];if(!G&&!P)return`<p class="note">${yr} dates are not announced yet.</p>`;
   const gl=Object.fromEntries(MR.payGaps('gaji',yr).filter(g=>g.long).map(g=>[g.to,g.days])),pl=Object.fromEntries(MR.payGaps('pencen',yr).filter(g=>g.long).map(g=>[g.to,g.days])),td=todayISO();
@@ -1811,7 +1811,7 @@ const CHR=(cls,mood,lv)=>`<svg class="mz ${cls}" data-mood="${mood||'happy'}" vi
 // Stage outfit: HO lanyard, MO white coat collar, gazetting purple ring, specialist scrub cap, consultant gold badge. Name tag shows the grade.
 const LV={HO:{c:'#8FA39F',n:'House officer'},MO:{c:'#4C7DFF',n:'Medical officer'},TR:{c:'#4C7DFF',n:'Medical officer'},SWE:{c:'#A66BFF',n:'Gazetting specialist'},SP:{c:'#00A88F',n:'Gazetted specialist'},CON:{c:'#F2B705',n:'Consultant'},SCON:{c:'#F2B705',n:'Senior consultant'}};
 let STETH=null,STV=null;
-function lvAt(v,mine,i){const row=(mine&&mine.ledger||[]).find(x=>x.i>=i)||{};const g=row.grade||v.grade;return{st:MR.designation(v,i,g),g}}
+function lvAt(v,mine,i){const row=i<=nowIdx()?{}:(mine&&mine.ledger||[]).find(x=>x.i>=i)||{};const g=row.grade||v.grade;return{st:MR.designation(v,i,g),g}} // today: the grade on your payslip; the ledger starts next month
 function lvRing(lv){if(!lv)return'';const c=(LV[lv.st]||LV.MO).c;return`<circle cx="40" cy="70" r="26.5" fill="none" stroke="${c}" stroke-width="2.6"/>`}
 function lvAcc(lv){if(!lv)return'';const st=lv.st,c=(LV[st]||LV.MO).c;let a='';
   if(st==='HO')a+=`<path d="M31 47 Q22 66 26 80" stroke="#4C7DFF" stroke-width="2.4" fill="none"/><rect x="18" y="78" width="13" height="10" rx="2" fill="#fff" stroke="#4C7DFF" stroke-width="1.6"/><rect x="21" y="81" width="7" height="2" fill="#4C7DFF"/>`;
@@ -1915,7 +1915,8 @@ function ringsFor(v,mine,cur,ys){
 }
 function renderDash(v,mine,P,K,cur,ys){
   const y1=cashYear(ys),isP=v.scheme==='pencen',st=MR.statusAt(v,cur);
-  const nx=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k));
+  const RK=['kgt','kgm','gap','kup','pro','adv'],nx0=mine.ev.find(e=>e.i>cur&&e.a>0&&RK.includes(e.k)); // a promotion's raise counts too, so a promotion due next month is not skipped
+  const nx=nx0&&(()=>{const s=mine.ev.filter(e=>e.i===nx0.i&&e.a>0&&RK.includes(e.k)),pr=s.find(e=>e.k==='pro');return pr?{...pr,a:s.reduce((t,e)=>t+e.a,0)}:nx0})(); // same month: increment brought forward plus the promotion, added up
   const pro=mine.ev.find(e=>e.k==='pro'&&e.t.includes('backdated'));
   const R=ringsFor(v,mine,cur,ys),d=new Date();HEADS.dot=headsUp(v,mine,cur).length>0;
   const pct=x=>Math.round(x.p*100)+'%';
@@ -1923,7 +1924,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const needR=R.find(x=>x.need&&x.goal),done1=R.find(x=>x.p>=1);
   const nc=((needR||near||done1||R[0]||{}).col)||'amber';
   const nudge=needR?`Set a target to start filling your <b>${needR.col} ring</b>`:near&&near.type==='year'?`Your ${near.col} ring closes in <b>${near.days} day${near.days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near.col} ring is at <b>${pct(near)}</b>${near.end?`, closing ${MON[near.end%12]} ${Math.floor(near.end/12)}`:''}`:done1?`Your ${done1.col} ring is closed`:`Each ring fills as your career moves forward`;
-  const statInc=nx?`<a class="stat" href="#career"><small>Next increment</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
+  const statInc=nx?`<a class="stat" href="#career"><small>${nx.k==='pro'?'Next pay rise':'Next increment'}</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.k==='pro'?`${nx.auto?'if promoted to':'promotion to'} ${nx.g}`:nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   lastRings=R;hmRings(R);renderFab();
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
   <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your vitals</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
@@ -2376,9 +2377,9 @@ function renderIncome(v,mine,ys,cur){
     <div class="hsplit"><div><small>This year, ${yr}</small><b>${ty?RMc(ty.yearTakeHome??ty.takeHome):'–'}</b><span>${ty?`take-home in ${ty.yearMonths??ty.months} month${(ty.yearMonths??ty.months)>1?'s':''}, tax ${RMc(ty.tax.yearPayable??ty.tax.payable)}`:''}</span></div><div><small>Next year, ${yr+1}</small><b>${ny?RM(ny.takeHome/ny.months):'–'}</b><span>${ny?'a month on average':''}</span></div></div>`}
   const oc=MR.onCall(cur,v,i=>(i-mine.dob)/12),ex=MR.extrasAt(v,cur),nights=OCK.reduce((t,k)=>t+Math.max(0,+v['oc_'+k]||0),0);
   const it=(l,s,val,c='')=>`<div class="it ${c}"><span>${l}${s?`<small>${s}</small>`:''}</span>${n(val)}</div>`;
-  const sep=[v.c_oc?it('On-call',`Typical month, ${nights} nights, varies`,RM(oc)):'',...ex.rows.filter(e=>e.sep).map(e=>it(esc(e.name),'',RM(e.amt)))].filter(Boolean);
+  const hoNow=MR.statusAt(v,cur)==='HO'&&!oc,sep=[v.c_oc?it('On-call',hoNow?'Left out during housemanship, as in setup. Starts once you are a medical officer':`Typical month, ${nights} nights, varies`,hoNow?'–':RM(oc)):'',...ex.rows.filter(e=>e.sep).map(e=>it(esc(e.name),'',RM(e.amt)))].filter(Boolean);
   $('sepL').innerHTML=sep.length?sep.join(''):it('Nothing paid separately','Add on-call or other payments in Your details','–');
-  const fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ee=v.scheme==='kwsp'?MR.kwspContrib(+v.sal+fa.sum+A.kw+ex.kw).ee:0;
+  const fa=MR.fixedAllow(v.grade,v,cur),A=MR.doctorAllow(v.grade,cur,v),ee=v.scheme==='kwsp'?MR.payslip(v,cur).ee:0; // the payslip's own KWSP figure (Keraian is not KWSP wage)
   {const parts=[{t:'Basic',v:+v.sal,c:'#00A88F'},{t:'Fixed allowances',v:fa.sum,c:'#4C7DFF'},{t:'Doctor allowances',v:A.sum+ex.gaji,c:'#A66BFF'},{t:'On-call',v:(v.c_oc?oc:0)+ex.sep,c:'#FFAA1F'}].filter(x=>x.v>0);
    const tot=parts.reduce((t,x)=>t+x.v,0)||1,soM=Math.min(soNow,tot-ee),txM=Math.min(txNow,tot-ee-soM),thM=tot-ee-soM-txM;let x0=0;const seg1=parts.map(x=>{const o={a:x0,b:x0+x.v,c:x.c,t:x.t};x0+=x.v;return o});
    const out=[{t:'Take-home',v:thM,c:'#1ED6A6'},{t:'KWSP',v:ee,c:'#8FA39F'},{t:'PERKESO',v:soM,c:'#B9C7C4'},{t:'Tax',v:txM,c:'#FF5C8A'}].filter(x=>x.v>0);x0=0;const seg2=out.map(x=>{const o={a:x0,b:x0+x.v,c:x.c,t:x.t};x0+=x.v;return o});
@@ -2685,7 +2686,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.63.0',date:'20 Dec 2026',rules:'19 Dec 2026',tests:287},UPD={asked:false};
+const APP={ver:'2.64.0',date:'20 Dec 2026',rules:'19 Dec 2026',tests:287},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

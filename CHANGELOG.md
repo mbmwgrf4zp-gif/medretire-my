@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.63.0: fixes from the live test
+- Leave: a single Saturday or Sunday now counts as 0 days, as the hint says, and the hint says how to change it when you were rostered
+- Steth's name tag shows your own grade on every story, not the sample doctor's UD13, and shows no grade before you have a profile
+- Footer: the Share icon sits inside its button again
+- Setup: the salary step's two links sit on their own lines, the role chip reads "UD9 house officer", the figure at the top waits until you add your dates, and tips show at the top of the screen so they don't cover Continue
+- Service: tips show at the top so they don't cover the calendar hints; calendar days are no longer oversized on wide screens
+- Your details: "Sample profile" only shows while you are on the sample
+- Home salary chart: shows your increment month now, and the later one if a promotion moves it
+- Career, Explore: the headline names the service year to match the table ("year 6 of service, after 5 years done")
+- Reference: a note on why the UD9 table minimum (RM2,250) differs from the RM3,130 appointment salary
+- Claims: a note for house officers that private locum usually starts after housemanship
+- "BI Pakar" can be tapped for its meaning, like BIP
+
 ## 2.62.0: Claims are the one source for locum and FPP
 - Once a year has a locum or FPP claim in Your service → Claims, the yearly box in Your details shows the claims total, greyed out. The figure typed there is now called an estimate, and it is kept: it is used again only if those claims are removed
 - The Tax tab says which figure it uses for locum and FPP. If your claims differ from the estimate, it names the estimate that is not used and suggests logging any claims still to come

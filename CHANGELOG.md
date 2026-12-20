@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.64.0: one set of figures for this month
+- A promotion that is already due now starts next month everywhere. Before, Income and Tax put it in this month, so "This month" and the year's tax estimate used the higher grade while your payslip card showed your current one
+- Income, "This month, roughly" uses the payslip's own KWSP figure. Before, it counted Keraian as KWSP wage, so it showed a higher KWSP than the payslip card beside it
+- Home: when a promotion is due before your next increment, the card says "Next pay rise" and shows it, with the increment brought forward that month added in, instead of skipping to the increment a year later
+- Steth's name tag shows the grade you hold today
+- Income: for house officers, on-call reads "left out during housemanship" instead of RM0 for a typical month
+
 ## 2.63.0: fixes from the live test
 - Leave: a single Saturday or Sunday now counts as 0 days, as the hint says, and the hint says how to change it when you were rostered
 - Steth's name tag shows your own grade on every story, not the sample doctor's UD13, and shows no grade before you have a profile

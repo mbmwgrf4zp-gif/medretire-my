@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.65.0: clearer setup and retirement wording
+- Setup: the figure at the top waits until you pick your retirement scheme, so a KWSP-scheme doctor no longer sees a pension figure on that step
+- Setup: the KWSP balance box says that leaving it blank counts it as RM0, so KWSP at 60 will show lower than it is
+- Home: a promotion you are already eligible for reads "awaiting approval" on the pay-rise card, as on Your path
+- Retirement: with no banked leave days, GCR says so and points to Your details, instead of "0 days, includes RM1,700 fixed allowances"
+- Screen readers: each section tab is now linked to its section, and the arrow keys skip a tab that is hidden
+
 ## 2.64.0: one set of figures for this month
 - A promotion that is already due now starts next month everywhere. Before, Income and Tax put it in this month, so "This month" and the year's tax estimate used the higher grade while your payslip card showed your current one
 - Income, "This month, roughly" uses the payslip's own KWSP figure. Before, it counted Keraian as KWSP wage, so it showed a higher KWSP than the payslip card beside it

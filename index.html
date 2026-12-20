@@ -1666,7 +1666,7 @@ function run(save){
   const isP=v.scheme==='pencen';
   $('schemeTag').textContent='';
   const R=(l,s,val,c='')=>`<div class="r ${c}"><b>${l}</b>${n(val)}${s?`<small>${s}</small>`:''}</div>`;
-  const gd=`${mine.gcrDays} days, includes ${RM(mine.finAllow)} fixed allowances`;
+  const gd=+mine.gcrDays?`${mine.gcrDays} days, includes ${RM(mine.finAllow)} fixed allowances`:'No banked leave days added yet. Add them in Your details';
   const it=(l,s2,val,c='')=>`<div class="it ${c}"><span>${l}${s2?`<small>${s2}</small>`:''}</span>${n(val)}</div>`;
   $('mpFin').innerHTML=tw('mpf',mine.fin);
   $('hero').innerHTML=isP?
@@ -1924,7 +1924,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const needR=R.find(x=>x.need&&x.goal),done1=R.find(x=>x.p>=1);
   const nc=((needR||near||done1||R[0]||{}).col)||'amber';
   const nudge=needR?`Set a target to start filling your <b>${needR.col} ring</b>`:near&&near.type==='year'?`Your ${near.col} ring closes in <b>${near.days} day${near.days===1?'':'s'}</b>, at the end of the year`:near?`Your ${near.col} ring is at <b>${pct(near)}</b>${near.end?`, closing ${MON[near.end%12]} ${Math.floor(near.end/12)}`:''}`:done1?`Your ${done1.col} ring is closed`:`Each ring fills as your career moves forward`;
-  const statInc=nx?`<a class="stat" href="#career"><small>${nx.k==='pro'?'Next pay rise':'Next increment'}</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.k==='pro'?`${nx.auto?'if promoted to':'promotion to'} ${nx.g}`:nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
+  const statInc=nx?`<a class="stat" href="#career"><small>${nx.k==='pro'?'Next pay rise':'Next increment'}</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.k==='pro'?(nx.tb&&nx.tb.kind==='due'?`${nx.g}, awaiting approval`:`${nx.auto?'if promoted to':'promotion to'} ${nx.g}`):nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   lastRings=R;hmRings(R);renderFab();
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><p>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Your career today</h1></div>
   <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your vitals</b><small>Each ring fills as you near a goal. Tap one to see how</small></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
@@ -2551,8 +2551,9 @@ function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0==='sp
 window.addEventListener('hashchange',route);window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheetb').forEach(x=>x.remove());if(location.hash==='#service')setTimeout(renderService)});
 function segSel(id,p){if(id==='carSeg'&&p==='mp')setTimeout(()=>{const v=read();if(lastMine)renderPath(v,lastMine,nowIdx())});if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});setTimeout(()=>{staggerIn($('p-'+p));drawLines()},40);if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
 ['incSeg','carSeg','cmpSeg','svSeg'].forEach(id=>{const sg=$(id);
+  sg.querySelectorAll('button').forEach(b=>{const pn=$('p-'+b.dataset.p);if(!pn)return;b.id='t-'+b.dataset.p;b.setAttribute('aria-controls',pn.id);pn.setAttribute('role','tabpanel');pn.setAttribute('aria-labelledby',b.id)}); // screen readers announce which tab a section belongs to
   sg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)segSel(id,b.dataset.p)});
-  sg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...sg.querySelectorAll('button')],i=bs.findIndex(x=>x.getAttribute('aria-selected')==='true'),j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;segSel(id,bs[j].dataset.p);bs[j].focus()})});
+  sg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...sg.querySelectorAll('button')].filter(x=>!x.hidden),i=bs.findIndex(x=>x.getAttribute('aria-selected')==='true'),j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;segSel(id,bs[j].dataset.p);bs[j].focus()})});
 {const det=[...document.querySelectorAll('.meth details')];det.forEach(d=>d.dataset.t=d.textContent.toLowerCase());
  $('refQ').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),N=$('refN');let c=0;
   det.forEach(d=>{const hit=!q||d.dataset.t.includes(q);d.hidden=!hit;if(hit)c++;if(q&&hit)d.open=true;else if(!q)d.open=false});
@@ -2598,7 +2599,7 @@ const STEPS=[
  {t:'How often are you on call?',s:'A usual month. Logged calls in Your service replace this later',ok:a=>a.oc!=null,why:'ETAP is paid separately, the month after. It is often the biggest swing in what you take home.',
   h:a=>a.status==='HO'?`<p class="note" style="margin-top:20px">House officers are not paid ordinary ETAP in this app, so on-call is left out until housemanship ends. You can set it now for later.</p>${wzOc(a)}`:wzOc(a)},
  {t:'What have you built up so far?',s:'Optional. Leave blank if you don\'t know',ok:()=>true,why:'Your real balances make the projection yours. Blank stays blank: the app won\'t invent savings for you.',
-  h:a=>`<label>KWSP balance, RM<input type="number" id="wzEpf" min="0" inputmode="decimal" value="${esc(a.epf??'')}" placeholder="From the KWSP app"></label>${a.appt==='tetap'||!a.appt?`<label>Leave days you expect to bank for GCR<input type="number" id="wzGcr" min="0" max="180" inputmode="numeric" value="${esc(a.gcr??'')}" placeholder="Up to 180"><span class="help">Blank: no GCR counted until you add it</span></label>`:''}`}];
+  h:a=>`<label>KWSP balance, RM<input type="number" id="wzEpf" min="0" inputmode="decimal" value="${esc(a.epf??'')}" placeholder="From the KWSP app">${a.scheme==='kwsp'?'<span class="help">Blank counts it as RM0 today, so your KWSP at 60 will show lower than it really is</span>':''}</label>${a.appt==='tetap'||!a.appt?`<label>Leave days you expect to bank for GCR<input type="number" id="wzGcr" min="0" max="180" inputmode="numeric" value="${esc(a.gcr??'')}" placeholder="Up to 180"><span class="help">Blank: no GCR counted until you add it</span></label>`:''}`}];
 const wzKpt=a=>!!(MR.G[a.grade]&&MR.G[a.grade].kpt);
 // Suggested allowance ticks from your answers; anything you tap yourself wins.
 function wzAl(a){const base=MR.suggestAllow({status:a.status==='CONR'?'SP':a.status,grade:a.grade,workState:a.workState,homeRegion:a.homeRegion,quarters:a.house&&a.house!=='full'});return Object.assign(base,a.al||{})}
@@ -2626,7 +2627,8 @@ function wzVals(){const v=read(),a=WZ.a,o={...v};
 function wzMeter(){const o=wzVals(),cur=nowIdx();let txt='–',ce=o.appt!=='tetap'&&o.retType==='tamat'&&MR.idxOf(o.cEnd)!==null,lab=o.scheme==='pencen'?'Pension at 60, so far':ce?'KWSP when this contract ends, so far':'KWSP at 60, so far';
   const own=hasProfile()||(WZ.a.grade&&WZ.a.dob&&WZ.a.start); // never show the sample doctor's figures before you have given your own dates
   if(!own)lab='Your figure appears once you add your dates';
-  try{if(own&&!MR.validate(o,cur).some(w=>w.lvl==='error')){const r=MR.project(o,o.scheme,+o.dMid,cur);txt=o.scheme==='pencen'?(r.pensionOk?RM(r.pension)+'/mo':'–'):RMc(r.bal)}}catch(e){}
+  const noSch=own&&!hasProfile()&&!WZ.a.scheme;if(noSch)lab='Your figure appears once you choose your scheme'; // no pension figure for someone who may be on KWSP
+  try{if(own&&!noSch&&!MR.validate(o,cur).some(w=>w.lvl==='error')){const r=MR.project(o,o.scheme,+o.dMid,cur);txt=o.scheme==='pencen'?(r.pensionOk?RM(r.pension)+'/mo':'–'):RMc(r.bal)}}catch(e){}
   $('wzMl').textContent=lab;$('wzMv').textContent=txt;
   const gEl=$('wzGross');if(gEl){try{const fa=MR.fixedAllow(o.grade,o,cur),A=MR.doctorAllow(o.grade,cur,o);gEl.textContent=RM(+o.sal+fa.sum+A.sum)}catch(e){}}}
 function wzRender(){const k=WZ.k,S=STEPS[k],a=WZ.a;
@@ -2686,7 +2688,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.64.0',date:'20 Dec 2026',rules:'19 Dec 2026',tests:287},UPD={asked:false};
+const APP={ver:'2.65.0',date:'20 Dec 2026',rules:'19 Dec 2026',tests:287},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

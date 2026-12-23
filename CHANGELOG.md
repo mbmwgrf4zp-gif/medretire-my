@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.76.0: Specialise and Stay or leave in plain words
+- Both pages now use the same simple wording as Go GP: in hand, KWSP savings, lump sums, and a money words list
+- Specialise: "Doctor A" and "Doctor B" are now the friend who stays an MO and the friend who specialises. Clearer training choices
+- Stay or leave shows actual ringgit, like Go GP and Go Private, not today's money. The table now adds up to its total
+- KWSP is counted at 60 on every path, so staying and leaving are compared on the same date
+- Specialise says clearly that KWSP and pension are not in its total, and no longer shows your own accuracy badge on an example
+- Specialists get a "Going private?" button
+
 ## 2.75.0: Go Private
 - Compare has a new tab for specialists: stay, go private now, or go later. Opens on an example; My own numbers uses your details
 - Shows the salary or fees private work must pay, to keep today's money in hand and to match staying for life

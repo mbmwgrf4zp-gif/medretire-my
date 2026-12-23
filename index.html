@@ -511,7 +511,7 @@ svg path.ar.draw{animation:arIn 1.1s ease both}@keyframes arIn{from{opacity:0}}
 .story svg{width:100%;height:auto;display:block;margin-top:4px}.story svg text{font:500 11px var(--sans);fill:var(--sec)}.story svg .lane{font:600 12px var(--sans);fill:var(--ink,currentColor)}.story svg .seg{font:600 10.5px var(--sans);fill:#fff}
 .story .key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--sec)}.story .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:20px;color:#fff;background:linear-gradient(140deg,var(--h1),var(--h2));box-shadow:0 8px 24px -12px rgba(8,60,54,.45)}
-.hero .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hero .top2>.lab{min-width:0}.hero .top2>.chip{flex:none;white-space:nowrap}
 .hero .lab{font-size:14px;line-height:20px;color:rgba(255,255,255,.82)}
 .hero .chip{font:500 12px/1 var(--sans);padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
 .hero .big{display:block;margin-top:6px;padding:0;border:0;font:600 clamp(40px,12vw,52px)/1.05 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
@@ -1046,33 +1046,34 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <div class="pnl" id="p-sz" hidden>
   <section class="card story" id="szStory"></section>
   <div class="hero" id="szHero" aria-live="polite"></div>
-  <div class="stats" id="szStats"></div>
   <section class="card sec szc">
-    <h2>Your training</h2>
+    <h2>The training</h2><p class="sub">Change anything here and the answer updates.</p>
     <div class="seg" role="radiogroup" aria-label="Training route" id="szRoute" style="margin-top:12px"><button type="button" role="radio" aria-checked="true" aria-selected="true" data-r="hlp">KKM-funded Master's</button><button type="button" role="radio" aria-checked="false" aria-selected="false" data-r="par">Parallel pathway</button></div>
     <p class="note" id="szRn" style="margin-top:8px"></p>
     <div class="two" style="margin-top:12px">
-      <label>Training starts after, years<input type="number" id="szA" min="1" max="20" step="0.5" value="5" inputmode="decimal"></label>
-      <label>Training lasts, years<input type="number" id="szL" min="1" max="10" step="0.5" value="4" inputmode="decimal"></label>
+      <label>Starts after, years<input type="number" id="szA" min="1" max="20" step="0.5" value="5" inputmode="decimal"><span class="help">Counted from the first day as a house officer</span></label>
+      <label>Takes, years<input type="number" id="szL" min="1" max="10" step="0.5" value="4" inputmode="decimal"></label>
     </div>
-    <div class="two">
-      <label>Gazetting lasts, years<input type="number" id="szG" min="0" max="3" step="0.5" value="1" inputmode="decimal"><span class="help">Supervised work after training, before gazettement</span></label>
-      <label id="szHl">HLP study allowances<select id="szH"><option value="B">Kadar B</option><option value="A">Kadar A</option><option value="">Leave out</option></select><span class="help">Elaun Sara Hidup by university, A RM900 or B RM800 a month, plus books RM750 and equipment RM900 a year, thesis RM1,500 once</span></label>
-      <label id="szFl" hidden>Exam and course fees, RM total<input type="number" id="szF" min="0" step="100" placeholder="0" inputmode="decimal"><span class="help">Spread over the training years, paid from take-home</span></label>
-      <label class="chk" id="szRl" hidden><input type="checkbox" id="szR"><span><b>Claim fees as education tax relief</b><span class="help">Only if the course qualifies with LHDN, for example a Master's or doctorate. Up to RM7,000 a year.</span></span></label>
+    <div class="two" style="margin-top:12px">
+      <label>Wait for gazettement, years<input type="number" id="szG" min="0" max="3" step="0.5" value="1" inputmode="decimal"><span class="help">Supervised work after training. Specialist pay comes after it</span></label>
+      <label id="szHl">Study allowance, RM a month<select id="szH"><option value="B">800, Kadar B</option><option value="A">900, Kadar A</option><option value="">None</option></select><span class="help">Depends on the university. We also add RM1,650 a year for books and equipment, and RM1,500 once for the thesis</span></label>
+      <label id="szFl" hidden>Exam and course fees, total RM<input type="number" id="szF" min="0" step="100" placeholder="0" inputmode="decimal"><span class="help">You pay these yourself. Spread over the training years</span></label>
+      <label class="chk" id="szRl" hidden><input type="checkbox" id="szR"><span><b>Use the fees to lower income tax</b><span class="help">Only if LHDN accepts the course, such as a Master's. Up to RM7,000 a year</span></span></label>
     </div>
-    <h3 style="margin-top:20px;font-size:15px;font-weight:600">Active weekday calls a month</h3>
+    <h3 style="margin-top:20px;font-size:15px;font-weight:600">On-call a month</h3><p class="help" style="margin:4px 0 0">Active calls on weekdays</p>
     <div class="ocg3"><label>As MO<input type="number" id="szC1" min="0" max="15" value="4" inputmode="numeric"></label><label>In training<input type="number" id="szC2" min="0" max="15" value="6" inputmode="numeric"></label><label>As specialist<input type="number" id="szC3" min="0" max="15" value="4" inputmode="numeric"></label></div>
     <div class="two" style="margin-top:12px">
-      <label>Retirement scheme<select id="szS"><option value="kwsp" selected>KWSP</option><option value="pencen">Pension</option></select></label>
-      <label>Housemanship, years<select id="szHo"><option value="2">2, the usual</option><option value="2.5">2.5</option><option value="3">3, extended</option><option value="4">4, extended</option><option value="5">5, extended</option></select><span class="help">Extensions happen. Passing housemanship is needed to continue as a medical officer.</span></label>
-      <label>Council area for BISH<select id="szB"><option value="A">Kawasan A</option><option value="B">Kawasan B</option><option value="L">Other</option></select></label>
+      <label>Scheme<select id="szS"><option value="kwsp" selected>KWSP</option><option value="pencen">Pension</option></select><span class="help">New doctors are usually on KWSP</span></label>
+      <label>Housemanship, years<select id="szHo"><option value="2">2, the usual</option><option value="2.5">2.5</option><option value="3">3, extended</option><option value="4">4, extended</option><option value="5">5, extended</option></select><span class="help">Some doctors are extended</span></label>
+      <label>Area for cost of living elaun (BISH)<select id="szB"><option value="A">Kawasan A</option><option value="B">Kawasan B</option><option value="L">Other</option></select></label>
     </div>
   </section>
-  <section class="card cl"><div class="hd"><span>How far Doctor B is ahead of Doctor A, adding up take-home after tax</span></div><svg id="szC" role="img" aria-label="Running difference in take-home by year of service"></svg><div class="ft"><span>Age</span><span id="szCf"></span></div></section>
-  <div class="sh"><h2>At each milestone</h2></div>
-  <section class="card sec"><div class="cmp3 sz3" id="szT"></div></section>
-  <p class="note" style="padding:0 4px" id="szNote"></p>
+  <section class="card cl"><div class="hd"><span>Above the line, the specialist is ahead in money. Below it, the MO is ahead</span></div><svg id="szC" role="img" aria-label="Running difference in take-home by year of service"></svg><div class="ft"><span>Age</span><span id="szCf"></span></div></section>
+  <section class="card sec"><h2>Take-home a month</h2><p class="sub">What reaches the bank each month at that age.</p><div class="cmp3 sz3" id="szT"></div></section>
+  <section class="card sec" id="szStats"></section>
+  <section class="card sec"><h2>What the money doesn't show</h2><div class="svl"><div class="r"><span><b>For specialising</b><small>Work in the field you like, and more choices later, such as private practice</small></span></div><div class="r"><span><b>For staying an MO</b><small>No exams, no bond, and no years of training. Getting a place and finishing it isn't guaranteed</small></span></div></div></section>
+<section class="card sec meth"><h2>Money words, explained simply</h2><details><summary>Tap to open<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p><b>In hand.</b> What reaches your bank account, after KWSP and tax. Also called take-home pay.</p><p><b>KKM-funded Master's (HLP).</b> KKM pays your fees and you keep your salary while you study. A bond comes with it.</p><p><b>Parallel pathway.</b> You train while working, sit exams such as MRCP, FRCS or FRCA, and pay your own fees.</p><p><b>Gazettement.</b> When KKM officially recognises you as a specialist. Specialist pay follows it.</p><p><b>BI Pakar.</b> A monthly elaun for specialists. It isn't taxed, so you keep all of it.</p><p><b>Bond.</b> A promise to work for the government for some years after it pays for your training. Break it and you may have to pay.</p><p><b>BISH.</b> Cost of living elaun. The amount depends on where you work.</p></div></details></section>
+  <div class="note" style="padding:0 4px" id="szNote"></div>
 </div>
 <div class="pnl needs" id="p-sl">
 <p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
@@ -1080,10 +1081,15 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <section class="card story" id="slStory"></section>
   <div class="hero" id="slHero"></div>
   <section class="card sec">
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Stay, retire early or resign</h2><p class="sub">Government money only. Income you earn after leaving isn't included.</p></div><label style="width:140px">Leave at age<input type="number" id="leaveAge" min="25" max="59" inputmode="numeric"></label></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Where the money comes from</h2><p class="sub">Only money from the government. Pay from your next job isn't here.</p></div><label style="width:140px">Leave at age<input type="number" id="leaveAge" min="25" max="59" inputmode="numeric"></label></div>
   <div class="cmp3" id="leave"></div>
   </section>
+  <section class="card sec" id="slKnow"></section>
+  <section class="card sec"><h2>What the money doesn't show</h2><div class="svl"><div class="r"><span><b>For leaving</b><small>No government on-call, and more say over where and how you work</small></span></div><div class="r"><span><b>For staying</b><small>Job security, paid leave and MC, and government medical benefits. Coming back later isn't guaranteed</small></span></div></div></section>
+<section class="card sec meth"><h2>Money words, explained simply</h2><details><summary>Tap to open<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="body"><p><b>In hand.</b> What reaches your bank account, after KWSP and tax. Also called take-home pay.</p><p><b>Resign.</b> Leaving for good before retirement age. You lose the pension, gratuity and GCR.</p><p><b>Retire early.</b> Optional retirement, from age 40 with 10 years' service, if approved. Only for the pension scheme. You keep the pension, but it starts at 55, or when you leave if that is later.</p><p><b>Pension.</b> Monthly money for life after retirement. Only for doctors on the pension scheme.</p><p><b>Gratuity.</b> One lump sum the government pays when you retire on the pension scheme.</p><p><b>GCR.</b> Cash the government pays at retirement for leave you never used.</p><p><b>KWSP (EPF).</b> Your retirement savings. Most of it is locked until you are 55 or 60.</p><p><b>Bond.</b> A promise to work for the government for some years after it pays for your training. Break it and you may have to pay.</p></div></details></section>
+  <div class="note" style="padding:0 4px" id="slNote"></div>
   <button type="button" class="btn" id="goGp" style="justify-content:center;height:48px">Going GP? See the pay you'd need</button>
+  <button type="button" class="btn" id="goPv" style="justify-content:center;height:48px" hidden>Going private? See the pay you'd need</button>
 </div>
 <div class="pnl" id="p-gp" hidden>
 <div class="seg" role="radiogroup" aria-label="Whose numbers" id="gpView"><button type="button" role="radio" data-r="ex">Three friends</button><button type="button" role="radio" data-r="me">My own numbers</button></div>
@@ -2271,7 +2277,7 @@ function histAnchors(){try{return JSON.parse($('salHist').value||'[]')}catch(e){
 
 // Accuracy meter (v2.34): the engine grades each figure; the page only shows it. Tap for the reasons.
 const ACC_L={3:'Checked against real payslips',2:'Based on official rules',1:'A scenario, not a forecast'};
-const ACC_T=[['#slip','payslip'],['#incHero','income'],['#taxHero','tax'],['#histCard','history'],['#hero','projection'],['#slHero','projection'],['#simHero','projection'],['#szHero','projection']];
+const ACC_T=[['#slip','payslip'],['#incHero','income'],['#taxHero','tax'],['#histCard','history'],['#hero','projection'],['#slHero','projection'],['#simHero','projection']];
 let ACC=null;
 function paintAcc(){if(!hasProfile())return;const v=read(),cur=nowIdx();try{ACC=MR.accuracy(v,cur,todayISO())}catch(e){return}
   for(const[sel,k] of ACC_T){const el=document.querySelector(sel);if(!el||!ACC[k])continue;const a=ACC[k];
@@ -2614,39 +2620,41 @@ function renderLeave(v,cur){
   const bonds=[1,2].map(k=>({start:v['b'+k+'s'],years:v['b'+k+'y'],damages:v['b'+k+'d'],settle:v['b'+k+'t'],prorate:v['b'+k+'p']})).filter(b=>MR.idxOf(b.start)!==null&&+b.years>0),be=bonds.length?1:null;
   // Stay: compulsory retirement before a bond ends is not treated as a breach (flagged instead); an optional retirement age is.
   const stayW=(v.retType||'wajib')==='wajib',dmg=(x,r)=>!bonds.length||(!x.o.retAge&&stayW)?0:MR.bondDamages(bonds,r.ret).total;
-  const GV=r=>r.earnPV-r.taxPV+r.lumpPV+r.paidPV-(r.dmgPV||0);
+  // Actual ringgit, as in Go GP: inflation is set to 0 for this page, and KWSP is counted once, at 60, on every path (with dividends until then).
+  v={...v,inf:0};const HAND=r=>r.earnPV-r.taxPV,LUMP=r=>r.lumpNom-r.bal,GV=r=>HAND(r)+LUMP(r)+r.at60+r.paid-(r.dmg||0),rn=z=>Math.abs(z)>=1e6?z:Math.round(z/1000)*1000,rk=z=>RMc(rn(z));
   const dob=MR.idxOf(String(v.dob).slice(0,7)),age=Math.floor((cur-dob)/12);
   const el=$('leaveAge');let A=+el.value;
   if(!A||A<=age||A>=+v.retAge){A=Math.min(age+5,+v.retAge-1);el.value=A}
   const isP=v.scheme==='pencen',perm=v.appt==='tetap';
   const opts=[{t:`Stay to ${v.retAge}`,o:{}},{t:`Retire early at ${A}`,o:{retType:'pilihan',retAge:A},legal:isP&&perm},{t:`Resign at ${A}`,o:{retType:perm?'letak':'letak',retAge:A}}];
-  const res=opts.map(x=>{const vv={...v,...x.o};const er=MR.validate(vv,cur).filter(w=>w.lvl==='error');if(x.legal===false)return{x,na:'Only for permanent pension-scheme officers'};if(er.length)return{x,na:er[0].msg};const rr=MR.project(vv,v.scheme,+v.dMid,cur);rr.dmg=dmg(x,rr);rr.dmgPV=rr.dmg?rr.dmg*Math.pow(1+(+v.inf||0)/100,-(rr.ret-cur)/12):0,ys=MRTax.byYear(rr.ledger,vv);rr.taxAll=ys.reduce((t,y)=>t+y.tax.payable,0);rr.taxPV=MRTax.taxPV(ys,cur,(+v.inf||0)/100);return{x,r:rr}});
-  const cell=(z,f)=>z.na?'<span class="num" style="color:var(--mute)">–</span>':n(f(z.r));
-  const row=(l,s,f,k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div>${res.map(z=>`<div class="val"><i>${z.x.t}</i>${cell(z,f)}</div>`).join('')}</div>`;
-  $('leave').innerHTML=`<div class="row hd"><span></span>${res.map(z=>`<span>${z.x.t}</span>`).join('')}</div>`+
-   row('Gross gaji from now','Basic, fixed and doctor allowances',r=>RM(r.earn))+
-   row('Income tax to leaving','All income each year',r=>RM(r.taxAll))+
-   row('Monthly pension','From the age shown',r=>r.pensionOk?RM(r.pension)+' from '+r.payFrom:'–',1)+
-   row('Service gratuity','',r=>RM(r.grat))+
-   row('GCR','',r=>RM(r.gcr))+
-   row('KWSP when you leave','Total balance',r=>RM(r.bal))+
-   row('KWSP you can withdraw then','Locked until 55, Akaun Emas until 60',r=>RM(r.accessNow))+
-   (be!==null?row('Bond damages','Leaving before a service bond ends, from your agreement',r=>r.dmg?'−'+RM(r.dmg):'–'):'')+
-   row('Government money, today\'s value','Take-home after tax to leaving, plus lump sums, KWSP and pension to your plan-to age'+(be!==null?', less bond damages':''),r=>RM(GV(r)),1)+
-   (res.some(z=>z.na)?`<p class="note" style="padding-top:12px">${res.filter(z=>z.na).map(z=>`${z.x.t}: ${esc(z.na)}`).join('<br>')}</p>`:'')+
-   (stayW&&res[0].r&&bonds.some(b=>MR.idxOf(b.start)+Math.round(12*+b.years)>res[0].r.ret)?`<p class="note" style="padding-top:12px">A service bond runs past your compulsory retirement date. Damages are not counted for compulsory retirement; check your agreement with HR.</p>`:'');
+  const res=opts.map(x=>{const vv={...v,...x.o};const er=MR.validate(vv,cur).filter(w=>w.lvl==='error');if(x.legal===false)return{x,hide:1,na:'Only for permanent doctors on the pension scheme'};if(er.length)return{x,na:er[0].msg};const rr=MR.project(vv,v.scheme,+v.dMid,cur);rr.dmg=dmg(x,rr);const ys=MRTax.byYear(rr.ledger,vv);rr.taxAll=ys.reduce((t,y)=>t+y.tax.payable,0);rr.taxPV=MRTax.taxPV(ys,cur,0);return{x,r:rr}});
+  const show=res.filter(z=>!z.hide),cell=(z,f)=>z.na?'<span class="num" style="color:var(--mute)">–</span>':n(f(z.r)),life0=Math.max(+v.retAge+1,+v.life||80),ok=show.filter(z=>z.r);
+  const row=(l,s,f,k)=>`<div class="row${k?' k':''}"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div>${show.map(z=>`<div class="val"><i>${z.x.t}</i>${cell(z,f)}</div>`).join('')}</div>`,any=f=>ok.some(z=>Math.abs(f(z.r))>=500),mny=f=>r=>{const z=f(r);return Math.abs(z)<500?'–':rk(z)};
+  $('leave').className='cmp3 c'+show.length;$('leave').innerHTML=`<div class="row hd"><span></span>${show.map(z=>`<span>${z.x.t}</span>`).join('')}</div>`+
+   row('Pay in hand','What reaches your bank until you leave, after KWSP and tax',mny(HAND))+
+   row('KWSP savings','At 60, with dividends until then',mny(r=>r.at60))+
+   (any(r=>r.paid)?row('Pension',`Every monthly payment, added up to ${life0}`,mny(r=>r.paid)):'')+
+   (any(LUMP)?row('Lump sums',isP&&perm?'Gratuity and GCR (cash for unused leave)':'GCR (cash for unused leave) and any gratuity',mny(LUMP)):'')+
+   (any(r=>r.dmg)?row('Bond to pay','Leaving before a service bond ends',r=>r.dmg?'−'+rk(r.dmg):'–'):'')+
+   row('Total','',r=>rk(GV(r)),1)+
+   (show.some(z=>z.na)?`<p class="note" style="padding-top:12px">${show.filter(z=>z.na).map(z=>`${z.x.t}: ${esc(z.na)}`).join('<br>')}</p>`:'')+
+   (stayW&&res[0].r&&bonds.some(b=>MR.idxOf(b.start)+Math.round(12*+b.years)>res[0].r.ret)?`<p class="note" style="padding-top:12px">A service bond runs past your retirement date. We don't count damages for that; check your agreement with HR.</p>`:'');
+  {const L=(a,h,b)=>`<div class="r"><span>${a}${h?`<small>${h}</small>`:''}</span><b>${b}</b></div>`,early=res[1].r,rsg=res[2].r;$('slKnow').hidden=!rsg;
+   if(rsg)$('slKnow').innerHTML=`<h2>If you leave at ${A}</h2><div class="svl">${isP&&perm?L('Monthly pension if you resign','You lose it','None'):''}${early?L('Monthly pension if you retire early',`Starts at ${early.payFrom}. Staying gives ${RM(res[0].r?res[0].r.pension:0)} from ${v.retAge}`,RM(early.pension)):''}${L('Your KWSP that day','It keeps earning dividends',rk(rsg.bal))}${rsg.accessNow>=500?L('KWSP you can take out that day',A<55?'The rest is locked until 55 or 60':'The rest is locked until 60',rk(rsg.accessNow)):L('KWSP you can take out that day','Locked until 55, except Akaun Fleksibel. Add your Fleksibel balance in Your details to count it','–')}</div>`}
+  $('goPv').hidden=!(hasProfile()&&MRPV.isSP(v,cur));
+  $('slNote').innerHTML=`<p>An estimate, not advice. Figures are actual ringgit, not adjusted for rising prices, so money received later will buy less than the same amount now. It assumes the pay rules and tax rates stay as they are, and KWSP pays ${esc(v.dMid)}% a year. A pension for your family after death and medical benefits aren't counted.</p>`;
   const st=res[0],rs=res[2];
   // Explain first: two versions of you, their timelines, the government money each gets, then any bond
   if(st.r&&rs.r){const R0=+v.retAge,life=Math.max(R0+1,+v.life||80),sv=GV(st.r),rv=GV(rs.r),gap=sv-rv,pen=isP&&perm;
     const lanes=[{name:`You stay until ${R0}`,segs:[{a:age,b:R0,c:'#00A88F',t:'Government salary'},{a:R0,b:life,c:pen?'#A66BFF':'#4C7DFF',t:pen?'Pension':'KWSP',right:1}]},
       {name:`You resign at ${A}`,segs:[{a:age,b:A,c:'#00A88F',t:'Salary'},{a:A,b:Math.max(A+.1,55),c:'#8FA39F',t:'Next job, not counted',hatch:1},{a:Math.max(A,55),b:life,c:'#4C7DFF',t:'KWSP',right:1}]}];
     const mk=[{lane:1,at:55,t:'KWSP opens at 55',c:'#4C7DFF'}];bonds.forEach(b=>{const e=MR.idxOf(b.start)+Math.round(12*+b.years),ea=Math.round((e-dob)/12*10)/10;if(ea>A&&ea<life)mk.push({lane:1,at:ea,t:'bond ends '+Math.floor(ea),c:'#FF5C8A',end:ea>life-6})});
-    setStory($('slStory'),`<div class="st" data-mood="thinking"><h2>What would you give up by leaving?</h2><p class="tx" data-k="l1">Picture two versions of you. <b>One stays</b> in government until ${R0}. <b>The other resigns at ${A}</b>${A-age>0?`, ${A-age} years from now`:''}. Here we count only money from the government: your salary until you leave, then ${pen?'your pension, gratuity,':''} GCR and KWSP. Pay from your next job is left out on purpose: that's what it would need to make up.</p></div>
-    <div class="st" data-mood="thinking"><h3>Your two paths, by age</h3>${tlHTML('sl',age,life,lanes,mk,[age,Math.round((age+life)/2),life].filter((x,i,a)=>a.indexOf(x)===i))}<p class="note" style="margin-top:10px">Striped: your next job. It isn't counted here.</p></div>
-    <div class="st" data-mood="${gap>0?'worried':'happy'}"><h3>Government money each version gets, in today's money</h3>${mfHTML('slm',[{who:`Stay to ${R0}`,v:sv,c:'#00A88F'},{who:`Resign at ${A}`,v:rv,c:'#8FA39F'}],`${gap>0?RMc(gap)+' to make up':'Nothing to make up'}`)}</div>
-    ${rs.r.dmg?`<div class="st" data-mood="worried"><h3>And a bond to settle</h3><p class="tx" data-k="l4">Resigning at ${A} breaks a service bond: about ${RM(rs.r.dmg)} in damages, already taken off above.</p></div>`:''}
-    <p class="note" style="margin-top:12px">Change the leaving age below and both paths update.</p>`)}
-  $('slHero').innerHTML=st.r&&rs.r?`<div class="top2"><span class="lab">Work after resigning at ${A} would need to make up</span><span class="chip">Today's money</span></div><span class="big">${tw('sl',Math.max(0,GV(st.r)-GV(rs.r)),'rmc')}</span><p class="sub">Government money from staying to ${esc(v.retAge)}: ${RM(GV(st.r))}. From resigning at ${A}: ${RM(GV(rs.r))}. Take-home after tax, lump sums, KWSP and pension, discounted at ${esc(v.inf)}% inflation.</p>`:`<div class="top2"><span class="lab">Stay or leave</span></div><p class="sub">Choose a leaving age below your retirement age.</p>`;
+    setStory($('slStory'),`<div class="st" data-mood="thinking"><h2>What would you give up by leaving?</h2><p class="tx" data-k="l1">Picture two of you. <b>One stays</b> in government until ${R0}. <b>The other resigns at ${A}</b>. Here we count only the money each gets from the government, not the pay from your next job.</p></div>
+    <div class="st" data-mood="thinking"><h3>Your two paths, by age</h3>${tlHTML('sl',age,life,lanes,mk,[age,Math.round((age+life)/2),life].filter((x,i,a)=>a.indexOf(x)===i))}<p class="note" style="margin-top:10px">Striped: your next job. Its pay isn't counted here.</p></div>
+    <div class="st" data-mood="${gap>0?'worried':'happy'}"><h3>All the government money, added up to ${life}</h3>${mfHTML('slm',[{who:`Stay to ${R0}`,v:rn(sv),c:'#00A88F'},{who:`Resign at ${A}`,v:rn(rv),c:'#8FA39F'}],`${gap>0?rk(gap)+' less':'Nothing lost'}`)}</div>
+    ${rs.r.dmg?`<div class="st" data-mood="worried"><h3>And a bond to pay</h3><p class="tx" data-k="l4">Resigning at ${A} breaks a service bond. You would owe about ${RM(rs.r.dmg)}, already taken off above.</p></div>`:''}`)}
+  const G0=st.r&&rs.r?Math.max(0,GV(st.r)-GV(rs.r)):0;
+  $('slHero').innerHTML=st.r&&rs.r?`<div class="top2"><span class="lab">If you resign at ${A}, your next job must make up</span><span class="chip">Estimate</span></div><span class="big">${tw('sl',G0>=1e6?G0:Math.round(G0/1000)*1000,'rmc')}</span><p class="sub">Staying to ${esc(v.retAge)} gives you ${rk(GV(st.r))} from the government. Resigning gives you ${rk(GV(rs.r))}.${G0>0?` That is over your whole life, not all at once. To see the monthly pay that would match it, try Go GP${MRPV.isSP(v,cur)?' or Go Private':''}.`:''}</p>`:`<div class="top2"><span class="lab">Stay or leave</span></div><p class="sub">Choose a leaving age below your retirement age.</p>`;
   requestAnimationFrame(tween);
 }
 function renderExplore(){
@@ -2692,39 +2700,41 @@ addEventListener('resize',()=>{if(!$('p-ex').hidden)renderSim()});
 const SZ={route:'hlp'};
 function renderSz(){
   const par=SZ.route==='par';$('szFl').hidden=!par;$('szRl').hidden=!par;$('szHl').hidden=par;
-  $('szRn').textContent=par?'Exams such as MRCP, FRCS or FRCA alongside work. Enter your own fees; the app has no built-in figures.':'Fees paid, full pay and allowances on study leave, 48 months. You then owe 7 years of government service, or RM350,000 in damages if you break the agreement (KKM Master\'s guideline 2025). The running total assumes you stay.';
+  $('szRn').textContent=par?'You train while working, sit exams such as MRCP, FRCS or FRCA, and pay your own fees. Fees differ a lot, so enter yours below.':'KKM pays the fees and you keep your full salary for 4 years of study. After that you must work for the government for 7 years, or pay up to RM350,000 (KKM guideline 2025).';
   const o={hoYears:+$('szHo').value||2,scheme:$('szS').value,bishA:$('szB').value,oc:+$('szC1').value||0,ocTrain:$('szC2').value,ocSP:$('szC3').value,trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value,fees:par?+$('szF').value||0:0,feesRelief:par&&$('szR').checked,hlp:par?'':$('szH').value,
     promo:{UD10:$('simP10').value,UD12:$('simP12').value,UD13:$('simP13').value,UD14:$('simP14').value},promoSP:Object.assign({},$('simS13').value?{UD13:$('simS13').value}:{},$('simS14').value?{UD14:$('simS14').value}:{}),ud15After:+$('simP15').value||null,khasC:+$('simK7').value||null,khasB:+$('simK6').value||null};
   const R=MRSim.specialise(o,nowIdx());
-  if(R.errors){$('szHero').innerHTML=`<p class="sub">${esc(R.errors[0])}</p>`;$('szT').innerHTML='';$('szStats').innerHTML='';return}
+  if(R.errors){$('szHero').innerHTML=`<p class="sub">${esc(R.errors[0])}</p>`;$('szT').innerHTML='';$('szStats').hidden=true;return}$('szStats').hidden=false;const rk=z=>Math.abs(z)>=1e6?RMc(z):RM(Math.round(z/1000)*1000);
   const gz=+o.trainAt+ +o.trainYears+ +o.gazettingYears,last=R.rows.length-1,at=k=>R.rows[Math.min(k,last)];
   const be=R.breakEven,ahead=R.worstGap>=0;
   const A0=25,ag=k=>A0+Math.round(k*10)/10,yrs=k=>(k%1?k.toFixed(1):k)+(k===1?' year':' years');
   const tA=+o.trainAt,tB=tA+ +o.trainYears,bondEnd=tB+7,hlp=SZ.route==='hlp';
   // 1. Explain, step by step: two doctors, their careers, the money, the catch
-  {const g=+o.gazettingYears,lane=[{name:'Doctor A stays an MO',segs:[{a:25,b:25+o.hoYears,c:'#8FA39F',t:'HO'},{a:25+o.hoYears,b:60,c:'#4C7DFF',t:'Medical officer'}]},
-     {name:'Doctor B specialises',segs:[{a:25,b:25+o.hoYears,c:'#8FA39F',t:'HO'},{a:25+o.hoYears,b:ag(tA),c:'#4C7DFF',t:'MO'},{a:ag(tA),b:ag(tB),c:'#FFAA1F',t:'Training'},{a:ag(tB),b:ag(gz),c:'#A66BFF',t:'Gazetting'},{a:ag(gz),b:60,c:'#00A88F',t:'Specialist',right:1}]}];
+  {const g=+o.gazettingYears,lane=[{name:'Stays an MO',segs:[{a:25,b:25+o.hoYears,c:'#8FA39F',t:'HO'},{a:25+o.hoYears,b:60,c:'#4C7DFF',t:'Medical officer'}]},
+     {name:'Specialises',segs:[{a:25,b:25+o.hoYears,c:'#8FA39F',t:'HO'},{a:25+o.hoYears,b:ag(tA),c:'#4C7DFF',t:'MO'},{a:ag(tA),b:ag(tB),c:'#A66BFF',t:'Training'},{a:ag(tB),b:ag(gz),c:'#C79BFF',t:''},{a:ag(gz),b:60,c:'#00A88F',t:'Specialist',right:1}]}];
    const mk=hlp?[{lane:1,at:ag(bondEnd),t:'bond ends '+ag(bondEnd)}]:[];
    const last=R.rows[R.rows.length-1],A=last.mo.cum,Bv=last.sp.cum,more=Bv-A;
-   setStory($('szStory'),`<div class="st" data-mood="happy"><h2>Is specialising worth it, in money?</h2><p class="tx" data-k="s1">Picture two doctors who start as house officers on the same day, at age ${A0}. <b>Doctor A</b> stays a medical officer until 60. <b>Doctor B</b> does the same for ${yrs(tA)}, then ${hlp?'trains on a KKM-funded Master\'s':'trains on the parallel pathway'} for ${yrs(+o.trainYears)}${g?`, works ${yrs(g)} as a gazetting specialist`:''}, and is gazetted at about ${ag(gz)}.</p></div>
+   setStory($('szStory'),`<div class="st" data-mood="happy"><h2>Is specialising worth it, in money?</h2><p class="tx" data-k="s1">Two friends start as house officers together at ${A0}. <b>One stays an MO</b> until 60. <b>The other specialises</b>: training starts at ${ag(tA)}, and specialist pay comes at about ${ag(gz)}.</p></div>
     <div class="st" data-mood="thinking"><h3>Their careers, by age</h3>${tlHTML('sz',25,60,lane,mk,[25,30,35,40,45,50,55,60])}</div>
-    <div class="st" data-mood="${more<0?'sad':'cheer'}"><h3>Add up what each takes home, after tax, to 60</h3>${mfHTML('szm',[{who:'Doctor A',v:A,c:'#4C7DFF'},{who:'Doctor B',v:Bv,c:'#00A88F'}],`${more<0?'−':'+'}${RMc(Math.abs(more))} for B`)}</div>
-    ${hlp?`<div class="st" data-mood="worried"><h3>The catch: the bond</h3><p>KKM pays for the Master's, so Doctor B must stay in government until about ${ag(bondEnd)}. Leaving earlier can cost up to RM350,000.</p></div>`:''}`);}
+    <div class="st" data-mood="${more<0?'sad':'cheer'}"><h3>All the money in hand, added up to 60</h3>${mfHTML('szm',[{who:'Stays an MO',v:A,c:'#4C7DFF'},{who:'Specialises',v:Bv,c:'#00A88F'}],`${rk(Math.abs(more))} ${more<0?'less':'more'}`)}</div>
+    ${hlp?`<div class="st" data-mood="worried"><h3>The catch: the bond</h3><p>KKM pays for the Master's, so this friend must stay in government until about ${ag(bondEnd)}. Leaving earlier can cost up to RM350,000.</p></div>`:''}`);}
   // 2. Show: the answer in plain words
   const tiny=R.worstGap>-1000;
-  const dip=ahead||tiny?(hlp?`Training doesn't set Doctor B back: on KKM study leave you keep full pay, so the two stay roughly level until the specialist pay starts.`:`Doctor B is never meaningfully behind.`)
-    :be!==null?`During training Doctor B falls behind by up to ${RM(-R.worstGap)}, then catches up by about age ${ag(be+1)}.`:`Doctor B falls behind by up to ${RM(-R.worstGap)} and does not catch up before 60.`;
-  $('szHero').innerHTML=`<div class="top2"><span class="lab">${R.endGap<0?'By 60, Doctor B has taken home less, after tax':'By 60, Doctor B has taken home more, after tax'}</span><span class="chip">Estimate</span></div><span class="big">${R.endGap<0?'−':'+'}${tw('szg',Math.abs(R.endGap),'rmc')}</span><p class="sub">${dip}</p>`;
+  const dip=ahead||tiny?(hlp?`They don't fall behind in training, because KKM pays the full salary during study leave.`:`They never fall far behind the MO.`)
+    :be!==null?`During training they fall behind by up to ${rk(-R.worstGap)}, then catch up at about ${ag(be+1)}.`:`They fall behind by up to ${rk(-R.worstGap)} and don't catch up before 60.`;
+  $('szHero').innerHTML=`<div class="top2"><span class="lab">By 60, the friend who specialises has taken home</span><span class="chip">Example</span></div><span class="big">${tw('szg',Math.abs(R.endGap)>=1e6?Math.abs(R.endGap):Math.round(Math.abs(R.endGap)/1000)*1000,'rmc')}<small style="font-size:18px;font-weight:500"> ${R.endGap<0?'less':'more'}</small></span><p class="sub">Than the friend who stays an MO, in hand after tax. ${dip}</p>`;
   const d20=at(20);
-  $('szStats').innerHTML=`<div class="stat"><small>Doctor B becomes a specialist</small><span class="v">Age ${ag(gz)}</span><span class="s">${yrs(gz)} after the first day as a house officer</span></div>${hlp?`<div class="stat"><small>Then must stay in government until</small><span class="v">Age ${ag(bondEnd)}</span><span class="s">7 years after training ends. Leaving earlier can cost up to RM350,000</span></div>`:''}<div class="stat"><small>At age ${ag(20)}, Doctor B takes home</small><span class="v">${(d20.sp.m_takeHome-d20.mo.m_takeHome)<0?'−':'+'}${RM(Math.abs(d20.sp.m_takeHome-d20.mo.m_takeHome))}</span><span class="s">a month more than Doctor A</span></div>`;
-  const row=(k)=>{const x=at(k);return `<div class="row"><div class="lab">At age ${ag(k)}<small>${x.sp.lastGrade} ${DES[x.sp.lastDesig]||DES[x.sp.lastStatus]||''} vs ${x.mo.lastGrade} MO</small></div><div class="val"><i>Doctor A a month</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Doctor B a month</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>B ahead so far</i>${n((x.gap<0?'−':'+')+RMc(Math.abs(x.gap)))}</div></div>`};
-  $('szT').innerHTML=`<div class="row hd"><span></span><span>Doctor A a month</span><span>Doctor B a month</span><span>B ahead so far</span></div>`+[5,10,15,20,25,30].filter(k=>k<=last).map(row).join('');
-  $('szNote').textContent=`Both doctors start this month at UD9, aged 25, on ${o.hoYears} years of housemanship, the same promotion timings (edit them in Career, Explore), today's pay rules. Specialist take-home is after fees${o.hlp?` and includes HLP study allowances, Kadar ${o.hlp} (KKM guideline 2025), not taxed in this estimate`:''}. Not included: tuition and relocation claims, unpaid leave, and private income after training. The bond only matters if you leave early. Becoming a specialist depends on admission to and completion of training.`;
+  {const df=d20.sp.m_net-d20.mo.m_takeHome,r=(l,h,a)=>`<div class="r"><span>${l}${h?`<small>${h}</small>`:''}</span><b>${a}</b></div>`;
+   $('szStats').innerHTML=`<h2>Three things to know</h2><div class="svl">${r('Specialist pay starts',`About ${yrs(gz)} after the first day as a house officer`,`Age ${ag(gz)}`)}${hlp?r('Must stay in government until','7 years after training ends. Leaving earlier can cost up to RM350,000',`Age ${ag(bondEnd)}`):r('Fees they pay themselves',o.fees?'Taken off the money in hand during training':'None entered yet. Add them above',o.fees?RM(o.fees):'–')}${r(`At ${ag(20)}, the specialist takes home`,'Each month, compared with the MO',RM(Math.abs(df))+(df<0?' less':' more'))}</div>`}
+  const row=k=>{const x=at(k),a=ag(k),w=k>=tA&&k<tB?'The specialist path is in training':k>=tB&&k<gz?'Waiting for gazettement':'';return `<div class="row"><div class="lab">At ${a}${w?`<small>${w}</small>`:''}</div><div class="val"><i>MO</i>${n(RM(x.mo.m_takeHome))}</div><div class="val"><i>Specialist path</i>${n(RM(x.sp.m_net))}</div><div class="val"><i>${x.gap<0?'Behind':'Ahead'} so far</i>${n(rk(Math.abs(x.gap)))}</div></div>`};
+  $('szT').innerHTML=`<div class="row hd"><span></span><span>MO</span><span>Specialist path</span><span>Specialist path so far</span></div>`+[5,10,15,20,25,30].filter(k=>k<=last).map(row).join('')+`<p class="help" style="margin-top:10px">"${R.rows.some((x,k)=>[5,10,15,20,25,30].includes(k)&&x.gap<0)?'Ahead or behind':'Ahead'} so far" adds up every month from the first day of work.</p>`;
+  $('szNote').innerHTML=[`<b>Specialising isn't guaranteed.</b> It depends on getting a place, passing and gazettement.`,`<b>Not counted:</b> KWSP savings, pension, FPP, locum, and private work after training. This page adds up money in hand only.${hlp?' Tuition and moving claims and unpaid leave are left out too.':''}`,
+    `An example, not a forecast. Both start this month at ${A0}, at UD9, with ${yrs(o.hoYears)} of housemanship and the same promotion times. You can change those in Career, under Explore. It uses today's pay rules, and actual ringgit, not adjusted for rising prices.${o.hlp?` The study allowance is assumed not taxed (KKM guideline 2025, Kadar ${o.hlp}).`:''}`].map(x=>`<p style="margin-top:8px">${x}</p>`).join('');
   // chart
   const el=$('szC'),W=el.clientWidth||326,H=140,N=R.rows.length,g=R.rows.map(x=>x.gap),hi=Math.max(0,...g),lo=Math.min(0,...g),span=(hi-lo)||1;
   const X=k=>k/(N-1)*(W-40),Y=v=>H-(v-lo)/span*H;
   const d=R.rows.map((x,k)=>`${k?'L':'M'}${X(k).toFixed(1)},${Y(x.gap).toFixed(1)}`).join(' ');
-  let gr=`<line class="z" x1="0" x2="${W-40}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${W}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${W}" y="${Y(hi)+10}" text-anchor="end">${RMc(hi).replace('RM','')}</text>`;
+  let gr=`<line class="z" x1="0" x2="${W-40}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${W}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${W}" y="${Y(hi)+10}" text-anchor="end">${hi>=1e6?(hi/1e6).toFixed(1)+'m':Math.round(hi/1000)+'k'}</text>`;
   for(const k of [0,10,20,30])if(k<N)gr+=`<text x="${X(k)}" y="${H+16}" text-anchor="middle">${ag(k)}</text>`;
   el.setAttribute('viewBox',`0 -4 ${W} ${H+26}`);
   el.innerHTML=gr+`<path class="ar" d="${d} L${X(N-1)},${Y(0)} L0,${Y(0)} Z"/><path class="ln" d="${d}"/>`+(be!==null&&!ahead&&!tiny?`<circle cx="${X(be)}" cy="${Y(R.rows[be].gap)}" r="4" fill="var(--acc)"/>`:'');
@@ -2775,6 +2785,7 @@ $('gpRt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 let gpT0=0;$('gpF').addEventListener('input',()=>{clearTimeout(gpT0);gpT0=setTimeout(()=>{gpSave();renderGp()},250)});
 addEventListener('resize',()=>{if(!$('p-gp').hidden)renderGp()});addEventListener('hashchange',()=>setTimeout(()=>{renderGp();renderEx3()},30));
 $('goGp').addEventListener('click',()=>{GP.view='me';segSel('cmpSeg','gp');scrollTo(0,0)});
+$('goPv').addEventListener('click',()=>{const a=+$('leaveAge').value;segSel('cmpSeg','pv');if(a){PV.me.pvAge=String(a)}PV.view='me';scrollTo(0,0)});
 gpLoad();
 // v2.69 Three friends: an example for juniors. Never uses the details saved on this phone.
 const EX={yr:4,pay:'res9000',g:0,rv:0,u:0};GP.view='ex';
@@ -3005,7 +3016,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');localStorage.removeItem('medretire-gp');localStorage.removeItem('medretire-pv');PV.me={kind:'emp',pvStop:'60'};LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.75.0',date:'23 Dec 2026',rules:'19 Dec 2026',tests:369},UPD={asked:false};
+const APP={ver:'2.76.0',date:'23 Dec 2026',rules:'19 Dec 2026',tests:369},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

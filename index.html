@@ -1027,7 +1027,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 </div>
 </section>
 <section class="view" id="v-compare" hidden>
-<div class="vh"><h1>Compare your options</h1><p>Specialise or not, stay or leave, pension or KWSP</p></div>
+<div class="vh"><h1>Compare your options</h1><p>Specialise or not, stay or leave, or go full-time GP</p></div>
 <style>
 .cmp3{margin-top:16px;font-size:14px;line-height:20px}
 .cmp3 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--hair)}
@@ -1037,7 +1037,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 .cmp3 .hd{display:none}.cmp3 .k .num{font-weight:600}
 @media(min-width:600px){.cmp3 .row{grid-template-columns:minmax(0,1fr) 132px 132px 132px;align-items:baseline}.cmp3 .lab{grid-column:auto}.cmp3 .val{text-align:right}.cmp3 .val i{display:none}.cmp3 .hd{display:grid;font-size:12px;line-height:16px;color:var(--mute);padding-top:0}.cmp3 .hd span{text-align:right}}
 </style>
-<div class="seg" role="tablist" aria-label="Compare sections" id="cmpSeg"><button type="button" role="tab" aria-selected="false" data-p="sz">Specialise</button><button type="button" role="tab" aria-selected="true" data-p="sl">Stay or leave</button><button type="button" role="tab" aria-selected="false" data-p="pk">Pension or KWSP</button></div>
+<div class="seg" role="tablist" aria-label="Compare sections" id="cmpSeg"><button type="button" role="tab" aria-selected="false" data-p="sz">Specialise</button><button type="button" role="tab" aria-selected="true" data-p="sl">Stay or leave</button><button type="button" role="tab" aria-selected="false" data-p="gp">Go GP</button><button type="button" role="tab" aria-selected="false" data-p="pk">Pension or KWSP</button></div>
 <div class="pnl" id="p-sz" hidden>
   <section class="card story" id="szStory"></section>
   <div class="hero" id="szHero" aria-live="polite"></div>
@@ -1078,6 +1078,32 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Stay, retire early or resign</h2><p class="sub">Government money only. Income you earn after leaving isn't included.</p></div><label style="width:140px">Leave at age<input type="number" id="leaveAge" min="25" max="59" inputmode="numeric"></label></div>
   <div class="cmp3" id="leave"></div>
   </section>
+  <button type="button" class="btn" id="goGp" style="justify-content:center;height:48px">Going GP? See the pay you'd need</button>
+</div>
+<div class="pnl needs" id="p-gp" hidden>
+<p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
+  <div class="hero" id="gpHero" aria-live="polite"></div>
+  <section class="card sec szc" id="gpF">
+    <h2>Your GP plan</h2>
+    <div class="seg" role="radiogroup" aria-label="Kind of GP work" id="gpKind" style="margin-top:12px"><button type="button" role="radio" data-r="loc">Full-time locum</button><button type="button" role="radio" data-r="res">Resident doctor</button></div>
+    <div class="two" style="margin-top:14px"><label>Leave at age<input type="number" id="gpAge" min="25" max="59" inputmode="numeric"></label><label data-loc>Hours a week<input type="number" id="gpH" min="1" max="100" value="45" inputmode="decimal"></label></div>
+    <div class="two" style="margin-top:12px"><label data-loc>Weeks not working<input type="number" id="gpOff" min="0" max="51" value="6" inputmode="numeric"><span class="help">Leave, sick days, Raya, quiet weeks. All unpaid</span></label><label data-loc>Save in KWSP, %<input type="number" id="gpKw" min="0" max="60" value="11" inputmode="decimal"><span class="help">Of your locum pay. No employer share</span></label></div>
+    <div class="two" style="margin-top:12px"><label>Yearly costs, RM<input type="number" id="gpCost" min="0" inputmode="decimal" placeholder="0"><span class="help">Indemnity, APC, insurance</span></label><label>GP pay rises, % a year<input type="number" id="gpG" min="-5" max="15" step="0.5" value="0" inputmode="decimal"><span class="help">0 means a flat rate</span></label></div>
+    <label style="margin-top:12px"><span id="gpOfferT">Your offer</span><input type="number" id="gpOffer" min="0" inputmode="decimal" placeholder="Optional"></label>
+    <label class="chk" id="gpEarlyL" style="margin-top:14px" hidden><input type="checkbox" id="gpEarly"><span><b>Leave by optional retirement</b><span class="help">Age 40+ with 10 years' service, if approved. Keeps your pension, paid from 55</span></span></label>
+    <h3 style="margin-top:20px;font-size:15px;font-weight:600">If you stay instead</h3>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="gpSideOn"><span><b>I'd still do part-time locum</b><span class="help">Makes staying worth more. Counted until you leave on both paths</span></span></label>
+    <label id="gpSideL" style="margin:10px 0 0 32px" hidden>Part-time locum, RM a month<input type="number" id="gpSide" min="0" inputmode="decimal"></label>
+    <label class="chk" id="gpSpecL" style="margin-top:12px"><input type="checkbox" id="gpSpec"><span><b>I'd become a specialist</b><span class="help">Uses the dates in Your details, or the training plan in the Specialise tab. Not everyone gets a place or completes training</span></span></label>
+  </section>
+  <div id="gpOut" style="display:grid;gap:16px">
+  <section class="card sec" id="gpWhy"></section>
+  <section class="card sec" id="gpGr"></section>
+  <section class="card sec" id="gpRes"></section>
+  <section class="card cl" id="gpCc"><div class="hd"><span>Above the line, GP is ahead. Below it, staying is ahead</span></div><svg id="gpC" role="img"></svg><div class="ft"><span>Age</span><span id="gpCf"></span></div><p class="help" style="margin-top:8px" id="gpCn"></p></section>
+  <section class="card sec"><h2>What the money doesn't show</h2><div class="svl"><div class="r"><span><b>For leaving</b><small>No on-call, more control of your hours, and a clinic near home</small></span></div><div class="r"><span><b>For staying</b><small>Job security, paid leave and MC, government medical benefits, and a route to specialise. Coming back later isn't guaranteed</small></span></div></div></section>
+  <div class="note" style="padding:0 4px" id="gpNote"></div>
+  </div>
 </div>
 <div class="pnl needs" id="p-pk" hidden>
 <p class="samp" data-samp hidden><span>Showing a sample doctor, not you.</span><a href="#profile">Enter your details</a></p>
@@ -1214,6 +1240,7 @@ mark{background:var(--accSoft);color:inherit;border-radius:3px}
 <script src="facilities.js" defer></script>
 <script src="tax.js"></script>
 <script src="sim.js"></script>
+<script src="gp.js"></script>
 <script>
 {
 const {G,ORDER,IT,OCK}=MR;
@@ -1664,7 +1691,7 @@ function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu<
   <button type="button" id="mCsv"><span>Export logs as CSV<small>Calls, leave, locum, postings and CPD for a spreadsheet</small></span></button>
   </div><input type="file" id="mFile" accept=".json,application/json" hidden>`,'Menu',(bk,close)=>{
   bk.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>close()));
-  bk.querySelector('#mBk').addEventListener('click',async()=>{const o={app:'MedRetire MY',ver:APP.ver,at:new Date().toISOString(),profile:localStorage.getItem('medretire'),log:localStorage.getItem('medretire-log'),cel:localStorage.getItem('medretire-cel'),cmp:localStorage.getItem('medretire-cmp')};
+  bk.querySelector('#mBk').addEventListener('click',async()=>{const o={app:'MedRetire MY',ver:APP.ver,at:new Date().toISOString(),profile:localStorage.getItem('medretire'),log:localStorage.getItem('medretire-log'),cel:localStorage.getItem('medretire-cel'),cmp:localStorage.getItem('medretire-cmp'),gp:localStorage.getItem('medretire-gp')};
     const name=`medretire-backup-${todayISO()}.json`,blob=new Blob([JSON.stringify(o)],{type:'application/json'});close();
     // Phones: open the share sheet so the file can go straight to iCloud Drive or Google Drive (Save to Files). Elsewhere, or if sharing fails: download.
     let shared=false;try{const f=new File([blob],name,{type:'application/json'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'MedRetire MY backup'});shared=true}}catch(e){if(e&&e.name==='AbortError'){toast('Backup not saved.');return}}
@@ -1675,7 +1702,7 @@ function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu<
   const f=bk.querySelector('#mFile');bk.querySelector('#mRs').addEventListener('click',()=>f.click());
   f.addEventListener('change',async()=>{const file=f.files[0];if(!file)return;try{const o=JSON.parse(await file.text());if(o.app!=='MedRetire MY'||!o.profile)throw 0;
     close();svSheet(`<h2 style="font-size:22px;font-weight:700">Restore this backup?</h2><p class="sub" style="margin-top:6px;color:var(--sec)">From ${esc(String(o.at||'').slice(0,10))}. It replaces your details and logs on this phone. This can't be undone.</p><div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="bigbtn" data-a="close" style="background:var(--raised);color:var(--ink)">Cancel</button><button type="button" class="bigbtn" id="rsGo" style="background:var(--ink);color:var(--card)">Restore</button></div>`,'Restore',(b2)=>{
-      b2.querySelector('#rsGo').addEventListener('click',()=>{localStorage.setItem('medretire',o.profile);if(o.log)localStorage.setItem('medretire-log',o.log);else localStorage.removeItem('medretire-log');if(o.cel)localStorage.setItem('medretire-cel',o.cel);else localStorage.removeItem('medretire-cel');if(o.cmp)localStorage.setItem('medretire-cmp',o.cmp);location.hash='#home';location.reload()})})}catch(e){alert('That file is not a MedRetire MY backup.')}})})}
+      b2.querySelector('#rsGo').addEventListener('click',()=>{localStorage.setItem('medretire',o.profile);if(o.log)localStorage.setItem('medretire-log',o.log);else localStorage.removeItem('medretire-log');if(o.cel)localStorage.setItem('medretire-cel',o.cel);else localStorage.removeItem('medretire-cel');if(o.cmp)localStorage.setItem('medretire-cmp',o.cmp);if(o.gp)localStorage.setItem('medretire-gp',o.gp);else localStorage.removeItem('medretire-gp');location.hash='#home';location.reload()})})}catch(e){alert('That file is not a MedRetire MY backup.')}})})}
 // Backup reminder (v2.45): last backup date in the menu; a gentle toast once a day when the last backup, or first use, is 30+ days old
 function bkLast(){const d=localStorage.getItem('medretire-bk');if(!d)return'never backed up';const [y,m,dd]=d.split('-');return`last ${+dd} ${MON[+m-1]} ${y}`}
 function bkNudge(){try{if(!localStorage.getItem('medretire'))return;const t=todayISO();if(!localStorage.getItem('medretire-bk0'))localStorage.setItem('medretire-bk0',t);
@@ -2630,10 +2657,51 @@ function renderSz(){
 $('szRoute').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SZ.route=b.dataset.r;$('szRoute').querySelectorAll('button').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);x.setAttribute('aria-selected',on)});renderSz()});
 let szT0=0;$('p-sz').addEventListener('input',e=>{if(!e.target.closest('.szc'))return;clearTimeout(szT0);szT0=setTimeout(renderSz,150)});
 addEventListener('resize',()=>{if(!$('p-sz').hidden)renderSz()});
+// v2.67 Go GP: the pay full-time GP work needs to match staying. The sums are in gp.js.
+const GP={kind:'loc'},GPI=['gpAge','gpH','gpOff','gpCost','gpKw','gpG','gpOffer','gpSide'],GPC=['gpSideOn','gpSpec','gpEarly'];
+function gpSave(){const o={kind:GP.kind};GPI.forEach(k=>o[k]=$(k).value);GPC.forEach(k=>o[k]=$(k).checked);try{localStorage.setItem('medretire-gp',JSON.stringify(o))}catch(e){}}
+function gpLoad(){let o={};try{o=JSON.parse(localStorage.getItem('medretire-gp')||'{}')||{}}catch(e){}if(o.kind==='res')GP.kind='res';GPI.forEach(k=>{if(o[k]!=null)$(k).value=o[k]});GPC.forEach(k=>{if(o[k]!=null)$(k).checked=!!o[k]});GP.specSet=o.gpSpec!=null}
+function renderGp(){if($('p-gp').hidden||$('v-compare').hidden)return;const v=read(),cur=nowIdx(),res=GP.kind==='res',dob=MR.idxOf(String(v.dob).slice(0,7)),age=Math.floor((cur-dob)/12),perm=(v.appt||'tetap')==='tetap',sp=MRGP.isSP(v,cur);
+  $('gpKind').querySelectorAll('button').forEach(b=>{const on=b.dataset.r===GP.kind;b.setAttribute('aria-checked',on);b.setAttribute('aria-selected',on)});
+  if(!$('gpAge').value)$('gpAge').value=Math.min(59,age+1);
+  if(!GP.specSet&&!sp){const g=MR.idxOf(v.gaz);$('gpSpec').checked=g!==null&&g>cur;GP.specSet=true}
+  const A=+$('gpAge').value,elig=perm&&v.scheme==='pencen'&&A>=40;
+  document.querySelectorAll('#p-gp [data-loc]').forEach(x=>x.hidden=res);$('gpSideL').hidden=!$('gpSideOn').checked;$('gpSpecL').hidden=sp;$('gpEarlyL').hidden=!elig;
+  $('gpOfferT').textContent=res?'Your offer, RM a month':'Your offer, RM an hour';
+  const bonds=[1,2].map(k=>({start:v['b'+k+'s'],years:v['b'+k+'y'],damages:v['b'+k+'d'],settle:v['b'+k+'t'],prorate:v['b'+k+'p']}));
+  const o={kind:GP.kind,leaveAge:A,early:elig&&$('gpEarly').checked,hours:Math.max(1,+$('gpH').value||45),off:Math.min(51,Math.max(0,+$('gpOff').value||0)),costs:+$('gpCost').value||0,kwsp:Math.min(60,Math.max(0,+$('gpKw').value||0)),growth:Math.min(15,Math.max(-5,+$('gpG').value||0)),offer:+$('gpOffer').value||0,side:$('gpSideOn').checked?+$('gpSide').value||0:0,spec:$('gpSpec').checked,plan:{trainAt:+$('szA').value||5,trainYears:+$('szL').value||4,gazettingYears:$('szG').value===''?1:+$('szG').value},bonds};
+  let R;try{R=MRGP.compare(v,o,cur)}catch(e){R={errors:['This comparison needs your details first.']}}
+  $('gpOut').hidden=!!R.errors;
+  if(R.errors){$('gpHero').innerHTML=`<div class="top2"><span class="lab">Go full-time GP</span></div><p class="sub">${R.errors.map(esc).join('<br>')}</p>`;return}
+  const up=x=>res?Math.ceil(x/50)*50:Math.ceil(x),u=res?' a month':' an hour',fm=x=>x===null?'Out of range':x<=0?'RM0':RM(up(x))+u,R0=Math.round((R.C.S.ret-dob)/12),leave=o.early?'retire early':'resign',ag=x=>Math.floor(x+1e-6);
+  const zero=R.need!==null&&R.need<=0,wk=52-o.off;
+  $('gpHero').innerHTML=`<div class="top2"><span class="lab">To match staying, GP work must start at</span><span class="chip">Estimate</span></div><span class="big">${R.need===null?'Out of range':tw(res?'gpnm':'gpnh',up(R.needUnit),'rm')}<small style="font-size:18px;font-weight:500">${R.need===null?'':u}</small></span><p class="sub">${zero?'What you keep from government already covers it.':`${res?`From age ${A} until ${R0}, before deductions.`:`${o.hours} hours a week, ${wk} weeks a year, from age ${A} until ${R0}. About ${RM(Math.ceil(R.need/50)*50)} a month before costs, KWSP and tax.`}`} ${o.growth===0?'This is if your pay never rises.':`This is if your pay changes by ${o.growth}% every year.`}</p>`;
+  $('gpWhy').innerHTML=`<h2>Why today's payslip misleads</h2><p class="sub">Many people compare a good locum month with today's gaji.</p><div class="svl"><div class="r"><span><b>Matching today's payslip only</b><small>${RM(R.today)} gaji and on-call${res?'':`, over ${o.hours} hours a week`}</small></span><b>${fm(R.naive)}</b></div><div class="r"><span><b>Matching your whole career</b><small>${res?'':'Weeks off, '}${o.costs?'costs, ':''}KWSP, tax, increments, promotions${R.C.S.pensionOk?' and pension':''}</small></span><b>${fm(R.needUnit)}</b></div></div>`;
+  $('gpGr').innerHTML=`<h2>How much a flat rate costs you</h2><p class="sub">The starting pay you need depends on whether it rises. Gaji has increments built in; GP pay may not.</p><div class="svl">${R.growths.map(x=>`<div class="r"><span>${x.p?`Rises ${x.p}% every year`:'Never rises'}</span><b>${fm(x.u)}</b></div>`).join('')}</div>`;
+  // Offer, or the matching pay when there is none
+  const off=R.offer>0,T=R.total,has=R.m!==null&&R.gap;
+  $('gpRes').hidden=!has;if(has){const close=Math.abs(T)<Math.max(5000,R.stayTotal*.01);
+    $('gpRes').innerHTML=`<h2>${off?`Your offer: ${RM(R.offer)}${u}`:'If you got exactly that pay'}</h2><p class="tx" style="margin-top:6px">${!off?'The lifetime total comes out equal, but the timing does not. Type a real offer above to test it.':close?'Over a lifetime this is about the same as staying.':T>0?`Over a lifetime this is about <b>${RMc(T)}</b> more than staying, in today's money.`:`Over a lifetime this is about <b>${RMc(-T)}</b> less than staying, in today's money.`} ${off?(R.over&&R.everAhead?`You'd be ahead at first, and staying overtakes at about age <b>${ag(R.over)}</b>.`:R.everAhead?'Staying does not overtake it before your plan-to age.':'It never gets ahead of staying.'):''}</p>
+     <div class="big3" style="margin-top:12px;grid-template-columns:1fr 1fr"><div><small>Cash a month if you ${leave}</small><b>${RM(R.first.gp)}</b></div><div><small>Cash a month if you stay</small><b>${RM(R.first.stay)}</b></div></div><p class="help" style="margin-top:6px">Average in the first year after leaving, after tax, KWSP${o.costs?' and costs':''}, in today's money.</p>
+     <div class="svl">${R.marks.map(x=>`<div class="r"><span>After ${x.n} years, age ${A+x.n}</span><b>${Math.abs(x.gap)<500?'Level':(x.gap>0?'GP ahead ':'Staying ahead ')+RMc(Math.abs(x.gap))}</b></div>`).join('')}</div>`;
+    const el=$('gpC'),W=el.clientWidth||326,H=140,kf=z=>z>=1e6?(z/1e6).toFixed(1)+'m':Math.round(z/1000)+'k',g=R.gap.filter((x,k)=>k%3===0||k===R.gap.length-1),N=g.length,hi=Math.max(0,...g),lo=Math.min(0,...g),sn=(hi-lo)||1,X=k=>k/(N-1)*(W-48),Y=z=>H-(z-lo)/sn*H,d=g.map((x,k)=>`${k?'L':'M'}${X(k).toFixed(1)},${Y(x).toFixed(1)}`).join(' '),a0=(cur+1-dob)/12,a1=(R.C.end-dob)/12;
+    let gr=`<line class="z" x1="0" x2="${W-48}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${W}" y="${Y(0)+4}" text-anchor="end">Level</text>`;if(hi>1000&&Y(0)-Y(hi)>16)gr+=`<text x="${W}" y="${Y(hi)+8}" text-anchor="end">+${kf(hi)}</text>`;if(lo<-1000&&Y(lo)-Y(0)>16)gr+=`<text x="${W}" y="${Y(lo)}" text-anchor="end">−${kf(-lo)}</text>`;
+    for(let y=Math.ceil(a0/10)*10;y<=a1;y+=10)gr+=`<text x="${(y-a0)/(a1-a0)*(W-48)}" y="${H+16}" text-anchor="middle">${y}</text>`;
+    el.setAttribute('viewBox',`0 -4 ${W} ${H+26}`);el.innerHTML=gr+`<path class="ar" d="${d} L${X(N-1)},${Y(0)} L0,${Y(0)} Z"/><path class="ln" d="${d}"/>`;el.setAttribute('aria-label',`GP pay compared with staying, running total by age. ${R.over?`Staying overtakes at about age ${ag(R.over)}.`:''}`);
+    $('gpCn').textContent=`The jump at ${Math.max(60,R0)} is ${R.C.S.pensionOk?'gratuity, GCR and KWSP; after that the pension adds up every month':'KWSP and GCR, which are only counted once you can take them out'}.`;$('gpCf').textContent=R.over&&off?`Staying overtakes at about ${ag(R.over)}`:''}
+  $('gpCc').hidden=!has;
+  $('gpNote').innerHTML=[R.notes.includes('contract')?"<b>You are on contract.</b> This assumes you are made permanent on the KWSP scheme and stay to 60. If you aren't, the pay you need is lower.":'',R.bond?`<b>Bond:</b> leaving at ${A} breaks a service bond, so ${RM(R.bond)} in damages is counted.`:'',v.status==='HO'?'<b>House officers:</b> check that housemanship and compulsory service are finished before planning GP work.':'',elig&&!o.early?'<b>Pension scheme, 40 or over:</b> resigning loses your pension. Optional retirement can keep it, if approved. Tick it above to compare.':'',!o.costs?'<b>Yearly costs are blank,</b> so indemnity, APC and insurance count as RM0. Add yours for a fairer answer.':'',
+    `Both paths stop work at ${R0}, run to age ${esc(v.life||80)} and use ${esc(v.inf)}% inflation and a ${esc(v.dMid)}% KWSP dividend. All KWSP is counted at ${Math.max(60,R0)}, and what you save in it comes back to you then. Your costs rise with inflation. Locum costs are taken off taxable income, which is a simplification. FPP and training fees are left out. No market rate is built in.`].filter(Boolean).map(x=>`<p style="margin-top:8px">${x}</p>`).join('');
+  requestAnimationFrame(tween)}
+$('gpKind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.r===GP.kind)return;GP.kind=b.dataset.r;$('gpOffer').value='';gpSave();renderGp()});
+let gpT0=0;$('gpF').addEventListener('input',()=>{clearTimeout(gpT0);gpT0=setTimeout(()=>{gpSave();renderGp()},250)});
+addEventListener('resize',()=>{if(!$('p-gp').hidden)renderGp()});addEventListener('hashchange',()=>setTimeout(renderGp,30));
+$('goGp').addEventListener('click',()=>{segSel('cmpSeg','gp');scrollTo(0,0)});
+gpLoad();
 const VIEWS=['home','setup','profile','income','career','compare','reference','service','about'];
 function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0==='specialise'?'compare':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(h0==='specialise')setTimeout(()=>segSel('cmpSeg','sz'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0);{const el=$('v-'+v);if(el&&!REDQ()){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}setTimeout(()=>{staggerIn(el);drawLines()},60)}}
 window.addEventListener('hashchange',route);window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheetb').forEach(x=>x.remove());if(location.hash==='#service')setTimeout(renderService)});
-function segSel(id,p){if(id==='carSeg'&&p==='mp')setTimeout(()=>{const v=read();if(lastMine)renderPath(v,lastMine,nowIdx())});if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});setTimeout(()=>{staggerIn($('p-'+p));drawLines()},40);if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
+function segSel(id,p){if(id==='carSeg'&&p==='mp')setTimeout(()=>{const v=read();if(lastMine)renderPath(v,lastMine,nowIdx())});if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);if(id==='cmpSeg'&&p==='gp')setTimeout(renderGp);const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});setTimeout(()=>{staggerIn($('p-'+p));drawLines()},40);if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
 ['incSeg','carSeg','cmpSeg','svSeg'].forEach(id=>{const sg=$(id);
   sg.querySelectorAll('button').forEach(b=>{const pn=$('p-'+b.dataset.p);if(!pn)return;b.id='t-'+b.dataset.p;b.setAttribute('aria-controls',pn.id);pn.setAttribute('role','tabpanel');pn.setAttribute('aria-labelledby',b.id)}); // screen readers announce which tab a section belongs to
   sg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)segSel(id,b.dataset.p)});
@@ -2772,7 +2840,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.66.1',date:'23 Dec 2026',rules:'19 Dec 2026',tests:295},UPD={asked:false};
+const APP={ver:'2.67.0',date:'23 Dec 2026',rules:'19 Dec 2026',tests:304},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

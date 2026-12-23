@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.67.0: Go GP
+- Compare has a new tab, Go GP: the hourly or monthly pay full-time GP work must start at to match staying, over a lifetime, after tax, in today's money
+- Shows why matching today's payslip isn't enough, and the pay needed if GP pay never rises, rises 2% or rises 4% a year
+- For a full-time locum: hours, unpaid weeks off, yearly costs and own KWSP. For a resident doctor: employer KWSP and PERKESO
+- Type an offer to see who is ahead after 5, 10 and 20 years and the age staying overtakes
+- Staying can include part-time locum or becoming a specialist. Pension-scheme doctors of 40 or over can compare optional retirement. Service bonds are counted
+- New file gp.js, 9 new tests. The plan is kept on the phone and in backups
+
 ## 2.66.1: clearer add sheet
 - Add days no longer asks about locum, FPP or Saturday list once you have turned any of them on. To show or hide them, use the link under the calendar
 

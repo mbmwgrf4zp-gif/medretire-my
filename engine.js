@@ -425,6 +425,13 @@
     return { ee: ceilDiv(c * 11, 10000), er: ceilDiv(c * 12, 10000) };
   }
 
+  // KWSP from age 60, Malaysians, Third Schedule Part E: employee 0%, employer 4%, same wage bands as Part A [133]
+  function kwspContrib60(w) {
+    const c = Math.round(num(w) * 100); if (c <= 1000) return { ee: 0, er: 0 };
+    const U = c <= 500000 ? ceilDiv(c, 2000) * 20 : c <= 2000000 ? ceilDiv(c, 10000) * 100 : 0;
+    return { ee: 0, er: U ? ceilDiv(U * 4, 100) : ceilDiv(c * 4, 10000) };
+  }
+
   // ---------- PERKESO, Act 4 first category (contract and temporary government staff; permanent officers exempt) [100] ----------
   // Bands of RM100 ("exceed X, not exceed X+100"); contribution on the band's middle: employee 0.5%, employer 1.75% rounded up to 5 sen.
   // Wage ceiling RM6,000 from 1 Oct 2024. Wages of RM1,000 or less use smaller bands not modelled here: returns null.
@@ -1117,7 +1124,7 @@
   }
 
   return {
-    schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.75.0: Go Private (branch feature/go-private, not released)
+- Compare has a new tab for specialists: stay, go private now, or go later. Opens on an example; My own numbers uses your details
+- Shows the salary or fees private work must pay, to keep today's money in hand and to match staying for life
+- Pension scheme: resigning and optional retirement side by side
+- Salary or own fees. Own fees can have costs, a slow start, late or unpaid fees and a minimum guarantee
+- Work to 60, up to 70. New engine rule: KWSP from age 60 is 0% employee, 4% employer
+- Pay to pocket, first years, what-ifs, a checklist before signing and simple word meanings
+- The plan is kept on the phone and in backups. Starting fresh with everything now also clears the Go GP and Go Private plans
+- 42 new tests, including 648 combinations
+
 ## 2.74.0: second accuracy audit
 - Three friends starts at 4 years of service, not 3: 2 years of housemanship and 2 of compulsory service. My own numbers warns when a leaving age is earlier than that
 - BIPK now counts for KWSP in Three friends, Career Explore and Specialise, as the main calculator already did

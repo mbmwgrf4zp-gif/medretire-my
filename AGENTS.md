@@ -8,5 +8,5 @@
 - Bump `CACHE` in `sw.js` on every release so installed apps update.
 - Tax: rules must be versioned by year of assessment. Aggregate all income streams once a year; never tax streams separately.
 
-- sim.js (career earnings explorer) must only call engine.js and tax.js; never duplicate pay rules there. Tests in tests/sim.test.js. The same goes for gp.js (Go GP comparison), tests in tests/gp.test.js.
+- sim.js (career earnings explorer) must only call engine.js and tax.js; never duplicate pay rules there. Tests in tests/sim.test.js. The same goes for gp.js (Go GP comparison), tests in tests/gp.test.js, and for private.js (Go Private), tests in tests/private.test.js.
 - After changing any calculation, run `node tools/regression.js > REGRESSION.md` and check every row passes.

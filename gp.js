@@ -161,5 +161,5 @@
     return { v, years, first, ud15Age, elaun: { age: eAge, mo: el(A), sp: el(B) }, life, over: { mo: over('mo'), sp: over('sp') }, level: { mo: Math.abs(life.gp - life.mo) < 0.01 * life.mo, sp: Math.abs(life.gp - life.sp) < 0.01 * life.sp }, // within 1% of a lifetime is a tie
       need: { mo: unit(required(A, g)), sp: unit(required(B, g)) }, leaveAge: 25 + yr, trainAge: 25 + trainAt, gazAge: 25 + trainAt + 5, monthly: m, A, B };
   }
-  return { friends, junior, track, compare, prepare, check, stay, leave, required, sum, isSP };
+  return { base, friends, junior, track, compare, prepare, check, stay, leave, required, sum, isSP };
 });

@@ -48,6 +48,7 @@ Estimates only, not official figures. Not made, endorsed or checked by KKM, JPA,
 | `tax.js` | Income tax by year of assessment, reliefs and caps, PCB reconciliation |
 | `sim.js` | Career Explorer; calls only `engine.js` and `tax.js` |
 | `gp.js` | Go GP: the pay full-time GP work needs to match staying; calls only `engine.js` and `tax.js` |
+| `private.js` | Go Private: stay, go now or go later, for specialists; rules only from `engine.js` and `tax.js` |
 | `facilities.js` | KKM hospital and clinic list for postings |
 | `sw.js`, `manifest.json` | Offline cache and install details |
 | `SOURCES.md` | Every rule, its official source and whether the text was read (124 rules) |

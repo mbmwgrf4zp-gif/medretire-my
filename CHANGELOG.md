@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.68.0: usual locum rates in Go GP
+- Quick picks for the offer: GP clinic RM30, RM40 or RM50 an hour, hospital MO RM80 (reported rates, not official)
+- For any hourly offer, shows the hours a week needed at that rate to match staying
+- A low offer no longer says you'd be ahead at first because of the overlap in the leaving month
+- 2 new tests
+
 ## 2.67.0: Go GP
 - Compare has a new tab, Go GP: the hourly or monthly pay full-time GP work must start at to match staying, over a lifetime, after tax, in today's money
 - Shows why matching today's payslip isn't enough, and the pay needed if GP pay never rises, rises 2% or rises 4% a year

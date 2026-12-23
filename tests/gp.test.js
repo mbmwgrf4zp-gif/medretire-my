@@ -31,3 +31,9 @@ test('contract officers are assumed permanent and told so; a past leaving age is
   const r = G.compare(doc({ appt: 'kontrak', retType: 'tamat', cStart: '2024-01-01', cEnd: '2027-12-31' }), plan({ leaveAge: 34 }), CUR); assert.ok(!r.errors, String(r.errors)); assert.deepEqual(r.notes, ['contract']);
   assert.ok(G.compare(doc(), plan({ leaveAge: 30 }), CUR).errors);
 });
+test('hours needed at an offered rate match staying', () => {
+  const h = G.compare(doc(), plan({ offer: 50 }), CUR).hoursNeed; assert.ok(h > 45); assert.ok(Math.abs(G.compare(doc(), plan({ offer: 50, hours: h }), CUR).total) < 500);
+});
+test('a low offer is never described as ahead because of the overlap in the leaving month', () => {
+  const r = G.compare(doc(), plan({ offer: 30, costs: 0 }), CUR); assert.equal(r.everAhead, false); assert.equal(r.over, null); assert.equal(G.compare(doc(), plan({ offer: 80 }), CUR).everAhead, true);
+});

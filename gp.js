@@ -1,5 +1,5 @@
 /* MedRetire MY: what full-time GP work must pay to match staying in government (v2.67).
- * Calls only engine.js and tax.js; no pay or tax rule lives here. No market rate is built in.
+ * Calls only engine.js and tax.js; no pay or tax rule lives here. Typical rates shown on the page are the owner's report, never used in the sums.
  * Both paths run from next month to the "plan to" age, after tax, in today's money, and stop work on the same date.
  * KWSP is counted when all of it can be withdrawn (60, or on leaving work if later) on both paths, so neither gains from timing.
  */
@@ -92,13 +92,16 @@
     const x0 = C.S.ledger[0], today = x0.gross + x0.oncall, naive = res ? today : today * 12 / (pos(o.hours) * WK);
     const offer = pos(o.offer), m = offer ? (res ? offer : offer * hoursYear(o) / 12) : need;
     const out = { C, need, needUnit: unit(need), today, naive, growths: [...new Set([0, 2, 4])].map(p => ({ p, u: unit(p / 100 === g ? need : required(C, p / 100)) })), offer, res, notes: C.notes, bond: C.bond };
+    // Hours a week needed at the offered hourly rate, with the same weeks off
+    if (!res && offer && need !== null) out.hoursNeed = need * 12 / (offer * Math.max(1, WK - pos(o.off)));
     if (m === null) return out;
     const fs = stay(C, g), fg = leave(C, m, g), gap = []; let a = 0; fs.forEach((x, k) => { a += fg[k] - x; gap.push(a); });
     const k0 = C.G.ret - cur - 1, ahead = n => { const k = k0 + n * 12 - 1; return k < gap.length && C.G.ret + n * 12 <= C.S.ret ? gap[k] : null; };
     const net = (f, k) => { const s = f.slice(k, k + 12); return s.length ? sum(s) / s.length : 0; };
     let last = -1; gap.forEach((x, k) => { if (x > 500) last = k; });
+    const real = gap.filter(x => x > 500).length >= 12; // under a year ahead is only the overlap in the leaving month
     Object.assign(out, { m, gap, total: gap[gap.length - 1], stayTotal: sum(fs), gpTotal: sum(fg), marks: [5, 10, 20].map(n => ({ n, gap: ahead(n) })).filter(x => x.gap !== null),
-      first: { stay: net(fs, k0 + 1), gp: net(fg, k0 + 1) }, over: last >= 0 && last < gap.length - 1 ? (cur + 2 + last - C.dob) / 12 : null, everAhead: last >= 0 });
+      first: { stay: net(fs, k0 + 1), gp: net(fg, k0 + 1) }, over: real && last < gap.length - 1 ? (cur + 2 + last - C.dob) / 12 : null, everAhead: real });
     return out;
   }
   return { compare, prepare, stay, leave, required, sum, isSP };

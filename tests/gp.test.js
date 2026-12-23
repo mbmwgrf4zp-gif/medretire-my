@@ -53,3 +53,34 @@ test('three friends: matching pay ends level, and a specialist needs more to mat
 test('three friends: a high enough GP pay is shown as ahead for good, a low one as never ahead', () => {
   assert.ok(G.friends({ yr: 3, kind: 'res', offer: 40000, growth: 4 }, CUR).over.sp.always); assert.ok(G.friends({ yr: 8, kind: 'loc', offer: 30, growth: 0 }, CUR).over.sp.never);
 });
+// Accuracy audit fixes (v2.70)
+const res = o => plan({ kind: 'res', leaveAge: 28, costs: 1500, offer: 9000, ...o });
+test('audit 1: monthly take-home near retirement is pay from work, without lump sums', () => {
+  const r = G.compare(G.junior(8, CUR), res({ leaveAge: 59 }), CUR); assert.ok(r.first.stay < 12000 && r.first.stay > 3000, String(r.first.stay)); assert.ok(r.first.gp < 9000 && r.first.gp > 2000, String(r.first.gp));
+});
+test('audit 2: voluntary KWSP before and after leaving stays inside RM100,000 a year', () => {
+  const v = doc({ vol: 8000 }), o = plan({ kwsp: 100, hours: 100 }), C = G.prepare(v, o, CUR), L = []; G.leave(C, 60000, 0, L); const y = {}; L.forEach(x => { const k = Math.floor(x.i / 12); y[k] = (y[k] || 0) + x.vol; });
+  assert.ok(Math.max(...Object.values(y)) <= 100000.01, JSON.stringify(y)); assert.ok(Object.values(y).some(a => a > 99999));
+});
+test('audit 3: an FPP payslip line does not change the pay needed', () => {
+  const j = G.junior(3, CUR); assert.equal(G.compare({ ...j, ex: [{ name: 'FPP', amt: 3000, sep: true, kind: 'fpp' }] }, res(), CUR).need, G.compare(j, res(), CUR).need);
+});
+test('audit 4: starting behind, passing the MO but never the specialist are told apart', () => {
+  const r = G.friends({ yr: 5, kind: 'res', offer: 9000, growth: 4 }, CUR); assert.ok(r.over.mo.always && r.over.mo.behind && r.over.mo.from > 31); assert.ok(r.over.sp.never); assert.ok(r.life.sp > r.life.gp && r.life.gp > r.life.mo);
+  const s = G.friends({ yr: 3, kind: 'res', offer: 12000, growth: 4 }, CUR); assert.ok(s.over.mo.always && s.over.mo.from === null);
+});
+test('audit 5: EIS follows the Act 800 schedule', () => { assert.equal(M.eisAct800(9000).ee, 11.9); assert.equal(M.eisAct800(5950).ee, 11.9); assert.equal(M.eisAct800(5050).ee, 10.1); assert.equal(M.eisAct800(0).ee, 0); });
+test('audit 6: impossible entries are refused, ordinary ones pass', () => {
+  for (const o of [{ hours: 1000 }, { hours: 0 }, { off: 60 }, { costs: -1 }, { kwsp: 120 }, { growth: 30 }, { side: -5 }, { offer: 5000 }]) assert.ok(G.compare(doc(), plan(o), CUR).errors, JSON.stringify(o));
+  assert.ok(!G.compare(doc(), plan({ hours: 80, off: 0, kwsp: 0, growth: -2 }), CUR).errors);
+});
+test('KWSP grows by one method: the same contributions give the same balance on both paths', () => {
+  const v = doc({ vol: 0 }), C = G.prepare(v, plan({ kwsp: 0 }), CUR), end = []; G.leave(C, 1000, 0, null, end); let bal = C.G.bal, acc = 0;
+  for (let i = C.G.ret; i < C.S.ret; i++) { acc += (i === C.G.ret ? 0 : bal) * C.r / 12; if (i % 12 === 11) { bal += acc; acc = 0; } } acc += bal * C.r / 12;
+  assert.ok(Math.abs(end[0] - (bal + acc)) < 1, `${end[0]} ${bal + acc}`);
+  const P = M.project(doc({ sal: 6340, epf: 60000 }), 'kwsp', 5.75, CUR); assert.ok(Math.abs(P.bal - P.ledger[P.ledger.length - 1].bal) < 1 || P.ledger[P.ledger.length - 1].after);
+});
+test('all 36 friend combinations: the story agrees with the lifetime totals', () => {
+  for (const yr of [3, 5, 8]) for (const g of [0, 2, 4]) for (const [kind, offer] of [['res', 9000], ['res', 12000], ['loc', 50], ['loc', 80]]) { const r = G.friends({ yr, kind, offer, growth: g }, CUR); for (const k of ['mo', 'sp']) { const d = r.life.gp - r.life[k], t = r.over[k]; assert.equal(!!t.always, d > 500, `${yr} ${g} ${kind}${offer} ${k} ${d} ${JSON.stringify(t)}`); } }
+});
+test('a lifetime gap under 1% is a tie, not a win', () => { const r = G.friends({ yr: 3, kind: 'res', offer: 9000, growth: 4 }, CUR); assert.equal(r.level.sp, true); assert.equal(r.level.mo, false); });

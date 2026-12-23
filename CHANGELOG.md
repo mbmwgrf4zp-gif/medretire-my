@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.70.0: fixes from the Go GP accuracy audit
+- Take-home a month now counts pay from work only. KWSP, gratuity, GCR and pension no longer slip into it near retirement
+- The RM100,000 yearly limit on voluntary KWSP counts what you paid before leaving in the same year
+- FPP is left out of Go GP everywhere, payslip lines included
+- Headlines tell passing the MO apart from passing the specialist, and say when the GP starts behind and pulls ahead later
+- Resident doctors now pay EIS, about RM12 a month
+- Impossible entries (such as 1,000 hours a week, or negative costs) are refused with a reason instead of being changed quietly
+- KWSP grows by the same method on both paths
+- A lifetime gap under 1% is called about level, not a win
+- 9 new tests
+
 ## 2.69.0: Three friends, for juniors
 - Go GP opens on an example of three friends who finish housemanship together: one goes GP, one stays an MO, one specialises. It never uses the details saved on the phone
 - Pick when the friend leaves (3, 5 or 8 years), the GP pay and its yearly rise. Shows take-home by age, lifetime money, the age staying overtakes and the GP pay needed to match

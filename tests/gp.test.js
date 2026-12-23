@@ -99,3 +99,8 @@ test('actual ringgit: flat GP pay gives level take-home, and the inflation setti
   const y = G.friends({ yr: 3, kind: 'res', offer: 9000, growth: 0 }, CUR).years.map(x => x.gp).slice(0, -1); assert.ok(Math.max(...y) - Math.min(...y) < 60, `${Math.min(...y)} ${Math.max(...y)}`);
   assert.equal(need({ inf: 3 }), need({ inf: 0 }));
 });
+test('from pay to pocket: every line adds up and the tax agrees with the tax engine', () => {
+  for (const [kind, offer] of [['res', 9000], ['res', 12000], ['loc', 50]]) { const r = G.friends({ yr: 3, kind, offer, growth: 0 }, CUR); for (const k of ['gp', 'mo']) { const a = r.first[k]; assert.ok(Math.abs(a.pay - a.kwsp - a.tax - a.perkeso - a.costs - a.net) < 0.01); assert.ok(Math.abs(a.net - r.years[0][k]) < 0.01); assert.ok(a.tax >= 0); } }
+  const g = G.friends({ yr: 3, kind: 'res', offer: 9000, growth: 0 }, CUR); assert.equal(g.first.gp.kwsp, 990); assert.equal(g.first.gp.er, 1080);
+  const full = T.assess(g.v, 2029, 108000, 990 * 12, 0, 12 * g.first.gp.perkeso).payable / 12, later = 9000 - 990 - g.first.gp.perkeso - 125 - g.years[5].gp; assert.ok(Math.abs(full - later) < 1, `${full} ${later}`);
+});

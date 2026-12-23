@@ -84,7 +84,7 @@
       if (i % 12 === 11) { bal += acc; acc = 0; }
       const x = rows[i] || { i, gross: 0, taxable: 0, oncall: 0, ocEx: 0, ee: 0, socso: 0, vol: 0 }, t0 = x.taxable != null ? x.taxable : x.gross;
       // Locum: yearly practice costs come off taxable business income. Resident: costs are paid, but not deducted here.
-      rows[i] = Object.assign({}, x, { gross: x.gross + pay - cost, taxable: t0 + Math.max(0, res ? pay : pay - cost), ee: x.ee + ee, socso: (x.socso || 0) + so, vol: x.vol + vol });
+      rows[i] = Object.assign({}, x, { gross: x.gross + pay - cost, taxable: t0 + Math.max(0, res ? pay : pay - cost), ee: x.ee + ee, er: (x.er || 0) + er, socso: (x.socso || 0) + so, vol: x.vol + vol });
     }
     if (outRows) outRows.push(...Object.values(rows)); if (outBal) outBal.push(bal + acc);
     return flows(C, Object.values(rows).sort((a, b) => a.i - b.i), C.vg, C.G, (bal + acc) * Math.pow(1 + C.r, Math.max(0, C.T - C.S.ret) / 12), C.G.pensionOk, -C.bond);
@@ -147,10 +147,15 @@
     // The last government on-call payment arrives after leaving: in the totals, but not shown as GP pay.
     if (years[0]) years[0].gp -= A.G.ledger.filter(x => x.i >= A.G.ret).reduce((t, x) => t + x.oncall, 0) / 12;
     // From the leaving month on. The MO's money before then is taken off all three, so the leaving year's tax stays with whoever pays it.
+    // From pay to pocket, monthly average over the first year after leaving. Tax is what is left once the known deductions are taken off.
+    const split = (rows, net, pay, cost) => { const R = rows.filter(x => x.i >= A.G.ret && x.i < A.G.ret + 12), t = f => R.reduce((q, x) => q + f(x), 0) / 12, tail = pay == null ? 0 : t(x => x.oncall);
+      const o = { gaji: pay == null ? t(x => x.gross) : pay, oncall: pay == null ? t(x => x.oncall) : 0, kwsp: t(x => x.ee + x.vol), er: t(x => x.er || 0), perkeso: t(x => x.socso || 0), costs: cost, net }; o.pay = o.gaji + o.oncall; o.tax = o.pay - o.kwsp - o.perkeso - o.costs - net; return o; };
+    const gr = []; leave(A, m, g, gr);
+    const first = { gp: split(gr, years[0].gp, m, pos(q.costs) / 12), mo: split(A.S.ledger, years[0].mo, null, 0) };
     const life = {}, pre = sum(fl.mo.slice(0, k0)); for (const k in fl) life[k] = sum(fl[k]) - pre;
     const over = k => { let a = 0; return track(fl.gp.map((x, i) => a += x - fl[k][i]), A); };
     const unit = x => x === null ? null : q.kind === 'res' ? x : perHour(q, x);
-    return { v, years, life, over: { mo: over('mo'), sp: over('sp') }, level: { mo: Math.abs(life.gp - life.mo) < 0.01 * life.mo, sp: Math.abs(life.gp - life.sp) < 0.01 * life.sp }, // within 1% of a lifetime is a tie
+    return { v, years, first, life, over: { mo: over('mo'), sp: over('sp') }, level: { mo: Math.abs(life.gp - life.mo) < 0.01 * life.mo, sp: Math.abs(life.gp - life.sp) < 0.01 * life.sp }, // within 1% of a lifetime is a tie
       need: { mo: unit(required(A, g)), sp: unit(required(B, g)) }, leaveAge: 25 + yr, trainAge: 25 + trainAt, gazAge: 25 + trainAt + 5, monthly: m, A, B };
   }
   return { friends, junior, track, compare, prepare, check, stay, leave, required, sum, isSP };

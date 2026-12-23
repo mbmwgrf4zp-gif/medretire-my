@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.71.0: basic pay revisions in Three friends
+- Choose whether government revises basic pay every 8 years: 0%, 5% or 10%. It starts at 0%
+- When the friend who stayed leads mid-career but the GP ends ahead, the page now says so, instead of "never catches up"
+- 2 new tests
+
 ## 2.70.0: fixes from the Go GP accuracy audit
 - Take-home a month now counts pay from work only. KWSP, gratuity, GCR and pension no longer slip into it near retirement
 - The RM100,000 yearly limit on voluntary KWSP counts what you paid before leaving in the same year

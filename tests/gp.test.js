@@ -84,3 +84,14 @@ test('all 36 friend combinations: the story agrees with the lifetime totals', ()
   for (const yr of [3, 5, 8]) for (const g of [0, 2, 4]) for (const [kind, offer] of [['res', 9000], ['res', 12000], ['loc', 50], ['loc', 80]]) { const r = G.friends({ yr, kind, offer, growth: g }, CUR); for (const k of ['mo', 'sp']) { const d = r.life.gp - r.life[k], t = r.over[k]; assert.equal(!!t.always, d > 500, `${yr} ${g} ${kind}${offer} ${k} ${d} ${JSON.stringify(t)}`); } }
 });
 test('a lifetime gap under 1% is a tie, not a win', () => { const r = G.friends({ yr: 3, kind: 'res', offer: 9000, growth: 4 }, CUR); assert.equal(r.level.sp, true); assert.equal(r.level.mo, false); });
+test('three friends: a basic pay revision helps both who stay, starts 8 years on, and never changes GP pay', () => {
+  const q = { yr: 3, kind: 'res', offer: 9000, growth: 4 }, a = G.friends(q, CUR), b = G.friends({ ...q, rev: 5 }, CUR), c = G.friends({ ...q, rev: 10 }, CUR);
+  assert.deepEqual(G.friends({ ...q, rev: 0 }, CUR).life, a.life); assert.ok(b.life.mo > a.life.mo && c.life.mo > b.life.mo && c.life.sp > b.life.sp); assert.ok(Math.abs(b.life.gp - a.life.gp) < 1);
+  assert.ok(Math.abs(b.years[0].mo - a.years[0].mo) < 0.01); assert.ok(c.need.sp > b.need.sp && b.need.sp > a.need.sp);
+});
+test('staying that leads mid-career is reported, even when GP ends ahead', () => {
+  let seen = 0; for (const rev of [0, 5, 10]) for (const yr of [3, 5, 8]) for (const g of [0, 2, 4]) for (const [kind, offer] of [['res', 9000], ['res', 12000], ['loc', 50], ['loc', 80]]) {
+    const r = G.friends({ yr, kind, offer, growth: g, rev }, CUR); for (const k of ['mo', 'sp']) { let a = 0, low = 0; r.years.forEach((y, j) => { a += 12 * (y.gp - y[k]); if (j > 1 && a < -20000) low++; }); const t = r.over[k];
+      if (t.always && low > 1) { seen++; assert.ok(t.dip || t.behind, `${rev} ${yr} ${g} ${kind}${offer} ${k}`); assert.ok(t.from > (t.dip || 0)); } if (t.always && !t.from) assert.ok(low === 0, `never led ${rev} ${yr} ${g} ${kind}${offer} ${k}`); } }
+  assert.ok(seen > 0);
+});

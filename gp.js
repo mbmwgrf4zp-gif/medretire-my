@@ -103,7 +103,9 @@
     gap.forEach((x, k) => { if (x > 500) hi = k; if (x < -500) lo = k; });
     const behind = (gap[Math.min(gap.length - 1, k0 + 12)] || 0) < -500, firstUp = gap.findIndex((x, k) => k > k0 + 12 && x > 500);
     if (n < 12) return { never: true, behind };
-    if (hi === gap.length - 1) return { always: true, behind, from: behind ? ageAt(lo + 1) : null };
+    // dip = GP led first, staying passed it mid-career (from age dip), and GP came back ahead at age from, often only when KWSP is counted
+    const low = gap.findIndex((x, k) => k > k0 + 12 && x < -500), dipped = !behind && gap.filter((x, k) => k > k0 + 12 && x < -500).length >= 12;
+    if (hi === gap.length - 1) return { always: true, behind, dip: dipped ? ageAt(low) : null, from: behind || dipped ? ageAt(lo + 1) : null };
     return { age: ageAt(hi + 1), behind, from: behind && firstUp >= 0 ? ageAt(firstUp) : null };
   }
   const hoursYear = o => pos(o.hours) * Math.max(1, WK - pos(o.off));
@@ -136,7 +138,7 @@
     return v;
   }
   function friends(o, cur) {
-    const yr = o.yr, v = junior(yr, cur), g = (+o.growth || 0) / 100, trainAt = Math.max(5, yr), plan = { trainAt, trainYears: 4, gazettingYears: 1 };
+    const yr = o.yr, v = Object.assign(junior(yr, cur), { rev: pos(o.rev), revN: 8 }), g = (+o.growth || 0) / 100, trainAt = Math.max(5, yr), plan = { trainAt, trainYears: 4, gazettingYears: 1 };
     const q = Object.assign({ hours: 45, off: 6, costs: 1500, kwsp: 11, side: 0 }, o, { leaveAge: 25 + yr, plan }), m = q.kind === 'res' ? q.offer : q.offer * hoursYear(q) / 12;
     const A = prepare(v, Object.assign({}, q, { spec: false }), cur), B = prepare(v, Object.assign({}, q, { spec: true }), cur); if (A.errors || B.errors) return { errors: A.errors || B.errors };
     const fl = { gp: leave(A, m, g), mo: stay(A, g), sp: stay(B, g) }, k0 = A.G.ret - cur - 1, n = Math.floor((A.S.ret - A.G.ret) / 12), years = [];
@@ -148,5 +150,5 @@
     return { v, years, life, over: { mo: over('mo'), sp: over('sp') }, level: { mo: Math.abs(life.gp - life.mo) < 0.01 * life.mo, sp: Math.abs(life.gp - life.sp) < 0.01 * life.sp }, // within 1% of a lifetime is a tie
       need: { mo: unit(required(A, g)), sp: unit(required(B, g)) }, leaveAge: 25 + yr, trainAge: 25 + trainAt, gazAge: 25 + trainAt + 5, monthly: m, A, B };
   }
-  return { friends, junior, compare, prepare, check, stay, leave, required, sum, isSP };
+  return { friends, junior, track, compare, prepare, check, stay, leave, required, sum, isSP };
 });

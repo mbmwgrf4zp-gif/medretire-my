@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.75.0: Go Private (branch feature/go-private, not released)
+## 2.75.0: Go Private
 - Compare has a new tab for specialists: stay, go private now, or go later. Opens on an example; My own numbers uses your details
 - Shows the salary or fees private work must pay, to keep today's money in hand and to match staying for life
 - Pension scheme: resigning and optional retirement side by side

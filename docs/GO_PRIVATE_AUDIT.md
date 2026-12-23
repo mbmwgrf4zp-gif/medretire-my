@@ -1,6 +1,6 @@
 # Go Private: audit of v2.75.0
 
-Branch `feature/go-private`, built 23 Dec 2026. **Not merged and not live.**
+Built on `feature/go-private`, released 23 Dec 2026 after owner approval.
 
 ## Checks
 - `node --test tests/*.test.js`: 369 passed, 0 failed (327 before; 42 new)

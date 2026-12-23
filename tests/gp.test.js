@@ -107,3 +107,11 @@ test('from pay to pocket: every line adds up and the tax agrees with the tax eng
 test('tax-free elaun shown for the MO add up to pay less taxed pay; GP pay is all taxed', () => {
   for (const yr of [3, 5, 8]) { const { gp, mo } = G.friends({ yr, kind: 'res', offer: 9000, growth: 0 }, CUR).first, f = mo.free; assert.ok(Math.abs(f.itp + f.itk + f.bish + f.oncall - (mo.pay - mo.taxable)) < 0.02); assert.ok(Math.abs(gp.taxable - 9000) < 0.02); }
 });
+test('UD15 choice: only the specialist changes, from the UD15 age on', () => {
+  for (const yr of [3, 5, 8]) { const q = { yr, kind: 'res', offer: 9000, growth: 4 }, a = G.friends(q, CUR), b = G.friends({ ...q, ud15: true }, CUR);
+    assert.ok(!b.errors); assert.equal(b.life.mo, a.life.mo); assert.equal(b.life.gp, a.life.gp); assert.ok(b.life.sp > a.life.sp + 300000);
+    const first = b.B.S.ledger.find(x => x.grade === 'UD15'); assert.ok(Math.abs((first.i - b.B.dob) / 12 - b.ud15Age) < 0.01); assert.ok(b.ud15Age > b.gazAge); assert.ok(!a.B.S.ledger.some(x => x.grade === 'UD15')); assert.ok(!b.A.S.ledger.some(x => x.grade === 'UD15')); }
+});
+test('elaun list: every elaun in the example is shown, none is missed', () => {
+  for (const yr of [3, 5, 8]) for (const ud15 of [false, true]) { const r = G.friends({ yr, kind: 'res', offer: 9000, growth: 0, ud15 }, CUR); for (const [k, C] of [['mo', r.A], ['sp', r.B]]) { const x = C.S.ledger.find(z => z.i === C.dob + 12 * r.elaun.age + 6), e = r.elaun[k]; assert.ok(Math.abs(x.gross + x.oncall - x.basic - (e.itp + e.itk + e.itka + e.bip + e.bipk + e.bish + e.oncall)) < 0.02); assert.equal(e.bip > 0, k === 'sp'); } }
+});

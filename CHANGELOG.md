@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.73.0: UD15 and the elaun list in Three friends
+- Choose whether the specialist reaches UD14 or UD15. It starts at UD14, because UD15 needs an available post
+- Lists which elaun are counted for the MO and the specialist, and which are not
+- 2 new tests
+
 ## 2.72.0: actual ringgit in Go GP
 - Go GP no longer adjusts for inflation, in Three friends and My own numbers. A flat GP salary now shows the same take-home every year
 - Lifetime totals, crossover ages and the pay needed change with it: money received later, such as KWSP and pension, counts at its full ringgit amount. Stay or leave still uses today's money

@@ -141,7 +141,8 @@
   function friends(o, cur) {
     const yr = o.yr, v = Object.assign(junior(yr, cur), { rev: pos(o.rev), revN: 8 }), g = (+o.growth || 0) / 100, trainAt = Math.max(5, yr), plan = { trainAt, trainYears: 4, gazettingYears: 1 };
     const q = Object.assign({ hours: 45, off: 6, costs: 1500, kwsp: 11, side: 0 }, o, { leaveAge: 25 + yr, plan }), m = q.kind === 'res' ? q.offer : q.offer * hoursYear(q) / 12;
-    const A = prepare(v, Object.assign({}, q, { spec: false }), cur), B = prepare(v, Object.assign({}, q, { spec: true }), cur); if (A.errors || B.errors) return { errors: A.errors || B.errors };
+    const A = prepare(v, Object.assign({}, q, { spec: false }), cur), ud15Age = 25 + trainAt + 5 + 7, // example: UD15 seven years after gazettement, needs a specialist post
+      B = prepare(o.ud15 ? Object.assign({}, v, { p_UD15: ym(MR.idxOf(String(v.dob).slice(0, 7)) + 12 * ud15Age) }) : v, Object.assign({}, q, { spec: true }), cur); if (A.errors || B.errors) return { errors: A.errors || B.errors };
     const fl = { gp: leave(A, m, g), mo: stay(A, g), sp: stay(B, g) }, k0 = A.G.ret - cur - 1, n = Math.floor((A.S.ret - A.G.ret) / 12), years = [];
     for (let j = 0; j < n; j++) { const r = { age: 25 + yr + j }; for (const k in fl) r[k] = sum(fl[k].work.slice(k0 + 12 * j, k0 + 12 * j + 12)) / 12; years.push(r); }
     // The last government on-call payment arrives after leaving: in the totals, but not shown as GP pay.
@@ -152,10 +153,12 @@
       const o = { gaji: pay == null ? t(x => x.gross) : pay, oncall: pay == null ? t(x => x.oncall) : 0, kwsp: t(x => x.ee + x.vol), er: t(x => x.er || 0), perkeso: t(x => x.socso || 0), costs: cost, net, taxable: t(x => x.taxable != null ? x.taxable : x.gross), free: { itp: t(x => x.itp || 0), itk: t(x => (x.itk || 0) + (x.itka || 0) + (x.itju || 0)), bish: t(x => x.bish || 0), oncall: pay == null ? t(x => x.ocEx || 0) : 0 } }; o.pay = o.gaji + o.oncall; o.tax = o.pay - o.kwsp - o.perkeso - o.costs - net; return o; };
     const gr = []; leave(A, m, g, gr);
     const first = { gp: split(gr, years[0].gp, m, pos(q.costs) / 12), mo: split(A.S.ledger, years[0].mo, null, 0) };
+    // The elaun counted, three years after gazettement (a month in the middle of that year)
+    const eAge = 25 + trainAt + 8, el = C => { const x = C.S.ledger.find(z => z.i === C.dob + 12 * eAge + 6); return { grade: x.grade, itp: x.itp, itk: x.itk, itka: x.itka, bip: x.bip, bipk: x.bipk, bish: x.bish, oncall: x.oncall }; };
     const life = {}, pre = sum(fl.mo.slice(0, k0)); for (const k in fl) life[k] = sum(fl[k]) - pre;
     const over = k => { let a = 0; return track(fl.gp.map((x, i) => a += x - fl[k][i]), A); };
     const unit = x => x === null ? null : q.kind === 'res' ? x : perHour(q, x);
-    return { v, years, first, life, over: { mo: over('mo'), sp: over('sp') }, level: { mo: Math.abs(life.gp - life.mo) < 0.01 * life.mo, sp: Math.abs(life.gp - life.sp) < 0.01 * life.sp }, // within 1% of a lifetime is a tie
+    return { v, years, first, ud15Age, elaun: { age: eAge, mo: el(A), sp: el(B) }, life, over: { mo: over('mo'), sp: over('sp') }, level: { mo: Math.abs(life.gp - life.mo) < 0.01 * life.mo, sp: Math.abs(life.gp - life.sp) < 0.01 * life.sp }, // within 1% of a lifetime is a tie
       need: { mo: unit(required(A, g)), sp: unit(required(B, g)) }, leaveAge: 25 + yr, trainAge: 25 + trainAt, gazAge: 25 + trainAt + 5, monthly: m, A, B };
   }
   return { friends, junior, track, compare, prepare, check, stay, leave, required, sum, isSP };

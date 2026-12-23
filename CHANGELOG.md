@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.66.1: clearer add sheet
+- Add days no longer asks about locum, FPP or Saturday list once you have turned any of them on. To show or hide them, use the link under the calendar
+
 ## 2.66.0: roster days and claim dates
 - Service: one calendar on top, for calls, leave, locum, FPP and Saturday surgery lists. Locum, FPP and Saturday list stay hidden until you say you do them (or already have records)
 - Add days: pick a kind, tap every day, save once. The place comes from your posting; locum remembers each clinic's hours and rate. The weekend or PH rate can be changed for each call

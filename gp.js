@@ -1,6 +1,7 @@
 /* MedRetire MY: what full-time GP work must pay to match staying in government (v2.67).
  * Calls only engine.js and tax.js; no pay or tax rule lives here. Typical rates shown on the page are the owner's report, never used in the sums.
- * Both paths run from next month to the "plan to" age, after tax, in today's money, and stop work on the same date.
+ * Both paths run from next month to the "plan to" age, after tax, and stop work on the same date.
+ * Actual ringgit throughout (v2.72, owner's decision): no inflation adjustment, and yearly costs stay as entered.
  * KWSP is counted when all of it can be withdrawn (60, or on leaving work if later) on both paths, so neither gains from timing.
  */
 (function (root, factory) {
@@ -45,12 +46,12 @@
     const errs = [vs, vg].flatMap(x => MR.validate(x, cur).filter(w => w.lvl === 'error').map(w => w.msg));
     if (errs.length) return { errors: [...new Set(errs)] };
     const div = +vs.dMid || 0, S = MR.project(vs, vs.scheme, div, cur), G = MR.project(vg, vg.scheme, div, cur);
-    const inf = pos(vs.inf) / 100, r = div / 100, i60 = dob + 720, T = Math.max(S.ret, i60), end = Math.max(T + 1, dob + pos(vs.life || 80) * 12);
+    const inf = 0, r = div / 100, i60 = dob + 720, T = Math.max(S.ret, i60), end = Math.max(T + 1, dob + pos(vs.life || 80) * 12);
     const pv = i => Math.pow(1 + inf, -(i - cur) / 12), frac = i => { const y = Math.floor(i / 12), n = new Date(Date.UTC(y, i % 12 + 1, 0)).getUTCDate(); return (Math.min(day, n) - 1) / n; };
     const bonds = (o.bonds || []).filter(b => MR.idxOf(b.start) !== null && +b.years > 0), bond = bonds.length ? MR.bondDamages(bonds, G.ret).total : 0;
     return { vs, vg, S, G, dob, cur, inf, r, i60, T, end, pv, frac, bond, notes: B.notes, o };
   }
-  // Monthly after-tax cash in today's money, index 0 = next month. f.work is pay from work only: no KWSP, gratuity, GCR, bond or pension.
+  // Monthly after-tax cash, index 0 = next month. f.work is pay from work only: no KWSP, gratuity, GCR, bond or pension.
   function flows(C, ledger, v, P, kw, pension, extra) {
     const f = new Array(C.end - C.cur).fill(0), w = f.slice(), put = (i, a, work) => { const k = i - C.cur - 1; if (k >= 0 && k < f.length) { f[k] += a * C.pv(i); if (work) w[k] += a * C.pv(i); } };
     for (const y of MRTax.byYear(ledger, v)) { const per = (y.tax.payable + y.tax.zakat) / y.months; y.is.forEach(i => put(i, -per, true)); }
@@ -143,6 +144,8 @@
     const A = prepare(v, Object.assign({}, q, { spec: false }), cur), B = prepare(v, Object.assign({}, q, { spec: true }), cur); if (A.errors || B.errors) return { errors: A.errors || B.errors };
     const fl = { gp: leave(A, m, g), mo: stay(A, g), sp: stay(B, g) }, k0 = A.G.ret - cur - 1, n = Math.floor((A.S.ret - A.G.ret) / 12), years = [];
     for (let j = 0; j < n; j++) { const r = { age: 25 + yr + j }; for (const k in fl) r[k] = sum(fl[k].work.slice(k0 + 12 * j, k0 + 12 * j + 12)) / 12; years.push(r); }
+    // The last government on-call payment arrives after leaving: in the totals, but not shown as GP pay.
+    if (years[0]) years[0].gp -= A.G.ledger.filter(x => x.i >= A.G.ret).reduce((t, x) => t + x.oncall, 0) / 12;
     // From the leaving month on. The MO's money before then is taken off all three, so the leaving year's tax stays with whoever pays it.
     const life = {}, pre = sum(fl.mo.slice(0, k0)); for (const k in fl) life[k] = sum(fl[k]) - pre;
     const over = k => { let a = 0; return track(fl.gp.map((x, i) => a += x - fl[k][i]), A); };

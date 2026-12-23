@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.72.0: actual ringgit in Go GP
+- Go GP no longer adjusts for inflation, in Three friends and My own numbers. A flat GP salary now shows the same take-home every year
+- Lifetime totals, crossover ages and the pay needed change with it: money received later, such as KWSP and pension, counts at its full ringgit amount. Stay or leave still uses today's money
+- Yearly costs stay as entered
+- 1 new test
+
 ## 2.71.0: basic pay revisions in Three friends
 - Choose whether government revises basic pay every 8 years: 0%, 5% or 10%. It starts at 0%
 - When the friend who stayed leads mid-career but the GP ends ahead, the page now says so, instead of "never catches up"

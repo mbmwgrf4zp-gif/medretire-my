@@ -115,3 +115,7 @@ test('UD15 choice: only the specialist changes, from the UD15 age on', () => {
 test('elaun list: every elaun in the example is shown, none is missed', () => {
   for (const yr of [3, 5, 8]) for (const ud15 of [false, true]) { const r = G.friends({ yr, kind: 'res', offer: 9000, growth: 0, ud15 }, CUR); for (const [k, C] of [['mo', r.A], ['sp', r.B]]) { const x = C.S.ledger.find(z => z.i === C.dob + 12 * r.elaun.age + 6), e = r.elaun[k]; assert.ok(Math.abs(x.gross + x.oncall - x.basic - (e.itp + e.itk + e.itka + e.bip + e.bipk + e.bish + e.oncall)) < 0.02); assert.equal(e.bip > 0, k === 'sp'); } }
 });
+test('BIPK counts for KWSP in the example, as in the main calculator', () => {
+  const v = G.junior(4, CUR); assert.equal(v.kw_bipk, true); const r = G.friends({ yr: 4, kind: 'loc', offer: 40, growth: 0 }, CUR); assert.equal(r.years[0].age, 29);
+  const x = r.A.S.ledger.find(z => z.i === r.A.G.ret + 1); assert.ok(Math.abs(x.wage - (x.basic + x.itp + x.bish + x.bipk)) < 0.01); assert.equal(x.ee, M.kwspContrib(x.wage).ee);
+});

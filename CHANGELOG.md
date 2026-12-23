@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.74.0: second accuracy audit
+- Three friends starts at 4 years of service, not 3: 2 years of housemanship and 2 of compulsory service. My own numbers warns when a leaving age is earlier than that
+- BIPK now counts for KWSP in Three friends, Career Explore and Specialise, as the main calculator already did
+- New locum rate, RM40 an hour. Says that locum here means self-employed
+- 1 new test
+
 ## 2.73.0: UD15 and the elaun list in Three friends
 - Choose whether the specialist reaches UD14 or UD15. It starts at UD14, because UD15 needs an available post
 - Lists which elaun are counted for the MO and the specialist, and which are not

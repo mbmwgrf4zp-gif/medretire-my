@@ -27,7 +27,7 @@
       house: o.house || 'full', status: 'HO', autoPromo: true, gradeFrom: ym(start), hoEnd: ym(start + Math.round(12 * (+o.hoYears || 2))), swe: sp ? ym(swe) : '', gaz: sp ? ym(gaz) : '', consRoute: '', consDate: '',
       c_bipk: true, bipkAmt: 750, c_bish: true, bishA: o.bishA || 'A', c_oc: true, ocEnd: 60, oc_aw: Math.max(0, +o.oc || 0), oc_ae: 0, oc_p4w: 0, oc_p4e: 0, oc_pw: 0, oc_pe: 0,
       c_bipp: false, area: 'u', c_adm: false, c_pkd: false, gcr: 180, gcrEarly: 0, epf: 0, epfEmas: '', vol: 0, dLo: 5, dMid: 5.75, dHi: 6.3, inf: 3, rev: 0, revN: 8, pg: 0, life: 80,
-      kw_inc: true, kw_bish: true, kw_bipk: false, kw_bipp: false, kw_pkd: false, kw_hs: false, ex: []
+      kw_inc: true, kw_bish: true, kw_bipk: true, /* BIPK is a KWSP wage on JANM payslips [111] */ kw_bipp: false, kw_pkd: false, kw_hs: false, ex: []
     };
     // On-call by stage: MO years use oc; training years use ocTrain; from gazetting on use ocSP (each defaults to oc).
     const ocM = Math.max(0, +o.oc || 0), ocT = o.ocTrain == null || o.ocTrain === '' ? ocM : Math.max(0, +o.ocTrain), ocS = o.ocSP == null || o.ocSP === '' ? ocM : Math.max(0, +o.ocSP);

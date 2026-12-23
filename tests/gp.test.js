@@ -37,3 +37,19 @@ test('hours needed at an offered rate match staying', () => {
 test('a low offer is never described as ahead because of the overlap in the leaving month', () => {
   const r = G.compare(doc(), plan({ offer: 30, costs: 0 }), CUR); assert.equal(r.everAhead, false); assert.equal(r.over, null); assert.equal(G.compare(doc(), plan({ offer: 80 }), CUR).everAhead, true);
 });
+// Three friends (v2.69)
+test('three friends: same pay until training, careers follow the usual promotion times', () => {
+  const r = G.friends({ yr: 3, kind: 'res', offer: 9000, growth: 0 }, CUR), g = {}; r.B.S.ledger.forEach(x => { const a = (x.i - r.B.dob) / 12; if (!(x.grade in g)) g[x.grade] = a; });
+  assert.equal(r.years[0].age, 28); assert.equal(r.years.length, 32); assert.ok(Math.abs(r.years[0].mo - r.years[0].sp) < 1);
+  assert.equal(g.UD12, 30); assert.equal(g.UD13, 34); assert.equal(r.gazAge, 35);
+});
+test('three friends: the example pays the same as the Career Explorer at that year', () => {
+  const S = require('../sim.js'), L = M.project(S.simulate({ path: 'MO', oc: 4, scheme: 'kwsp' }, CUR).v, 'kwsp', 5.75, CUR - 1).ledger;
+  for (const yr of [3, 5, 8]) { const x = L.find(q => q.i === CUR + 12 * (yr - 1)), v = G.junior(yr, CUR); assert.equal(v.sal, x.basic); assert.equal(v.grade, x.grade); }
+});
+test('three friends: matching pay ends level, and a specialist needs more to match than an MO', () => {
+  for (const yr of [3, 5, 8]) { const a = G.friends({ yr, kind: 'res', offer: 9000, growth: 0 }, CUR); assert.ok(a.need.sp > a.need.mo); const b = G.friends({ yr, kind: 'res', offer: a.need.mo, growth: 0 }, CUR); assert.ok(Math.abs(b.life.gp - b.life.mo) < 0.002 * b.life.mo); } // KWSP moves in RM100 wage steps, so level is within 0.2%
+});
+test('three friends: a high enough GP pay is shown as ahead for good, a low one as never ahead', () => {
+  assert.ok(G.friends({ yr: 3, kind: 'res', offer: 40000, growth: 4 }, CUR).over.sp.always); assert.ok(G.friends({ yr: 8, kind: 'loc', offer: 30, growth: 0 }, CUR).over.sp.never);
+});

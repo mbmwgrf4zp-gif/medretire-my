@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.69.0: Three friends, for juniors
+- Go GP opens on an example of three friends who finish housemanship together: one goes GP, one stays an MO, one specialises. It never uses the details saved on the phone
+- Pick when the friend leaves (3, 5 or 8 years), the GP pay and its yearly rise. Shows take-home by age, lifetime money, the age staying overtakes and the GP pay needed to match
+- My own numbers holds the comparison from 2.67 and 2.68
+- 4 new tests
+
 ## 2.68.0: usual locum rates in Go GP
 - Quick picks for the offer: GP clinic RM30, RM40 or RM50 an hour, hospital MO RM80 (reported rates, not official)
 - For any hourly offer, shows the hours a week needed at that rate to match staying

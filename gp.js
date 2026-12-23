@@ -4,9 +4,9 @@
  * KWSP is counted when all of it can be withdrawn (60, or on leaving work if later) on both paths, so neither gains from timing.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'), require('./tax.js'));
-  else root.MRGP = factory(root.MR, root.MRTax);
-})(typeof self !== 'undefined' ? self : this, function (MR, MRTax) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'), require('./tax.js'), require('./sim.js'));
+  else root.MRGP = factory(root.MR, root.MRTax, root.MRSim);
+})(typeof self !== 'undefined' ? self : this, function (MR, MRTax, MRSim) {
   'use strict';
   const pos = x => Math.max(0, Number.isFinite(+x) ? +x : 0), WK = 52;
   const ym = i => `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`;
@@ -104,5 +104,26 @@
       first: { stay: net(fs, k0 + 1), gp: net(fg, k0 + 1) }, over: real && last < gap.length - 1 ? (cur + 2 + last - C.dob) / 12 : null, everAhead: real });
     return out;
   }
-  return { compare, prepare, stay, leave, required, sum, isSP };
+  // Three friends (v2.69): example juniors, never the user's own details. All start as house officers at 25 on the KWSP scheme.
+  // At yr years of service one leaves for GP, one stays an MO, one specialises. Pay so far comes from the Career Explorer (sim.js).
+  function junior(yr, cur) {
+    const k = yr - 1, st = cur - 12 * k, sim = MRSim.simulate({ path: 'MO', oc: 4, scheme: 'kwsp' }, cur), L = MR.project(sim.v, 'kwsp', 5.75, cur - 1).ledger, at = i => L.find(r => r.i === cur + i), x = at(12 * k);
+    const v = Object.assign({}, MRSim.profile({ path: 'MO', oc: 4, scheme: 'kwsp' }, st).v, { grade: x.grade, sal: x.basic, tpg: String(x.tpg), status: 'MO', hoEnd: '', epf: at(12 * k - 1).bal });
+    const f = L.filter(r => r.i <= cur + 12 * k && r.grade === x.grade)[0]; v.gradeFrom = ym(st + f.i - cur);
+    return v;
+  }
+  function friends(o, cur) {
+    const yr = o.yr, v = junior(yr, cur), g = (+o.growth || 0) / 100, trainAt = Math.max(5, yr), plan = { trainAt, trainYears: 4, gazettingYears: 1 };
+    const q = Object.assign({ hours: 45, off: 6, costs: 1500, kwsp: 11, side: 0 }, o, { leaveAge: 25 + yr, plan }), m = q.kind === 'res' ? q.offer : q.offer * hoursYear(q) / 12;
+    const A = prepare(v, Object.assign({}, q, { spec: false }), cur), B = prepare(v, Object.assign({}, q, { spec: true }), cur); if (A.errors || B.errors) return { errors: A.errors || B.errors };
+    const fl = { gp: leave(A, m, g), mo: stay(A, g), sp: stay(B, g) }, k0 = A.G.ret - cur - 1, n = Math.floor((A.S.ret - A.G.ret) / 12), years = [];
+    for (let j = 0; j < n; j++) { const r = { age: 25 + yr + j }; for (const k in fl) r[k] = sum(fl[k].slice(k0 + 12 * j, k0 + 12 * j + 12)) / 12; years.push(r); }
+    // From the leaving month on. The MO's money before then is taken off all three, so the leaving year's tax stays with whoever pays it.
+    const life = {}, pre = sum(fl.mo.slice(0, k0)); for (const k in fl) life[k] = sum(fl[k]) - pre;
+    // Age from which the friend who stayed has had more in total, for good; null if the GP was never really ahead (under a year).
+    const over = k => { let a = 0, last = -1, c = 0; fl.gp.forEach((x, i) => { a += x - fl[k][i]; if (a > 500) { last = i; c++; } }); return c < 12 ? { never: true } : last === fl.gp.length - 1 ? { always: true } : { age: (cur + 2 + last - A.dob) / 12 }; };
+    const unit = x => x === null ? null : q.kind === 'res' ? x : perHour(q, x);
+    return { v, years, life, over: { mo: over('mo'), sp: over('sp') }, need: { mo: unit(required(A, g)), sp: unit(required(B, g)) }, leaveAge: 25 + yr, trainAge: 25 + trainAt, gazAge: 25 + trainAt + 5, monthly: m, A, B };
+  }
+  return { friends, junior, compare, prepare, stay, leave, required, sum, isSP };
 });

@@ -98,7 +98,7 @@
     const fromLog = k => {
       const C = L.filter(x => x && x.k === k);
       if (k === 'loc' && biz) {
-        const Y = C.filter(x => x.m && +String(x.m).slice(0, 4) === year);
+        const Y = C.filter(x => x.m && +String(x.m).slice(0, 4) === year && (x.done || (x.amt !== '' && x.amt != null) || claimPays(x).length)); // no amount yet: not counted
         return Y.length ? r2(Y.reduce((t, x) => { const s = claimStatus(x); return t + (x.done ? s.got : Math.max(s.amt, s.got)); }, 0)) : null;
       }
       const P = [].concat(...C.map(claimPays)).filter(p => +String(p.d).slice(0, 4) === year);

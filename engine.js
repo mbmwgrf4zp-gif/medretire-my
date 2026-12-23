@@ -222,6 +222,53 @@
     const o = { esh: r2(esh * m), book: r2(HLP.book * m / 12), equip: r2(HLP.equip * m / 12), thesis: o0.thesis === false ? 0 : o0.ph ? HLP.thesisPH : HLP.thesis };
     o.total = r2(o.esh + o.book + o.equip + o.thesis); return o;
   }
+  // ---------- Roster log: locum (loc), FPP (fpp) and Saturday elective surgery (ss) by date (v2.66) ----------
+  // An entry is { d, k, place, h, rate, flat }. It is planned until its date has passed; only then does money count.
+  const rosterYm = d => String(d || '').slice(0, 7);
+  const rosterKey = (m, place) => m + '|' + String(place || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const rosterAmt = x => pos(x.flat) > 0 ? r2(pos(x.flat)) : pos(x.h) > 0 && pos(x.rate) > 0 ? r2(pos(x.h) * pos(x.rate)) : null;
+  // Saturday surgery hours worked in a month ('YYYY-MM')
+  const rosterSsHours = (xt, m, today) => r2((xt || []).filter(x => x.k === 'ss' && rosterYm(x.d) === m && x.d < today).reduce((t, x) => t + pos(x.h), 0));
+  function rosterLocum(xt, today) {
+    const g = {};
+    (xt || []).filter(x => x.k === 'loc' && x.d < today).forEach(x => {
+      const m = rosterYm(x.d), ck = rosterKey(m, x.place), a = rosterAmt(x), o = g[ck] = g[ck] || { ck, m, place: String(x.place || '').trim(), dates: [], amt: 0, missing: 0 };
+      o.dates.push(x.d); if (a === null) o.missing++; else o.amt = r2(o.amt + a);
+    });
+    return Object.values(g).map(o => { o.dates.sort(); return o; });
+  }
+  // One claim per month and place from the locum days worked. Changes L.xcl. A claim typed by hand for the same month is never
+  // doubled: it is returned as pending until the user says whether it is the same work (L.xck[ck] = 'sep') or links it.
+  // 'off' means the user removed the claim. own = the amount was typed by the user, so the calendar no longer changes it.
+  function rosterSync(L, today) {
+    L.xck = L.xck || {}; L.xcl = L.xcl || [];
+    const G = rosterLocum(L.xt, today), pending = []; let changed = false;
+    for (const g of G) {
+      const c = L.xcl.find(x => x.ck === g.ck), amt = g.missing === g.dates.length ? '' : g.amt;
+      if (c) { if (!c.own && c.amt !== amt) { c.amt = amt; changed = true; } continue; }
+      if (L.xck[g.ck] === 'off') continue;
+      const hand = L.xcl.filter(x => x.k === 'loc' && !x.ck && x.m === g.m);
+      if (hand.length && L.xck[g.ck] !== 'sep') { pending.push({ g, hand }); continue; }
+      L.xcl.push({ k: 'loc', m: g.m, note: g.place, amt, pay: [], done: false, ck: g.ck }); changed = true;
+    }
+    const n = L.xcl.length;
+    L.xcl = L.xcl.filter(x => !x.ck || x.own || (x.pay || []).length || x.done || G.some(g => g.ck === x.ck));
+    return { changed: changed || L.xcl.length !== n, pending };
+  }
+  // Clashes to warn about before saving: locum on a call day or the day after a call; locum or Saturday surgery on a leave day.
+  // Works in both directions, whichever entry is added last.
+  function rosterClash(k, dates, L) {
+    const out = [], calls = L.calls || [], leave = L.leave || [], xt = L.xt || [];
+    const call = d => calls.some(c => c.d === d), lv = d => leave.some(x => x.d <= d && d <= (x.to || x.d)), has = (kk, d) => xt.some(x => x.k === kk && x.d === d);
+    const nxt = (d, n) => { const t = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)); return t.toISOString().slice(0, 10); };
+    for (const d of [...dates].sort()) {
+      if (k === 'loc') { if (call(d)) out.push({ d, w: 'oncall' }); if (call(nxt(d, -1))) out.push({ d, w: 'postcall' }); }
+      if (k === 'call') { if (has('loc', d)) out.push({ d, w: 'locum' }); if (has('loc', nxt(d, 1))) out.push({ d, w: 'locumnext' }); }
+      if ((k === 'loc' || k === 'ss') && lv(d)) out.push({ d, w: 'leave' });
+      if (k === 'leave') { if (has('loc', d)) out.push({ d, w: 'locum' }); if (has('ss', d)) out.push({ d, w: 'surgery' }); }
+    }
+    return out;
+  }
   function clinClaims(lg, st) {
     if (!lg) return 0;
     return pos(lg.xh) * (st === 'SP' ? 0 : CLIN.xh) + pos(lg.ss) * (st === 'SP' ? CLIN.ssSP : CLIN.ssMO) + pos(lg.air) * CLIN.air;
@@ -346,7 +393,8 @@
       const st0 = statusAt(v, i - 1); if (st0 === 'HO') return 0; const R0 = etapRates(st0, i - 1);
       const got = OCK.reduce((t, k) => t + pos(lg[k]) * R0[k], 0);
       // The month still running (v.ocOpen): keep your usual estimate until the logged calls pass it, so one early log doesn't shrink the month.
-      return v.ocOpen === i - 1 ? Math.max(got, ocPlan(i, v, ageAt)) : got;
+      // The same for months ahead, where a roster may be only partly entered.
+      return v.ocOpen != null && i - 1 >= v.ocOpen ? Math.max(got, ocPlan(i, v, ageAt)) : got;
     }
     return ocPlan(i, v, ageAt);
   }
@@ -1063,7 +1111,7 @@
   }
 
   return {
-    schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

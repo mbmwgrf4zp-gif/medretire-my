@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.66.0: roster days and claim dates
+- Service: one calendar on top, for calls, leave, locum, FPP and Saturday surgery lists. Locum, FPP and Saturday list stay hidden until you say you do them (or already have records)
+- Add days: pick a kind, tap every day, save once. The place comes from your posting; locum remembers each clinic's hours and rate. The weekend or PH rate can be changed for each call
+- Claim dates: every date for a month by type, with the place, to read while filling in a claim
+- Days ahead show as planned. Calls count from the day itself; locum and Saturday surgery count once the day has passed
+- Locum days make one claim per month and place. If a typed claim exists for that month, the app asks before adding another. A claim with no amount yet doesn't replace the yearly estimate
+- Saturday surgery days replace the typed monthly hours for that month
+- Warnings before saving: locum on a call day or the day after a call, locum or Saturday surgery on leave
+- A month ahead with only part of its roster entered keeps the usual on-call estimate until the roster passes it
+- 8 new tests
+
 ## 2.65.0: clearer setup and retirement wording
 - Setup: the figure at the top waits until you pick your retirement scheme, so a KWSP-scheme doctor no longer sees a pension figure on that step
 - Setup: the KWSP balance box says that leaving it blank counts it as RM0, so KWSP at 60 will show lower than it is

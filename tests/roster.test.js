@@ -1,0 +1,46 @@
+// Roster days: locum, FPP and Saturday surgery on the calendar (v2.66)
+const test = require('node:test'), assert = require('node:assert/strict');
+const M = require('../engine.js'), T = require('../tax.js');
+const TD = '2026-12-23', loc = (d, o) => ({ d, k: 'loc', place: 'Klinik A', h: 5, rate: 40, ...o });
+test('locum amount: fixed amount, hours by rate, or not known yet', () => {
+  assert.equal(M.rosterAmt({ flat: 300, h: 5, rate: 40 }), 300); assert.equal(M.rosterAmt({ h: 5, rate: 40 }), 200); assert.equal(M.rosterAmt({ h: 5 }), null);
+});
+test('one claim per month and place; planned days and today do not count; running twice changes nothing', () => {
+  const L = { xt: [loc('2026-12-06'), loc('2026-12-20', { place: ' klinik  a' }), loc('2026-12-20', { place: 'Klinik B', flat: 500 }), loc(TD), loc('2026-12-27'), loc('2026-11-01')] };
+  assert.equal(M.rosterSync(L, TD).changed, true);
+  assert.deepEqual(L.xcl.map(c => [c.m, c.note, c.amt]), [['2026-12', 'Klinik A', 400], ['2026-12', 'Klinik B', 500], ['2026-11', 'Klinik A', 200]]);
+  assert.equal(M.rosterSync(L, TD).changed, false);
+  M.rosterSync(L, '2026-12-28'); assert.equal(L.xcl[0].amt, 800);
+});
+test('a claim typed by hand for that month is never doubled without asking', () => {
+  const L = { xt: [loc('2026-12-06')], xcl: [{ k: 'loc', m: '2026-12', note: 'Klinik A', amt: 200, pay: [] }] };
+  const r = M.rosterSync(L, TD); assert.equal(r.pending.length, 1); assert.equal(L.xcl.length, 1);
+  L.xck[r.pending[0].g.ck] = 'sep'; M.rosterSync(L, TD); assert.equal(L.xcl.length, 2);
+});
+test('typed amounts, payments and removed claims are respected', () => {
+  const L = { xt: [loc('2026-12-06')] }; M.rosterSync(L, TD);
+  L.xcl[0].own = 1; L.xcl[0].amt = 999; M.rosterSync(L, TD); assert.equal(L.xcl[0].amt, 999);
+  const P = { xt: [loc('2026-12-06')] }; M.rosterSync(P, TD); P.xcl[0].pay.push({ rcv: 50, d: TD }); P.xt = []; M.rosterSync(P, TD); assert.equal(P.xcl.length, 1);
+  const Q = { xt: [loc('2026-12-06')] }; M.rosterSync(Q, TD); Q.xt = []; M.rosterSync(Q, TD); assert.equal(Q.xcl.length, 0);
+  const R = { xt: [loc('2026-12-06')], xcl: [], xck: { [M.rosterKey('2026-12', 'Klinik A')]: 'off' } }; M.rosterSync(R, TD); assert.equal(R.xcl.length, 0);
+});
+test('a claim with no amount yet does not wipe the yearly locum estimate', () => {
+  const v = { incY: 2026, inc_loc: 20000, xcl: [{ k: 'loc', m: '2026-12', amt: '', pay: [] }] };
+  assert.equal(T.otherIncome(v, 2026).loc, 20000); assert.equal(T.otherIncome({ ...v, xcl: [{ ...v.xcl[0], amt: 300 }] }, 2026).loc, 300);
+});
+test('Saturday hours add up from days worked only', () => {
+  const xt = [{ d: '2026-12-05', k: 'ss', h: 5 }, { d: '2026-12-19', k: 'ss', h: 4.5 }, { d: '2026-12-26', k: 'ss', h: 5 }];
+  assert.equal(M.rosterSsHours(xt, '2026-12', TD), 9.5); assert.equal(M.rosterSsHours(xt, '2026-11', TD), 0);
+});
+test('clash warnings, across month ends and in both directions', () => {
+  const L = { calls: [{ d: '2026-12-31' }], leave: [{ d: '2026-12-24', to: '2026-12-26' }], xt: [loc('2027-01-10'), { d: '2027-01-16', k: 'ss' }] }, c = (k, d) => M.rosterClash(k, [d], L).map(x => x.w);
+  assert.deepEqual(c('loc', '2026-12-31'), ['oncall']); assert.deepEqual(c('loc', '2027-01-01'), ['postcall']); assert.deepEqual(c('loc', '2026-12-25'), ['leave']);
+  assert.deepEqual(c('ss', '2026-12-26'), ['leave']); assert.deepEqual(c('ss', '2026-12-31'), []); assert.deepEqual(c('fpp', '2026-12-25'), []);
+  assert.deepEqual(c('call', '2027-01-09'), ['locumnext']); assert.deepEqual(c('call', '2027-01-10'), ['locum']); assert.deepEqual(c('leave', '2027-01-16'), ['surgery']);
+});
+test('a partly entered roster for a month ahead keeps the usual on-call estimate', () => {
+  const v = { status: 'MO', c_oc: true, oc_aw: 4, ocEnd: 60, dob: '1990-01-01' }, i = M.idxOf('2027-01'), plan = M.onCall(i + 1, v);
+  assert.ok(plan > 0); assert.equal(M.onCall(i + 1, { ...v, ocLog: { [i]: { aw: 1 } }, ocOpen: i - 1 }), plan);
+  assert.ok(M.onCall(i + 1, { ...v, ocLog: { [i]: { aw: 6 } }, ocOpen: i - 1 }) > plan);
+  assert.ok(M.onCall(i + 1, { ...v, ocLog: { [i]: { aw: 1 } }, ocOpen: null }) < plan);
+});

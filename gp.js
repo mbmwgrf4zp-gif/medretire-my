@@ -149,7 +149,7 @@
     // From the leaving month on. The MO's money before then is taken off all three, so the leaving year's tax stays with whoever pays it.
     // From pay to pocket, monthly average over the first year after leaving. Tax is what is left once the known deductions are taken off.
     const split = (rows, net, pay, cost) => { const R = rows.filter(x => x.i >= A.G.ret && x.i < A.G.ret + 12), t = f => R.reduce((q, x) => q + f(x), 0) / 12, tail = pay == null ? 0 : t(x => x.oncall);
-      const o = { gaji: pay == null ? t(x => x.gross) : pay, oncall: pay == null ? t(x => x.oncall) : 0, kwsp: t(x => x.ee + x.vol), er: t(x => x.er || 0), perkeso: t(x => x.socso || 0), costs: cost, net }; o.pay = o.gaji + o.oncall; o.tax = o.pay - o.kwsp - o.perkeso - o.costs - net; return o; };
+      const o = { gaji: pay == null ? t(x => x.gross) : pay, oncall: pay == null ? t(x => x.oncall) : 0, kwsp: t(x => x.ee + x.vol), er: t(x => x.er || 0), perkeso: t(x => x.socso || 0), costs: cost, net, taxable: t(x => x.taxable != null ? x.taxable : x.gross), free: { itp: t(x => x.itp || 0), itk: t(x => (x.itk || 0) + (x.itka || 0) + (x.itju || 0)), bish: t(x => x.bish || 0), oncall: pay == null ? t(x => x.ocEx || 0) : 0 } }; o.pay = o.gaji + o.oncall; o.tax = o.pay - o.kwsp - o.perkeso - o.costs - net; return o; };
     const gr = []; leave(A, m, g, gr);
     const first = { gp: split(gr, years[0].gp, m, pos(q.costs) / 12), mo: split(A.S.ledger, years[0].mo, null, 0) };
     const life = {}, pre = sum(fl.mo.slice(0, k0)); for (const k in fl) life[k] = sum(fl[k]) - pre;

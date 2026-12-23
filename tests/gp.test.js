@@ -104,3 +104,6 @@ test('from pay to pocket: every line adds up and the tax agrees with the tax eng
   const g = G.friends({ yr: 3, kind: 'res', offer: 9000, growth: 0 }, CUR); assert.equal(g.first.gp.kwsp, 990); assert.equal(g.first.gp.er, 1080);
   const full = T.assess(g.v, 2029, 108000, 990 * 12, 0, 12 * g.first.gp.perkeso).payable / 12, later = 9000 - 990 - g.first.gp.perkeso - 125 - g.years[5].gp; assert.ok(Math.abs(full - later) < 1, `${full} ${later}`);
 });
+test('tax-free elaun shown for the MO add up to pay less taxed pay; GP pay is all taxed', () => {
+  for (const yr of [3, 5, 8]) { const { gp, mo } = G.friends({ yr, kind: 'res', offer: 9000, growth: 0 }, CUR).first, f = mo.free; assert.ok(Math.abs(f.itp + f.itk + f.bish + f.oncall - (mo.pay - mo.taxable)) < 0.02); assert.ok(Math.abs(gp.taxable - 9000) < 0.02); }
+});

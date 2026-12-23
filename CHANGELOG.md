@@ -5,7 +5,9 @@
 - Lifetime totals, crossover ages and the pay needed change with it: money received later, such as KWSP and pension, counts at its full ringgit amount. Stay or leave still uses today's money
 - Yearly costs stay as entered
 - Three friends shows why RM9,000 becomes about RM7,255 in hand: KWSP, tax, PERKESO and EIS, and costs, side by side with the MO
-- 2 new tests
+- Explains why the MO pays less tax: on-call, ITP, ITK and BISH aren't taxed, with the amounts
+- Go GP is written for people new to money: a plain line under each deduction, and a list of money words explained simply
+- 3 new tests
 
 ## 2.71.0: basic pay revisions in Three friends
 - Choose whether government revises basic pay every 8 years: 0%, 5% or 10%. It starts at 0%

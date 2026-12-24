@@ -3,7 +3,8 @@
 ## 2.78.0: Add calls and leave to your phone's calendar
 - New button under the Home calendar: one file with a month, or everything from today, for Apple Calendar or Google Calendar
 - Entries say only "On call", "Leave", "Locum", "Saturday list" or "FPP". No hospital, leave type or ringgit
-- Each entry keeps the same ID, so adding again is meant to update it. It is a copy, not a live link
+- Each entry keeps the same ID, so adding again does not make duplicates (checked on an iPhone). It is a copy, not a live link
+- On iPhone, the calendar opens straight away to add the dates. The gaji and pencen date buttons are fixed the same way
 - If you remove a day after adding it, the app reminds you to delete it from your phone's calendar
 
 ## 2.77.0: New home page

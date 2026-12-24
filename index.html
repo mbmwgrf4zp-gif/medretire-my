@@ -1580,8 +1580,8 @@ function icsSheet(){const L=loadLog(),td=todayISO(),m=SVM??nowIdx(),nm=`${MONL[m
    <div class="svl" style="margin-top:14px"><div class="r"><span><b>Others see only the basics</b><small>Entries say "On call" or "Leave". No hospital, leave type or ringgit</small></span></div><div class="r"><span><b>It is a copy, not a live link</b><small>Roster changed? Add it again here. Days you remove here must be deleted there too</small></span></div></div>
    <button type="button" class="bigbtn" data-a="close" style="margin-top:14px;width:100%;background:none;color:var(--sec)">Close</button>`,'Add to my calendar',(bk,close)=>bk.addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b)return;const k=b.dataset.ic,ids=new Set(gone.map(x=>x.id));
     if(k==='ok'){L.sent=(L.sent||[]).filter(x=>!ids.has(x.id));close();saveLog();return}
-    const o=MR.rosterICS(L,...F[k]),now=new Set(o.items.map(x=>x.id));dl(new Blob([o.ics],{type:'text/calendar;charset=utf-8'}),`medretire-${k==='m'?ymS(m):'from-'+td}.ics`);
-    L.sent=(L.sent||[]).filter(x=>!now.has(x.id)&&x.to>=td).concat(o.items);close();saveLog();toast('Calendar file ready. Open it, then choose Add All.','happy')}))}
+    const o=MR.rosterICS(L,...F[k]),now=new Set(o.items.map(x=>x.id));const fn=`medretire-${k==='m'?ymS(m):'from-'+td}`;
+    L.sent=(L.sent||[]).filter(x=>!now.has(x.id)&&x.to>=td).concat(o.items);close();saveLog();openICS(o.ics,fn)}))}
 document.addEventListener('click',e=>{if(e.target.closest('[data-icsgo]'))icsSheet()});
 function callSheet(d,after){addSheet('call',d,after)}
 // One sheet for calls, locum, Saturday list and FPP: pick the kind, tap every day, save once. ed = index of one entry to edit.
@@ -1681,8 +1681,8 @@ function payICS(kind){const L=MR.payList(kind).filter(x=>x.d>=todayISO()),nm=kin
 function paySheet(v,mine,cur){const np=MR.nextPay('gaji',todayISO()),y0=np?Math.floor(np.i/12):Math.floor(cur/12),yrs=[y0,y0+1].filter(y=>MR.PAYDATES.gaji[y]||MR.PAYDATES.pencen[y]);
   svSheet(`<h2 style="margin:0 0 4px">Tarikh gaji and pencen</h2><p class="help" style="margin:0 0 10px">From JANM's SPANM for gaji and JPA's Bahagian Pencen for pencen. Gaps of 35 days or more are marked.</p>${(yrs.length?yrs:[y0]).map(payTable).join('')}
    <div class="act" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btnk" data-ics="gaji">Add gaji dates to calendar</button><button type="button" class="lnk" data-ics="pencen">Add pencen dates</button></div>
-   <p class="help">One file with every announced date from today. Your phone asks which calendar to add them to.</p>
-   <div class="act"><button type="button" class="lnk" data-a="close">Close</button></div>`,'Pay dates',(bk,close)=>bk.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(!b)return;const k=b.dataset.ics;dl(new Blob([payICS(k)],{type:'text/calendar'}),`medretire-${k}-dates.ics`);toast(k==='gaji'?'Gaji dates file saved. Open it to add them to your calendar.':'Pencen dates file saved. Open it to add them to your calendar.')}))}
+   <p class="help">Every announced date from today. Your phone asks which calendar to add them to.</p>
+   <div class="act"><button type="button" class="lnk" data-a="close">Close</button></div>`,'Pay dates',(bk,close)=>bk.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(!b)return;const k=b.dataset.ics;openICS(payICS(k),`medretire-${k}-dates`)}))}
 // Marks for one day: a shape for each kind, faded while it is only planned
 function dayMarks(d){const L=loadLog(),pl=d>todayISO()?' pl':'',nc=L.calls.filter(c=>c.d===d).length,xs=['loc','ss','fpp'].filter(k=>L.xt.some(x=>x.k===k&&x.d===d)),lv=L.leave.some(x=>x.d<=d&&d<=(x.to||x.d));
   const nw=NEWD&&NEWD.t==='c'&&NEWD.d===d,D=[...Array.from({length:Math.min(2,nc)},()=>'c'),...xs];
@@ -1834,6 +1834,12 @@ function bkNudge(){try{if(!localStorage.getItem('medretire'))return;const t=toda
   const ref=localStorage.getItem('medretire-bk')||localStorage.getItem('medretire-bk0'),days=Math.floor((new Date(t)-new Date(ref))/864e5);
   if(days<30||localStorage.getItem('medretire-bkNag')===t)return;localStorage.setItem('medretire-bkNag',t);
   setTimeout(()=>toast(localStorage.getItem('medretire-bk')?`Last backup ${days} days ago. Profile menu → Back up everything.`:'Your details live only on this phone. Profile menu → Back up everything.'),2500)}catch(e){}}
+// Hand a calendar file to the phone. iPhone and iPad: open it at a web address that this app's own offline worker answers; if that is not running, open it directly. Others: a normal download.
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function openICS(text,name){if(!isIOS()){dl(new Blob([text],{type:'text/calendar;charset=utf-8'}),name+'.ics');toast('Calendar file ready. Open it to add the dates.','happy');return}
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.controller&&window.caches){const p=new URL('cal/'+name+'-'+Date.now()+'.ics',location.href).pathname;await caches.delete('medretire-cal');const c=await caches.open('medretire-cal');await c.put(p,new Response(text));
+    const r=await fetch(p);if(r.ok&&/text\/calendar/.test(r.headers.get('content-type')||'')){location.href=p;return}}}catch(e){}
+  location.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}))}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 document.addEventListener('click',e=>{const tb=e.target.closest('.tabs a');if(tb){tb.classList.remove('pop');void tb.offsetWidth;tb.classList.add('pop');buzz(8)}});
 document.addEventListener('click',e=>{const p=e.target.closest('#pbtn');if(p){e.preventDefault();profileMenu()}});

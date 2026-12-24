@@ -239,6 +239,31 @@
     const ev = items.map(x => ['BEGIN:VEVENT', 'UID:' + x.id + '@medretire-my', 'DTSTAMP:' + st, 'LAST-MODIFIED:' + st, 'SEQUENCE:' + seq, 'DTSTART;VALUE=DATE:' + c(x.d), 'DTEND;VALUE=DATE:' + c(next(x.to)), 'SUMMARY:' + x.name, 'END:VEVENT'].join('\r\n'));
     return { items, ics: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MedRetire MY//Roster//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'].concat(ev, 'END:VCALENDAR').join('\r\n') + '\r\n' };
   }
+  // Legacy (v2.80): lifetime totals from the log, counting only days that have come. Nothing is estimated.
+  // Leave is given to the month it was taken in: the days typed when it sits in one month, weekdays when it runs across months.
+  function legacy(log, today) {
+    const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && d <= today, L = log || {}, U = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), iso = t => new Date(t).toISOString().slice(0, 10), DAY = 864e5;
+    const mo = {}, at = m => mo[m] = mo[m] || { m, calls: 0, we: 0, leave: 0, loc: 0, ss: 0, xh: 0, fpp: 0, notes: 0 };
+    const calls = (L.calls || []).filter(x => ok(x.d)).sort((a, b) => a.d.localeCompare(b.d));
+    calls.forEach(c => { const o = at(rosterYm(c.d)); o.calls++; if (/e$/.test(String(c.k))) o.we++; });
+    let hours = { ss: 0, xh: 0 };
+    (L.xt || []).filter(x => ok(x.d) && ['loc', 'ss', 'xh', 'fpp'].includes(x.k)).forEach(x => { at(rosterYm(x.d))[x.k]++; if (x.k in hours) hours[x.k] = r2(hours[x.k] + pos(x.h)); });
+    (L.leave || []).filter(x => ok(x.d) && x.ap !== false).forEach(x => {
+      const full = /^\d{4}-\d{2}-\d{2}$/.test(String(x.to || '')) && x.to >= x.d ? x.to : x.d, end = full > today ? today : full;
+      if (rosterYm(x.d) === rosterYm(full) && end === full) { at(rosterYm(x.d)).leave += pos(x.n); return; }
+      for (let t = U(x.d); t <= U(end); t += DAY) if (new Date(t).getUTCDay() % 6) at(iso(t).slice(0, 7)).leave++;
+    });
+    const notes = (L.notes || []).filter(x => ok(x.d) && String(x.t || '').trim()).sort((a, b) => b.d.localeCompare(a.d)); notes.forEach(x => at(rosterYm(x.d)).notes++);
+    const months = Object.values(mo).sort((a, b) => a.m.localeCompare(b.m)), K = ['calls', 'we', 'leave', 'loc', 'ss', 'xh', 'fpp', 'notes'], years = {};
+    months.forEach(o => { const y = o.m.slice(0, 4), Y = years[y] = years[y] || Object.assign({ y, months: [] }, Object.fromEntries(K.map(k => [k, 0]))); Y.months.push(o); K.forEach(k => { Y[k] = r2(Y[k] + o[k]); }); });
+    const Ys = Object.values(years).sort((a, b) => b.y.localeCompare(a.y)), tot = Object.fromEntries(K.map(k => [k, r2(Ys.reduce((t, Y) => t + Y[k], 0))]));
+    let gap = null; for (let q = 1; q < calls.length; q++) { const n = Math.round((U(calls[q].d) - U(calls[q - 1].d)) / DAY); if (n > 0 && (!gap || n > gap.n)) gap = { n, from: calls[q - 1].d, to: calls[q].d }; }
+    const busy = months.reduce((b, o) => o.calls > (b ? b.calls : 0) ? o : b, null);
+    return { tot, hours, first: calls.length ? calls[0].d : null, last: calls.length ? calls[calls.length - 1].d : null, busy: busy && { m: busy.m, n: busy.calls }, gap, years: Ys, notes,
+      marks: [100, 250, 500, 1000, 1500, 2000, 3000].filter(n => calls.length >= n).map(n => ({ n, d: calls[n - 1].d })) };
+  }
+  // The date of the nth day of service (day 1 is the first day)
+  const nthDay = (start, n) => new Date(Date.UTC(+start.slice(0, 4), +start.slice(5, 7) - 1, +start.slice(8, 10) + n - 1)).toISOString().slice(0, 10);
   const rosterKey = (m, place) => m + '|' + String(place || '').trim().toLowerCase().replace(/\s+/g, ' ');
   const rosterAmt = x => pos(x.flat) > 0 ? r2(pos(x.flat)) : pos(x.h) > 0 && pos(x.rate) > 0 ? r2(pos(x.h) * pos(x.rate)) : null;
   // Hours worked in a month ('YYYY-MM') for one kind paid by the hour: Saturday surgery (ss) or extended-hours clinic (xh)
@@ -1139,7 +1164,7 @@
   }
 
   return {
-    rosterICS, rosterHours, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

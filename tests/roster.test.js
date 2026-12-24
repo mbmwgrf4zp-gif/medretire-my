@@ -78,3 +78,24 @@ test('extended hours go into the calendar file without the clinic name', () => {
   const o = M.rosterICS({ xt: [{ d: '2026-12-02', k: 'xh', h: 4, place: 'KK Bandar' }] }, '2026-12-01', '2026-12-31');
   assert.match(o.ics, /SUMMARY:Extended hours\r\n/); assert.ok(!/Bandar/.test(o.ics)); assert.equal(o.items[0].id, 'xh-2026-12-02');
 });
+
+const LGLOG = { calls: [{ d: '2025-12-31', k: 'aw' }, { d: '2026-01-10', k: 'ae' }, { d: '2026-01-10', k: 'pe' }, { d: '2026-03-01', k: 'aw' }, { d: '2026-12-28', k: 'aw' }], leave: [{ d: '2026-02-02', to: '2026-02-03', n: 2 }, { d: '2026-01-29', to: '2026-02-03', n: 4 }, { d: '2026-05-01', to: '2026-05-01', n: 1, ap: false }], xt: [{ d: '2026-01-07', k: 'xh', h: 4 }, { d: '2026-01-14', k: 'xh', h: 3.5 }, { d: '2026-02-01', k: 'loc' }], notes: [{ d: '2026-03-03', t: 'First solo' }, { d: '2026-04-01', t: '  ' }] };
+test('legacy counts only days that have come, and the years add up to the totals', () => {
+  const g = M.legacy(LGLOG, '2026-12-24');
+  assert.equal(g.tot.calls, 4); assert.equal(g.tot.we, 2); assert.equal(g.first, '2025-12-31'); assert.deepEqual(g.years.map(y => y.y), ['2026', '2025']);
+  for (const k of Object.keys(g.tot)) { assert.equal(g.years.reduce((t, y) => t + y[k], 0), g.tot[k], k); g.years.forEach(y => assert.equal(y.months.reduce((t, m) => t + m[k], 0), y[k], k + y.y)); }
+  assert.deepEqual(g.busy, { m: '2026-01', n: 2 }); assert.equal(g.gap.n, 50); assert.equal(g.hours.xh, 7.5); assert.equal(g.tot.loc, 1); assert.equal(g.notes.length, 1);
+});
+test('legacy leave: typed days in one month, weekdays across months, planned and future leave left out', () => {
+  const g = M.legacy(LGLOG, '2026-12-24'), m = Object.fromEntries(g.years[0].months.map(x => [x.m, x.leave]));
+  assert.equal(m['2026-01'], 2); assert.equal(m['2026-02'], 2 + 2); assert.equal(m['2026-05'], undefined); assert.equal(g.tot.leave, 6);
+  assert.equal(M.legacy({ leave: [{ d: '2026-12-23', to: '2026-12-31', n: 7 }] }, '2026-12-24').tot.leave, 2);
+});
+test('legacy with an empty, missing or damaged log does not fail', () => {
+  for (const L of [null, {}, { calls: [{}, { d: 'x' }], leave: [{ d: null }], xt: [{ k: 'loc' }], notes: [{}] }]) { const g = M.legacy(L, '2026-12-24'); assert.equal(g.tot.calls, 0); assert.equal(g.gap, null); assert.equal(g.busy, null); assert.deepEqual(g.years, []); }
+});
+test('legacy: call marks over 30 years of calls, quickly, and the nth day of service', () => {
+  const calls = []; for (let y = 1996; y < 2026; y++) for (let m = 1; m <= 12; m++) for (let d = 1; d <= 6; d++) calls.push({ d: `${y}-${String(m).padStart(2, '0')}-0${d}`, k: 'aw' });
+  const t = Date.now(), g = M.legacy({ calls }, '2026-12-24'); assert.ok(Date.now() - t < 500); assert.equal(g.tot.calls, 2160); assert.equal(g.marks.at(-1).n, 2000); assert.equal(g.marks.at(-1).d, calls[1999].d); assert.equal(g.years.length, 30);
+  assert.equal(M.nthDay('2012-02-01', 1), '2012-02-01'); assert.equal(M.nthDay('2012-02-01', 30), '2012-03-01'); const [y, m, d] = M.nthDay('2012-02-01', 5000).split('-').map(Number); assert.equal(M.dayOfService('2012-02-01', { y, m, d }), 5000);
+});

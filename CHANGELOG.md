@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.80.0: Legacy
+- New Legacy section in Career: days in service, everything you logged, year by year down to each day, places, milestones and your own words. Tap the day count at the top to open it
+- Counts only what is on your calendar. Nothing is estimated
+- My words: one line on any day, with a reminder not to write patient details
+- A backup card stays on Home once 30 days have passed without a backup, until you back up. It replaces the small message that disappeared
+- Save your totals as a picture. No hospital names, salary or grade
+- iPhone users in Safari are told how to move safely to a Home Screen app
+- Fixed: a backup made before adding salary details could not be restored
+- The service record moved from Postings to Legacy
+
 ## 2.79.0: Extended hours on the calendar
 - Log extended-hours clinics day by day, like Saturday lists: hours and clinic, several days at once
 - Hidden until you tick it under "I also do locum, extended hours, FPP or Saturday lists"

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.77.0: New home page
+- Home now shows the rings, then the month calendar. Tap a day and choose: on call or leave
+- The three rows under the rings are now one short line: calls this month, days to gaji, leave used
+- New: "Track my calls and leave" on the welcome page opens the calendar with no setup
+- Big decisions on Home: Specialise, Stay or leave and Go GP for medical officers; Stay or leave and Go Private for specialists
+- Steth's note sits in the page instead of covering it. The days in service bubble opens only when tapped
+- Your service is now for claims, leave, postings and CPD. The retirement salary chart moved to Career, Your path
+- Fixed: a new user with no details was told a promotion was coming, from the sample doctor
+- Fixed: logging a call before adding details saved the sample doctor as you
+- Fixed: calls planned for later this month were counted as done in the ring
+
 ## 2.76.0: Specialise and Stay or leave in plain words
 - Both pages now use the same simple wording as Go GP: in hand, KWSP savings, lump sums, and a money words list
 - Specialise: "Doctor A" and "Doctor B" are now the friend who stays an MO and the friend who specialises. Clearer training choices

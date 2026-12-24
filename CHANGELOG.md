@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.78.1: Extended hours for specialists
+- Specialists' extended-hours clinic hours now count at RM80 an hour, the same as a medical officer. Before, they counted as RM0
+- The JPA page read doesn't mention specialists, so the app says to check with your clinic
+
 ## 2.78.0: Add calls and leave to your phone's calendar
 - New button under the Home calendar: one file with a month, or everything from today, for Apple Calendar or Google Calendar
 - Entries say only "On call", "Leave", "Locum", "Saturday list" or "FPP". No hospital, leave type or ringgit

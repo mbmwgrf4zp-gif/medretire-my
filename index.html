@@ -1727,7 +1727,7 @@ function renderService(){renderHomeCal();const sv=$('v-service');if(!sv||sv.hidd
   // Other clinical claims (A68, A80, A33)
   {const c=clinMap()[m]||{},st0=statusAt0(v,m),sp=st0==='SP',amt=MR.clinClaims(c,st0),C=MR.CLIN;
    $('svCl').innerHTML=`<h2>Other clinical claims</h2><p class="help">Approved duties claimed separately from ETAP. Enter the month's totals.</p>
-   <div class="two" style="margin-top:8px"><label>Extended-hours clinic, hours<input type="number" id="clXh" min="0" step="0.5" inputmode="decimal" value="${esc(c.xh??'')}"><span class="help">${sp?'The schedule read lists medical officers only, so not counted for specialists':'RM'+C.xh+' an hour (A68)'}</span></label>
+   <div class="two" style="margin-top:8px"><label>Extended-hours clinic, hours<input type="number" id="clXh" min="0" step="0.5" inputmode="decimal" value="${esc(c.xh??'')}"><span class="help">RM${C.xh} an hour${sp?', the same as a medical officer. The JPA page doesn\'t mention specialists, so check with your clinic':''} (A68)</span></label>
    <label>Saturday elective surgery, hours<input type="number" id="clSs" min="0" step="0.5" inputmode="decimal" value="${esc(c.ss??'')}" ${c.ssCal?'disabled':''}><span class="help">${c.ssCal?'Added up from your calendar days. ':''}RM${sp?C.ssSP:C.ssMO} an hour as ${sp?'a specialist':'a medical officer'} (A80)</span></label></div>
    <label style="margin-top:8px">Air health service, flight legs<input type="number" id="clAir" min="0" step="1" inputmode="numeric" value="${esc(c.air??'')}"><span class="help">RM${C.air} a leg (A33)</span></label>
    <div class="svl" style="margin-top:10px"><div class="r"><span>Claim this month, estimate</span><b>${RM(amt)}</b></div></div>
@@ -3070,7 +3070,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');localStorage.removeItem('medretire-gp');localStorage.removeItem('medretire-pv');localStorage.removeItem('medretire-track');PV.me={kind:'emp',pvStop:'60'};LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.78.0',date:'24 Dec 2026',rules:'19 Dec 2026',tests:372},UPD={asked:false};
+const APP={ver:'2.78.1',date:'24 Dec 2026',rules:'19 Dec 2026',tests:373},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

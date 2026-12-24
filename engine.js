@@ -68,7 +68,7 @@
   };
   const BIPW_COL = { VK5: 1, VU5: 1, VK6: 2, VU6: 2, VK7: 3, VU7: 3, UD14: 4, UD15: 4, UD12: 5, UD13: 5, UD9: 6, UD10: 6 };
   // ---------- Clinical claims logged in Your service ----------
-  // A68 extended hours (MO) RM80/h; A80 Saturday elective surgery MO RM80/h, specialist RM200/h; A33 air health RM100 per flight leg [86].
+  // A68 extended hours RM80/h, the same rate for a specialist (the circular names medical officers only; specialists as reported by the owner); A80 Saturday elective surgery MO RM80/h, specialist RM200/h; A33 air health RM100 per flight leg [86].
   const CLIN = { xh: 80, ssMO: 80, ssSP: 200, air: 100 };
   // HLP Master's study allowances, KKM guideline 2025 Lampiran A [87].
   const HLP = { eshA: 900, eshB: 800, book: 750, equip: 900, thesis: 1500, thesisPH: 6000 };
@@ -285,7 +285,7 @@
   }
   function clinClaims(lg, st) {
     if (!lg) return 0;
-    return pos(lg.xh) * (st === 'SP' ? 0 : CLIN.xh) + pos(lg.ss) * (st === 'SP' ? CLIN.ssSP : CLIN.ssMO) + pos(lg.air) * CLIN.air;
+    return pos(lg.xh) * CLIN.xh + pos(lg.ss) * (st === 'SP' ? CLIN.ssSP : CLIN.ssMO) + pos(lg.air) * CLIN.air;
   }
   // A payslip line that is really locum or FPP (quick add, or named so), so tax can skip it when the claims log or yearly totals cover it [125]
   function exKind(e) {

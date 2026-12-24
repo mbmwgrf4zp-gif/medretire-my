@@ -1135,3 +1135,9 @@ test('tax: whole-year take-home counts PERKESO for contract staff', () => {
   assert.ok(x.socso > 0, 'contract staff pay PERKESO');
   near(y.yearTakeHome, 12 * (x.gross + x.oncall - x.ee - x.socso - (x.vol || 0)) - y.tax.yearPayable, 'twelve equal months less the year\'s tax');
 });
+
+test('extended hours pays a specialist the medical officer rate, and Saturday surgery keeps the specialist rate', () => {
+  assert.equal(M.clinClaims({ xh: 8 }, 'SP'), 640);
+  assert.equal(M.clinClaims({ xh: 8 }, 'SP'), M.clinClaims({ xh: 8 }, 'MO'));
+  assert.equal(M.clinClaims({ xh: 4, ss: 4 }, 'SP'), 4 * 80 + 4 * 200);
+});

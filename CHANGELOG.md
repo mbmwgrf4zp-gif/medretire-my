@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.80.1: Backup tip
+- Where you back up, the app now says to save in one folder called MedRetire, and that you only need the newest file
+
 ## 2.80.0: Legacy
 - New Legacy section in Career: days in service, everything you logged, year by year down to each day, places, milestones and your own words. Tap the day count at the top to open it
 - Counts only what is on your calendar. Nothing is estimated

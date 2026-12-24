@@ -222,7 +222,7 @@
     const o = { esh: r2(esh * m), book: r2(HLP.book * m / 12), equip: r2(HLP.equip * m / 12), thesis: o0.thesis === false ? 0 : o0.ph ? HLP.thesisPH : HLP.thesis };
     o.total = r2(o.esh + o.book + o.equip + o.thesis); return o;
   }
-  // ---------- Roster log: locum (loc), FPP (fpp) and Saturday elective surgery (ss) by date (v2.66) ----------
+  // ---------- Roster log: locum (loc), FPP (fpp), Saturday elective surgery (ss) and extended-hours clinic (xh, v2.79) by date (v2.66) ----------
   // An entry is { d, k, place, h, rate, flat }. It is planned until its date has passed; only then does money count.
   const rosterYm = d => String(d || '').slice(0, 7);
   // Calendar file for calls, leave and extra days between two dates (YYYY-MM-DD, both included). Fixed IDs, so a later file can update the same
@@ -232,7 +232,7 @@
     const L = log || {}, by = (x, y) => String(x.d).localeCompare(String(y.d)), within = d => ok(d) && d >= from && d <= to;
     (L.calls || []).filter(x => within(x.d)).sort(by).forEach(x => add('call', x.d, x.d, 'On call'));
     (L.leave || []).filter(x => ok(x.d)).sort(by).forEach(x => { const e = ok(x.to) && x.to >= x.d ? x.to : x.d; if (e >= from && x.d <= to) add('leave', x.d, e, x.ap === false ? 'Leave (planned)' : 'Leave'); });
-    const XN = { loc: 'Locum', ss: 'Saturday list', fpp: 'FPP' };
+    const XN = { loc: 'Locum', ss: 'Saturday list', xh: 'Extended hours', fpp: 'FPP' };
     (L.xt || []).filter(x => XN[x.k] && within(x.d)).sort(by).forEach(x => add(x.k, x.d, x.d, XN[x.k]));
     const t = now || new Date(), st = t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', seq = Math.max(0, Math.floor((t - Date.UTC(2026, 0, 1)) / 60000)), c = d => d.replace(/-/g, '');
     const next = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1)).toISOString().slice(0, 10);
@@ -241,8 +241,9 @@
   }
   const rosterKey = (m, place) => m + '|' + String(place || '').trim().toLowerCase().replace(/\s+/g, ' ');
   const rosterAmt = x => pos(x.flat) > 0 ? r2(pos(x.flat)) : pos(x.h) > 0 && pos(x.rate) > 0 ? r2(pos(x.h) * pos(x.rate)) : null;
-  // Saturday surgery hours worked in a month ('YYYY-MM')
-  const rosterSsHours = (xt, m, today) => r2((xt || []).filter(x => x.k === 'ss' && rosterYm(x.d) === m && x.d < today).reduce((t, x) => t + pos(x.h), 0));
+  // Hours worked in a month ('YYYY-MM') for one kind paid by the hour: Saturday surgery (ss) or extended-hours clinic (xh)
+  const rosterHours = (xt, k, m, today) => r2((xt || []).filter(x => x.k === k && rosterYm(x.d) === m && x.d < today).reduce((t, x) => t + pos(x.h), 0));
+  const rosterSsHours = (xt, m, today) => rosterHours(xt, 'ss', m, today);
   function rosterLocum(xt, today) {
     const g = {};
     (xt || []).filter(x => x.k === 'loc' && x.d < today).forEach(x => {
@@ -269,17 +270,17 @@
     L.xcl = L.xcl.filter(x => !x.ck || x.own || (x.pay || []).length || x.done || G.some(g => g.ck === x.ck));
     return { changed: changed || L.xcl.length !== n, pending };
   }
-  // Clashes to warn about before saving: locum on a call day or the day after a call; locum or Saturday surgery on a leave day.
+  // Clashes to warn about before saving: locum or extended hours on a call day or the day after a call; locum, extended hours or Saturday surgery on a leave day.
   // Works in both directions, whichever entry is added last.
   function rosterClash(k, dates, L) {
     const out = [], calls = L.calls || [], leave = L.leave || [], xt = L.xt || [];
     const call = d => calls.some(c => c.d === d), lv = d => leave.some(x => x.d <= d && d <= (x.to || x.d)), has = (kk, d) => xt.some(x => x.k === kk && x.d === d);
     const nxt = (d, n) => { const t = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)); return t.toISOString().slice(0, 10); };
     for (const d of [...dates].sort()) {
-      if (k === 'loc') { if (call(d)) out.push({ d, w: 'oncall' }); if (call(nxt(d, -1))) out.push({ d, w: 'postcall' }); }
-      if (k === 'call') { if (has('loc', d)) out.push({ d, w: 'locum' }); if (has('loc', nxt(d, 1))) out.push({ d, w: 'locumnext' }); }
-      if ((k === 'loc' || k === 'ss') && lv(d)) out.push({ d, w: 'leave' });
-      if (k === 'leave') { if (has('loc', d)) out.push({ d, w: 'locum' }); if (has('ss', d)) out.push({ d, w: 'surgery' }); }
+      if (k === 'loc' || k === 'xh') { if (call(d)) out.push({ d, w: 'oncall' }); if (call(nxt(d, -1))) out.push({ d, w: 'postcall' }); }
+      if (k === 'call') { if (has('loc', d)) out.push({ d, w: 'locum' }); if (has('loc', nxt(d, 1))) out.push({ d, w: 'locumnext' }); if (has('xh', d)) out.push({ d, w: 'xh' }); if (has('xh', nxt(d, 1))) out.push({ d, w: 'xhnext' }); }
+      if ((k === 'loc' || k === 'ss' || k === 'xh') && lv(d)) out.push({ d, w: 'leave' });
+      if (k === 'leave') { if (has('loc', d)) out.push({ d, w: 'locum' }); if (has('ss', d)) out.push({ d, w: 'surgery' }); if (has('xh', d)) out.push({ d, w: 'xh' }); }
     }
     return out;
   }
@@ -1138,7 +1139,7 @@
   }
 
   return {
-    rosterICS, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    rosterICS, rosterHours, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

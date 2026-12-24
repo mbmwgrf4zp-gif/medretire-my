@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.79.0: Extended hours on the calendar
+- Log extended-hours clinics day by day, like Saturday lists: hours and clinic, several days at once
+- Hidden until you tick it under "I also do locum, extended hours, FPP or Saturday lists"
+- Hours done add up to the monthly claim at RM80 an hour, in place of the typed monthly total. If you typed more hours before, the app says so
+- Warns if the day is a call, the day after a call, or leave. Shows in Claim dates and in Add to my calendar
+
 ## 2.78.1: Extended hours for specialists
 - Specialists' extended-hours clinic hours now count at RM80 an hour, the same as a medical officer. Before, they counted as RM0
 - The JPA page read doesn't mention specialists, so the app says to check with your clinic

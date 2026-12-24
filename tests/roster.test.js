@@ -63,3 +63,18 @@ test('calendar file: no hospital, clinic, leave type or money, and bad records a
   assert.ok(!/HKL|Klinik|RM|medical|MC\b|50/.test(o.ics.replace(/^(DT|UID|SEQ|LAST).*$/gm, '')));
   assert.equal(R({ calls: [{ d: '' }, {}], leave: [{ d: null }], xt: [{ d: '2026-12-01', k: 'zz' }] }, '0000-01-01', '9999-12-31').items.length, 0); assert.equal(R(null, '0000-01-01', '9999-12-31').items.length, 0);
 });
+
+test('extended hours add up from days worked only, apart from Saturday surgery', () => {
+  const xt = [{ d: '2026-12-02', k: 'xh', h: 4 }, { d: '2026-12-09', k: 'xh', h: 3.5 }, { d: '2026-12-30', k: 'xh', h: 4 }, { d: '2026-12-05', k: 'ss', h: 5 }, { d: '2026-12-10', k: 'xh' }];
+  assert.equal(M.rosterHours(xt, 'xh', '2026-12', '2026-12-24'), 7.5); assert.equal(M.rosterHours(xt, 'ss', '2026-12', '2026-12-24'), 5); assert.equal(M.rosterSsHours(xt, '2026-12', '2026-12-24'), 5);
+  assert.equal(M.clinClaims({ xh: 7.5, ss: 5 }, 'SP'), 600 + 1000);
+});
+test('extended hours clash with calls, the day after a call, and leave, in both directions', () => {
+  const L = { calls: [{ d: '2026-12-31' }], leave: [{ d: '2026-12-24', to: '2026-12-26' }], xt: [{ d: '2027-01-10', k: 'xh', h: 4 }] }, c = (k, d) => M.rosterClash(k, [d], L).map(x => x.w);
+  assert.deepEqual(c('xh', '2026-12-31'), ['oncall']); assert.deepEqual(c('xh', '2027-01-01'), ['postcall']); assert.deepEqual(c('xh', '2026-12-25'), ['leave']); assert.deepEqual(c('xh', '2026-12-20'), []);
+  assert.deepEqual(c('call', '2027-01-10'), ['xh']); assert.deepEqual(c('call', '2027-01-09'), ['xhnext']); assert.deepEqual(c('leave', '2027-01-10'), ['xh']);
+});
+test('extended hours go into the calendar file without the clinic name', () => {
+  const o = M.rosterICS({ xt: [{ d: '2026-12-02', k: 'xh', h: 4, place: 'KK Bandar' }] }, '2026-12-01', '2026-12-31');
+  assert.match(o.ics, /SUMMARY:Extended hours\r\n/); assert.ok(!/Bandar/.test(o.ics)); assert.equal(o.items[0].id, 'xh-2026-12-02');
+});

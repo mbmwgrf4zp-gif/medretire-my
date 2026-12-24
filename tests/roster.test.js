@@ -44,3 +44,22 @@ test('a partly entered roster for a month ahead keeps the usual on-call estimate
   assert.ok(M.onCall(i + 1, { ...v, ocLog: { [i]: { aw: 6 } }, ocOpen: i - 1 }) > plan);
   assert.ok(M.onCall(i + 1, { ...v, ocLog: { [i]: { aw: 1 } }, ocOpen: null }) < plan);
 });
+
+const ICSLOG = { calls: [{ d: '2026-12-10', k: 'aw', place: 'HKL' }, { d: '2026-12-31', k: 'aw' }, { d: '2026-12-10', k: 'pw' }, { d: '2027-01-02', k: 'ae' }], leave: [{ d: '2026-12-30', to: '2027-01-02', t: 'mc', n: 3, ap: true }, { d: '2026-12-14', to: '2026-12-14', t: 'al', ap: false }], xt: [{ d: '2026-12-12', k: 'loc', place: 'Klinik A', rate: 50 }] };
+test('calendar file: whole-day events end the day after, across a year end', () => {
+  const o = require('../engine.js').rosterICS(ICSLOG, '2026-12-01', '2026-12-31', new Date('2026-12-24T02:00:00Z'));
+  assert.equal(o.items.length, 6); // 3 calls, 2 leave, 1 locum; the January call is left out
+  assert.match(o.ics, /DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101\r\nSUMMARY:On call/);
+  assert.match(o.ics, /DTSTART;VALUE=DATE:20261230\r\nDTEND;VALUE=DATE:20270103\r\nSUMMARY:Leave\r\n/);
+  assert.match(o.ics, /SUMMARY:Leave \(planned\)/);
+  assert.equal(o.ics.split('BEGIN:VEVENT').length, o.ics.split('END:VEVENT').length); assert.ok(o.ics.endsWith('END:VCALENDAR\r\n')); assert.ok(!/[^\r]\n/.test(o.ics));
+});
+test('calendar file: IDs are unique and stay the same, and the sequence grows', () => {
+  const R = require('../engine.js').rosterICS, a = R(ICSLOG, '2026-12-01', '2026-12-31', new Date('2026-12-24T02:00:00Z')), b = R(ICSLOG, '0000-01-01', '9999-12-31', new Date('2026-12-25T02:00:00Z')), ids = a.items.map(x => x.id), sq = x => +/SEQUENCE:(\d+)/.exec(x.ics)[1];
+  assert.equal(new Set(ids).size, ids.length); assert.ok(ids.every(i => b.items.some(x => x.id === i))); assert.ok(sq(b) > sq(a)); assert.ok(sq(b) < 2 ** 31);
+});
+test('calendar file: no hospital, clinic, leave type or money, and bad records are skipped', () => {
+  const R = require('../engine.js').rosterICS, o = R(ICSLOG, '0000-01-01', '9999-12-31', new Date('2026-12-24T02:00:00Z'));
+  assert.ok(!/HKL|Klinik|RM|medical|MC\b|50/.test(o.ics.replace(/^(DT|UID|SEQ|LAST).*$/gm, '')));
+  assert.equal(R({ calls: [{ d: '' }, {}], leave: [{ d: null }], xt: [{ d: '2026-12-01', k: 'zz' }] }, '0000-01-01', '9999-12-31').items.length, 0); assert.equal(R(null, '0000-01-01', '9999-12-31').items.length, 0);
+});

@@ -225,6 +225,20 @@
   // ---------- Roster log: locum (loc), FPP (fpp) and Saturday elective surgery (ss) by date (v2.66) ----------
   // An entry is { d, k, place, h, rate, flat }. It is planned until its date has passed; only then does money count.
   const rosterYm = d => String(d || '').slice(0, 7);
+  // Calendar file for calls, leave and extra days between two dates (YYYY-MM-DD, both included). Fixed IDs, so a later file can update the same
+  // entries. Names only: no hospital, ringgit or leave type, because calendars are often shared. seq must grow with each file.
+  function rosterICS(log, from, to, now) {
+    const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')), items = [], seen = {}, add = (k, d, e, name) => { const b = k + '-' + d, n = seen[b] = (seen[b] || 0) + 1; items.push({ id: n > 1 ? b + '-' + n : b, d, to: e, name }); };
+    const L = log || {}, by = (x, y) => String(x.d).localeCompare(String(y.d)), within = d => ok(d) && d >= from && d <= to;
+    (L.calls || []).filter(x => within(x.d)).sort(by).forEach(x => add('call', x.d, x.d, 'On call'));
+    (L.leave || []).filter(x => ok(x.d)).sort(by).forEach(x => { const e = ok(x.to) && x.to >= x.d ? x.to : x.d; if (e >= from && x.d <= to) add('leave', x.d, e, x.ap === false ? 'Leave (planned)' : 'Leave'); });
+    const XN = { loc: 'Locum', ss: 'Saturday list', fpp: 'FPP' };
+    (L.xt || []).filter(x => XN[x.k] && within(x.d)).sort(by).forEach(x => add(x.k, x.d, x.d, XN[x.k]));
+    const t = now || new Date(), st = t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', seq = Math.max(0, Math.floor((t - Date.UTC(2026, 0, 1)) / 60000)), c = d => d.replace(/-/g, '');
+    const next = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1)).toISOString().slice(0, 10);
+    const ev = items.map(x => ['BEGIN:VEVENT', 'UID:' + x.id + '@medretire-my', 'DTSTAMP:' + st, 'LAST-MODIFIED:' + st, 'SEQUENCE:' + seq, 'DTSTART;VALUE=DATE:' + c(x.d), 'DTEND;VALUE=DATE:' + c(next(x.to)), 'SUMMARY:' + x.name, 'END:VEVENT'].join('\r\n'));
+    return { items, ics: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MedRetire MY//Roster//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'].concat(ev, 'END:VCALENDAR').join('\r\n') + '\r\n' };
+  }
   const rosterKey = (m, place) => m + '|' + String(place || '').trim().toLowerCase().replace(/\s+/g, ' ');
   const rosterAmt = x => pos(x.flat) > 0 ? r2(pos(x.flat)) : pos(x.h) > 0 && pos(x.rate) > 0 ? r2(pos(x.h) * pos(x.rate)) : null;
   // Saturday surgery hours worked in a month ('YYYY-MM')
@@ -1124,7 +1138,7 @@
   }
 
   return {
-    schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    rosterICS, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

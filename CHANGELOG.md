@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.81.1: No repeated totals
+- In Your service, a total shows only when there is more than one line to add up
+- The page now says you can tap a line to change or remove it
+
 ## 2.81.0: Your claim, line by line, and public holidays
 - Your service is now one month at a time: each call with its day, date, type and ringgit, in large text for copying onto a paper claim form
 - Government claims and locum are apart. Planned calls show below, not counted

@@ -72,23 +72,27 @@ div.plane{position:absolute;left:0;top:0;width:18px;height:100%}.pseg{position:a
 <style>
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--hair)}
 .top .in{max-width:1240px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.dayp{margin-right:auto;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border:0;border-radius:14px;background:light-dark(#FDECEF,#2B1820);color:#E0466F;font:700 13px/1 var(--sans);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}.dayp svg{width:16px;height:16px}.dayp:not([hidden]) svg{animation:beat 2.4s ease-in-out infinite}@keyframes beat{0%,70%,100%{transform:scale(1)}78%{transform:scale(1.25)}86%{transform:scale(.95)}}.dayp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.dayp{margin-right:auto;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border:0;border-radius:14px;background:light-dark(#FDECEF,#2B1820);color:#E0466F;font:700 13px/1 var(--sans);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}.dayp svg{width:16px;height:16px}.dayp.new svg{animation:beat 1.2s ease-in-out 3}@keyframes beat{0%,70%,100%{transform:scale(1)}78%{transform:scale(1.25)}86%{transform:scale(.95)}}.dayp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(max-width:360px){.dayp{padding:0 8px;font-size:12px}}
 .brand{font-weight:600;font-size:17px;line-height:1;white-space:nowrap}
 @media(max-width:599px){.meta .x{display:none}}
-.brand .wm{position:relative;font-weight:600}.brand .wm span{position:absolute;right:-2px;top:-11px;padding:2px 4px;border-radius:4px;background:var(--brand);color:#2B1A00;font:700 8px/1 var(--sans);letter-spacing:.04em}
+.brand .wm{font-weight:700}.brand .wm span{padding:2px 4px;border-radius:4px;background:var(--brand);color:#2B1A00;font:700 8px/1 var(--sans);letter-spacing:.04em}
 .meta{font:500 12px/16px var(--mono);color:var(--mute);text-align:right}
-/* v2.19: header shrinks as you scroll; the wordmark folds away, logo and day pill stay */
-.top .in{transition:height .22s var(--ease)}.top .logo,.top .logo svg{transition:width .22s var(--ease),height .22s var(--ease)}
-.brand .wm{display:inline-block;max-width:140px;transition:max-width .22s var(--ease),opacity .18s var(--ease),visibility 0s .22s}.top:not(.sm) .brand .wm{transition-delay:0s}
-.top.sm .in{height:44px}.top.sm .logo,.top.sm .logo svg{width:26px;height:26px}.top.sm .brand .wm{max-width:0;opacity:0;overflow:hidden;visibility:hidden;pointer-events:none}.top.sm .brand{gap:0}
-.top .pbtn{transition:width .22s var(--ease),height .22s var(--ease)}.top.sm .pbtn{width:32px;height:32px}
+/* v2.85: the name is the logo. Large at the top of Home, slim on every other page and once you scroll */
+.top .in{transition:height .22s var(--ease)}.brand .wm{display:inline-flex;align-items:flex-start;gap:4px;transition:font-size .22s var(--ease)}
+.top .pbtn{transition:width .22s var(--ease),height .22s var(--ease)}
+body[data-v=home] .top:not(.sm) .in{height:68px}body[data-v=home] .top:not(.sm) .brand{font-size:26px}body[data-v=home] .top:not(.sm) .wm{letter-spacing:-.025em}body[data-v=home] .top:not(.sm) .wm span{font-size:10px;padding:3px 5px}
+body:not([data-v=home]) .top .in,.top.sm .in{height:48px}body:not([data-v=home]) .pbtn,.top.sm .pbtn{width:32px;height:32px}
+@media(max-width:959px){.top .in{padding:0 16px}}@media(max-width:360px){body[data-v=home] .top:not(.sm) .brand{font-size:22px}.top .in{gap:10px;padding:0 16px}}
+body[data-v=home] #dash .vh h1{font-size:20px;line-height:26px;padding-bottom:0;font-weight:500;color:var(--sec)}body[data-v=home] #dash .vh h1::after{display:none}
+.dayp .od{display:inline-block;height:1em;line-height:1em;overflow:hidden;vertical-align:bottom}.dayp .od i{display:block;font-style:normal;height:1em;line-height:1em;animation:odr .7s .5s cubic-bezier(.3,1.2,.5,1) both}@keyframes odr{to{transform:translateY(-1em)}}
+@media(prefers-reduced-motion:reduce){.dayp .od i{animation:none;transform:translateY(-1em)}}
 /* Day bubble: says what the number counts, on every visit, then goes */
 .dayb{position:fixed;z-index:7;max-width:260px;padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font:400 13px/18px var(--sans);box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transform:translateY(-4px);transition:opacity .2s var(--ease),transform .2s var(--ease);pointer-events:auto;cursor:pointer}
 .dayb.on{opacity:1;transform:none}.dayb b{font-weight:600}.dayb::before{content:'';position:absolute;top:-6px;left:var(--ax,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
 </style>
-<header class="top"><div class="in">
-  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><i class="logo" aria-hidden="true"><svg class="lgs" viewBox="12 0 68 96"><g class="ears"><path d="M22 8 v14 q0 18 18 22 q18 -4 18 -22 v-14" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="22" cy="7" r="5" fill="#FFAA1F"/><circle cx="58" cy="7" r="5" fill="#FFAA1F"/></g><path d="M40 44 v6" stroke="#0E7A6B" stroke-width="5"/><circle cx="40" cy="70" r="22" fill="#00A88F"/><circle cx="40" cy="70" r="16" fill="#E9FFF9"/><circle cx="29" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><circle cx="51" cy="71" r="3" fill="#FF5C8A" opacity=".45"/><g fill="#10201D"><g class="eyes"><circle cx="34" cy="64" r="2.8"/><circle cx="46" cy="64" r="2.8"/></g><path d="M33 66 q7 7 14 0" stroke="#10201D" stroke-width="3" fill="none" stroke-linecap="round"/></g><g><path d="M61 64 q8 -4 10 -16" stroke="#0E7A6B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="71.5" cy="45" r="4.5" fill="#0E7A6B"/></g></svg></i><b class="wm">MedRetire<span>MY</span></b></a>
+<script>document.body.dataset.v=(location.hash.slice(1)||'home')</script><header class="top"><div class="in">
+  <a href="#home" class="brand" style="color:inherit;text-decoration:none"><b class="wm">MedRetire<span>MY</span></b></a>
   <button type="button" class="dayp" id="dayP" hidden aria-label="Days in service. Opens your legacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span id="dayN"></span></button>
   <a href="#profile" class="pbtn" id="pbtn" aria-label="Your details" title="Your details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></a>
 </div></header>
@@ -128,7 +132,7 @@ div.plane{position:absolute;left:0;top:0;width:18px;height:100%}.pseg{position:a
 .tdc.on.oc{background:#D4537E;color:#fff}.tdc.on.lv{background:#3C66E0;color:#fff}
 @media(min-width:960px){.tabs{position:sticky;top:56px;bottom:auto;display:flex;justify-content:center;gap:8px;padding:0;border-top:0;border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.tabs a{flex-direction:row;height:44px;padding:0 14px;font-size:14px;gap:8px}.tabs svg{width:16px;height:16px}}
 .pbtn{width:40px;height:40px;border-radius:20px;color:var(--acc);background:var(--accSoft);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.pbtn svg{width:20px;height:20px}.pbtn.new{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
-.brand{display:inline-flex;align-items:center;gap:10px}.lgs .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}.logo{display:inline-flex;width:32px;height:32px}.logo svg{width:32px;height:32px}
+.brand{display:inline-flex;align-items:center;gap:10px}
 </style>
 <div class="fab" id="fab" hidden><div class="fabm" id="fabm" role="group" aria-label="Log today"></div><button type="button" class="fabb" id="fabB" aria-expanded="false" aria-label="Log today: on call or on leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <nav class="tabs" aria-label="Main">
@@ -350,7 +354,7 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .guide.peek{animation:peekin .55s cubic-bezier(.22,1,.36,1) both}.guide.top{top:calc(64px + env(safe-area-inset-top));bottom:auto!important}@keyframes peekin{from{transform:translateX(110%)}to{transform:none}}
 .guide.peek svg.g{animation:peekchr .9s .3s cubic-bezier(.3,1.6,.5,1) both}@keyframes peekchr{from{transform:translateX(-30px) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 .chrb{all:unset;cursor:pointer;display:block;position:absolute;right:-6px;bottom:-10px;width:52px}.ringw .chrb .chr{position:static;width:100%;right:auto;bottom:auto}.chrb:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:12px}
-.hdot{position:absolute;top:2px;right:4px;width:12px;height:12px;border-radius:6px;background:var(--pink);box-shadow:0 0 0 3px var(--card);animation:glowp 1.6s infinite}
+#mascotH{scale:1.35}.phat{position:absolute;left:50%;top:10%;width:34%;transform:translateX(-50%) rotate(-6deg);z-index:1}.hdot{position:absolute;top:2px;right:4px;width:12px;height:12px;border-radius:6px;background:var(--pink);box-shadow:0 0 0 3px var(--card);animation:glowp 1.6s infinite}
 @keyframes glowp{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 .guide{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:25;max-width:520px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 10px;border-radius:20px;background:light-dark(#10201D,#E9F2EF);color:light-dark(#E9F2EF,#10201D);box-shadow:0 12px 30px rgba(0,0,0,.25);animation:rise .35s cubic-bezier(.22,1,.36,1) both}
 @media(min-width:960px){.guide{bottom:24px}}
@@ -1443,7 +1447,9 @@ function chart(a){
 // ---------- Day counter: days since your first day of service (v2.12) ----------
 function dayCount(v){if(!MR.pd(v.start))return null;const t=new Date();return MR.dayOfService(v.start,{y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()})} // shared date engine: first day is Day 1
 const fmtD=n=>Number(n).toLocaleString('en-MY');
-function dayPill(v){const D=hasProfile()?dayCount(v):null,b=$('dayP');if(!b)return;b.hidden=!(D>0);if(D>0){$('dayN').textContent='Day '+fmtD(D);b.dataset.d=D}}
+function dayPill(v){const D=hasProfile()?dayCount(v):null,b=$('dayP');if(!b)return;b.hidden=!(D>0);if(D>0&&+b.dataset.d!==D){let last='';try{last=localStorage.getItem('medretire-day')||'';localStorage.setItem('medretire-day',D)}catch(e){}b.dataset.d=D;
+  const A=fmtD(D),B=fmtD(D-1),roll=last&&+last<D&&D>1&&A.length===B.length; // only the digits that changed roll over, on the first open of the day
+  $('dayN').innerHTML='Day '+(roll?[...A].map((c,k)=>c===B[k]?c:`<span class="od" aria-hidden="true"><i>${B[k]}</i><i>${c}</i></span>`).join(''):A);if(roll){b.classList.add('new');setTimeout(()=>{$('dayN').textContent='Day '+A;b.classList.remove('new')},4200)}}}
 function dayTip(){const v=read(),D=dayCount(v);if(!(D>0))return;const s=new Date(String(v.start).slice(0,10)+'T00:00:00'),y=Math.floor((D-1)/365.25);
   say('Day '+fmtD(D),`You first reported for duty on <b>${s.getDate()} ${MONL[s.getMonth()]} ${s.getFullYear()}</b>. That's <b>${fmtD(D)} days</b>${y?`, over ${y} year${y>1?'s':''},`:''} of looking after patients. Terima kasih, doctor.`,'Share my day count','cheer');GQ=()=>shareDays(D)}
 function shareDays(D,title){const c=document.createElement('canvas'),S=1080,H=1350,x=c.getContext('2d');c.width=S;c.height=H;
@@ -2265,7 +2271,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const statInc=nx?`<a class="stat" href="#career"><small>${nx.k==='pro'?'Next pay rise':'Next increment'}</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.k==='pro'?(nx.tb&&nx.tb.kind==='due'?`${nx.g}, awaiting approval`:`${nx.auto?'if promoted to':'promotion to'} ${nx.g}`):nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
   lastRings=R;hmRings(R);renderFab();
   $('dash').innerHTML=`<div class="vh" style="margin-bottom:12px"><h1>${d.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'})}</h1></div>
-  <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your vitals</b></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr','happy')}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
+  <div class="cols"><section class="ringc"><div class="ringh"><span><b>Your vitals</b></span><span class="ricons"><button type="button" class="ricon" id="ringShare" aria-label="Share my rings" title="Share my rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button><button type="button" class="ricon" id="ringEdit" aria-label="Customise rings" title="Customise rings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h4L19 10l-4-4L4 17z"/><path d="m14 7 4 4"/></svg></button></span></div><div class="ringw">${arcs(R)}<button type="button" class="chrb" id="mascotH" aria-label="Ask Steth about your rings" style="left:88%;top:88%">${CHR('chr',(DMOOD=dayMood(v,mine))?DMOOD.m:'happy')}${DMOOD&&DMOOD.hat?PHAT:''}${HEADS.dot?'<i class="hdot"></i>':''}</button></div>
   <div class="rtl">${R.map((x,k)=>`<button type="button" data-ring="${k}" aria-label="${esc(x.t)}: ${esc(x.s)}"><b style="color:${RT[x.col]||RC[x.col]}">${x.sv}</b><small>${RSH[x.type]||x.t}</small></button>`).join('')}</div></section>
   <section class="card sec hmcal" id="homeCal"></section>
   <div style="display:grid;gap:16px;align-content:start"><div class="bkslot" hidden></div><div class="stnote" id="hmNote" role="status" hidden></div>
@@ -2278,7 +2284,7 @@ function renderDash(v,mine,P,K,cur,ys){
   if(!hasProfile()){$('dash').innerHTML='';renderTrack()} // the sample doctor's dashboard is never shown
   renderHomeCal();paintNote();
   LM=mine;careerLine($('cline'),mine);requestAnimationFrame(()=>{if($('cline'))careerLine($('cline'),mine)});
-  {const k0=Math.max(0,R.findIndex(x=>x===(near||done1||R[0])));setTimeout(()=>{perch(k0);setTimeout(()=>{const b=$('mascotH');if(!b)return;if(R[k0]&&R[k0].p>=1){mood(b,'cheer');react(b,'hop',1300);setTimeout(()=>mood(b,'happy'),1400)}else react(b,'nod')},950)},1300)}
+  {const k0=Math.max(0,R.findIndex(x=>x===(near||done1||R[0])));setTimeout(()=>{perch(k0);setTimeout(()=>{const b=$('mascotH');if(!b)return;if(DMOOD){react(b,DMOOD.r,1300)}else if(R[k0]&&R[k0].p>=1){mood(b,'cheer');react(b,'hop',1300);setTimeout(()=>mood(b,'happy'),1400)}else react(b,'nod')},950)},1300)}
 }
 $('dash').addEventListener('click',e=>{
   if(e.target.closest('#ringEdit')){ringEditor();return}if(e.target.closest('#ringShare')){ringShare();return}
@@ -2287,6 +2293,7 @@ $('dash').addEventListener('click',e=>{
     if(['grade','promo','consult','pension'].includes(R.type)){location.hash='#career';setTimeout(()=>segSel('carSeg','mp'))}else if(R.type==='year')location.hash='#income';else if(R.type==='pay')paySheet(read(),lastMine,nowIdx());else ringEditor(+b.dataset.ring);return}
   if(e.target.closest('[data-path]'))setTimeout(()=>segSel('carSeg','mp'))});
 let lastRings=[];
+const PHAT='<svg class="phat" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 3 L26 30 Q15 35 4 30 Z" fill="#FF5C8A"/><path d="M11.4 12 L20.6 17 M8.6 19 L23.5 24" stroke="#fff" stroke-width="2.4"/><circle cx="15" cy="4" r="3.4" fill="#FFAA1F"/></svg>';
 function perch(k){const R=lastRings,b=$('mascotH');if(!b||!R||!R[k])return;const n=R.length,W=n>3?18:22,g=6,rad=118-W/2-k*(W+g),a=(Math.min(1,R[k].p)*360-90)*Math.PI/180;
   b.style.left=((130+rad*Math.cos(a))/260*100)+'%';b.style.top=((130+rad*Math.sin(a))/260*100)+'%';}
 function saveRings(cfg){$('ringsCfg').value=JSON.stringify(cfg);const m=cfg.find(c=>c.t==='money');if(m&&+m.g)$('retGoal').value=m.g;run(true)}
@@ -2577,10 +2584,20 @@ function whatChanged(v,mine,cur,R){
   if(moved.length)out.push(`${moved.length===1?'one ring':moved.length+' rings'} moved (${moved.join(', ')})`);
   return out.length?out:null;
 }
+// v2.85 Steth on the rings reacts to the day, and says why when tapped. One reason at a time, most special first.
+function dayMood(v,mine){if(!hasProfile())return null;const td=todayISO(),L=loadLog(),D=dayCount(v)||0,s=String(v.start||''),y=+td.slice(0,4)-+s.slice(0,4);
+  if(y>0&&s.slice(4,10)===td.slice(4))return{m:'cheer',r:'cheer',hat:1,t:'Work anniversary',s:`<b>${y} year${y>1?'s':''}</b> of service today. Terima kasih, doctor.`};
+  if(D>0&&D%500===0)return{m:'cheer',r:'cheer',hat:1,t:'A round number',s:`Day <b>${fmtD(D)}</b> today. Put the hat on.`};
+  let g=false;try{g=MR.payList(payKind(v,mine,nowIdx())).some(x=>x.d===td)}catch(e){}if(g)return{m:'cheer',r:'hop',t:'Gaji day',s:'Gaji day today. Belanja coffee?'};
+  if(L.calls.some(c=>c.d===td))return{m:'thinking',r:'nod',t:'On call today',s:'You are on call today. I won\'t say the Q word.'};
+  if(L.calls.some(c=>c.d===dayAdd(td,-1)))return{m:'sleep',r:'nod',t:'After call',s:'You were on call yesterday. Rest when you can, and take care on the drive home.'};
+  if(L.leave.some(x=>x.ap!==false&&x.d<=td&&td<=(x.to||x.d)))return{m:'happy',r:'wave',t:'On leave',s:'You are on leave today. The ward can wait.'};
+  return null}
+let DMOOD=null,TAPN=-1;
 function homeGuide(v,mine,cur,R){
   const H=headsUp(v,mine,cur);HEADS.dot=H.length>0;
-  const tips=[...H.map(h=>['Coming up',h]),...R.map(x=>[x.t,`${esc(x.s)}. ${RING_TYPES[x.type].d}.`]),['Your vitals','Tap <b>Customise</b> to choose up to four rings, their colours and goals.']];
-  let k=0;const next=()=>{const t=tips[k%tips.length];k++;say(t[0],t[1],tips.length>1?'Next tip':null,t[0]==='Coming up'?moodFor(t[1]):'happy')};GQ=next;return {H,next};
+  const tips=[...(DMOOD?[[DMOOD.t,DMOOD.s]]:[]),...H.map(h=>['Coming up',h]),...R.map(x=>[x.t,`${esc(x.s)}. ${RING_TYPES[x.type].d}.`]),['Your vitals','Tap <b>Customise</b> to choose up to four rings, their colours and goals.']];
+  let k=0;const next=()=>{const t=tips[k%tips.length];k++;say(t[0],t[1],tips.length>1?'Next tip':null,t[0]==='Coming up'?moodFor(t[1]):DMOOD&&t[0]===DMOOD.t?DMOOD.m:'happy')};GQ=next;return {H,next};
 }
 function pathGuide(){
   if(!PS)return;const now=PS.findIndex(x=>x.state==='now'),a=PS[now],b=PS[now+1],cur=nowIdx();
@@ -2590,7 +2607,7 @@ function pathGuide(){
   let k=0;GQ=()=>{const t=tips[k%tips.length];k++;say(t[0],t[1],'Next tip',t[0]==='Next stop'?'thinking':'happy')};GQ();
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('#mascotH')){const m=$('mascotH');react(m,'wave');homeGuide(read(),lastMine,nowIdx(),lastRings).next();return}
+  if(e.target.closest('#mascotH')){const m=$('mascotH');TAPN=(TAPN+1)%3;react(m,['wave','hop','cheer'][TAPN]);buzz(8);homeGuide(read(),lastMine,nowIdx(),lastRings).next();return}
   if(e.target.closest('#mascotP')){react($('mascotP'),'wave');pathGuide();return}
   const g=e.target.closest('.gl');if(g){say(g.dataset.t,esc(GLOSS[g.dataset.t]),null,g.dataset.t==='HLP'?'worried':'thinking');GQ=null}});
 // Wrap the first mention of each term in a container with a tap-to-explain button
@@ -3024,7 +3041,7 @@ let pvT=0;$('pvF').addEventListener('input',()=>{clearTimeout(pvT);pvT=setTimeou
 addEventListener('resize',()=>{if(!$('p-pv').hidden)renderPv()});addEventListener('hashchange',()=>setTimeout(renderPv,30));
 try{const o=JSON.parse(localStorage.getItem('medretire-pv')||'{}');if(o&&typeof o==='object')Object.assign(PV.me,o)}catch(e){}if(!['emp','own'].includes(PV.me.kind))PV.me.kind='emp';
 const VIEWS=['home','setup','profile','income','career','compare','reference','service','about'];
-function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0==='specialise'?'compare':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(h0==='specialise')setTimeout(()=>segSel('cmpSeg','sz'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0);{const el=$('v-'+v);if(el&&!REDQ()){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}setTimeout(()=>{staggerIn(el);drawLines()},60)}}
+function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0==='specialise'?'compare':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(h0==='specialise')setTimeout(()=>segSel('cmpSeg','sz'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.dataset.v=v;document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0);{const el=$('v-'+v);if(el&&!REDQ()){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}setTimeout(()=>{staggerIn(el);drawLines()},60)}}
 window.addEventListener('hashchange',route);window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheetb').forEach(x=>x.remove());if(location.hash==='#service')setTimeout(renderService)});
 function svOpen(p,on,go){const b=document.querySelector(`[data-svo="${p}"]`),q=$('p-'+p);if(!b||!q)return;q.hidden=!on;b.setAttribute('aria-expanded',on);if(on&&go)setTimeout(()=>b.scrollIntoView({block:'start'}),60)}
 function segSel(id,p){if(id==='svSeg'){svOpen(p,true,true);return}if(id==='carSeg'&&p==='lgc')setTimeout(renderLegacy);if(id==='carSeg'&&p==='mp')setTimeout(()=>{const v=read();if(LM&&$('cline'))careerLine($('cline'),LM);if(lastMine)renderPath(v,lastMine,nowIdx())});if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);if(id==='cmpSeg'&&p==='gp')setTimeout(()=>gpView(GP.view||'ex'));if(id==='cmpSeg'&&p==='pv')setTimeout(()=>pvView(PV.view));const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});setTimeout(()=>{staggerIn($('p-'+p));drawLines()},40);if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
@@ -3167,7 +3184,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');localStorage.removeItem('medretire-gp');localStorage.removeItem('medretire-pv');localStorage.removeItem('medretire-track');localStorage.removeItem('medretire-bk');localStorage.removeItem('medretire-bk0');PV.me={kind:'emp',pvStop:'60'};LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.84.2',date:'25 Dec 2026',rules:'25 Dec 2026',tests:397},UPD={asked:false};
+const APP={ver:'2.85.0',date:'25 Dec 2026',rules:'25 Dec 2026',tests:397},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

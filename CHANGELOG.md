@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.85.0: New header
+- MedRetire is the logo: large on Home, slim on other pages and once you scroll
+- The stethoscope character left the header. On your rings it now reacts to the day: sleepy after a call, happy on gaji day, a party hat on work anniversaries and every 500 days. Tap it to hear why
+- The day count rolls over once, the first time you open the app each day. The heartbeat beside it no longer moves all the time
+
 ## 2.84.2: Short hospital names in Your path
 - Long hospital names are shortened, such as HUSM or HRPZ II, so they are no longer cut off. Tap a posting for the full name
 - Postings that share a month no longer overlap in the coloured strip

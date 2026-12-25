@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.84.2: Short hospital names in Your path
+- Long hospital names are shortened, such as HUSM or HRPZ II, so they are no longer cut off. Tap a posting for the full name
+- Postings that share a month no longer overlap in the coloured strip
+
 ## 2.84.1: Bars and chart
 - Fixed: the progress bar in Your path was too tall and covered the text, since 2.81
 - Fixed: the chart in What you leave with was empty. Two parts of the page shared one style name

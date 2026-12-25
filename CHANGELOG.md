@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.84.1: Bars and chart
+- Fixed: the progress bar in Your path was too tall and covered the text, since 2.81
+- Fixed: the chart in What you leave with was empty. Two parts of the page shared one style name
+
 ## 2.84.0: Public holidays back to 2011
 - Holidays for every state from 2011 to 2025, with replacement days and one-off holidays such as elections
 - Older calls saved as weekdays but falling on a holiday are listed. Nothing changes until you say so

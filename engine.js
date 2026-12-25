@@ -239,9 +239,42 @@
     const ev = items.map(x => ['BEGIN:VEVENT', 'UID:' + x.id + '@medretire-my', 'DTSTAMP:' + st, 'LAST-MODIFIED:' + st, 'SEQUENCE:' + seq, 'DTSTART;VALUE=DATE:' + c(x.d), 'DTEND;VALUE=DATE:' + c(next(x.to)), 'SUMMARY:' + x.name, 'END:VEVENT'].join('\r\n'));
     return { items, ics: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MedRetire MY//Roster//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'].concat(ev, 'END:VCALENDAR').join('\r\n') + '\r\n' };
   }
+  // Public holidays by state (v2.81), copied from the JPM tables read page by page [138]. '*' every state; '-X' every state but X; otherwise the states named.
+  // A date ending in ? is marked "tertakluk kepada perubahan" (may change) by JPM.
+  const HOL = {
+    2026: ['01-01|New Year|KUL LBN PJY MLK NSN PHG PRK PNG SBH SWK SGR', '01-14|Yang di-Pertuan Besar Negeri Sembilan\'s birthday|NSN', '01-17|Israk dan Mikraj|KDH NSN PLS TRG', '02-01|Thaipusam|KUL PJY JHR NSN PRK PNG SGR', '02-01|Federal Territory Day|KUL LBN PJY',
+      '02-17|Chinese New Year|*', '02-18|Chinese New Year, second day|*', '02-19|Awal Ramadan|JHR KDH', '02-20|Melaka Independence Declaration Day|MLK', '03-04|Sultan of Terengganu\'s coronation|TRG', '03-07|Nuzul Al-Quran|KUL LBN PJY KTN PHG PRK PLS PNG SGR TRG',
+      '03-20|Hari Raya Puasa, extra day|-SBH SWK', '03-21|Hari Raya Puasa|*', '03-22|Hari Raya Puasa, second day|*', '03-23|Sultan of Johor\'s birthday|JHR', '03-23|Hari Raya Puasa, third day|MLK', '03-30|Yang di-Pertua Negeri Sabah\'s birthday|SBH', '04-03|Good Friday|SBH SWK', '04-26|Sultan of Terengganu\'s birthday|TRG',
+      '05-01|Labour Day|*', '05-17|Raja of Perlis\'s birthday|PLS', '05-22|Hari Hol Pahang|PHG', '05-26|Hari Arafah|KTN TRG', '05-27|Hari Raya Haji|*', '05-28|Hari Raya Haji, second day|KTN TRG KDH PLS', '05-30|Kaamatan|LBN SBH', '05-31|Kaamatan, second day|LBN SBH', '05-31|Wesak Day|*',
+      '06-01|Agong\'s birthday|*', '06-01|Gawai|SWK', '06-02|Gawai, second day|SWK', '06-17|Awal Muharram|*', '06-21|Sultan of Kedah\'s birthday|KDH', '07-07|George Town World Heritage Day|PNG', '07-11|Yang di-Pertua Negeri Penang\'s birthday|PNG', '07-21|Hari Hol Johor|JHR', '07-22|Sarawak Day|SWK', '07-31|Sultan of Pahang\'s birthday|PHG',
+      '08-24|Yang di-Pertua Negeri Melaka\'s birthday|MLK', '08-25|Maulidur Rasul|*', '08-31|National Day|*', '09-16|Malaysia Day|*', '09-29|Sultan of Kelantan\'s birthday|KTN', '09-30|Sultan of Kelantan\'s birthday, second day|KTN', '10-10|Yang di-Pertua Negeri Sarawak\'s birthday|SWK', '11-06|Sultan of Perak\'s birthday|PRK',
+      '11-08|Deepavali|-SWK', '12-11|Sultan of Selangor\'s birthday|SGR', '12-24|Christmas Eve|SBH', '12-25|Christmas|*'],
+    2027: ['01-01|New Year|KUL LBN PJY MLK NSN PHG PRK PNG SBH SWK SGR', '01-06|Israk dan Mikraj|KDH NSN PLS TRG', '01-14|Yang di-Pertuan Besar Negeri Sembilan\'s birthday|NSN', '01-22|Thaipusam|KUL PJY JHR NSN PRK PNG SGR', '02-01|Federal Territory Day|KUL LBN PJY',
+      '02-06|Chinese New Year|*', '02-07|Chinese New Year, second day|*', '02-08?|Awal Ramadan|JHR KDH', '02-20|Melaka Independence Declaration Day|MLK', '02-24|Nuzul Al-Quran|KUL LBN PJY KTN PHG PRK PLS PNG SGR TRG', '03-04|Sultan of Terengganu\'s coronation|TRG',
+      '03-10?|Hari Raya Puasa|*', '03-11?|Hari Raya Puasa, second day|*', '03-12|Hari Raya Puasa, third day|MLK', '03-23|Sultan of Johor\'s birthday|JHR', '03-26|Good Friday|SBH SWK', '03-30|Yang di-Pertua Negeri Sabah\'s birthday|SBH', '04-26|Sultan of Terengganu\'s birthday|TRG',
+      '05-01|Labour Day|*', '05-16|Hari Arafah|KTN TRG', '05-17?|Hari Raya Haji|*', '05-17|Raja of Perlis\'s birthday|PLS', '05-18?|Hari Raya Haji, second day|KTN TRG KDH PLS', '05-20|Wesak Day|*', '05-22|Hari Hol Pahang|PHG', '05-30|Kaamatan|LBN SBH', '05-31|Kaamatan, second day|LBN SBH',
+      '06-01|Gawai|SWK', '06-02|Gawai, second day|SWK', '06-06|Awal Muharram|*', '06-07|Agong\'s birthday|*', '06-20|Sultan of Kedah\'s birthday|KDH', '07-07|George Town World Heritage Day|PNG', '07-10|Yang di-Pertua Negeri Penang\'s birthday|PNG', '07-11|Hari Hol Johor|JHR', '07-22|Sarawak Day|SWK', '07-30|Sultan of Pahang\'s birthday|PHG',
+      '08-15|Maulidur Rasul|*', '08-24|Yang di-Pertua Negeri Melaka\'s birthday|MLK', '08-31|National Day|*', '09-16|Malaysia Day|*', '09-29|Sultan of Kelantan\'s birthday|KTN', '09-30|Sultan of Kelantan\'s birthday, second day|KTN', '10-09|Yang di-Pertua Negeri Sarawak\'s birthday|SWK', '10-28?|Deepavali|-SWK', '11-05|Sultan of Perak\'s birthday|PRK',
+      '12-11|Sultan of Selangor\'s birthday|SGR', '12-24|Christmas Eve|SBH', '12-25|Christmas|*', '12-26|Israk dan Mikraj|KDH NSN PLS TRG'] };
+  const holDow = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay(), holNext = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1)).toISOString().slice(0, 10);
+  // Weekend: Friday and Saturday in Kedah, Kelantan and Terengganu, and in Johor from 2014 to 2024; Saturday and Sunday elsewhere [139]
+  const friSat = (st, d) => st === 'KDH' || st === 'KTN' || st === 'TRG' || (st === 'JHR' && d >= '2014-01-01' && d < '2025-01-01');
+  const HOLC = {};
+  // The holidays of one state in one year: {date: {name, may, rep}}. No state: only those every state keeps. null: no list for that year.
+  // Replacement days [139]: a holiday on Sunday moves on to the next day that isn't already one. Kelantan and Terengganu do the same for Saturday.
+  // Kedah replaces only a Friday, by the Saturday, which has the weekend rate anyway.
+  function holidays(y, st) {
+    const L = HOL[y]; if (!L) return null; const key = y + (st || ''); if (HOLC[key]) return HOLC[key];
+    const o = {}; L.forEach(r => { const [md, name, w] = r.split('|'), S = w.replace(/^-/, '').split(' '), hit = w === '*' ? true : !st ? false : w[0] === '-' ? !S.includes(st) : S.includes(st); if (!hit) return;
+      const d = y + '-' + md.slice(0, 5), may = md.endsWith('?'); o[d] = o[d] ? { name: o[d].name + ' and ' + name, may: o[d].may || may } : { name, may }; });
+    if (st && st !== 'KDH') { const wd = st === 'KTN' || st === 'TRG' ? 6 : 0; Object.keys(o).sort().forEach(d => { if (o[d].rep || holDow(d) !== wd) return; let n = holNext(d); while (o[n]) n = holNext(n); if (+n.slice(0, 4) === +y) o[n] = { name: 'Replacement for ' + o[d].name, may: o[d].may, rep: true }; }); }
+    return HOLC[key] = o;
+  }
+  // What kind of day it is for on-call pay: weekend, holiday, or neither
+  function dayOff(d, st) { const w = holDow(d), we = friSat(st, d) ? w === 5 || w === 6 : w === 0 || w === 6, H = holidays(+d.slice(0, 4), st), hol = H && H[d] || null; return { we, hol, off: we || !!hol, listed: !!H }; }
   // Legacy (v2.80): lifetime totals from the log, counting only days that have come. Nothing is estimated.
   // Leave is given to the month it was taken in: the days typed when it sits in one month, weekdays when it runs across months.
-  function legacy(log, today) {
+  function legacy(log, today, off) { // off(date): true for a weekend or holiday; without it, Saturday and Sunday
     const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && d <= today, L = log || {}, U = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), iso = t => new Date(t).toISOString().slice(0, 10), DAY = 864e5;
     const mo = {}, at = m => mo[m] = mo[m] || { m, calls: 0, we: 0, leave: 0, loc: 0, ss: 0, xh: 0, fpp: 0, notes: 0 };
     const calls = (L.calls || []).filter(x => ok(x.d)).sort((a, b) => a.d.localeCompare(b.d));
@@ -251,7 +284,7 @@
     (L.leave || []).filter(x => ok(x.d) && x.ap !== false).forEach(x => {
       const full = /^\d{4}-\d{2}-\d{2}$/.test(String(x.to || '')) && x.to >= x.d ? x.to : x.d, end = full > today ? today : full;
       if (rosterYm(x.d) === rosterYm(full) && end === full) { at(rosterYm(x.d)).leave += pos(x.n); return; }
-      for (let t = U(x.d); t <= U(end); t += DAY) if (new Date(t).getUTCDay() % 6) at(iso(t).slice(0, 7)).leave++;
+      for (let t = U(x.d); t <= U(end); t += DAY) if (off ? !off(iso(t)) : new Date(t).getUTCDay() % 6) at(iso(t).slice(0, 7)).leave++;
     });
     const notes = (L.notes || []).filter(x => ok(x.d) && String(x.t || '').trim()).sort((a, b) => b.d.localeCompare(a.d)); notes.forEach(x => at(rosterYm(x.d)).notes++);
     const months = Object.values(mo).sort((a, b) => a.m.localeCompare(b.m)), K = ['calls', 'we', 'leave', 'loc', 'ss', 'xh', 'fpp', 'notes'], years = {};
@@ -1164,7 +1197,7 @@
   }
 
   return {
-    rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

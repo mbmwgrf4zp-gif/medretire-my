@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.81.0: Your claim, line by line, and public holidays
+- Your service is now one month at a time: each call with its day, date, type and ringgit, in large text for copying onto a paper claim form
+- Government claims and locum are apart. Planned calls show below, not counted
+- Leave, CPD and locum payments open from rows on the same page. The empty calendar box, the section tabs and Claim dates are gone
+- Postings are added and edited in Legacy
+- The calendar marks weekends and public holidays for the state you work in, 2026 and 2027, and names them under the month. Friday and Saturday are the weekend in Kedah, Kelantan and Terengganu
+- A new call gets the weekend or holiday rate by itself. You can change any call, and mark or unmark a holiday yourself
+- Calls saved earlier at a rate that doesn't fit the day are listed, and changed only if you say so
+- Leave days no longer count public holidays
+
 ## 2.80.1: Backup tip
 - Where you back up, the app now says to save in one folder called MedRetire, and that you only need the newest file
 

@@ -1880,6 +1880,19 @@ async function doBackup(){const o={app:'MedRetire MY',ver:APP.ver,at:new Date().
     let shared=false;try{const f=new File([blob],name,{type:'application/json'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'MedRetire MY backup'});shared=true}}catch(e){if(e&&e.name==='AbortError'){toast('Backup not saved.','surprised');return}}
     if(!shared)dl(blob,name);try{localStorage.setItem('medretire-bk',todayISO())}catch(e){}buzz(12);toast(shared?'Backup sent. If you chose Save to Files, pick iCloud Drive to keep it safe.':'Backup saved to Downloads. Move it to iCloud Drive or Google Drive to keep it safe.','cheer');paintBk();renderLegacy()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-bkgo]'))doBackup();else if(e.target.closest('[data-golg]'))goLegacy()});
+// v2.83 Add calls from a CSV: show what was found, ask what the file can't say, then add. Never replaces.
+function importSheet(R){const L=loadLog(),N=MR.newCalls(R.rows,L),n=t=>N.filter(x=>x.t===t).length,dl0=d=>`${+d.slice(8)} ${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}`,skip=R.rows.length-N.length,H=N.filter(x=>x.t!=='ss'&&!MR.dayOff(x.d,'').listed).map(x=>+x.d.slice(0,4)),row=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`;let p='p';
+  svSheet(`<h2 style="font-size:22px;font-weight:700">${N.length?`Add ${N.length} day${N.length>1?'s':''}?`:'Nothing new to add'}</h2>
+   <p class="help" style="margin-top:4px">Found ${R.rows.length} days, ${dl0(R.rows[0].d)} to ${dl0(R.rows.at(-1).d)}.</p>
+   <div class="svl">${n('act')?row('Active calls',n('act')):''}${n('pas')?row('Passive calls',n('pas')):''}${n('ss')?row('Saturday lists (BIKPEH)',n('ss')):''}${skip?row('Already on your calendar, left as they are',skip):''}${R.bad?row('Lines without a date, skipped',R.bad):''}</div>
+   ${n('pas')?`<h3 style="margin-top:16px;font-size:16px">Passive calls: how long were you usually called in?</h3><div class="chips" id="imP"><button type="button" data-p="p" aria-pressed="true">Under 4 hours</button><button type="button" data-p="p4" aria-pressed="false">4 hours or more</button></div>`:''}
+   ${n('ss')?'<label style="margin-top:14px">Saturday lists: hours each time<input type="number" id="imH" min="0" max="24" step="0.5" inputmode="decimal" placeholder="e.g. 5"><span class="help">Blank if they differ. You can add the hours day by day later</span></label>':''}
+   ${N.length?`<p class="help" style="margin-top:14px">Only the date and type are added. Names in your notes are not kept.${H.length?` There is no holiday list before 2026, so holidays on weekdays in ${Math.min(...H)}${Math.max(...H)>Math.min(...H)?' to '+Math.max(...H):''} are saved as weekdays.`:''}</p><button type="button" class="bigbtn" id="imGo" style="width:100%;margin-top:14px;background:var(--ink);color:var(--card)">Add ${N.length} day${N.length>1?'s':''}</button>`:''}
+   <button type="button" class="bigbtn" data-a="close" style="width:100%;margin-top:10px;background:var(--raised);color:var(--ink)">${N.length?'Cancel':'Close'}</button>`,'Add calls from a file',(bk,close)=>{
+   bk.addEventListener('click',e=>{const c=e.target.closest('#imP [data-p]');if(c){p=c.dataset.p;bk.querySelectorAll('#imP button').forEach(b=>b.setAttribute('aria-pressed',b===c));return}
+    if(!e.target.closest('#imGo'))return;const h=bk.querySelector('#imH'),hr=h&&+h.value>0&&+h.value<=24?+h.value:null,was=JSON.stringify(L);
+    N.forEach(x=>{if(x.t==='ss')L.xt.push(hr?{k:'ss',d:x.d,h:hr}:{k:'ss',d:x.d});else L.calls.push({d:x.d,k:(x.t==='pas'?p:'a')+(isOff(x.d)?'e':'w')})});if(n('ss'))L.xon.ss=1;
+    close();saveLog();svSheet(`<h2 style="font-size:22px;font-weight:700">${N.length} days added</h2><p class="help" style="margin-top:6px">See them year by year in Legacy. If something looks wrong, undo now. Once this closes, days can only be removed one by one.</p><button type="button" class="bigbtn" data-imok style="width:100%;margin-top:16px;background:var(--ink);color:var(--card)">Looks right, see Legacy</button><button type="button" class="bigbtn" data-imun style="width:100%;margin-top:10px;background:var(--raised);color:var(--ink)">Undo</button>`,'Days added',(b2,c2)=>b2.addEventListener('click',q=>{if(q.target.closest('[data-imun]')){try{localStorage.setItem('medretire-log',was)}catch(e){}LOG=null;loadLog();c2();saveLog();toast('Undone. Your calendar is as it was.','happy')}else if(q.target.closest('[data-imok]')){c2();goLegacy()}}))})})}
 // Profile menu: Your details, Reference, backup and restore, CSV of logs
 function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu</h2><div class="pmenu">
   <a href="#profile" data-a="close"><span>Your details<small>Grade, salary, allowances, promotions</small></span></a>
@@ -1887,8 +1900,10 @@ function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu<
   <a href="#about" data-a="close"><span>About this app<small>Disclaimer and privacy</small></span></a>
   <button type="button" id="mBk"><span>Back up everything<small>One file with everything. Keep it in one folder called MedRetire · ${bkLast()}</small></span></button>
   <button type="button" id="mRs"><span>Restore from a backup<small>Choose the file with the newest date. Replaces what is on this phone</small></span></button>
+  <button type="button" id="mImp"><span>Add calls from a file<small>A CSV from another app. Adds to your calendar and replaces nothing</small></span></button>
   <button type="button" id="mCsv"><span>Export logs as CSV<small>Calls, leave, locum, postings and CPD for a spreadsheet</small></span></button>
-  </div><input type="file" id="mFile" accept=".json,application/json" hidden>`,'Menu',(bk,close)=>{
+  </div><input type="file" id="mFile" accept=".json,application/json" hidden><input type="file" id="mImpF" accept=".csv,text/csv,text/comma-separated-values,application/csv,text/plain" hidden>`,'Menu',(bk,close)=>{
+  {const g=bk.querySelector('#mImpF');bk.querySelector('#mImp').addEventListener('click',()=>g.click());g.addEventListener('change',async()=>{const f=g.files[0];if(!f)return;let R=null;try{R=MR.readCalls(await f.text())}catch(e){}g.value='';if(!R||!R.rows.length){toast('No dates found. The file needs a column called Date.','surprised');return}close();importSheet(R)})}
   bk.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>close()));
   bk.querySelector('#mBk').addEventListener('click',()=>{close();doBackup()});
   bk.querySelector('#mCsv').addEventListener('click',()=>{const L=loadLog(),q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',rows=[['Type','Date','To','Detail','Days or points']];
@@ -3145,7 +3160,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');localStorage.removeItem('medretire-gp');localStorage.removeItem('medretire-pv');localStorage.removeItem('medretire-track');localStorage.removeItem('medretire-bk');localStorage.removeItem('medretire-bk0');PV.me={kind:'emp',pvStop:'60'};LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.82.0',date:'25 Dec 2026',rules:'25 Dec 2026',tests:387},UPD={asked:false};
+const APP={ver:'2.83.0',date:'25 Dec 2026',rules:'25 Dec 2026',tests:391},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

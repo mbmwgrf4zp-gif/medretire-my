@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.83.0: Add calls from a file
+- Menu, Add calls from a file: bring in calls you counted in another app, from a CSV with a Date column
+- Shows what it found before adding. Days already on your calendar are left as they are, and you can undo
+- Notes with "passive" or "pasif" become passive calls, and BIKPEH becomes a Saturday list. Names in the notes are not kept
+
 ## 2.82.0: Locum needs your own indemnity
 - One reminder for anyone who logs locum: government cover doesn't include it. It goes away once you tap "I have cover"
 

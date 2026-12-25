@@ -272,6 +272,28 @@
   }
   // What kind of day it is for on-call pay: weekend, holiday, or neither
   function dayOff(d, st) { const w = holDow(d), we = friSat(st, d) ? w === 5 || w === 6 : w === 0 || w === 6, H = holidays(+d.slice(0, 4), st), hol = H && H[d] || null; return { we, hol, off: we || !!hol, listed: !!H }; }
+  // v2.83 Calls kept in another app, as CSV: needs a date column; a note column tells the kind. Names in the notes are read but never kept [142].
+  function csvRows(t) {
+    const R = []; let r = [], c = '', q = false; t = String(t).replace(/^\uFEFF/, '');
+    for (let i = 0; i < t.length; i++) { const x = t[i];
+      if (q) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += x; }
+      else if (x === '"') q = true; else if (x === ',' || x === ';' || x === '\t') { r.push(c); c = ''; } else if (x === '\n') { r.push(c); R.push(r); r = []; c = ''; } else if (x !== '\r') c += x; }
+    if (c || r.length) { r.push(c); R.push(r); } return R.filter(z => z.some(y => y.trim()));
+  }
+  function csvDate(s) {
+    s = String(s || '').trim(); let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s), y, mo, d;
+    if (m) [, y, mo, d] = m; else if ((m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/.exec(s))) [, d, mo, y] = m; else return null; // day first, as written in Malaysia
+    const o = `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`, t = new Date(o + 'T00:00:00Z'); return +y >= 1980 && !isNaN(t) && t.toISOString().slice(0, 10) === o ? o : null;
+  }
+  // -> null if there is no date column; rows [{d, t}], t: act, pas or ss (Saturday elective list, BIKPEH); bad: lines without a usable date
+  function readCalls(text) {
+    const R = csvRows(text); if (!R.length) return null; const h = R[0].map(x => x.trim().toLowerCase()), di = h.findIndex(x => x === 'date' || x === 'tarikh'); if (di < 0) return null;
+    let bad = 0; const seen = {}, rows = [];
+    R.slice(1).forEach(r => { const d = csvDate(r[di]); if (!d) { bad++; return; } const s = r.filter((_, i) => i !== di).join(' '), t = /bikpeh|saturday (list|surgery)/i.test(s) ? 'ss' : /pass?i[fv]/i.test(s) ? 'pas' : 'act'; if (seen[d + t]) return; seen[d + t] = 1; rows.push({ d, t }); });
+    return { rows: rows.sort((a, b) => a.d.localeCompare(b.d)), bad };
+  }
+  // Only days not logged yet: a day that already has a call, or already has a Saturday list, is left as it is
+  function newCalls(rows, L) { const c = new Set((L.calls || []).map(x => x.d)), s = new Set((L.xt || []).filter(x => x.k === 'ss').map(x => x.d)), add = []; rows.forEach(x => { const S = x.t === 'ss' ? s : c; if (!S.has(x.d)) { S.add(x.d); add.push(x); } }); return add; }
   // Legacy (v2.80): lifetime totals from the log, counting only days that have come. Nothing is estimated.
   // Leave is given to the month it was taken in: the days typed when it sits in one month, weekdays when it runs across months.
   function legacy(log, today, off) { // off(date): true for a weekend or holiday; without it, Saturday and Sunday
@@ -1197,7 +1219,7 @@
   }
 
   return {
-    holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

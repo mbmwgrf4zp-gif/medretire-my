@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.84.0: Public holidays back to 2011
+- Holidays for every state from 2011 to 2025, with replacement days and one-off holidays such as elections
+- Older calls saved as weekdays but falling on a holiday are listed. Nothing changes until you say so
+- Fixed for 2026: Kedah's holidays on a Friday are replaced on Sunday; the Sultan of Kedah's birthday moved to 5 July; Sabah and Sarawak also had 20 March off
+
 ## 2.83.0: Add calls from a file
 - Menu, Add calls from a file: bring in calls you counted in another app, from a CSV with a Date column
 - Shows what it found before adding. Days already on your calendar are left as they are, and you can undo

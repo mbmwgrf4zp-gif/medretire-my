@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.82.0: Locum needs your own indemnity
+- One reminder for anyone who logs locum: government cover doesn't include it. It goes away once you tap "I have cover"
+
 ## 2.81.1: No repeated totals
 - In Your service, a total shows only when there is more than one line to add up
 - The page now says you can tap a line to change or remove it

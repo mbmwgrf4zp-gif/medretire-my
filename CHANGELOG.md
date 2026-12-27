@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.86.1: No zoom on a double tap
+- Tapping twice quickly, for example on a calendar date, no longer zooms the page. Pinching to zoom still works
+- A double tap on a date opens the day and keeps it open
+
 ## 2.86.0: Three rings to look forward to
 - Free weekends: weekends this month with nothing on your calendar
 - Next long weekend: counts down to your next 3 days or more off with a public holiday, skipping any you are working

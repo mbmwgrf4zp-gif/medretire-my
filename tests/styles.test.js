@@ -10,3 +10,7 @@ test('eight rings at most, four of them big, everywhere the big ones are drawn',
 test('light and dark: set before drawing, a button in the header, and a way back to the phone setting', () => {
   assert.ok(I.indexOf('medretire-theme') < I.indexOf('<style')); assert.ok(I.includes('id="thB"')); assert.ok(I.includes("['auto','Same as phone']")); assert.ok(!/@media[^{]*prefers-color-scheme/.test(I));
 });
+test('the iPhone clock strip is re-read after every light or dark change', () => {
+  const f = I.slice(I.indexOf('function themePaint()'), I.indexOf('function themeSet(')); assert.ok(f.includes('barNudge()'));
+  assert.ok(/position:fixed;top:0;left:0;right:0;height:16px/.test(I)); assert.ok(I.includes('html{background-color:var(--bg)}'));
+});

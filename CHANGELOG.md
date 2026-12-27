@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.87.1: Clock strip follows the app
+
+- On iPhone, the strip behind the clock and battery changes with light and dark, not only with the phone's own setting
+
 ## 2.87.0: Up to eight rings
 - Your first four rings stay big. You can add up to four more, shown small in a row below, each with its number inside
 - With four rings or fewer, nothing changes

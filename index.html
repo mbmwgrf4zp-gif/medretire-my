@@ -39,6 +39,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{background-color:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/22px var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 h1,h2,h3,p{margin:0}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum';font-weight:500;white-space:nowrap}
@@ -1920,8 +1921,10 @@ const DKQ=matchMedia('(prefers-color-scheme: dark)');
 function themeGet(){const t=document.documentElement.dataset.theme;return t==='light'||t==='dark'?t:'auto'}
 function themeNow(){const t=themeGet();return t==='auto'?(DKQ.matches?'dark':'light'):t}
 function themePaint(){const n=themeNow(),b=$('thB');if(b){b.dataset.now=n;b.setAttribute('aria-label',n==='dark'?'Dark now. Switch to light':'Light now. Switch to dark');b.title=n==='dark'?'Switch to light':'Switch to dark'}
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=themeGet()==='auto'?(m.media.includes('dark')?'#13120F':'#F7F4EE'):n==='dark'?'#13120F':'#F7F4EE')}
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=themeGet()==='auto'?(m.media.includes('dark')?'#13120F':'#F7F4EE'):n==='dark'?'#13120F':'#F7F4EE');barNudge()}
 function themeSet(t){if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{t==='auto'?localStorage.removeItem('medretire-theme'):localStorage.setItem('medretire-theme',t)}catch(e){}themePaint()}
+// v2.87.1 iOS 26+ ignores theme-color and only re-reads the clock strip's colour when a fixed element at the top edge comes or goes.
+function barNudge(){const d=document.createElement('div');d.className='barnudge';d.setAttribute('aria-hidden','true');d.style.cssText='position:fixed;top:0;left:0;right:0;height:16px;z-index:2147483647;pointer-events:none;background-color:'+getComputedStyle(document.body).backgroundColor;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.remove()))}
 themePaint();DKQ.addEventListener('change',themePaint);
 document.addEventListener('click',e=>{if(e.target.closest('#thB')){themeSet(themeNow()==='dark'?'light':'dark');return}const c=e.target.closest('[data-th]');if(c){themeSet(c.dataset.th);c.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===c))}});
 function profileMenu(){svSheet(`<h2 style="font-size:22px;font-weight:700">Menu</h2><h3 style="margin-top:14px;font-size:16px">Light or dark</h3><div class="chips" style="margin-bottom:8px">${[['light','Light'],['dark','Dark'],['auto','Same as phone']].map(([k,l])=>`<button type="button" data-th="${k}" aria-pressed="${themeGet()===k}">${l}</button>`).join('')}</div><div class="pmenu">
@@ -3216,7 +3219,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');localStorage.removeItem('medretire-gp');localStorage.removeItem('medretire-pv');localStorage.removeItem('medretire-track');localStorage.removeItem('medretire-bk');localStorage.removeItem('medretire-bk0');PV.me={kind:'emp',pvStop:'60'};LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.87.0',date:'25 Dec 2026',rules:'25 Dec 2026',tests:403},UPD={asked:false};
+const APP={ver:'2.87.1',date:'27 Dec 2026',rules:'25 Dec 2026',tests:404},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

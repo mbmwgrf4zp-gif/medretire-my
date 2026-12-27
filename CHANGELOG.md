@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.86.0: Three rings to look forward to
+- Free weekends: weekends this month with nothing on your calendar
+- Next long weekend: counts down to your next 3 days or more off with a public holiday, skipping any you are working
+- Lifetime calls: every call on your calendar, filling towards your next 50
+- Yearly leave is worked out from your first day, so Leave used no longer needs typing. What you type yourself still wins
+
 ## 2.85.0: New header
 - MedRetire is the logo: large on Home, slim on other pages and once you scroll
 - The stethoscope character left the header. On your rings it now reacts to the day: sleepy after a call, happy on gaji day, a party hat on work anniversaries and every 500 days. Tap it to hear why

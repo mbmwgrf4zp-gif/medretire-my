@@ -303,6 +303,28 @@
   }
   // What kind of day it is for on-call pay: weekend, holiday, or neither
   function dayOff(d, st) { const w = holDow(d), we = friSat(st, d) ? w === 5 || w === 6 : w === 0 || w === 6, H = holidays(+d.slice(0, 4), st), hol = H && H[d] || null; return { we, hol, off: we || !!hol, listed: !!H }; }
+  // Yearly annual leave for grades UD9 and above, by first permanent appointment (MyPPSM SR.5.1.1, Jadual 5 and 6) [145]. null in the joining year, when leave is part of a year.
+  function leaveDays(start, today) {
+    const s = String(start || ''); if (!/^\d{4}-\d{2}/.test(s)) return null; const d = s.length === 7 ? s + '-01' : s, y = +today.slice(0, 4); if (y <= +d.slice(0, 4)) return null;
+    if (d < '2005-09-01') return y - +d.slice(0, 4) > 10 || (y - +d.slice(0, 4) === 10 && today.slice(5) >= d.slice(5)) ? 35 : 30;
+    return d < '2009-01-01' ? 30 : 25;
+  }
+  const holAdd = (d, n) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)).toISOString().slice(0, 10);
+  // Weekends that start in a month (ym '2026-12'), and those with nothing logged on either day. busy(date) says whether something is logged. [146]
+  function freeWeekends(ym, st, busy) {
+    const all = []; for (let d = ym + '-01'; d.slice(0, 7) === ym; d = holNext(d)) if (holDow(d) === (friSat(st, d) ? 5 : 6)) all.push([d, holNext(d)]);
+    return { all, free: all.filter(w => !w.some(busy)) };
+  }
+  // The next run of 3 or more days off in a row that includes a public holiday, with nothing logged on any of them. off(d) -> {off, hol}. [146]
+  function longWeekend(today, off, busy, max) {
+    let from = today; for (let k = 0; k < 14 && off(from).off && off(holAdd(from, -1)).off; k++) from = holAdd(from, -1);
+    for (let d = from, k = 0, skip = 0; k < (max || 400); k++) {
+      const run = []; let names = []; while (off(d).off && run.length < 14) { const h = off(d).hol; if (h) names.push(h.name); run.push(d); d = holNext(d); }
+      if (run.length >= 3 && names.length && run[run.length - 1] >= today) { if (!run.some(busy)) return { from: run[0], to: run[run.length - 1], n: run.length, name: names.find(x => !/^Replacement/.test(x)) || names[0], skip }; skip++; }
+      if (!run.length) d = holNext(d);
+    }
+    return null;
+  }
   // v2.83 Calls kept in another app, as CSV: needs a date column; a note column tells the kind. Names in the notes are read but never kept [142].
   function csvRows(t) {
     const R = []; let r = [], c = '', q = false; t = String(t).replace(/^\uFEFF/, '');
@@ -1250,7 +1272,7 @@
   }
 
   return {
-    readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    leaveDays, freeWeekends, longWeekend, readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

@@ -3,6 +3,7 @@
 ## 2.87.0: Up to eight rings
 - Your first four rings stay big. You can add up to four more, shown small in a row below, each with its number inside
 - With four rings or fewer, nothing changes
+- Light and dark: a sun or moon button at the top of every page switches at once. The menu also has Same as phone, which is how the app worked before
 
 ## 2.86.1: No zoom on a double tap
 - Tapping twice quickly, for example on a calendar date, no longer zooms the page. Pinching to zoom still works

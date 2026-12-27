@@ -4,3 +4,6 @@ test('the progress bar, link button and card link styles do not share a name', (
   assert.equal((I.match(/\.phb\{/g) || []).length, 2); assert.ok(!/\.phb\{all:unset/.test(I)); assert.ok(I.includes('.lkb{all:unset')); assert.ok(!/<button[^>]*class="phb"/.test(I));
   assert.ok(!/classList\.add\('go'\)/.test(I)); assert.ok(I.includes('.stack.grown i'));
 });
+test('eight rings at most, four of them big, everywhere the big ones are drawn', () => {
+  assert.ok(I.includes('const RBIG=4,RMAX=8;')); assert.ok(I.includes('c.slice(0,RMAX)')); assert.ok(I.includes('arcs(R.slice(0,RBIG))')); assert.ok(I.includes('const R=lastRings.slice(0,RBIG),c=document')); assert.ok(I.includes('k>=RBIG)return'));
+});

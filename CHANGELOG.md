@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.95.0: Coin jar on Claims
+
+- Claims: a jar with one coin for each call, clinic or Saturday list you have done this month, and the month's total beside it. Not claimed, Claimed and Received now cover the whole month
+- Earlier months: see which are not claimed, waiting or not marked, and mark old ones as received in one tap, with Undo. Marking doesn't change your pay figures
+- Locum: paid against still waiting for each place
+
 ## 2.94.0: Pictures on Leave and CPD
 
 - Leave: one dot for each day of annual leave, by month. Planned days are rings; days known only from HRMIS are listed below because they have no date

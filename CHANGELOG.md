@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.92.0: A shorter Your service
+
+- Four tabs, as in Career: Claims, Leave, Locum and CPD. It always opens on this month's claims
+- The Locum tab shows once you log locum or FPP, or tap "I do locum or FPP". The indemnity reminder is there now
+- Leave: days left and GCR first, then a Log leave button. HRMIS numbers, the year's leave, MC and other leave open with a tap
+- Forms open only when you tap Add. Long lists show the latest first, with Show all
+- The wrong-rate warning is one line; tap to check
+- CPD also shows points for the current APC cycle
+
 ## 2.91.0: Start with your HRMIS numbers
 
 - Leave: copy four numbers from Kelayakan Cuti in HRMIS (carried forward, entitlement, taken, GCR collected). Leave taken follows HRMIS, and leave logged after that day adds on top. In January the app asks once for the new year's numbers

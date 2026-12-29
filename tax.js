@@ -164,6 +164,8 @@
         const x0 = ledger[0], sI = v && v.start ? (+String(v.start).slice(0, 4)) * 12 + (+String(v.start).slice(5, 7)) - 1 : NaN;
         before = Math.max(0, Math.min(x0.i % 12, isNaN(sI) ? 12 : x0.i - sI));
         priorNet = before * (x0.gross + x0.oncall - x0.ee - (x0.socso || 0) - (x0.vol || 0)); // cash before tax in those months, at the first month's rate
+        // On-call money the doctor says was received from January to the month before entry m; later months stay estimated. Exempt [118], so only cash moves [148].
+        const og = v && v.ocGot; if (og && +og.y === a.year && og.amt !== '' && og.amt != null && +og.amt >= 0) { const cov = Math.max(0, Math.min(before, before - (x0.i - +og.m))); if (cov > 0) { priorNet += +og.amt - cov * (x0.ocEx != null ? x0.ocEx : x0.oncall); a.priorOc = true; } }
         prior = before * (x0.taxable != null ? x0.taxable : x0.gross) + before * (x0.oncall - (x0.ocEx || 0)); /* ETAP so far this year is exempt [118] */
         priorEe = before * x0.ee;
         // Actual year-to-date figures from payslips, when entered, replace the estimate.

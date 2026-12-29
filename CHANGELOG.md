@@ -1,9 +1,15 @@
 # Changelog
 
+## 2.91.0: Start with your HRMIS numbers
+
+- Leave: copy four numbers from Kelayakan Cuti in HRMIS (carried forward, entitlement, taken, GCR collected). Leave taken follows HRMIS, and leave logged after that day adds on top. In January the app asks once for the new year's numbers
+- GCR collected is one total, not a list by year
+- Before this app: add old calls, CPD points for this MMC cycle and on-call money received this year. Old calls count in Lifetime calls and are marked as your own estimate
+- On-call money received replaces the app's estimate for those months in this year's take-home. Tax does not change, because on-call pay (ETAP) isn't taxed
+
 ## 2.90.1: Rings follow the other pages
 
 - Leave, CPD and call targets come from Your service and Your details. A number typed in the ring before is used only when that page has none
-- The GCR ring uses the larger of the days in Your details and Your service, as the GCR estimate does
 - The KWSP top-up ring uses what you entered as paid this year; it only estimates when that is blank
 - The retirement goal is one number, shared with Your details
 - Editing rings shows the current number and where it comes from. Tapping Leave used or CPD points opens that part of Your service

@@ -370,6 +370,19 @@
     return { tot, hours, first: calls.length ? calls[0].d : null, last: calls.length ? calls[calls.length - 1].d : null, busy: busy && { m: busy.m, n: busy.calls }, gap, years: Ys, notes,
       marks: [100, 250, 500, 1000, 1500, 2000, 3000].filter(n => calls.length >= n).map(n => ({ n, d: calls[n - 1].d })) };
   }
+  // Annual leave by month of one year: [{ n, plan }] x 12, plan = days that start after today. An entry inside one month keeps its typed days;
+  // one that crosses months fills working days in order until its typed days run out. For the Leave picture only; totals come from elsewhere.
+  function leaveByMonth(list, yr, today, off) {
+    const M = Array.from({ length: 12 }, () => ({ n: 0, plan: 0 })), ok = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+    (list || []).forEach(q => {
+      if (!q || q.t !== 'al' || !ok(q.d) || q.d.slice(0, 4) !== String(yr)) return;
+      let left = Math.max(0, +q.n || 0); const to = ok(q.to) && q.to >= q.d ? q.to : q.d, k = q.d > today ? 'plan' : 'n';
+      if (to.slice(0, 7) === q.d.slice(0, 7)) { M[+q.d.slice(5, 7) - 1][k] += left; return; }
+      const t = new Date(q.d + 'T00:00:00Z');
+      for (let s = 0; s < 400 && left > 0; s++, t.setUTCDate(t.getUTCDate() + 1)) { const d = t.toISOString().slice(0, 10); if (d > to || d.slice(0, 4) !== String(yr)) break; if (off && off(d)) continue; const u = Math.min(1, left); M[+d.slice(5, 7) - 1][k] += u; left -= u; }
+    });
+    return M;
+  }
   // One career, newest year first: calls, milestones and notes in the year they happened. G is from legacy(). [149]
   // o: calls (dates of logged calls), old (calls before the log, typed as one number), start (first day), today, events [{d, t}] with d 'YYYY-MM' or a full date.
   function story(G, o) {
@@ -1286,7 +1299,7 @@
   }
 
   return {
-    story, leaveDays, freeWeekends, longWeekend, readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    story, leaveByMonth, leaveDays, freeWeekends, longWeekend, readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

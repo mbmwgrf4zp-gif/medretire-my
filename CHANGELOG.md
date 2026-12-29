@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.94.0: Pictures on Leave and CPD
+
+- Leave: one dot for each day of annual leave, by month. Planned days are rings; days known only from HRMIS are listed below because they have no date
+- CPD: a pile of books, one for each activity
+- Both move gently, and stay still with Reduce Motion on. They replace the bars
+
 ## 2.93.0: Legacy tells your story
 
 - One timeline, newest year first, back to your first day: calls, where you were, career steps, every 1,000 days, call milestones and your own words. Tap a year for every day in it

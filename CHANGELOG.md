@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.96.0: One claim for each date
+
+- On-call and a Saturday list or extended-hours clinic can't both be claimed for the same date. The app now counts only one, the one worth more, and says so on Claims. You can switch to the other
+- Pay, take-home and tax pages use the same rule. Your call and leave records don't change
+- The on-call rates from 1 October 2025 were checked again: all 12 match KKM's claim form
+
 ## 2.95.0: Coin jar on Claims
 
 - Claims: a jar with one coin for each call, clinic or Saturday list you have done this month, and the month's total beside it. Not claimed, Claimed and Received now cover the whole month

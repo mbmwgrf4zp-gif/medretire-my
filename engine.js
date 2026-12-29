@@ -383,6 +383,21 @@
     });
     return M;
   }
+  // On-call (ETAP) and a Saturday list or extended-hours clinic can't both be claimed for the same date [151].
+  // Counts one side of each such date: the one the doctor picked, or the one worth more. Returns the entries left out of the money, and each date.
+  // stOf(i) gives the status in month i. The work itself still counts everywhere else.
+  function sameDate(calls, xt, stOf, pick) {
+    const X = {}, C = {}, out = new Set(), days = [];
+    (xt || []).forEach(q => { if (q && (q.k === 'ss' || q.k === 'xh') && q.d) (X[q.d] = X[q.d] || []).push(q); });
+    (calls || []).forEach(c => { if (c && X[c.d]) (C[c.d] = C[c.d] || []).push(c); });
+    Object.keys(C).sort().forEach(d => {
+      const i = idxOf(d.slice(0, 7)), st = stOf(i), R = etapRates(st, i), ho = st === 'HO';
+      const call = ho ? 0 : C[d].reduce((t, c) => t + (R[c.k] || 0), 0), list = X[d].reduce((t, q) => t + clinClaims({ [q.k]: +q.h || 0 }, st), 0);
+      const p = (pick || {})[d], keep = p === 'call' || p === 'list' ? p : list > call ? 'list' : 'call';
+      (keep === 'list' ? C[d] : X[d]).forEach(z => out.add(z)); days.push({ d, keep, call, list, kinds: X[d].map(q => q.k), noHours: X[d].some(q => !(+q.h > 0)) });
+    });
+    return { out, days };
+  }
   // One career, newest year first: calls, milestones and notes in the year they happened. G is from legacy(). [149]
   // o: calls (dates of logged calls), old (calls before the log, typed as one number), start (first day), today, events [{d, t}] with d 'YYYY-MM' or a full date.
   function story(G, o) {
@@ -1299,7 +1314,7 @@
   }
 
   return {
-    story, leaveByMonth, leaveDays, freeWeekends, longWeekend, readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    story, leaveByMonth, sameDate, leaveDays, freeWeekends, longWeekend, readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

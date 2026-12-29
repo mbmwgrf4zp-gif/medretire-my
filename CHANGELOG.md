@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.88.1: The J word
+
+- On call and after call, the character now says "the J word", as doctors here do, not "the Q word"
+
 ## 2.88.0: One small speech bubble
 
 - Tap the character and a small bubble opens beside it, not at the bottom of the screen over your calendar

@@ -2620,8 +2620,8 @@ function dayMood(v,mine){if(!hasProfile())return null;const td=todayISO(),L=load
   if(y>0&&s.slice(4,10)===td.slice(4))return{m:'cheer',r:'cheer',hat:1,t:'Work anniversary',s:`<b>${y} year${y>1?'s':''}</b> of service today. Terima kasih, doctor.`};
   if(D>0&&D%500===0)return{m:'cheer',r:'cheer',hat:1,t:'A round number',s:`Day <b>${fmtD(D)}</b> today. Put the hat on.`};
   let g=false;try{g=MR.payList(payKind(v,mine,nowIdx())).some(x=>x.d===td)}catch(e){}if(g)return{m:'cheer',r:'hop',t:'Gaji day',s:'Gaji day today. Belanja coffee?'};
-  if(L.calls.some(c=>c.d===td))return{m:'thinking',r:'nod',t:'On call today',s:'You are on call today. I won\'t say the Q word.'};
-  if(L.calls.some(c=>c.d===dayAdd(td,-1)))return{m:'sleep',r:'nod',t:'After call',s:'You were on call yesterday. Rest when you can, and take care on the drive home.'};
+  if(L.calls.some(c=>c.d===td))return{m:'thinking',r:'nod',t:'On call today',s:'You are on call today. I won\'t say the J word.'};
+  if(L.calls.some(c=>c.d===dayAdd(td,-1)))return{m:'sleep',r:'nod',t:'After call',s:'You were on call yesterday. J word or not, rest when you can, and take care on the drive home.'};
   if(L.leave.some(x=>x.ap!==false&&x.d<=td&&td<=(x.to||x.d)))return{m:'happy',r:'wave',t:'On leave',s:'You are on leave today. The ward can wait.'};
   const now=new Date(),h=now.getHours();if(h<5)return{m:'sleep',r:'nod',t:'It\'s late',s:'Still awake? Go and sleep, doctor.'};
   if(now.getDay()===5&&h>=17)return{m:'happy',r:'hop',t:'Friday',s:'It\'s the weekend, and no call is on your calendar tonight.'};
@@ -3201,7 +3201,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');localStorage.removeItem('medretire-gp');localStorage.removeItem('medretire-pv');localStorage.removeItem('medretire-track');localStorage.removeItem('medretire-bk');localStorage.removeItem('medretire-bk0');PV.me={kind:'emp',pvStop:'60'};LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.88.0',date:'29 Dec 2026',rules:'25 Dec 2026',tests:407},UPD={asked:false};
+const APP={ver:'2.88.1',date:'29 Dec 2026',rules:'25 Dec 2026',tests:407},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

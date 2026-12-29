@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.93.0: Legacy tells your story
+
+- One timeline, newest year first, back to your first day: calls, where you were, career steps, every 1,000 days, call milestones and your own words. Tap a year for every day in it
+- Days served, calls, places, weekend or holiday calls and years at the top, with Share as a picture
+- Call milestones count the calls you typed from before the app, and say "about" because their dates are estimates
+- Leave follows the HRMIS total for the years you copied
+- Postings, other work and backup are one row each
+
 ## 2.92.0: A shorter Your service
 
 - Four tabs, as in Career: Claims, Leave, Locum and CPD. It always opens on this month's claims

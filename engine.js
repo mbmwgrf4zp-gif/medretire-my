@@ -370,6 +370,20 @@
     return { tot, hours, first: calls.length ? calls[0].d : null, last: calls.length ? calls[calls.length - 1].d : null, busy: busy && { m: busy.m, n: busy.calls }, gap, years: Ys, notes,
       marks: [100, 250, 500, 1000, 1500, 2000, 3000].filter(n => calls.length >= n).map(n => ({ n, d: calls[n - 1].d })) };
   }
+  // One career, newest year first: calls, milestones and notes in the year they happened. G is from legacy(). [149]
+  // o: calls (dates of logged calls), old (calls before the log, typed as one number), start (first day), today, events [{d, t}] with d 'YYYY-MM' or a full date.
+  function story(G, o) {
+    const Y = {}, at = y => Y[y] = Y[y] || { y: String(y), calls: 0, items: [], notes: [], log: null }, add = (d, t, k, x) => { if (d && d.slice(0, 7) <= o.today.slice(0, 7) && d <= o.today) at(d.slice(0, 4)).items.push(Object.assign({ d, t, k }, x)); };
+    G.years.forEach(q => { const z = at(q.y); z.calls = q.calls; z.log = q; });
+    (o.events || []).forEach(e => add(e.d, e.t, 'step'));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(o.start || ''))) for (let n = 1000; n <= 20000; n += 1000) { const d = nthDay(o.start, n); if (d > o.today) break; add(d, `Day ${n.toLocaleString('en-MY')}`, 'day'); }
+    const C = (o.calls || []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= o.today).sort(), old = Math.max(0, Math.round(+o.old || 0));
+    [100, 250, 500, 1000, 1500, 2000, 3000, 4000, 5000].forEach(n => { if (n > old && n <= old + C.length) add(C[n - old - 1], `${n.toLocaleString('en-MY')}th call`, 'call', { about: old > 0 }); });
+    if (G.busy && G.tot.calls > 1) add(G.busy.m, 'busy', 'busy', { n: G.busy.n }); if (G.gap) add(G.gap.to, 'gap', 'gap', { n: G.gap.n, from: G.gap.from });
+    G.notes.forEach(x => at(x.d.slice(0, 4)).notes.push(x));
+    const L = Object.values(Y).sort((p, q) => q.y.localeCompare(p.y)); L.forEach(z => z.items.sort((p, q) => q.d.localeCompare(p.d)));
+    return L;
+  }
   // The date of the nth day of service (day 1 is the first day)
   const nthDay = (start, n) => new Date(Date.UTC(+start.slice(0, 4), +start.slice(5, 7) - 1, +start.slice(8, 10) + n - 1)).toISOString().slice(0, 10);
   const rosterKey = (m, place) => m + '|' + String(place || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -1272,7 +1286,7 @@
   }
 
   return {
-    leaveDays, freeWeekends, longWeekend, readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    story, leaveDays, freeWeekends, longWeekend, readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

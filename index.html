@@ -90,8 +90,10 @@ body[data-v=home] #dash .vh h1{font-size:20px;line-height:26px;padding-bottom:0;
 .dayp .od{display:inline-block;height:1em;line-height:1em;overflow:hidden;vertical-align:bottom}.dayp .od i{display:block;font-style:normal;height:1em;line-height:1em;animation:odr .7s .5s cubic-bezier(.3,1.2,.5,1) both}@keyframes odr{to{transform:translateY(-1em)}}
 @media(prefers-reduced-motion:reduce){.dayp .od i{animation:none;transform:translateY(-1em)}}
 /* Day bubble: says what the number counts, on every visit, then goes */
-.dayb{position:fixed;z-index:7;max-width:260px;padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font:400 13px/18px var(--sans);box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transform:translateY(-4px);transition:opacity .2s var(--ease),transform .2s var(--ease);pointer-events:auto;cursor:pointer}
-.dayb.on{opacity:1;transform:none}.dayb b{font-weight:600}.dayb::before{content:'';position:absolute;top:-6px;left:var(--ax,24px);width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
+/* v2.88 one speech bubble for everything the character or a dotted word says; it points at what was tapped */
+.sayb{position:fixed;z-index:60;box-sizing:border-box;width:max-content;max-width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:16px;background:var(--ink);color:var(--bg);font:400 14px/20px var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:scale(.9);transition:opacity .16s var(--ease),transform .16s var(--ease);cursor:pointer}.sayb.on{opacity:1;transform:none}
+.sayb b{font-weight:600}.sayb small{display:block;font-size:12px;line-height:16px;font-weight:600;opacity:.72;margin-bottom:2px}.sayb::before{content:'';position:absolute;left:var(--ax,24px);top:-5px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg);border-radius:2px}.sayb.up::before{top:auto;bottom:-5px}
+@media(prefers-reduced-motion:reduce){.sayb{transition:none;transform:none}}
 </style>
 <script>document.body.dataset.v=(location.hash.slice(1)||'home')</script><header class="top"><div class="in">
   <a href="#home" class="brand" style="color:inherit;text-decoration:none"><b class="wm">MedRetire<span>MY</span></b></a>
@@ -119,7 +121,7 @@ body[data-v=home] #dash .vh h1{font-size:20px;line-height:26px;padding-bottom:0;
 @media(min-width:960px){.tabs .hmb{display:none}}
 .tabs a.svb{position:relative}.tabs a.svb.svdot::before{content:'';position:absolute;top:10px;left:calc(50% + 8px);width:8px;height:8px;border-radius:4px;background:var(--pink);box-shadow:0 0 0 2px var(--card)}
 /* Floating + on Home (v2.23.1) */
-@media(max-width:959px){body.hasfab .guide{right:80px}}
+
 .fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:bottom .28s var(--ease)}
 .fab[hidden]{display:none}body.tbhid .fab{bottom:calc(20px + env(safe-area-inset-bottom))}
 .fabb{position:relative;width:52px;height:52px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.22);transition:transform .2s var(--ease)}
@@ -354,8 +356,6 @@ svg.mz.r-shake .body{animation:shake .4s ease-in-out 2}@keyframes shake{0%,100%{
 .ringw .chrb{transition:left .9s cubic-bezier(.22,1,.36,1),top .9s cubic-bezier(.22,1,.36,1);right:auto;bottom:auto;width:46px;transform:translate(-50%,-78%)}
 .pathw .walker{position:absolute;right:auto;bottom:auto;width:38px;height:48px;pointer-events:auto;transform:translate(-50%,-88%);transition:left .7s cubic-bezier(.45,0,.3,1),top .7s cubic-bezier(.45,0,.3,1);z-index:2}
 .pathw .walker.walking svg.mz .body{animation:walk .32s ease-in-out infinite}@keyframes walk{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
-.guide.peek{animation:peekin .55s cubic-bezier(.22,1,.36,1) both}.guide.top{top:calc(64px + env(safe-area-inset-top));bottom:auto!important}@keyframes peekin{from{transform:translateX(110%)}to{transform:none}}
-.guide.peek svg.g{animation:peekchr .9s .3s cubic-bezier(.3,1.6,.5,1) both}@keyframes peekchr{from{transform:translateX(-30px) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 .chrb{all:unset;cursor:pointer;display:block;position:absolute;right:-6px;bottom:-10px;width:52px}.ringw .chrb .chr{position:static;width:100%;right:auto;bottom:auto}.chrb:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:12px}
 *{touch-action:manipulation!important}
 .top .thb{all:unset;cursor:pointer;box-sizing:border-box;flex:none;width:40px;height:40px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;background:light-dark(#FFF0D2,#2A2740);color:light-dark(#B86A00,#C9BFFF);transition:width .22s var(--ease),height .22s var(--ease)}.top .thb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.thb svg{width:20px;height:20px;display:none}.thb[data-now=light] .sun,.thb[data-now=dark] .moon{display:block}
@@ -364,11 +364,6 @@ body:not([data-v=home]) .top .thb,.top.sm .thb{width:32px;height:32px}.top .in{g
 @media(max-width:360px){.top .in{gap:7px!important}.top .dayp svg{display:none}.top .dayp{padding:0 7px}body[data-v=home] .top:not(.sm) .brand{font-size:20px}.top .thb,.top .pbtn{width:36px;height:36px}}
 .rsm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px -8px -4px;padding-top:12px;border-top:1px solid var(--hair)}.rsm button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;padding:4px 2px;border-radius:14px}.rsm button:focus-visible{outline:2px solid var(--acc)}.rsc{position:relative;display:block;width:56px;height:56px;margin:0 auto}.rsc svg{width:100%;height:100%;fill:none;stroke-width:5}.rsc b{position:absolute;inset:0;display:grid;place-items:center;font:700 14px/1 var(--sans);font-variant-numeric:tabular-nums}.rsc b.lg{font-size:11px}.ringc .rtl button,.ringc .rsm button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.rsm{align-items:start}.ringc .rtl b{white-space:nowrap}@media(max-width:350px){.ringc .rtl b{font-size:16px}}.rsm small{display:block;margin-top:4px;font-size:12px;line-height:15px;color:var(--sec)}#mascotH{scale:1.35}.ringc .rtl{align-items:start}.phat{position:absolute;left:50%;top:10%;width:34%;transform:translateX(-50%) rotate(-6deg);z-index:1}.hdot{position:absolute;top:2px;right:4px;width:12px;height:12px;border-radius:6px;background:var(--pink);box-shadow:0 0 0 3px var(--card);animation:glowp 1.6s infinite}
 @keyframes glowp{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-.guide{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:25;max-width:520px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 10px;border-radius:20px;background:light-dark(#10201D,#E9F2EF);color:light-dark(#E9F2EF,#10201D);box-shadow:0 12px 30px rgba(0,0,0,.25);animation:rise .35s cubic-bezier(.22,1,.36,1) both}
-@media(min-width:960px){.guide{bottom:24px}}
-.guide svg.g{flex:none;width:40px;height:50px}.guide .gt{flex:1;font-size:14px;line-height:20px}.guide .gt b{color:light-dark(#FFAA1F,#9A5E00)}.guide .gk{display:block;font-size:12px;font-weight:600;opacity:.7;margin-bottom:2px}
-.guide .gb{display:flex;gap:6px;margin-top:8px}.guide button{border:0;border-radius:10px;height:32px;padding:0 12px;font:600 13px var(--sans);cursor:pointer;background:light-dark(rgba(255,255,255,.12),rgba(16,32,29,.08));color:inherit}
-.guide .gx{position:absolute;top:6px;right:8px;width:28px;height:28px;padding:0;background:none;font-size:18px;opacity:.7}
 .gl{all:unset;cursor:help;border-bottom:1.5px dotted var(--acc);color:inherit}.gl:focus-visible{outline:2px solid var(--acc)}
 @keyframes sweep{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--o)}}
 @keyframes popin{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
@@ -378,7 +373,7 @@ body:not([data-v=home]) .top .thb,.top.sm .thb{width:32px;height:32px}.top .in{g
 @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
 .rtl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:2px -8px -8px}.rtl button{all:unset;cursor:pointer;box-sizing:border-box;min-height:60px;padding:8px 4px;border-radius:14px;text-align:center}.rtl button:focus-visible{outline:2px solid var(--acc)}.rtl b{display:block;font:700 18px/22px var(--sans);font-variant-numeric:tabular-nums}.rtl small{display:block;margin-top:2px;font-size:12px;line-height:15px;color:var(--sec)}
 .hmcal .calh h2{font-size:18px}.calsum{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);font-size:14px;line-height:19px;color:var(--ink);text-decoration:none}.calsum svg{flex:none;width:18px;height:18px;color:var(--mute)}
-.stnote{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px 36px 14px 14px;border-radius:16px;background:var(--amberT);font-size:14px;line-height:20px}.stnote[hidden]{display:none}.stnote>svg{flex:none;width:36px;height:45px}.stnote small{display:block;font-size:12px;font-weight:600;color:var(--sec)}.stnote .nx{all:unset;cursor:pointer;position:absolute;top:4px;right:6px;width:32px;height:32px;text-align:center;font-size:18px;color:var(--sec)}.stnote .nm{all:unset;cursor:pointer;display:block;margin-top:6px;font-weight:600;color:var(--acc)}
+.stnote{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px 36px 14px 14px;border-radius:16px;background:var(--amberT);font-size:14px;line-height:20px}.stnote[hidden]{display:none}.stnote>svg{flex:none;width:36px;height:45px}.stnote small{display:block;font-size:12px;font-weight:600;color:var(--sec)}.stnote .nx{all:unset;cursor:pointer;position:absolute;top:0;right:0;width:44px;height:44px;line-height:44px;text-align:center;font-size:18px;color:var(--sec)}.stnote .nm{all:unset;cursor:pointer;display:block;margin-top:6px;font-weight:600;color:var(--acc)}
 .trk{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:center;padding:14px;border-radius:20px;background:var(--card);box-shadow:0 0 0 1px var(--hair)}.trk:focus-visible{outline:2px solid var(--acc)}.trk .mcal{flex:none;width:104px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.trk .mcal i{aspect-ratio:1;border-radius:4px;background:var(--raised)}.trk .mcal .c{background:var(--pink)}.trk .mcal .l{background:light-dark(#9DB7FF,#3C53A0)}.trk .mcal .g{background:var(--amber)}.trk b{display:block;font-size:17px;line-height:22px}.trk small{display:block;margin-top:3px;font-size:13px;line-height:18px;color:var(--sec)}
 .dayq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.dayq .bigbtn{height:auto;min-height:64px;flex-direction:column;padding:10px 6px}.dayq small{display:block;font-weight:500;font-size:12px;line-height:16px;opacity:.9}
 @media(max-height:760px) and (max-width:959px){body .ringw{width:min(180px,56vw);margin:-8px auto 4px}body .ringc{padding:16px 20px}}
@@ -1458,8 +1453,6 @@ const fmtD=n=>Number(n).toLocaleString('en-MY');
 function dayPill(v){const D=hasProfile()?dayCount(v):null,b=$('dayP');if(!b)return;b.hidden=!(D>0);if(D>0&&+b.dataset.d!==D){let last='';try{last=localStorage.getItem('medretire-day')||'';localStorage.setItem('medretire-day',D)}catch(e){}b.dataset.d=D;
   const A=fmtD(D),B=fmtD(D-1),roll=last&&+last<D&&D>1&&A.length===B.length; // only the digits that changed roll over, on the first open of the day
   $('dayN').innerHTML='Day '+(roll?[...A].map((c,k)=>c===B[k]?c:`<span class="od" aria-hidden="true"><i>${B[k]}</i><i>${c}</i></span>`).join(''):A);if(roll){b.classList.add('new');setTimeout(()=>{$('dayN').textContent='Day '+A;b.classList.remove('new')},4200)}}}
-function dayTip(){const v=read(),D=dayCount(v);if(!(D>0))return;const s=new Date(String(v.start).slice(0,10)+'T00:00:00'),y=Math.floor((D-1)/365.25);
-  say('Day '+fmtD(D),`You first reported for duty on <b>${s.getDate()} ${MONL[s.getMonth()]} ${s.getFullYear()}</b>. That's <b>${fmtD(D)} days</b>${y?`, over ${y} year${y>1?'s':''},`:''} of looking after patients. Terima kasih, doctor.`,'Share my day count','cheer');GQ=()=>shareDays(D)}
 function shareDays(D,title){const c=document.createElement('canvas'),S=1080,H=1350,x=c.getContext('2d');c.width=S;c.height=H;
   const g=x.createLinearGradient(0,0,S,H);g.addColorStop(0,'#0D2C28');g.addColorStop(1,'#075F56');x.fillStyle=g;x.fillRect(0,0,S,H);
   x.strokeStyle='#FF5C8A';x.lineWidth=10;x.lineJoin='round';x.lineCap='round';x.beginPath();const y0=760;x.moveTo(90,y0);x.lineTo(380,y0);x.lineTo(440,y0-110);x.lineTo(540,y0+150);x.lineTo(610,y0-40);x.lineTo(650,y0);x.lineTo(990,y0);x.stroke();
@@ -1501,13 +1494,13 @@ document.addEventListener('click',e=>{const f=$('fab');if(!f||f.hidden)return;if
   if(e.target.closest('#fabm [data-td]')){setTimeout(()=>fabOpen(false),0);return}if(!e.target.closest('#fab'))fabOpen(false)});
 addEventListener('hashchange',renderFab);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-td]');if(!b)return;const L=loadLog(),d=todayISO(),k=b.dataset.td;buzz(10);
-  if(k==='oc')callSheet(d,()=>{svSeen();say('On call','Semangat, doctor! Logged for today. Drink water, makan when you can.',null,'cheer')});
-  else if(k==='lv')leaveSheet(d,()=>{svSeen();say('On leave','Rest well, doctor. The ward can wait today.',null,'sleep')});
+  if(k==='oc')callSheet(d,()=>{svSeen();toast('Logged for today. Semangat, doctor!','cheer')});
+  else if(k==='lv')leaveSheet(d,()=>{svSeen();toast('Leave added. Rest well, doctor.','sleep')});
   else if(k==='undo-oc'){const j=L.calls.map(c=>c.d).lastIndexOf(d);if(j>=0){L.calls.splice(j,1);saveLog();toast('Call removed')}}
   else if(k==='undo-lv'){const j=L.leave.findIndex(x=>x.d<=d&&d<=(x.to||x.d));if(j>=0){L.leave.splice(j,1);saveLog();toast('Leave removed')}}});
-let dayBT=0;
-function dayBubbleOff(){clearTimeout(dayBT);document.querySelectorAll('.dayb').forEach(b=>{b.classList.remove('on');setTimeout(()=>b.remove(),220)})}
-addEventListener('scroll',()=>{const t=document.querySelector('.top');if(!t)return;const y=scrollY;if(y>48)t.classList.add('sm');else if(y<8)t.classList.remove('sm');if(y>8&&document.querySelector('.dayb'))dayBubbleOff()},{passive:true});
+;
+
+addEventListener('scroll',()=>{const t=document.querySelector('.top');if(!t)return;const y=scrollY;if(y>48)t.classList.add('sm');else if(y<8)t.classList.remove('sm');},{passive:true});
 addEventListener('load',()=>{if(!lastRings||!lastRings.length)hmRings();svDot();if(location.hash==='#service')svSeen()});
 // ---------- Your service: calls, leave, postings, CPD (v2.15). Stored on this phone only. ----------
 const OCL={aw:'Active, weekday',ae:'Active, weekend or PH',p4w:'Passive, called 4h+, weekday',p4e:'Passive, called 4h+, weekend or PH',pw:'Passive, under 4h, weekday',pe:'Passive, under 4h, weekend or PH'};
@@ -2023,8 +2016,8 @@ function run(save){
    const S=[`Born ${ymS(v.dob)} · leaves at ${esc(v.retAge)} · ${v.scheme==='pencen'?'pension':'KWSP'} scheme`,`From ${ymS(v.start)}${+v.nonrec?` · ${esc(v.nonrec)} months not counted`:''}`,`${v.grade} · ${RM2(+v.sal)} · increments in ${MONL[+v.tpg]}`,(DES[MR.designation(v,nowIdx())]||STN[v.status]||'')+(v.consRoute?'':(MR.consEligibleFrom(v)!==null&&v.status==='SP'?` · consultant assessment from ${ym(MR.consEligibleFrom(v))}`:'')),al.length?al.join(', '):'None ticked',pr.length?pr.join(', '):(v.autoPromo!==false&&MR.TB[v.grade]?'KKM time-based to UD14':'None assumed'),`KWSP ${RM(+v.epf||0)} today · GCR ${esc(v.gcr)} days`,txn?`${txn} entered`:'Self and KWSP only',`${esc(v.dMid)}% dividend · ${esc(v.inf)}% inflation`];
    S.forEach((t,k)=>{const el=$('gs'+k);if(el)el.textContent=t})}
   setTimeout(renderService);
-  renderDash(v,mine,P,K,cur,TM.ys);if(!$('p-mp').hidden)renderPath(v,mine,cur);else PS=pathStops(v,mine,cur);setTimeout(()=>celeCheck(v,mine,cur),900);setTimeout(()=>{if(location.hash.replace('#','')in{'':1,home:1})fxDaily(v,mine,cur)},2600);setTimeout(()=>{['p-ov','p-tx','p-rt','p-sl','pay','tl','szNote','snrT'].forEach(id=>glossify($(id)));document.querySelectorAll('.meth .body').forEach(glossify);if(ONB||!hasProfile()||document.querySelector('.cele,.sheetb,.tour'))return; // no greeting on top of another popup, and none from the sample doctor
-  if(!$('v-home').hidden&&!sessionStorage.getItem('mr-greet')){const W=whatChanged(v,mine,cur,lastRings),G=homeGuide(v,mine,cur,lastRings);try{sessionStorage.setItem('mr-greet','1')}catch(e){}const up=k=>{const h=G.H[k%G.H.length];homeNote('Coming up',h,G.H.length>1?'Next':null,moodFor(h));HNOTE.next=()=>up(k+1)};if(W){homeNote('Since your last visit',W.join('; ').replace(/^./,c=>c.toUpperCase())+'.',G.H.length?'What\'s coming':null,'surprised');HNOTE.next=()=>up(0)}else if(G.H.length)up(0)}else if(!sessionStorage.getItem('mr-greet'))whatChanged(v,mine,cur,lastRings)},1700);renderSlip(v,mine,cur);renderIncome(v,mine,TM.ys,cur);renderLeave(v,cur);
+  renderDash(v,mine,P,K,cur,TM.ys);if(!$('p-mp').hidden)renderPath(v,mine,cur);else PS=pathStops(v,mine,cur);setTimeout(()=>celeCheck(v,mine,cur),900);setTimeout(()=>{['p-ov','p-tx','p-rt','p-sl','pay','tl','szNote','snrT'].forEach(id=>glossify($(id)));document.querySelectorAll('.meth .body').forEach(glossify);if(ONB||!hasProfile())return;
+  if(!sessionStorage.getItem('mr-greet')){SINCE=whatChanged(v,mine,cur,lastRings);try{sessionStorage.setItem('mr-greet','1')}catch(e){}}},1700);renderSlip(v,mine,cur);renderIncome(v,mine,TM.ys,cur);renderLeave(v,cur);
   chart({pts:mine.pts,start:mine.startSal,fin:mine.fin,ret:mine.ret,grade:mine.grade});requestAnimationFrame(tween);
   const isP=v.scheme==='pencen';
   $('schemeTag').textContent='';
@@ -2290,7 +2283,7 @@ const isBusy=d=>{const L=loadLog();return L.calls.some(q=>q.d===d)||L.xt.some(q=
 // Yearly leave: what you typed, else worked out from your first day [145]
 function entFor(yr,v){const e=loadLog().ent[yr]||{};if(+e.ent>0)return{n:+e.ent,own:true};const s=v&&v.start;const n=hasProfile()?MR.leaveDays(s,yr===new Date().getFullYear()?todayISO():yr+'-12-31'):null;return{n:n||0,own:false}}
 const RSH={oc:'Calls this month',pay:'To gaji',leave:'Leave used',cpd:'CPD points',apc:'APC points',ocpaid:'On-call paid',free:'Weekends free',longwk:'To long weekend',life:'Lifetime calls'},RT={pink:'light-dark(#C4245A,#FF7FA3)',blue:'light-dark(#2F55C7,#8FAAFF)',amber:'light-dark(#9A5E00,#FFB84D)',green:'light-dark(#007A5E,#3FE0B4)',purple:'light-dark(#6F38C9,#C09BFF)',teal:'light-dark(#00705F,#35CDB5)'}; // ring colours, dark enough to read as text
-// Steth's note sits in the page, under the calendar, instead of popping up over it
+// A note under the calendar, only after tapping the free weekends or long weekend ring
 let HNOTE=null;
 function homeNote(kicker,html,more,md){HNOTE={kicker,html,more,md};paintNote()}
 function paintNote(){paintBk();const el=$('hmNote');if(!el)return;el.hidden=!HNOTE;if(!HNOTE){el.innerHTML='';return}el.innerHTML=`${CHR('',HNOTE.md||'happy')}<div><small>${esc(HNOTE.kicker)}</small>${HNOTE.html}${HNOTE.more?`<button type="button" class="nm">${esc(HNOTE.more)}</button>`:''}</div><button type="button" class="nx" aria-label="Close">×</button>`}
@@ -2300,7 +2293,7 @@ function renderDash(v,mine,P,K,cur,ys){
   const RK=['kgt','kgm','gap','kup','pro','adv'],nx0=mine.ev.find(e=>e.i>cur&&e.a>0&&RK.includes(e.k)); // a promotion's raise counts too, so a promotion due next month is not skipped
   const nx=nx0&&(()=>{const s=mine.ev.filter(e=>e.i===nx0.i&&e.a>0&&RK.includes(e.k)),pr=s.find(e=>e.k==='pro');return pr?{...pr,a:s.reduce((t,e)=>t+e.a,0)}:nx0})(); // same month: increment brought forward plus the promotion, added up
   const pro=mine.ev.find(e=>e.k==='pro'&&e.t.includes('backdated'));
-  const R=ringsFor(v,mine,cur,ys),d=new Date();HEADS.dot=headsUp(v,mine,cur).length>0;
+  const R=ringsFor(v,mine,cur,ys),d=new Date();HEADS.dot=!HEADS.read&&headsUp(v,mine,cur).length>0;
   const pct=x=>Math.round(x.p*100)+'%';
   const near=R.slice(0,RBIG).filter(x=>x.p<1&&x.p>=.75).sort((a,b)=>b.p-a.p)[0],done1=R.slice(0,RBIG).find(x=>x.p>=1);
   const statInc=nx?`<a class="stat" href="#career"><small>${nx.k==='pro'?'Next pay rise':'Next increment'}</small><span class="v">${tw('nx',nx.a,'inc')}</span><span class="s">${MON[nx.i%12]} ${Math.floor(nx.i/12)} · ${nx.k==='pro'?(nx.tb&&nx.tb.kind==='due'?`${nx.g}, awaiting approval`:`${nx.auto?'if promoted to':'promotion to'} ${nx.g}`):nx.g}</span></a>`:`<a class="stat" href="#career"><small>Next increment</small><span class="v">–</span><span class="s">At grade maximum</span></a>`;
@@ -2329,7 +2322,7 @@ $('dash').addEventListener('click',e=>{
   if(e.target.closest('[data-path]'))setTimeout(()=>segSel('carSeg','mp'))});
 let lastRings=[];
 const PHAT='<svg class="phat" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 3 L26 30 Q15 35 4 30 Z" fill="#FF5C8A"/><path d="M11.4 12 L20.6 17 M8.6 19 L23.5 24" stroke="#fff" stroke-width="2.4"/><circle cx="15" cy="4" r="3.4" fill="#FFAA1F"/></svg>';
-function perch(k){const R=lastRings,b=$('mascotH');if(!b||!R||!R[k]||k>=RBIG)return;const n=Math.min(RBIG,R.length),W=n>3?18:22,g=6,rad=118-W/2-k*(W+g),a=(Math.min(1,R[k].p)*360-90)*Math.PI/180;
+function perch(k){const R=lastRings,b=$('mascotH');if(!b||!R||!R[k]||k>=RBIG)return;PERCH=k;const n=Math.min(RBIG,R.length),W=n>3?18:22,g=6,rad=118-W/2-k*(W+g),a=(Math.min(1,R[k].p)*360-90)*Math.PI/180;
   b.style.left=((130+rad*Math.cos(a))/260*100)+'%';b.style.top=((130+rad*Math.sin(a))/260*100)+'%';}
 function saveRings(cfg){$('ringsCfg').value=JSON.stringify(cfg);const m=cfg.find(c=>c.t==='money');if(m&&+m.g)$('retGoal').value=m.g;run(true)}
 function ringEditor(focusK){
@@ -2401,7 +2394,7 @@ function ringShare(){
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='medretire-rings.png';document.body.appendChild(a);a.click();a.remove()},'image/png');
 }
 let LM=null;addEventListener('resize',()=>{if(LM&&$('cline'))careerLine($('cline'),LM)});
-addEventListener('hashchange',()=>requestAnimationFrame(()=>{document.querySelectorAll('.guide').forEach(g=>g.remove());if($('mascotP'))$('mascotP')._at=null;if(LM&&$('cline'))careerLine($('cline'),LM)}));
+addEventListener('hashchange',()=>requestAnimationFrame(()=>{if($('mascotP'))$('mascotP')._at=null;if(LM&&$('cline'))careerLine($('cline'),LM)}));
 
 // ---------- Career path ----------
 let PS=null;
@@ -2587,17 +2580,20 @@ function openStop(k){
 
 // ---------- Guide: the pocket-stethoscope mascot ----------
 const GLOSS={KGT:'Kenaikan Gaji Tahunan: your fixed annual increment, set by grade (RM400 at UD15). Gred Khas uses 9% of salary.',KGM:'Kenaikan Gaji di Maksimum: the smaller increment once you are at or near your grade maximum.',TPG:'Tarikh Pergerakan Gaji: your increment date. After a promotion it moves to the start of that quarter, from the next year.',PGT:'Pergerakan Gaji Tahunan: your annual salary movement on your increment date.',KUP:'Khas Untuk Penyandang: a personal rate kept for you when the standard one is lower.',GCR:'Gantian Cuti Rehat: cash for unused leave at retirement, up to 180 days, at basic plus fixed allowances.',BIP:'Bayaran Insentif Pakar: the specialist allowance for gazetted specialists, by grade.','BI Pakar':'Same as BIP. Bayaran Insentif Pakar: the specialist allowance for gazetted specialists, by grade.',BIPPW:'BI Pakar Pra-Warta: the specialist allowance paid while gazetting, at the BIP rate for UD10 to UD14.',BIPK:'Bayaran Insentif Perkhidmatan Kritikal: RM750 a month for critical services such as doctors.',BISH:'Bayaran Imbuhan Sara Hidup: cost-of-living payment by council area, RM300, RM250 or RM150.',ITP:'Imbuhan Tetap Perumahan: fixed housing allowance by grade; 25% if you live in government quarters.',ITK:'Imbuhan Tetap Keraian: fixed entertainment allowance by grade.',ETAP:'Elaun Tugas Atas Panggilan: on-call pay, paid separately from gaji, by night type.',HLP:'Hadiah Latihan Persekutuan: KKM-funded study leave for a Master\'s, with a 7-year service bond.',MDAC:'Medical and Dental Advisory Committee: assesses specialists gazetted more than 10 years for consultant recognition.','Akaun Emas':'Contributions after age 55 go here and stay locked until 60.'};
-const GSVG=CHR('g');
-let GQ=null;
-function say(kicker,html,more,md,peek){
-  if(peek&&(ONB||document.querySelector('.cele,.sheetb,.tour')))return; // automatic tips never stack on another popup
-  document.querySelectorAll('.guide').forEach(x=>x.remove());
-  const g=document.createElement('div');g.className='guide'+(peek?' peek':'')+(/^#(setup|service)\b/.test(location.hash)?' top':''); // up top where the bottom holds Continue or the calendar hints
-  g.setAttribute('role','status');
-  g.innerHTML=`${CHR('g',md||'happy')}<div class="gt"><span class="gk">Steth · ${esc(kicker)}</span>${html}${more?`<div class="gb"><button type="button" data-g="more">${esc(more)}</button></div>`:''}</div><button type="button" class="gx" aria-label="Close">×</button>`;
-  g.addEventListener('click',e=>{if(e.target.closest('.gx')){g.remove();GQ=null}if(e.target.dataset.g==='more'&&GQ){GQ()}});
-  document.body.appendChild(g);clearTimeout(say.t);say.t=setTimeout(()=>{if(g.isConnected&&!g.matches(':hover'))g.remove()},14000);
-}
+// v2.88 say(title, text, element it points at, {ms: close by itself after}). Only ever opened by a tap; closes on any tap, scroll, Escape or page change.
+let SAYB=null;
+function sayOff(){const s=SAYB;if(!s)return;SAYB=null;clearTimeout(s.t);s.el.classList.remove('on');setTimeout(()=>s.el.remove(),180);if(s.at.id==='mascotH')mood(s.at,DMOOD?DMOOD.m:'happy')}
+function say(kicker,html,at,o){o=o||{};sayOff();if(!at||!at.isConnected)return;
+  const g=document.createElement('div');g.className='sayb';g.setAttribute('role','status');g.innerHTML=`<small>${esc(kicker)}</small>${html}`;
+  document.body.appendChild(g);
+  const a=at.getBoundingClientRect(),w=g.offsetWidth,h=g.offsetHeight,vw=document.documentElement.clientWidth,cx=a.left+a.width/2,tb=document.querySelector('.tabs'),tr=tb&&tb.getBoundingClientRect(),floor=tr&&tr.width&&tr.top>innerHeight/2?tr.top:innerHeight,rw=at.closest('.ringw'),rr=rw&&rw.getBoundingClientRect();
+  const x=Math.max(12,Math.min(vw-12-w,cx-w/2)),up=(rr?a.top+a.height/2>rr.top+rr.height/2:a.bottom+10+h>floor-8)&&a.top-10-h>8;
+  g.classList.toggle('up',up);g.style.left=x+'px';g.style.top=(up?a.top-10-h:a.bottom+10)+'px';g.style.setProperty('--ax',Math.max(18,Math.min(w-18,cx-x))+'px');g.style.transformOrigin=`${cx-x}px ${up?'100%':'0'}`;
+  void g.offsetWidth;g.classList.add('on');SAYB={el:g,at,y:scrollY,t:o.ms?setTimeout(sayOff,o.ms):0}}
+// Runs before every other tap handler: whatever is tapped, an open bubble closes. Tapping the same thing again only closes it.
+document.addEventListener('click',e=>{const s=SAYB;if(!s)return;const b=s.el.contains(e.target),same=s.at.contains(e.target);sayOff();if(b||same){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SAYB){sayOff();e.stopPropagation()}},true);
+addEventListener('scroll',()=>{if(SAYB&&Math.abs(scrollY-SAYB.y)>12)sayOff()},{passive:true});addEventListener('resize',sayOff);addEventListener('hashchange',sayOff);
 let HEADS={dot:false};
 function headsUp(v,mine,cur){
   const H=[],nx=mine.ev.find(e=>e.i>cur&&['kgt','kgm','gap','kup'].includes(e.k)),pr=mine.ev.find(e=>e.k==='pro'&&e.i>cur);
@@ -2627,24 +2623,28 @@ function dayMood(v,mine){if(!hasProfile())return null;const td=todayISO(),L=load
   if(L.calls.some(c=>c.d===td))return{m:'thinking',r:'nod',t:'On call today',s:'You are on call today. I won\'t say the Q word.'};
   if(L.calls.some(c=>c.d===dayAdd(td,-1)))return{m:'sleep',r:'nod',t:'After call',s:'You were on call yesterday. Rest when you can, and take care on the drive home.'};
   if(L.leave.some(x=>x.ap!==false&&x.d<=td&&td<=(x.to||x.d)))return{m:'happy',r:'wave',t:'On leave',s:'You are on leave today. The ward can wait.'};
+  const now=new Date(),h=now.getHours();if(h<5)return{m:'sleep',r:'nod',t:'It\'s late',s:'Still awake? Go and sleep, doctor.'};
+  if(now.getDay()===5&&h>=17)return{m:'happy',r:'hop',t:'Friday',s:'It\'s the weekend, and no call is on your calendar tonight.'};
+  const np=MR.nextPay('gaji',td);if(np&&np.gap>=35&&np.gap-np.days>=26&&np.days>0)return{m:'thinking',r:'nod',t:'Maggi season',s:`A long wait between gaji this time. <b>${np.days} day${np.days>1?'s':''}</b> to go. Hang in there.`};
   return null}
-let DMOOD=null,TAPN=-1;
-function homeGuide(v,mine,cur,R){
-  const H=headsUp(v,mine,cur);HEADS.dot=H.length>0;
-  const tips=[...(DMOOD?[[DMOOD.t,DMOOD.s]]:[]),...H.map(h=>['Coming up',h]),...R.map(x=>[x.t,`${esc(x.s)}. ${RING_TYPES[x.type].d}.`]),['Your vitals','Tap <b>Customise</b> to choose up to four rings, their colours and goals.']];
-  let k=0;const next=()=>{const t=tips[k%tips.length];k++;say(t[0],t[1],tips.length>1?'Next tip':null,t[0]==='Coming up'?moodFor(t[1]):DMOOD&&t[0]===DMOOD.t?DMOOD.m:'happy')};GQ=next;return {H,next};
-}
+let DMOOD=null,TAPN=-1,TAPK=-1,SINCE=null,PERCH=0;
+const KIND=['The ward runs better with you in it.','You have read more ECGs than text messages this week, I think.','Someone is at home tonight because of you. They may not know your name.','I have two ears and still nobody asks me what I heard.','If the ward printer works on the first try, it will be a good day.','Good doctors ask for help. The best ones ask early.','Your handwriting is fine. Everyone else needs glasses.','A quiet word at the bedside counts too, even if no form asks for it.','I hang around necks all day. You carry the heavy part.','The pen you lost is in someone else\'s pocket. It is happy there.','You do not need to finish everything today.','Teh tarik first, then the discharge summaries.'];
+// One thing per tap, most useful first: today, since last visit, what is coming, the ring it sits on, a kind word, then the next ring.
+function homeTips(v,mine,cur,R){const n=R.length,k0=Math.floor(Date.now()/864e5),head=[...(DMOOD?[[DMOOD.t,DMOOD.s,DMOOD.m]]:[]),...(SINCE?[['Since your last visit',SINCE.join('; ').replace(/^./,c=>c.toUpperCase())+'.','surprised']]:[]),...headsUp(v,mine,cur).map(h=>['Coming up',h,moodFor(h)])];
+  const rest=[];for(let k=0;k<n;k++){const x=R[(PERCH+k)%n];rest.push([x.t,`${x.s?esc(x.s)+'. ':''}${esc(RING_TYPES[x.type].d)}.`,'happy'],['Just saying',KIND[(k0+k)%KIND.length],'happy'])}
+  return [...head,...rest]}
 function pathGuide(){
   if(!PS)return;const now=PS.findIndex(x=>x.state==='now'),a=PS[now],b=PS[now+1],cur=nowIdx();
-  const tips=[];if(a)tips.push(['You are here',`Here lah: <b>${esc(a.t)}</b> since ${MONL[a.i%12]} ${Math.floor(a.i/12)}. ${esc(a.s)}.`]);
+  const tips=[];if(a)tips.push(['You are here',a.t==='Today'?`${a.s?esc(a.s)+'. ':''}This is where you are now.`:`Here lah: <b>${esc(a.t)}</b> since ${MONL[a.i%12]} ${Math.floor(a.i/12)}.${a.s?` ${esc(a.s)}.`:''}`]);
   if(b)tips.push(['Next stop',`<b>${esc(b.t)}</b> in ${span(cur,b.i)}. ${esc(b.s)}. Tap the stop for that month's pay.`]);
   tips.push(['Your path','Filled stops are behind you, outlined ones ahead, dashed ones possible but not certain.']);
-  let k=0;GQ=()=>{const t=tips[k%tips.length];k++;say(t[0],t[1],'Next tip',t[0]==='Next stop'?'thinking':'happy')};GQ();
+  const m=$('mascotP'),k=(m._k=(m._k==null?-1:m._k)+1)%tips.length;say(tips[k][0],tips[k][1],m,{ms:12000});
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('#mascotH')){const m=$('mascotH');TAPN=(TAPN+1)%3;react(m,['wave','hop','cheer'][TAPN]);buzz(8);homeGuide(read(),lastMine,nowIdx(),lastRings).next();return}
+  if(e.target.closest('#mascotH')){const m=$('mascotH');TAPN=(TAPN+1)%3;react(m,['wave','hop','cheer'][TAPN]);buzz(8);const T=homeTips(read(),lastMine,nowIdx(),lastRings),t=T[++TAPK%T.length];if(!t)return;mood(m,t[2]);say(t[0],t[1],m,{ms:12000});
+    if(t[0]==='Coming up'){HEADS.read=1;const d=m.querySelector('.hdot');if(d)d.remove()}return}
   if(e.target.closest('#mascotP')){react($('mascotP'),'wave');pathGuide();return}
-  const g=e.target.closest('.gl');if(g){say(g.dataset.t,esc(GLOSS[g.dataset.t]),null,g.dataset.t==='HLP'?'worried':'thinking');GQ=null}});
+  const g=e.target.closest('.gl');if(g){say(g.dataset.t,esc(GLOSS[g.dataset.t]),g)}});
 // Wrap the first mention of each term in a container with a tap-to-explain button
 function glossify(root){if(!root||root.querySelector('.gl'))return;const keys=Object.keys(GLOSS).sort((a,b)=>b.length-a.length),re=new RegExp('\\b('+keys.map(k=>k.replace(' ','\\s')).join('|')+')\\b');const seen=new Set();
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button,a,select,option,input,label,.gl,script,style,svg,thead')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
@@ -2708,31 +2708,13 @@ const FXBIG={
   fireworks:RED=>RED?'':[[22,20,0],[74,16,.35],[50,32,.7],[18,44,1.05],[80,40,1.3]].map(([x,y,d],j)=>`<div class="fw" style="left:${x}%;top:${y}%">${Array.from({length:14},(_,k)=>{const a=k/14*Math.PI*2,r=60+(k%3)*14;return`<i style="--c:${['#FF5C8A','#4C7DFF','#FFAA1F','#1ED6A6','#A66BFF'][(k+j)%5]};--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;--d:${d}s"></i>`}).join('')}</div>`).join('')};
 const FXS={
   coffee:()=>`<svg viewBox="0 0 72 72"><g class="s-steam" stroke="#9AA6A2" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M28 18 q-4 -5 0 -10"/><path d="M38 18 q-4 -5 0 -10"/></g><path d="M18 24 h32 v24 q0 12 -16 12 q-16 0 -16 -12z" fill="#fff" stroke="#1C2B28" stroke-width="2.5"/><clipPath id="cpf"><path d="M20 26 h28 v22 q0 10 -14 10 q-14 0 -14 -10z"/></clipPath><rect class="s-fill" clip-path="url(#cpf)" x="18" y="30" width="32" height="30" fill="#8A5A3B"/><path d="M50 30 q10 0 10 9 q0 9 -10 9" fill="none" stroke="#1C2B28" stroke-width="2.5"/></svg>`,
-  noodles:()=>`<svg viewBox="0 0 72 72"><g class="s-steam" stroke="#9AA6A2" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M26 22 q-4 -5 0 -10"/><path d="M36 22 q-4 -5 0 -10"/></g><g class="s-chop" stroke="#B5833C" stroke-width="3" stroke-linecap="round"><path d="M46 22 L64 6"/><path d="M42 22 L58 4"/></g><path d="M10 32 h52 q0 24 -26 24 q-26 0 -26 -24z" fill="#FF5C8A"/><path d="M16 32 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0" fill="none" stroke="#FFD36B" stroke-width="3"/><text x="36" y="49" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">MAGGI</text></svg>`,
-  levelup:()=>`<svg viewBox="0 0 72 72"><g class="s-ray" stroke="#FFAA1F" stroke-width="3" stroke-linecap="round">${Array.from({length:8},(_,k)=>{const a=k/8*Math.PI*2;return`<path d="M${36+Math.cos(a)*22} ${36+Math.sin(a)*22} L${36+Math.cos(a)*32} ${36+Math.sin(a)*32}"/>`}).join('')}</g><polygon class="s-star" points="36,14 42,30 59,30 45,40 50,56 36,46 22,56 27,40 13,30 30,30" fill="#FFAA1F" stroke="#C97A00" stroke-width="2"/><text x="36" y="40" text-anchor="middle" font-size="9" font-weight="800" fill="#7A4600">UP</text></svg>`,
   boomerang:()=>`<svg viewBox="0 0 72 72"><circle cx="16" cy="50" r="8" fill="#1ED6A6"/><g class="s-boom"><rect x="10" y="22" width="30" height="16" rx="3" fill="#2FBF71"/><text x="25" y="33" text-anchor="middle" font-size="8" font-weight="800" fill="#E9FFF1">RM</text></g></svg>`,
-  night:()=>`<svg viewBox="0 0 72 72"><rect width="72" height="72" fill="#13233F"/><path d="M48 14 a16 16 0 1 0 10 28 a13 13 0 1 1 -10 -28z" fill="#FFE29A"/><g class="s-zz" fill="#fff" font-weight="800"><text x="14" y="34" font-size="12">z</text><text x="22" y="24" font-size="15">Z</text></g><circle cx="12" cy="56" r="1.5" fill="#fff"/><circle cx="30" cy="62" r="1" fill="#fff"/><circle cx="60" cy="58" r="1.2" fill="#fff"/></svg>`,
-  postcall:()=>`${CHR('','sleepy')}<svg viewBox="0 0 72 72"><g class="s-medal"><path d="M50 4 L56 22 L62 4" fill="#4C7DFF"/><circle cx="56" cy="28" r="8" fill="#FFAA1F" stroke="#C97A00" stroke-width="2"/><text x="56" y="31" text-anchor="middle" font-size="8" font-weight="800" fill="#7A4600">1</text></g></svg>`,
   leave:()=>`<svg viewBox="0 0 72 72"><rect width="72" height="72" fill="#BFE6FF"/><g class="s-sun"><circle cx="56" cy="14" r="7" fill="#FFAA1F"/></g><path d="M0 60 q18 -8 36 0 q18 8 36 0 v12 h-72z" fill="#6FC3E8"/><g class="s-plane"><path d="M8 40 L36 34 L44 26 L48 27 L44 35 L56 33 L58 36 L44 40 L40 48 L36 48 L38 41 L12 44z" fill="#fff" stroke="#1C2B28" stroke-width="1.5"/></g></svg>`,
-  cap:()=>`<svg viewBox="0 0 72 72"><g class="s-cap"><polygon points="36,16 64,28 36,40 8,28" fill="#1C2B28"/><path d="M20 33 v10 q16 8 32 0 v-10" fill="#1C2B28"/><path d="M60 30 v14" stroke="#FFAA1F" stroke-width="2.5"/><circle cx="60" cy="46" r="3" fill="#FFAA1F"/></g><text x="36" y="66" text-anchor="middle" font-size="9" font-weight="800" fill="#1C2B28">20 / 20</text></svg>`,
-  friday:()=>`<div class="s-sway" style="position:absolute;inset:0">${CHR('','happy')}</div>`
+  cap:()=>`<svg viewBox="0 0 72 72"><g class="s-cap"><polygon points="36,16 64,28 36,40 8,28" fill="#1C2B28"/><path d="M20 33 v10 q16 8 32 0 v-10" fill="#1C2B28"/><path d="M60 30 v14" stroke="#FFAA1F" stroke-width="2.5"/><circle cx="60" cy="46" r="3" fill="#FFAA1F"/></g><text x="36" y="66" text-anchor="middle" font-size="9" font-weight="800" fill="#1C2B28">20 / 20</text></svg>`
 };
 function fxSmall(kind,html,ms){document.querySelectorAll('.fxs,.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='fxs';t.setAttribute('role','status');
   t.innerHTML=`<div class="sc">${FXS[kind]?FXS[kind]():''}</div><span>${html}</span>`;document.body.appendChild(t);
-  if(kind==='night'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const d=document.createElement('div');d.className='fxdim';document.body.appendChild(d);setTimeout(()=>d.remove(),4600)}
   const bye=()=>{t.classList.add('out');setTimeout(()=>t.remove(),260)};t.addEventListener('click',bye);setTimeout(bye,ms||4200)}
-// Daily moments on Home, at most one small scene per visit
-function fxDaily(v,mine,cur){if(!hasProfile()||ONB||document.querySelector('.cele,.sheetb,.tour,.guide')||HNOTE)return;const fxSmall=(k,h)=>homeNote('Today',h,null,k==='night'||k==='postcall'?'sleepy':'happy');const now=new Date(),h=now.getHours(),td=todayISO(),L=loadLog();
-  const y=new Date(now);y.setDate(y.getDate()-1);const yd=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
-  const ev=(mine.ev||[]).find(e=>(e.k==='kgt'||e.k==='pro')&&e.i===cur+1);// projections start next month: announce in the month before
-  const lp=(()=>{const np=MR.nextPay('gaji',td);if(!np||!np.gap||np.gap<35)return 0;const since=np.gap-np.days;return since>=26?np.days:0})();
-  const C=[
-    [ev,'levelup:'+cur,()=>fxSmall('levelup',ev.k==='pro'?`<b>Level up next month!</b> ${esc(ev.g||'Promotion')} is due in ${MONL[ev.i%12]}, if approved on time.`:`<b>Level up next month!</b> Your yearly increment lands in ${MONL[ev.i%12]}.`)],
-    [L.calls.some(c=>c.d===yd)&&h<18,'postcall',()=>fxSmall('postcall','<b>Post-call survivor.</b> You made it. Eat, drink water, sleep.')],
-    [h<6,'night',()=>fxSmall('night',`It's ${h===0?'12':h}am. <b>Go sleep, doctor.</b> Unless you're on call, then stay strong.`,5000)],
-    [now.getDay()===5&&h>=17,'friday',()=>fxSmall('friday','<b>Weekend!</b> (unless on call)')],
-    [lp,'noodles',()=>fxSmall('noodles',`<b>Maggi season.</b> ${lp} day${lp>1?'s':''} to gaji. Hang in there.`)]];
-  for(const [ok,k,go] of C)if(ok&&fxOnce(k)){go();return}}
 function celeCheck(v,mine,cur){
   if(!hasProfile())return;let done={};try{done=JSON.parse(localStorage.getItem('medretire-cel')||'{}')}catch(e){}
   const first=!Object.keys(done).length,add=[];
@@ -3177,10 +3159,10 @@ $('v-setup').addEventListener('click',e=>{const a=WZ.a,b=e.target.closest('butto
   else if(b.dataset.al){const L=wzAl(a),k=b.dataset.al;a.al=a.al||{};a.al[k]=k==='bimltk'?(L.bimltk?'':'P1'):!L[k];if(k==='c_bipw'&&a.al.c_bipw&&!L.bipwLoc)a.al.bipwLoc=MR.bipwLocsFor(a.workState)[0]||'KL';if(k==='c_ped'&&a.al.c_ped)a.al.bimltk='';if(k==='bimltk'&&a.al.bimltk)a.al.c_ped=false;wzRender()}
   else if(b.dataset.oc){a.oc=b.dataset.oc;wzRender()}
   else if(b.dataset.ot){a.ot=b.dataset.ot;wzRender()}
-  else if(b.id==='wzPred'){const gz=['SP','CONR'].includes(a.status);if(gz&&!a.gaz){say('Need your gazettement date','Add the date on your gazettement letter first: it changes your promotions and increment month.',null,'thinking',true);return}
+  else if(b.id==='wzPred'){const gz=['SP','CONR'].includes(a.status);if(gz&&!a.gaz){say('Need your gazettement date','Add the date on your gazettement letter first: it changes your promotions and increment month.',$('wzPred'));return}
   const R=MR.reconstruct({start:a.start,grade:a.grade||'UD9',gaz:gz?a.gaz:'',hoEnd:a.hoEnd||'',gradeFrom:a.gradeFrom||''},MR.idxOf(todayISO().slice(0,7)),todayISO());
-  if(R&&!R.invalid&&R.gradeMatches){a.sal=R.sal.toFixed(2);a.tpg=String(R.tpg);wzRender();say('Estimated salary (experimental)',`About ${RM2(R.sal)}, rebuilt from your first appointment with the salary rules in force each year. Confidence: ${R.confidence}. ${a.appt==='tetap'&&a.prevC==='y'?'This counts your contract years like permanent service, so it may be too high if your salary was set again when you were made permanent. ':''}Check it against your payslip: your payslip always wins. My Path shows the year-by-year history.`,null,'thinking',true)}
-  else say('Can\'t predict yet',R&&R.invalid?R.errors.join(' '):R&&!R.gradeMatches?`Your dates lead to ${R.grade}, not ${esc(a.grade)}. Add the date you reached your grade.`:'Add your first appointment date and grade first.',null,'thinking',true)}else if(b.id==='wzMin'){a.sal=a.grade==='UD9'?3130:MR.G[a.grade||'UD10'].min;wzRender()}});
+  if(R&&!R.invalid&&R.gradeMatches){a.sal=R.sal.toFixed(2);a.tpg=String(R.tpg);wzRender();say('Estimated salary (experimental)',`About ${RM2(R.sal)}, rebuilt from your first appointment with the salary rules in force each year. Confidence: ${R.confidence}. ${a.appt==='tetap'&&a.prevC==='y'?'This counts your contract years like permanent service, so it may be too high if your salary was set again when you were made permanent. ':''}Check it against your payslip: your payslip always wins. My Path shows the year-by-year history.`,$('wzPred'))}
+  else say('Can\'t predict yet',R&&R.invalid?R.errors.join(' '):R&&!R.gradeMatches?`Your dates lead to ${R.grade}, not ${esc(a.grade)}. Add the date you reached your grade.`:'Add your first appointment date and grade first.',$('wzPred'))}else if(b.id==='wzMin'){a.sal=a.grade==='UD9'?3130:MR.G[a.grade||'UD10'].min;wzRender()}});
 $('v-setup').addEventListener('input',e=>{const a=WZ.a,t=e.target;
   if(t.id==='wzSt'){loadLog().hst=t.value;try{localStorage.setItem('medretire-log',JSON.stringify(LOG))}catch(e){}}
   if(t.id==='wzGaz')a.gaz=t.value;else if(t.id==='wzGrade')a.grade=t.value;else if(t.id==='wzGf')a.gradeFrom=t.value;else if(t.id==='wzHoE')a.hoEnd=t.value;else if(t.id==='wzDob')a.dob=t.value;else if(t.id==='wzStart')a.start=t.value;else if(t.id==='wzSal')a.sal=t.value;else if(t.id==='wzCend')a.cEnd=t.value;else if(t.id==='wzPerm')a.perm=t.value;else if(t.id==='wzTpg')a.tpg=t.value;else if(t.id==='wzEpf')a.epf=t.value;else if(t.id==='wzGcr')a.gcr=t.value;else if(t.id==='wzSt'){a.workState=t.value;a.al={};if(a.bishA==null&&['KUL','PJY','PNG'].includes(t.value))a.bishA='A';wzRender();return}else if(t.id==='wzBish'){a.bishA=t.value;wzRender();return}else if(t.id==='wzBipw'){(a.al=a.al||{}).bipwLoc=t.value;wzMeter();return}else if(t.id==='wzBim'){(a.al=a.al||{}).bimltk=t.value;wzMeter();return}else return;
@@ -3219,7 +3201,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');localStorage.removeItem('medretire-gp');localStorage.removeItem('medretire-pv');localStorage.removeItem('medretire-track');localStorage.removeItem('medretire-bk');localStorage.removeItem('medretire-bk0');PV.me={kind:'emp',pvStop:'60'};LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.87.1',date:'27 Dec 2026',rules:'25 Dec 2026',tests:404},UPD={asked:false};
+const APP={ver:'2.88.0',date:'29 Dec 2026',rules:'25 Dec 2026',tests:407},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

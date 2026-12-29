@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.88.0: One small speech bubble
+
+- Tap the character and a small bubble opens beside it, not at the bottom of the screen over your calendar
+- Tap anywhere, scroll, or tap the character again to close it
+- One thing per tap: today, what changed since your last visit, what is coming up, what a ring means, or a kind word
+- It no longer speaks unasked. The notes under the calendar after a call, on Friday evening and at midnight are gone; its face still changes, and an amber dot means something is coming up. Celebrations for gaji day, promotions and anniversaries stay
+- Words with a dotted underline, such as KGT, and the character on Your path use the same bubble
+
 ## 2.87.1: Clock strip follows the app
 
 - On iPhone, the strip behind the clock and battery changes with light and dark, not only with the phone's own setting

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.90.1: Rings follow the other pages
+
+- Leave, CPD and call targets come from Your service and Your details. A number typed in the ring before is used only when that page has none
+- The GCR ring uses the larger of the days in Your details and Your service, as the GCR estimate does
+- The KWSP top-up ring uses what you entered as paid this year; it only estimates when that is blank
+- The retirement goal is one number, shared with Your details
+- Editing rings shows the current number and where it comes from. Tapping Leave used or CPD points opens that part of Your service
+
 ## 2.90.0: New app icon
 
 - The app icon has the bigger face and shorter antenna, on dark green. On iPhone an icon already on the Home Screen keeps the old picture until it is removed and added again; back up first

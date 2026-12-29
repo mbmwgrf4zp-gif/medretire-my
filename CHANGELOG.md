@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.90.0: New app icon
+
+- The app icon has the bigger face and shorter antenna, on dark green. On iPhone an icon already on the Home Screen keeps the old picture until it is removed and added again; back up first
+
 ## 2.89.0: A face you can see
 
 - The character sits in the middle of your rings, with a face almost three times as wide, half the antenna, and its scrub cap and grade tag

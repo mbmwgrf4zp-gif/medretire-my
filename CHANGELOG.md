@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.97.0: Leave from earlier years
+
+- Leave has arrows to go back to 2026 and earlier. On 1 January the page moved to the new year with no way back
+- Earlier years show the days not used, and you can still log leave or correct the HRMIS numbers for that year
+- The new year reminder goes away once you save your carried days or this year's leave
+
 ## 2.96.0: One claim for each date
 
 - On-call and a Saturday list or extended-hours clinic can't both be claimed for the same date. The app now counts only one, the one worth more, and says so on Claims. You can switch to the other

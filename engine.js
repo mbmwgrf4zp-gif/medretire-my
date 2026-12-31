@@ -538,6 +538,14 @@
     const y0 = t.m >= 7 ? t.y : t.y - 1;
     return { from: `${y0}-07-01`, to: `${y0 + 1}-06-30`, apc: y0 + 2, need: 20 };
   }
+  // CPD points logged inside one MMC cycle, and the cycles (by the year they start) with anything logged, plus the current one
+  const cpdIn = (list, C) => (list || []).filter(q => q && String(q.d) >= C.from && String(q.d) <= C.to);
+  const cpdSum = (list, C) => Math.round(cpdIn(list, C).reduce((t, q) => t + (+q.pts || 0), 0) * 100) / 100;
+  function cpdCycles(list, today) {
+    const now = cpdCycle(today).apc - 2, S = new Set([now]);
+    (list || []).forEach(q => { const c = q && cpdCycle(q.d); if (c && c.apc - 2 < now) S.add(c.apc - 2); });
+    return [...S].sort((x, y) => x - y);
+  }
   function schemeChoiceOpen(v, today) {
     if ((v.appt || 'tetap') !== 'tetap') return false;
     const a = pd(v.apptPerm) || pd(v.start), c = pd(v.confDate), t = pd(today);
@@ -1314,7 +1322,7 @@
   }
 
   return {
-    story, leaveByMonth, sameDate, leaveDays, freeWeekends, longWeekend, readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
+    story, leaveByMonth, sameDate, leaveDays, freeWeekends, longWeekend, readCalls, newCalls, holidays, dayOff, friSat, HOL, rosterICS, rosterHours, legacy, nthDay, schemeChoiceOpen, cpdCycle, cpdIn, cpdSum, cpdCycles, exKind, PAYDATES, payList, nextPay, payGaps, G, ORDER, IT, BIP, BIPPW_GRADES, ADM, ADM_NOQUAL, BIPP, BISH, BIW_NEW, PED_NEW, BIMLTK, BIPW, BIPW_COL, CLIN, HLP, ALLOWANCES, postingAt, postingView, accuracy, reconstruct, histPromos, SSM_JGMM, SSM_CODE, payslip, socsoAct4, eisAct800, kwspContrib60, socsoApplies, VOL_CAP, contractLast, reckStartD, unpaidDays, pd, fd, dnum, addDays, addMonths, monthsDone, span, spanText, dayOfService, leaveDate, reckMonths, STATES, BIPW_ST, bipwLocsFor, suggestAllow, bipwAmt, biwAmt, ruralAmt, actingAllow, epkAllow, hlpAllow, rosterAmt, rosterKey, rosterSsHours, rosterLocum, rosterSync, rosterClash, clinClaims, ETAP, ETAP_CHANGE, OCK, GCR_MAX, GCR_EARLY_MAX, MIN_PENSION, KW_KEYS, WAJIB_AGES, LEDGER_COLS, LEDGER_HEAD,
     idxOf, yearOf, monOf, quarterStart, bondDamages, increment, promotionSalary, statusAt, designation, consEligibleFrom, SENIOR, fixedAllow, extrasAt, doctorAllow, etapRates, onCall,
     kwspContrib, onCall, etapRates, leaveIdx, contractLeaveCash, CL_REASON, stepMonth, salaryBefore, validate, project, ledgerCSV, TB, TB_CUM, timeBased, withPromos, contractGratuity, erDividendEstimate, erRate, CG_REASON, pastContracts
   };

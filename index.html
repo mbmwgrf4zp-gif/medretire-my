@@ -98,6 +98,7 @@ body[data-v=home] #dash .vh h1{font-size:20px;line-height:26px;padding-bottom:0;
 .syb{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;gap:10px;min-height:32px;margin-bottom:2px}.syb:focus-visible,.swd:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}.syb b{font-weight:600}.syb small,.sty .sm{display:block;font-size:14px;line-height:20px;color:var(--sec)}.syb i{font-style:normal;color:var(--sec)}.stgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.stg{display:inline-block;padding:4px 10px;border-radius:9px;background:var(--amberT);color:light-dark(#7A4600,#FFC56B);font-size:14px;line-height:19px;font-weight:600}.stg small{font-weight:400;margin-left:6px;opacity:.85}.stg.day{background:var(--pinkT);color:light-dark(#A81C4C,#FF9DB6)}.stg.call{background:var(--blueT);color:light-dark(#2A4DB5,#A9BEFF)}
 .swd{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;min-height:44px;margin-top:8px;padding:2px 0 2px 12px;border-left:3px solid var(--acc);overflow-wrap:anywhere}.swd small{display:block;font-size:13px;line-height:18px;color:var(--sec)}
 .lyn{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.lyn h2{margin:0}.lyn .btn{width:44px;height:44px;padding:0;border-radius:50%;justify-content:center}.lyn .btn:disabled{opacity:.3}
+.cyn h2{text-align:center}.cyn h2 small{display:block;font-size:14px;line-height:20px;font-weight:400;color:var(--sec)}.cok{display:inline-block;margin:10px 0 0;padding:5px 12px;border-radius:10px;font-size:14px;line-height:20px;font-weight:600;color:light-dark(#007A5E,#3FE0B4);background:color-mix(in srgb,light-dark(#007A5E,#3FE0B4) 13%,transparent)}.svh .big+.cok{display:table}
 .lva{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;align-items:end;margin:18px 0 10px}.lva>div{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.lva .dt{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;min-height:12px;justify-content:flex-start}.lva.lvw .dt{flex-flow:row wrap-reverse;width:19px;gap:2px;justify-content:flex-start;align-content:flex-start}
 .lva i,.lvk i{display:block;flex:none;box-sizing:border-box;width:12px;height:12px;border-radius:50%;background:var(--amber)}.lva.lvw i{width:8px;height:8px}.lva i.pl,.lvk i.pl{background:none;border:2px solid var(--amber)}.lva i.hf{clip-path:inset(0 50% 0 0)}.lvk i.nd{background:none;border:2px dashed var(--sec)}.lva small{font-size:13px;line-height:18px;color:var(--sec);width:20px;text-align:center;border-radius:6px}.lva .now small{background:var(--ink);color:var(--card);font-weight:600}
 .lva i{animation:artDrop .5s var(--a) both cubic-bezier(.3,1.4,.6,1),artBob 3.2s calc(1.6s + var(--b)) infinite ease-in-out}.lva.calm i{animation:artBob 3.2s var(--b) infinite ease-in-out}
@@ -1532,7 +1533,7 @@ addEventListener('load',()=>{if(!lastRings||!lastRings.length)hmRings();svDot();
 // ---------- Your service: calls, leave, postings, CPD (v2.15). Stored on this phone only. ----------
 const OCL={aw:'Active, weekday',ae:'Active, weekend or PH',p4w:'Passive, called 4h+, weekday',p4e:'Passive, called 4h+, weekend or PH',pw:'Passive, under 4h, weekday',pe:'Passive, under 4h, weekend or PH'};
 const LVT={al:'Annual leave',mc:'Medical leave (MC)',el:'Emergency leave',study:'Study leave',unpaid:'Unpaid leave',other:'Other leave'};
-let LOG=null,SVLY=null,SVM=null,NEWD=null;
+let LOG=null,SVLY=null,SVCY=null,SVM=null,NEWD=null;
 function loadLog(){if(LOG)return LOG;try{LOG=JSON.parse(localStorage.getItem('medretire-log')||'{}')}catch(e){LOG={}}for(const k of ['calls','leave','post','cpd','bank','zero','xcl','xt','notes'])if(!Array.isArray(LOG[k]))LOG[k]=[];LOG.xcl.forEach(x=>{if(!Array.isArray(x.pay)){x.pay=x.rcvD&&+x.rcv>0?[{rcv:+x.rcv,d:x.rcvD}]:[];delete x.rcv;delete x.rcvD}});for(const k of ['ent','claims','clin','xon','xck','ph','phOk'])if(!LOG[k]||typeof LOG[k]!=='object')LOG[k]={};xtSync();return LOG}
 // v2.66 roster days: locum, FPP and Saturday surgery. The rules are in engine.js (roster...).
 const XTN={loc:'Locum',fpp:'FPP',ss:'Saturday list',xh:'Extended hours'},XK=['loc','ss','xh','fpp'];
@@ -1889,13 +1890,13 @@ function renderService(){renderHomeCal();renderLegacy();const sv=$('v-service');
     <div><button type="button" class="btn" id="xAdd" style="margin-top:8px">${XE>=0?'Save claim':'Add claim'}</button>${XE>=0?'<button type="button" class="btn" id="xCancel" style="margin-top:8px;margin-left:8px">Cancel</button>':''}</div></section></details>`;
    if(XE>=0&&L.xcl[XE]){const x=L.xcl[XE],c=MRTax.claimStatus(x);$('xK').value=x.k||'loc';$('xM').value=x.m||'';$('xN').value=x.note||'';$('xA').value=x.amt??'';$('xR').value=c.out>0?c.out:'';$('xD').value=c.out>0?todayISO():'';$('xS').checked=!!x.done}}
   // CPD
-  const cy=L.cpd.filter(x=>String(x.d).slice(0,4)==String(yr)).sort((a,b)=>String(b.d).localeCompare(String(a.d))),pts=cy.reduce((t,x)=>t+(+x.pts||0),0),tg=+L.cpdTarget||0;
-  const CC=MR.cpdCycle(tdy),apc=L.cpd.filter(q=>String(q.d)>=CC.from&&String(q.d)<=CC.to).reduce((t,q)=>t+(+q.pts||0),0);
-  $('p-svd').innerHTML=`<section class="card sec svh"><span class="big">${pts}<small> CPD point${pts===1?'':'s'} in ${yr}</small></span>${cpdArt(cy)}${tg?`<p class="sub" style="margin:0">${pts>=tg?`Target of ${tg} reached`:`${tg-pts} to go to your target of ${tg}`}</p>`:''}
-    <div class="r"><span>For APC ${CC.apc}, since 1 July ${CC.from.slice(0,4)}</span><b>${apc} of ${CC.need}</b></div></section>
-   <details class="adf" data-dk="cp"${SVD.cp?' open':''}><summary>Add CPD</summary><section class="card sec"><div class="two"><label>Activity<input id="cpW" placeholder="e.g. CME, course"></label><label>Points<input type="number" id="cpP" min="0" step="0.5" inputmode="decimal"></label></div><label style="margin-top:8px">Date<input type="date" id="cpD" value="${todayISO()}"></label><button type="button" class="btn" id="cpAdd" style="margin-top:12px">Save</button></section></details>
-   <section class="card sec"><h2>Activities in ${yr}</h2><div class="svl">${some('cd',cy,3,x=>`<div class="r"><span><b>${esc(x.what||'Activity')}</b><small>${dShort(x.d)}</small></span><b>${x.pts}</b><button type="button" class="x" data-dd="${L.cpd.indexOf(x)}">Remove</button></div>`)||emptyHTML('No CPD yet this year. Every CME counts.')}</div></section>
-   ${fold('tg','Target and older points',tg?`Target ${tg} points a year`:'No target set',`<label>Yearly target, points<input type="number" id="cpT" min="0" inputmode="numeric" value="${L.cpdTarget??''}" placeholder="e.g. what your APC needs"></label><button type="button" class="btn" data-start style="margin-top:12px">Add points from before the app</button>`)}`}
+  // v2.98 by MMC cycle, 1 July to 30 June, not by calendar year [123]
+  const YC=MR.cpdCycles(L.cpd,tdy),c0=YC[YC.length-1],y0=SVCY=YC.includes(SVCY)?SVCY:c0,CC=MR.cpdCycle(y0+'-07-01'),nowC=y0===c0,ck=YC.indexOf(y0),cy=MR.cpdIn(L.cpd,CC).sort((a,b)=>String(b.d).localeCompare(String(a.d))),pts=MR.cpdSum(L.cpd,CC),need=Math.round((CC.need-pts)*100)/100,left=Math.round((new Date(CC.to+'T00:00:00')-new Date(tdy+'T00:00:00'))/864e5);
+  const ar=(q,t,k)=>YC.length>1?`<button type="button" class="btn" data-cpy="${YC[q]??''}" aria-label="${YC[q]!=null?`Points for APC ${YC[q]+2}`:t}"${YC[q]!=null?'':' disabled'}>${k}</button>`:'<span></span>';
+  $('p-svd').innerHTML=`<section class="card sec svh"><div class="lyn cyn">${ar(ck-1,'No earlier cycle','‹')}<h2 aria-live="polite">For APC ${CC.apc}<small>Jul ${y0} to Jun ${y0+1}</small></h2>${ar(ck+1,'No later cycle','›')}</div><span class="big">${pts}<small> of ${CC.need} points</small></span>${need<=0?`<p class="cok">✓ Enough for APC ${CC.apc}</p>`:''}${cpdArt(cy,y0,nowC)}
+    <p class="sub" style="margin:0">${nowC?`${need>0?`${need} more needed by 30 June ${y0+1}. `:''}${left?plu(left,'day')+' left':'Last day'} in this cycle.${need<=0?' Extra points don\'t carry over to the next one.':''}`:need>0?'This is only what you logged here. myCPD has your full record.':'This cycle has ended.'}</p>${newReg(v,CC.apc,cur)}</section>
+   <details class="adf" data-dk="cp"${SVD.cp?' open':''}><summary>Add CPD</summary><section class="card sec"><div class="two"><label>Activity<input id="cpW" placeholder="e.g. CME, course"></label><label>Points<input type="number" id="cpP" min="0" step="0.5" inputmode="decimal"></label></div><label style="margin-top:8px">Date<input type="date" id="cpD" value="${nowC?tdy:CC.to}"></label><button type="button" class="btn" id="cpAdd" style="margin-top:12px">Save</button></section></details>
+   <section class="card sec"><h2>Activities in this cycle</h2><div class="svl">${some('cd',cy,3,x=>`<div class="r"><span><b>${esc(x.what||'Activity')}</b><small>${x.open?`Added as a total from 1 July ${y0}`:dShort(x.d)}</small></span><b>${x.pts}</b><button type="button" class="x" data-dd="${L.cpd.indexOf(x)}">Remove</button></div>`)||emptyHTML('No CPD yet in this cycle. Every CME counts.')}</div>${nowC?'<button type="button" class="btn" data-start style="margin-top:12px">Add points from before the app</button>':''}</section>`}
 // which folds are open, kept while the page redraws; back to closed each time you come to Your service
 let SVD={};
 // v2.94 pictures on Leave and CPD. They play when the tab opens and when something is logged, then keep moving gently; still with Reduce Motion on.
@@ -1937,9 +1938,17 @@ function locumArt(L,yr){const G={};L.xcl.forEach(x=>{const c=MRTax.claimStatus(x
   const A=Object.values(G).sort((a,b)=>b.out-a.out||b.got-a.got),mx=Math.max(1,...A.map(g=>g.got+g.out));if(!A.length)return'';
   return `<div class="lcb${artIn('loc',JSON.stringify(A),'p-svx')}">${A.slice(0,6).map((g,i)=>`<div style="--a:${i*140}ms"><span><b>${esc(g.nm)}</b><small>${g.out>0?`${RM(g.out)} waiting`:'Paid in full'}</small></span><span class="br" role="img" aria-label="${RM(g.got)} paid, ${RM(g.out)} waiting"><i style="width:${(g.got/mx*100).toFixed(1)}%"></i><i class="wt" style="width:${(g.out/mx*100).toFixed(1)}%"></i></span></div>`).join('')}</div><p class="lvk"><span><i style="background:var(--green)"></i>Paid</span><span><i style="background:var(--amber)"></i>Still waiting</span>${A.length>6?`<span>${plu(A.length-6,'more place')} below</span>`:''}</p>`}
 // One book for each activity, oldest at the bottom; a new pile after every eight
-function cpdArt(cy){const A=[...cy].reverse(),n=A.length,S=Math.min(4,Math.max(1,Math.ceil(n/8))),show=A.slice(-32),X=[3,8,0,6,2,9,4,7],C=['--teal','--blue','--amber','--pink','--purple','--green'];
-  const w=S*66+6,h=Math.max(44,Math.min(8,show.length)*12+22),bk=show.map((x,k)=>{const p=Math.floor(k/8),i=k%8,bx=p*66+4+X[(k*3+p)%8]*.8,by=h-6-(i+1)*12;return `<g class="bk" style="--a:${k*70}ms;--b:${i*260+p*400}ms"><rect x="${bx.toFixed(1)}" y="${by}" width="52" height="11" rx="2" style="fill:var(${C[(k*5+p)%6]})"/><rect x="${(bx+6).toFixed(1)}" y="${by+4.5}" width="${14+(k*7)%14}" height="2" rx="1" fill="#fff" opacity=".75"/></g>`}).join('');
-  return `<svg class="cpa${artIn('cp',n+'|'+(cy[0]?cy[0].d+cy[0].what:''),'p-svd')}" viewBox="0 0 ${w} ${h}" style="width:${w*1.15}px" role="img" aria-label="${n?`A pile of ${plu(n,'book')}, one for each activity`:'An empty shelf'}">${bk}<path d="M2 ${h-3}H${w-2}" stroke="var(--hair2)" stroke-width="3" stroke-linecap="round"/></svg><p class="lvk">${n?`${plu(n,'activity','activities')}, one book each${n>32?'. Latest 32 shown':''}`:'Your first activity puts a book on this shelf.'}</p>`}
+// A new doctor's requirement is zero for the APC of the year they register fully and the next one [123]
+function newReg(v,apc,cur){const s=MR.idxOf(String(v.start||'').slice(0,7)),he=v.status==='HO'?MR.idxOf(v.hoEnd):null,near=v.status==='HO'?he==null||Math.floor(he/12)>=apc-1:v.status==='MO'&&s!=null&&cur-s<36&&hasProfile();
+  return near?`<p class="help" style="margin-top:12px"><b>Fully registered in ${apc-1} or later?</b> MMC needs no CPD points from you for APC ${apc}. Start collecting from 1 July of the year you register.</p>`:''}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cpy]');if(!t||!+t.dataset.cpy)return;const back=+t.dataset.cpy<SVCY;SVCY=+t.dataset.cpy;SVD.cdAll=false;renderService();const N=document.querySelectorAll('.cyn .btn');if(N.length){const n=N[back?0:1];(n.disabled?N[back?1:0]:n).focus({preventScroll:true})}});
+// One book for each activity, on its month from July to June
+function cpdArt(cy,y0,nowC){const C=['--teal','--blue','--amber','--pink','--purple','--green'],M=Array.from({length:12},()=>[]),n=cy.length,w=27,td=new Date().getMonth();[...cy].reverse().forEach(q=>M[(+String(q.d).slice(5,7)+5)%12].push(q));
+  const top=Math.min(12,Math.max(1,...M.map(a=>a.length))),by=top*10+4;let z=0;
+  const bk=M.map((a,i)=>a.slice(0,12).map((q,k)=>{const x=i*w+2+[0,2,1,3][(k+i)%4]*.6;return `<g class="bk" style="--a:${(z++)*60}ms;--b:${i*220+k*160}ms"><rect x="${x.toFixed(1)}" y="${by-(k+1)*10}" width="21" height="9" rx="2" style="fill:var(${C[(i*5+k)%6]})"/><rect x="${(x+4).toFixed(1)}" y="${by-(k+1)*10+3.5}" width="${7+(k*3+i)%6}" height="2" rx="1" fill="#fff" opacity=".75"/></g>`}).join('')).join('');
+  const lab=M.map((a,i)=>{const m=(i+6)%12,on=nowC&&m===td,x=i*w+w/2-1;return `${on?`<rect x="${x-11}" y="${by+7}" width="22" height="19" rx="6" fill="var(--ink)"/>`:''}<text x="${x}" y="${by+21}" text-anchor="middle" font-size="12.5"${on?' font-weight="600"':''} fill="var(${on?'--card':'--sec'})">${MONL[m][0]}</text>`}).join('');
+  const say=M.map((a,i)=>a.length?`${MONL[(i+6)%12]} ${a.length}`:'').filter(Boolean).join(', ');
+  return `<svg class="cpa${artIn('cp',y0+'|'+M.map(a=>a.length),'p-svd')}" viewBox="0 0 ${w*12} ${by+28}" style="width:100%" role="img" aria-label="${n?`Activities by month: ${say}`:'An empty shelf'}">${bk}<path d="M1 ${by+1.5}H${w*12-1}" stroke="var(--hair2)" stroke-width="3" stroke-linecap="round"/>${lab}</svg>${n?`<p class="lvk">One book for each activity</p>`:'<p class="lvk">Your first activity puts a book on this shelf.</p>'}`}
 const foldH=(k,t,s,h,c,def)=>`<details class="fold ${c||''}" data-dk="${k}"${(SVD[k]??!!def)?' open':''}><summary><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></summary><div class="in">${h}</div></details>`;
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.dk&&d.isConnected)SVD[d.dataset.dk]=d.open},true);
 document.addEventListener('click',e=>{const t=e.target,b=t.closest('[data-all]');if(b){SVD[b.dataset.all]=!SVD[b.dataset.all];renderService();return}
@@ -1994,9 +2003,8 @@ document.addEventListener('click',e=>{const sv=e.target.closest('#v-service,#v-h
   const st=t.closest('#ocSt [data-st]');if(st){const m=SVM??nowIdx();L.claims[m]=Object.assign(L.claims[m]||{},{st:st.dataset.st});saveLog();return}
   if(t.id==='hrSave'){hrSave();return}
   if(t.id==='poCancel'){PE=-1;renderService();return}if(t.id==='poAdd'){const p0=$('poP').value.trim(),dp=$('poDs').value==='__'?$('poD').value.trim():$('poDs').value,rec={place:p0,dept:dp,from:$('poF').value,to:$('poT').value,type:$('poY').value,state:$('poS').value,area:$('poA').value,fac:facFind(p0)?1:0};if(p0||dp){const ed=PE>=0&&L.post[PE];if(ed)L.post[PE]=rec;else L.post.push(rec);PE=-1;saveLog();toast(ed?'Posting updated':'Posting added','happy')}}
-  if(t.id==='cpAdd'){const pp=+$('cpP').value;if(pp>0){const CC=MR.cpdCycle(todayISO()),inC=q=>String(q.d)>=CC.from&&String(q.d)<=CC.to,b4=L.cpd.filter(inC).reduce((t,q)=>t+(+q.pts||0),0);L.cpd.push({d:$('cpD').value||todayISO(),what:$('cpW').value.trim(),pts:pp});saveLog();buzz(12);const af=L.cpd.filter(inC).reduce((t,q)=>t+(+q.pts||0),0);if(b4<CC.need&&af>=CC.need)fxSmall('cap',`<b>${af} CPD points!</b> APC ${CC.apc} is sorted. Brain gains.`,4600);else toast(`+${pp} CPD point${pp==1?'':'s'}. Keep learning!`,'cheer')}}});
+  if(t.id==='cpAdd'){const pp=+$('cpP').value;if(pp>0){const CC=MR.cpdCycle(todayISO()),inC=q=>String(q.d)>=CC.from&&String(q.d)<=CC.to,b4=L.cpd.filter(inC).reduce((t,q)=>t+(+q.pts||0),0);const dd=$('cpD').value||todayISO();L.cpd.push({d:dd,what:$('cpW').value.trim(),pts:pp});SVCY=MR.cpdCycle(dd).apc-2;saveLog();buzz(12);const af=L.cpd.filter(inC).reduce((t,q)=>t+(+q.pts||0),0);if(b4<CC.need&&af>=CC.need)fxSmall('cap',`<b>${af} CPD points!</b> APC ${CC.apc} is sorted.`,4600);else toast(`+${pp} CPD point${pp==1?'':'s'}. Keep learning!`,'cheer')}}});
 document.addEventListener('change',e=>{if(!e.target.closest('#v-service'))return;const L=loadLog(),yr=Math.floor(nowIdx()/12);
-  if(e.target.id==='cpT'){L.cpdTarget=e.target.value;saveLog()}
   if(['clXh','clSs','clAir'].includes(e.target.id)){const m=SVM??nowIdx(),k={clXh:'xh',clSs:'ss',clAir:'air'}[e.target.id];L.clin[m]=Object.assign(L.clin[m]||{},{[k]:e.target.value});saveLog()}
   if(e.target.id==='ocAmt'||e.target.id==='ocOn'){const m=SVM??nowIdx();L.claims[m]=Object.assign(L.claims[m]||{st:'recv'},{[e.target.id==='ocAmt'?'amt':'on']:e.target.value});saveLog()}});
 // One file with everything. Used by the menu, the monthly card on Home, and Legacy.
@@ -2325,7 +2333,6 @@ const RING_TYPES={
   relief:{t:'Tax relief bingo',grp:'m',d:'Reliefs entered for this year, against what you could still claim for lifestyle, sports, PRS and insurance'},
   leave:{t:'Escape days used',grp:'l',inp:[['x','Days taken this year, until you log leave','number','0'],['g','Your yearly entitlement, days','number','e.g. 25']],d:'Days taken this year against your entitlement, worked out from your first day. Starts again each January'},
   oc:{t:'Calls survived',grp:'l',inp:[['x','Calls done this month, until you log calls','number','0'],['g','Your usual number','number','']],d:'Calls done this month against your usual number. Starts again each month'},
-  cpd:{t:'Brain gains',grp:'l',inp:[['x','Points this year, until you log CPD','number','0'],['g','Yearly target','number','e.g. 20']],d:'CPD points this year against your target, for example what you need for your APC. Starts again each January'},
   pay:{t:'Payday countdown',grp:'c',cd:true,d:'Fills from your last gaji to the next one, on the dates JANM sets'},
   ocpaid:{t:'On-call money in',grp:'l',d:'Months this year with calls logged in Your service, against those you marked as received. Catches ETAP that was never paid'},
   apc:{t:'APC points',grp:'l',d:'CPD points logged in the current MMC cycle (1 July to 30 June), against the 20 points the APC needs'},
@@ -2342,17 +2349,19 @@ function ringDefaults(v,mine,cur){
   return L.map((t,k)=>({t,col:RCOL[k],g:''}));
 }
 const RBIG=4,RMAX=8; // v2.87 four big rings, up to four small ones under them
-function ringCfg(v,mine,cur){let c=null;try{c=JSON.parse(v.ringsCfg||'null')}catch(e){}return Array.isArray(c)&&c.length?c.slice(0,RMAX):ringDefaults(v,mine,cur)}
+function ringCfg(v,mine,cur){let c=null;try{c=JSON.parse(v.ringsCfg||'null')}catch(e){}if(!Array.isArray(c)||!c.length)return ringDefaults(v,mine,cur);
+  if(c.some(x=>x&&x.t==='cpd')){const has=c.some(x=>x&&x.t==='apc');c=has?c.filter(x=>x.t!=='cpd'):c.filter((x,i)=>x.t!=='cpd'||c.findIndex(y=>y.t==='cpd')===i).map(x=>x.t==='cpd'?{t:'apc',col:x.col,g:''}:x)} // v2.98 the calendar-year CPD ring became APC points
+  return c.slice(0,RMAX)}
 const span=(a,b)=>{const m=Math.max(0,b-a),y=Math.floor(m/12),mm=m%12;return (y?`${y} year${y>1?'s':''}`:'')+(y&&mm?' ':'')+(mm?`${mm} month${mm>1?'s':''}`:'')||'now'};
 // v2.90.1 one number, one home: a target kept on another page always wins; a number typed in the ring is used only when that page has none
-function ringTarget(t,v){const L=loadLog(),yr=new Date().getFullYear();if(t==='leave'){const n=entFor(yr,v).n;return n?n+(+(L.ent[yr]||{}).cf||0):0}if(t==='cpd')return +L.cpdTarget||0;if(t==='oc')return v.c_oc?OCK.reduce((s,k)=>s+Math.max(0,+v['oc_'+k]||0),0):0;return 0}
+function ringTarget(t,v){const L=loadLog(),yr=new Date().getFullYear();if(t==='leave'){const n=entFor(yr,v).n;return n?n+(+(L.ent[yr]||{}).cf||0):0}if(t==='oc')return v.c_oc?OCK.reduce((s,k)=>s+Math.max(0,+v['oc_'+k]||0),0):0;return 0}
 // v2.91 annual leave used: the HRMIS total on the day it was copied, plus leave on the calendar that starts after that day; with no HRMIS total, the calendar alone [147]
 function leaveUsed(yr){const L=loadLog(),al=L.leave.filter(q=>q.t==='al'&&String(q.d).slice(0,4)===String(yr)),sum=a=>a.reduce((t,q)=>t+(+q.n||0),0),h=(L.hr||{})[yr];if(!h||h.tk===''||h.tk==null)return{n:sum(al),hr:null,gap:0};const at=sum(al.filter(q=>q.d<=h.on));return{n:+h.tk+sum(al.filter(q=>q.d>h.on)),hr:h,gap:+h.tk-at}}
 const bankSum=()=>Math.min(MR.GCR_MAX,loadLog().bank.reduce((t,x)=>t+(+x.days||0),0));
 const oldCalls=()=>Math.max(0,Math.round(+loadLog().oldCalls||0));
-const ringLogged=t=>{const L=loadLog();if(t==='leave'&&(L.hr||{})[new Date().getFullYear()])return true;return (t==='leave'?L.leave:t==='cpd'?L.cpd:L.calls).length>0};
+const ringLogged=t=>{const L=loadLog();if(t==='leave'&&(L.hr||{})[new Date().getFullYear()])return true;return (t==='leave'?L.leave:L.calls).length>0};
 // where a ring's number lives: [name shown, how to get there]
-const RSRC={leave:['Your service','svl'],gcrbank:['Your service','svl'],cpd:['Your service','svd'],apc:['Your service','svd'],oc:['Your calendar and details',''],ocpaid:['Your service','svo']};
+const RSRC={leave:['Your service','svl'],gcrbank:['Your service','svl'],apc:['Your service','svd'],oc:['Your calendar and details',''],ocpaid:['Your service','svo']};
 function ringGo(t){const s=RSRC[t];if(!s||!s[1])return false;location.hash='#service';setTimeout(()=>segSel('svSeg',s[1]),80);return true}
 function ringsFor(v,mine,cur,ys){lastYs=ys;
   const y1=cashYear(ys),avg=y1?(y1.takeHome-(y1.arrears||0)*(1-y1.tax.marginal/100))/y1.months:0,d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),frac=(d.getMonth()+d.getDate()/dim)/12;
@@ -2387,13 +2396,13 @@ function ringsFor(v,mine,cur,ys){lastYs=ys;
       const LG=loadLog(),yr=Math.floor(cur/12),ms=[...new Set(LG.calls.map(q=>dIdx(q.d)))].filter(i=>i>=yr*12&&i<cur),rc=ms.filter(i=>(LG.claims[i]||{}).st==='recv').length;
       o.p=ms.length?rc/ms.length:0;o.s=ms.length?`${rc} of ${ms.length} month${ms.length>1?'s':''} with calls marked received in ${yr}`:'Log calls in Your service to track claims';o.need=!ms.length}
     else if(c.t==='apc'){// MMC CPD cycle 1 July to 30 June; points count for the APC two years on [123]
-      const LG=loadLog(),C=MR.cpdCycle(todayISO()),pts=LG.cpd.filter(q=>String(q.d)>=C.from&&String(q.d)<=C.to).reduce((t,q)=>t+(+q.pts||0),0);
+      const LG=loadLog(),C=MR.cpdCycle(todayISO()),pts=MR.cpdSum(LG.cpd,C);
       o.p=pts/C.need;o.g=C.need;o.goal=true;o.s=`${pts} of ${C.need} points, cycle ends 30 Jun ${C.apc-1}, for APC ${C.apc}`}
     else if(c.t==='gcrbank'){const LG=loadLog(),bk=bankSum();o.p=Math.min(1,bk/MR.GCR_MAX);o.s=bk?`${bk} of ${MR.GCR_MAX} days banked`:'Copy your GCR total from HRMIS in Your service';o.need=!bk}
     else if(c.t==='relief'){const yr=Math.floor(cur/12),yy=ys.find(x=>x.year===yr)||y1,rl=yy?yy.tax.reliefs:{total:0},C=MRTax.CAPS,more=['lifestyle','sports','prs','medEduIns','lifeVol'].reduce((t,k)=>t+Math.max(0,(C[k]||0)-(rl[k]||0)),0);o.p=rl.total/Math.max(1,rl.total+more);o.s=`${RM(rl.total)} claimed · up to ${RM(more)} more you could claim`}
-    else if(['leave','oc','cpd'].includes(c.t)){const d0=new Date(),fresh=c.t==='oc'?(+c.yr===d0.getFullYear()&&+c.mo===d0.getMonth()):(+c.yr===d0.getFullYear()),LG=loadLog(),yr0=d0.getFullYear();
+    else if(['leave','oc'].includes(c.t)){const d0=new Date(),fresh=c.t==='oc'?(+c.yr===d0.getFullYear()&&+c.mo===d0.getMonth()):(+c.yr===d0.getFullYear()),LG=loadLog(),yr0=d0.getFullYear();
       // Use Your service logs when there are any
-      const lx=c.t==='oc'&&LG.calls.length?LG.calls.filter(q=>dIdx(q.d)===cur&&q.d<=todayISO()).length:c.t==='leave'&&ringLogged('leave')?leaveUsed(yr0).n:c.t==='cpd'&&LG.cpd.length?LG.cpd.filter(q=>String(q.d).slice(0,4)==String(yr0)).reduce((t,q)=>t+(+q.pts||0),0):null;
+      const lx=c.t==='oc'&&LG.calls.length?LG.calls.filter(q=>dIdx(q.d)===cur&&q.d<=todayISO()).length:c.t==='leave'&&ringLogged('leave')?leaveUsed(yr0).n:null;
       const x=lx!==null?lx:fresh?+c.x||0:0;
       const g=ringTarget(c.t,v)||+c.g||0,pl=c.t==='oc'?LG.calls.filter(q=>dIdx(q.d)===cur&&q.d>todayISO()).length:0;o.g=g;o.p=g?x/g:0;o.goal=true;o.need=!g;if(g)o.sv=`${x}/${g}`;
       o.s=!g?'Tap to set your number':c.t==='leave'?`${x} of ${g} days taken in ${d0.getFullYear()}`:c.t==='oc'?`${x} of ${g} calls in ${MONL[d0.getMonth()]}${pl?`, ${pl} more planned`:''}`:`${x} of ${g} points in ${d0.getFullYear()}`}
@@ -2410,7 +2419,7 @@ const LGC=()=>loadLog().calls.filter(q=>/^\d{4}-\d{2}-\d{2}$/.test(q.d));
 const isBusy=d=>{const L=loadLog();return L.calls.some(q=>q.d===d)||L.xt.some(q=>q.d===d)};
 // Yearly leave: what you typed, else worked out from your first day [145]
 function entFor(yr,v){const e=loadLog().ent[yr]||{};if(+e.ent>0)return{n:+e.ent,own:true};const s=v&&v.start;const n=hasProfile()?MR.leaveDays(s,yr===new Date().getFullYear()?todayISO():yr+'-12-31'):null;return{n:n||0,own:false}}
-const RSH={oc:'Calls this month',pay:'To gaji',leave:'Leave used',cpd:'CPD points',apc:'APC points',ocpaid:'On-call paid',free:'Weekends free',longwk:'To long weekend',life:'Lifetime calls'},RT={pink:'light-dark(#C4245A,#FF7FA3)',blue:'light-dark(#2F55C7,#8FAAFF)',amber:'light-dark(#9A5E00,#FFB84D)',green:'light-dark(#007A5E,#3FE0B4)',purple:'light-dark(#6F38C9,#C09BFF)',teal:'light-dark(#00705F,#35CDB5)'}; // ring colours, dark enough to read as text
+const RSH={oc:'Calls this month',pay:'To gaji',leave:'Leave used',apc:'APC points',ocpaid:'On-call paid',free:'Weekends free',longwk:'To long weekend',life:'Lifetime calls'},RT={pink:'light-dark(#C4245A,#FF7FA3)',blue:'light-dark(#2F55C7,#8FAAFF)',amber:'light-dark(#9A5E00,#FFB84D)',green:'light-dark(#007A5E,#3FE0B4)',purple:'light-dark(#6F38C9,#C09BFF)',teal:'light-dark(#00705F,#35CDB5)'}; // ring colours, dark enough to read as text
 // A note under the calendar, only after tapping the free weekends or long weekend ring
 let HNOTE=null;
 function homeNote(kicker,html,more,md){HNOTE={kicker,html,more,md};paintNote()}
@@ -2445,7 +2454,7 @@ function renderDash(v,mine,P,K,cur,ys){
 $('dash').addEventListener('click',e=>{
   if(e.target.closest('#ringEdit')){ringEditor();return}if(e.target.closest('#ringShare')){ringShare();return}
   const b=e.target.closest('[data-ring]');if(b){const R=lastRings[+b.dataset.ring];if(!R)return;perch(+b.dataset.ring);
-    if(['leave','cpd'].includes(R.type)&&(ringTarget(R.type,read())||ringLogged(R.type))&&ringGo(R.type))return;
+    if((R.type==='apc'||R.type==='leave'&&(ringTarget(R.type,read())||ringLogged(R.type)))&&ringGo(R.type))return;
     if(R.goal||R.need){ringEditor(+b.dataset.ring);return}
     if(['grade','promo','consult','pension'].includes(R.type)){location.hash='#career';setTimeout(()=>segSel('carSeg','mp'))}else if(R.type==='year')location.hash='#income';else if(R.type==='life')goLegacy();else if(R.type==='free'||R.type==='longwk'){SVM=R.type==='longwk'&&R.at?R.at:nowIdx();renderHomeCal();homeNote(R.t,`<p style="margin:4px 0 0">${R.s}</p>`);$('homeCal').scrollIntoView({block:'start',behavior:'smooth'})}else if(R.type==='pay')paySheet(read(),lastMine,nowIdx());else ringEditor(+b.dataset.ring);return}
   if(e.target.closest('[data-path]'))setTimeout(()=>segSel('carSeg','mp'))});
@@ -2460,10 +2469,10 @@ function idle(){setTimeout(()=>{idle();const b=$('mascotH');if(!b||!b.offsetPare
   const m=DMOOD?DMOOD.m:'happy',P=(IDLE[m]||IDLE.happy).filter(x=>x!==IDL),a=IDL=P[Math.floor(Math.random()*P.length)]||'wink';if(a==='hop'){react(b,'hop',1200);return}
   mood(b,a);if(a==='laugh')react(b,'shake',800);else if(a==='yawn')react(b,'nod',500);setTimeout(()=>{const c=$('mascotH');if(c&&!SAYB)mood(c,DMOOD?DMOOD.m:'happy')},a==='yawn'?1700:1200)},3500+Math.random()*3000)}
 idle();
-function saveRings(cfg){$('ringsCfg').value=JSON.stringify(cfg);const m=cfg.find(c=>c.t==='money');if(m)$('retGoal').value=+m.g?m.g:'';const c=cfg.find(x=>x.t==='cpd'),L=loadLog();if(c&&+c.g&&!+L.cpdTarget){L.cpdTarget=c.g;saveLog()}run(true)}
+function saveRings(cfg){$('ringsCfg').value=JSON.stringify(cfg);const m=cfg.find(c=>c.t==='money');if(m)$('retGoal').value=+m.g?m.g:'';run(true)}
 function ringEditor(focusK){
   const v=read(),cfg=ringCfg(v,lastMine,nowIdx()).map(c=>Object.assign({},c,c.t==='money'&&+v.retGoal?{g:v.retGoal}:{}));
-  const shared=t=>['leave','cpd','oc'].includes(t);
+  const shared=t=>['leave','oc'].includes(t);
   const bk=document.createElement('div');bk.className='sheetb';
   const draw=()=>{let NOW=[];try{NOW=ringsFor({...v,retGoal:'',ringsCfg:JSON.stringify(cfg)},lastMine,nowIdx(),lastYs)}catch(e){}bk.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Edit rings"><div class="grab"></div><h2 style="font-size:22px;font-weight:700">Your vitals</h2><p class="sub" style="margin-top:4px;color:var(--sec);font-size:14px">Up to eight. The first four are the big rings, from the outside in. The rest show small below.</p>
     ${cfg.map((c,k)=>{const T=RING_TYPES[c.t];return `${k===RBIG?'<h3 style="margin-top:20px;font-size:16px">Small rings</h3>':''}<div style="padding:14px 0;border-bottom:1px solid var(--hair)">
@@ -2872,7 +2881,7 @@ function celeCheck(v,mine,cur){
     if(an)add.push(an);
     done.day=D}}
   {// v2.55: any ring reaching 100% gets the defib, once per period, at most one per visit
-   const per={oc:cur,ocpaid:cur,month:cur,year:Math.floor(cur/12),leave:Math.floor(cur/12),relief:Math.floor(cur/12),cpd:Math.floor(cur/12)};
+   const per={oc:cur,ocpaid:cur,month:cur,year:Math.floor(cur/12),leave:Math.floor(cur/12),relief:Math.floor(cur/12),apc:(a=>a===2028?20:a)(MR.cpdCycle(todayISO()).apc)};
    const x=(lastRings||[]).find(r=>r.p>=1&&!['pay','free','longwk'].includes(r.type)&&!(r.cd&&r.end!=null)&&!done[`full:${r.type}:${per[r.type]??(r.g||r.s)}`]);
    if(x){done[`full:${x.type}:${per[x.type]??(x.g||x.s)}`]=1;add.push({fx:'defib',kicker:'Ring closed',title:x.t.replace(/<[^>]*>/g,''),sub:x.s})}}
   {const np=MR.nextPay('gaji',todayISO());if(np&&np.days===0&&!done['gaji:'+np.d]){done['gaji:'+np.d]=1;const th=payTH(mine,np.i);add.push({fx:'money',kicker:'Gaji day',title:'Gaji masuk!',sub:th?`About ${RM(Math.round(th))} is paid today. Treat yourself a little.`:'Gaji is paid today. Treat yourself a little.'})}}
@@ -3198,7 +3207,7 @@ addEventListener('resize',()=>{if(!$('p-pv').hidden)renderPv()});addEventListene
 try{const o=JSON.parse(localStorage.getItem('medretire-pv')||'{}');if(o&&typeof o==='object')Object.assign(PV.me,o)}catch(e){}if(!['emp','own'].includes(PV.me.kind))PV.me.kind='emp';
 const VIEWS=['home','setup','profile','income','career','compare','reference','service','about'];
 function route(){const h0=location.hash.slice(1),h=h0==='earn'?'career':h0==='specialise'?'compare':h0,v=VIEWS.includes(h)?h:'home';if(h0==='earn')setTimeout(()=>segSel('carSeg','ex'));if(h0==='specialise')setTimeout(()=>segSel('cmpSeg','sz'));if(v==='setup'&&WZ.k===0&&!Object.keys(WZ.a).length)wzRender();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.dataset.v=v;document.body.classList.toggle('insetup',v==='setup');document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0);{const el=$('v-'+v);if(el&&!REDQ()){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}setTimeout(()=>{staggerIn(el);drawLines()},60)}}
-window.addEventListener('hashchange',route);window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheetb').forEach(x=>x.remove());if(location.hash==='#service'){SVM=SVLY=null;SVD={};MKD=null;XE=-1;segSel('svSeg','svo');setTimeout(renderService)}});
+window.addEventListener('hashchange',route);window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheetb').forEach(x=>x.remove());if(location.hash==='#service'){SVM=SVLY=SVCY=null;SVD={};MKD=null;XE=-1;segSel('svSeg','svo');setTimeout(renderService)}});
 function segSel(id,p){if(id==='carSeg'&&p==='lgc')setTimeout(renderLegacy);if(id==='carSeg'&&p==='mp')setTimeout(()=>{const v=read();if(LM&&$('cline'))careerLine($('cline'),LM);if(lastMine)renderPath(v,lastMine,nowIdx())});if(id==='cmpSeg'&&p==='sz')setTimeout(renderSz);if(id==='cmpSeg'&&p==='gp')setTimeout(()=>gpView(GP.view||'ex'));if(id==='cmpSeg'&&p==='pv')setTimeout(()=>pvView(PV.view));const sg=$(id);sg.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.p===p);x.tabIndex=x.dataset.p===p?0:-1;$('p-'+x.dataset.p).hidden=x.dataset.p!==p});setTimeout(()=>{staggerIn($('p-'+p));drawLines()},40);if(id==='carSeg'&&p==='mp')run();requestAnimationFrame(tween)}
 ['incSeg','carSeg','cmpSeg','svSeg'].forEach(id=>{const sg=$(id);
   sg.querySelectorAll('button').forEach(b=>{const pn=$('p-'+b.dataset.p);if(!pn)return;b.id='t-'+b.dataset.p;b.setAttribute('aria-controls',pn.id);pn.setAttribute('role','tabpanel');pn.setAttribute('aria-labelledby',b.id)}); // screen readers announce which tab a section belongs to
@@ -3339,7 +3348,7 @@ $('reset').addEventListener('click',()=>{svSheet(`<h2 style="font-size:22px;font
   const go=all=>{try{localStorage.removeItem('medretire');localStorage.removeItem('medretire-snap');if(all){localStorage.removeItem('medretire-log');localStorage.removeItem('medretire-cel');localStorage.removeItem('medretire-gp');localStorage.removeItem('medretire-pv');localStorage.removeItem('medretire-track');localStorage.removeItem('medretire-bk');localStorage.removeItem('medretire-bk0');PV.me={kind:'emp',pvStop:'60'};LOG=null}}catch(e){}close();fill(DEF);run();location.hash='#home';toast(all?'Everything reset':'Details reset','happy')};
   bk.querySelector('#rsD').addEventListener('click',()=>go(false));bk.querySelector('#rsA').addEventListener('click',()=>go(true))})});
 let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==lw){lw=w;run()}});ro.observe($('chart'));
-const APP={ver:'2.97.0',date:'1 Jan 2027',rules:'25 Dec 2026',tests:452},UPD={asked:false};
+const APP={ver:'2.98.0',date:'1 Jan 2027',rules:'25 Dec 2026',tests:459},UPD={asked:false};
 $('verL').textContent=`Updated ${APP.date} · version ${APP.ver}`;
 $('shareApp').addEventListener('click',async()=>{const bt=$('shareApp'),col=['#FFAA1F','#FF5C8A','#1ED6A6','#4C7DFF','#A66BFF'];
   bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly');bt.querySelectorAll('i.cf').forEach(x=>x.remove());

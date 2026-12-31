@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.98.0: CPD by MMC cycle
+
+- CPD now counts from 1 July to 30 June, the way MMC does, instead of January to December. Nothing resets on 1 January
+- The big number is your points towards the 20 needed for the next APC, with the days left. Books sit on the month of each activity
+- Arrows go back to earlier cycles that have points
+- The Brain gains ring counted by calendar year, so it became APC points. Tapping it opens the CPD page. The yearly target you set yourself is gone; MMC's 20 is used
+- New doctors see a short note: MMC needs no points for the APC of the year they register fully and the next one
+
 ## 2.97.0: Leave from earlier years
 
 - Leave has arrows to go back to 2026 and earlier. On 1 January the page moved to the new year with no way back

@@ -1,0 +1,12 @@
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const I = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), fn = n => { const s = I.indexOf('function ' + n + '('); return I.slice(s, I.indexOf('\n', s)); };
+const T = { claimStatus: x => { const got = (x.pay || []).reduce((t, p) => t + p.rcv, 0); return { got, out: x.done ? 0 : Math.max(0, x.amt - got) }; } };
+const locIn = new Function('MRTax', fn('locIn') + ';return locIn')(T), locYears = new Function(fn('locYears') + ';return locYears')();
+const x = (m, amt, pay = []) => ({ m, amt, pay });
+test('year bar: all four Service tabs have it', () => { assert.ok(I.includes("innerHTML=claimBar(")); for (const k of ['leave', 'loc', 'cpd']) assert.ok(I.includes(`barH('${k}'`), k); });
+test('locum: an unpaid old claim stays on this year until it is paid', () => { assert.equal(locIn(x('2026-11', 500), 2027, 2027), true); assert.equal(locIn(x('2026-11', 500, [{ rcv: 500, d: '2026-12-10' }]), 2027, 2027), false); });
+test('locum: a claim shows in the year worked and in the year paid', () => { const c = x('2026-12', 500, [{ rcv: 500, d: '2027-01-05' }]); assert.equal(locIn(c, 2026, 2027), true); assert.equal(locIn(c, 2027, 2027), true); assert.equal(locIn(c, 2025, 2027), false); });
+test('locum: a claim with no month is never hidden', () => { assert.equal(locIn(x('', 0), 2027, 2027), true); });
+test('locum: years are this one, the next, and any with a claim or payment', () => { assert.deepEqual(locYears({ xcl: [] }, 2027), [2027, 2028]); assert.deepEqual(locYears({ xcl: [x('2024-12', 1, [{ rcv: 1, d: '2025-01-02' }])] }, 2027), [2024, 2025, 2027, 2028]); });
+test('year bar: nothing outside the bar still uses the old arrows', () => { assert.ok(!/data-lvy|data-cpy|class="lyn/.test(I)); });
+test('claims grid: HO months count no on-call, a date with two claims counts one', () => { const f = fn('monthPay') + I.slice(I.indexOf('function monthPay('), I.indexOf('function claimBar(')); assert.ok(f.includes("st==='HO'?0:") && f.includes('!X.has(c)')); });

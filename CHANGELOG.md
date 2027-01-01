@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.99.0: One bar for past and future years
+
+- Claims, Leave, Locum and CPD have the same slim bar: arrows step back or forward, and the middle opens a list with a number for each year
+- On Claims the middle opens 12 months with the RM for each, so an old month is a few taps away
+- Every tab goes one year ahead. Locum can now show an earlier year's payments and claims
+- An earlier year of leave with no HRMIS total shows the days taken, not the days "not used"
+
 ## 2.98.0: CPD by MMC cycle
 
 - CPD now counts from 1 July to 30 June, the way MMC does, instead of January to December. Nothing resets on 1 January

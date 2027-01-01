@@ -122,6 +122,33 @@
     return { year, months: 12, gaji: inc - sep, separate: sep, arrears: 0, exempt: 0, ee, vol: 0, socso: 12 * P.socso, otherInc: oi, otherTax: r2(t.payable - tNo.payable), dupSkipped: r2((hasY ? 1 : 12) * dupM),
       tax: Object.assign({}, t, { priorEstimate: 0, yearPayable: t.payable }), allowEx: exA, takeHome: r2(inc + oi.sum + exA - ee - 12 * P.socso - t.payable), current: true, priorActual: hasY };
   }
+  // v2.100 Reliefs belong to one year of assessment. On 1 January last year's are put away under their year and the new year starts empty;
+  // family facts that don't change with the calendar stay. Profiles saved before this had no year: this app's first year of assessment is 2026.
+  const STAY = ['tx_spouse', 'tx_kids', 'tx_kidsTert', 'tx_oku', 'tx_oku_sp', 'tx_kidsOku', 'tx_kidsOkuTert', 'tx_homeY', 'tx_homeHi'], YEARLY = ['pcbYtd', 'pcbMo', 'volYtd'];
+  const pastReliefs = v => { try { const o = JSON.parse((v && v.txY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
+  function rollReliefs(s, year) {
+    const o = Object.assign({}, s), K = Object.keys(o).filter(k => k.startsWith('tx_')).concat(YEARLY), set = k => o[k] === true || (o[k] !== false && o[k] !== '' && o[k] != null);
+    const from = +o.txYr || (K.some(set) ? Math.min(2026, year) : year);
+    if (from < year) {
+      const P = pastReliefs(o), rec = {}; K.forEach(k => { if (set(k)) rec[k] = o[k]; });
+      P[from] = Object.assign(rec, P[from] || {}); o.txY = JSON.stringify(P);
+      K.forEach(k => { if (!STAY.includes(k) && k in o) o[k] = ''; });
+    }
+    o.txYr = String(Math.max(from, year)); return o;
+  }
+  // A finished year, for filing. EA form figures when typed; otherwise 12 months (or the months served) at this payslip.
+  function pastYear(v, P, year) {
+    const rec = pastReliefs(v)[year] || {}, base = {}, ok = x => x !== '' && x != null && Number.isFinite(+x) && +x >= 0;
+    Object.keys(v).forEach(k => { if (!k.startsWith('tx_')) base[k] = v[k]; });
+    const vv = Object.assign(base, rec), oi = otherIncome(v, year), sI = v.start ? +String(v.start).slice(0, 4) * 12 + +String(v.start).slice(5, 7) - 1 : NaN;
+    const months = isNaN(sI) ? 12 : Math.max(0, Math.min(12, year * 12 + 12 - sI));
+    const dup = (oi.src.loc ? P.sepLoc || 0 : 0) + (oi.src.fpp ? P.sepFpp || 0 : 0), fromEA = ok(rec.eaInc);
+    const inc = fromEA ? +rec.eaInc : r2(months * (P.taxable + P.sep - dup)), ee = ok(rec.eaEe) ? +rec.eaEe : fromEA ? 0 : r2(months * P.ee);
+    const tax = assess(vv, year, inc + oi.sum, ee, 12 * pos(v.vol), months * (P.socso || 0)), paid = ok(rec.eaPcb) ? +rec.eaPcb : null;
+    const diff = paid === null ? 0 : r2(paid - tax.payable), formB = oi.locBasis === 'business' && oi.loc > 0;
+    return { year, months, past: true, fromEA, gaji: inc, otherInc: oi, tax, paid, refund: diff > 0 ? diff : 0, owe: diff < 0 ? -diff : 0,
+      form: formB ? 'B' : 'BE', due: formB ? `${year + 1}-07-15` : `${year + 1}-05-15`, paper: formB ? `${year + 1}-06-30` : `${year + 1}-04-30` };
+  }
   // PCB reconciliation for one year: PCB already deducted plus this month's PCB for the months left, against the year's tax.
   function pcbBalance(yearTax, v, monthsLeft) {
     const ytd = Number(v.pcbYtd), mo = Number(v.pcbMo);
@@ -192,5 +219,5 @@
       return t + y.is.reduce((s, i) => s + per * Math.pow(1 + inf, -(i - cur) / 12), 0);
     }, 0);
   }
-  return { RULES, CAPS, UNTIL, LATEST, homeInterest, pcbBalance, otherIncome, claimPays, claimStatus, currentYear, rulesFor, taxOnChargeable, reliefs, assess, byYear, taxPV };
+  return { RULES, CAPS, UNTIL, LATEST, homeInterest, pcbBalance, otherIncome, claimPays, claimStatus, currentYear, rollReliefs, pastReliefs, pastYear, STAY, rulesFor, taxOnChargeable, reliefs, assess, byYear, taxPV };
 });

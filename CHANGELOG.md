@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.101.1: Edit a locum or FPP claim
+
+- Every locum and FPP claim has its own Edit button for the amount, month or place. It no longer fills in a payment for you, so changing an amount can't mark it as paid
+- Add payment still fills in what is left. Remove moved inside Edit
+
 ## 2.101.0: Shorter Compare pages
 
 - Specialise, Stay or leave, Go GP and Go Private open with the answer and one picture. Everything else is still there, one tap away

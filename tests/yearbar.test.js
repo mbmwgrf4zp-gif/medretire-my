@@ -10,3 +10,5 @@ test('locum: a claim with no month is never hidden', () => { assert.equal(locIn(
 test('locum: years are this one, the next, and any with a claim or payment', () => { assert.deepEqual(locYears({ xcl: [] }, 2027), [2027, 2028]); assert.deepEqual(locYears({ xcl: [x('2024-12', 1, [{ rcv: 1, d: '2025-01-02' }])] }, 2027), [2024, 2025, 2027, 2028]); });
 test('year bar: nothing outside the bar still uses the old arrows', () => { assert.ok(!/data-lvy|data-cpy|class="lyn/.test(I)); });
 test('claims grid: HO months count no on-call, a date with two claims counts one', () => { const f = fn('monthPay') + I.slice(I.indexOf('function monthPay('), I.indexOf('function claimBar(')); assert.ok(f.includes("st==='HO'?0:") && f.includes('!X.has(c)')); });
+test('locum and FPP: Edit never fills in a payment, Add payment does', () => { assert.ok(I.includes("$('xR').value=XP&&c.out>0?c.out:''") && I.includes("$('xD').value=XP&&c.out>0?todayISO():''")); });
+test('locum and FPP: every claim can be edited, and removing is inside the form', () => { assert.ok(I.includes('data-xe="${k}">Edit</button>') && I.includes('data-dx="${XE}"') && !I.includes('data-dx="${k}"')); });

@@ -136,7 +136,7 @@
     }
     o.txYr = String(Math.max(from, year)); return o;
   }
-  // A finished year, for filing. EA form figures when typed; otherwise 12 months (or the months served) at this payslip.
+  // A finished year, for filing. EC form figures when typed; otherwise 12 months (or the months served) at this payslip.
   function pastYear(v, P, year) {
     const rec = pastReliefs(v)[year] || {}, base = {}, ok = x => x !== '' && x != null && Number.isFinite(+x) && +x >= 0;
     Object.keys(v).forEach(k => { if (!k.startsWith('tx_')) base[k] = v[k]; });

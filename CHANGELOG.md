@@ -2,7 +2,7 @@
 
 ## 2.100.0: Your 2026 tax, and a clear-out
 
-- Tax has the same bar as Your service, so 2026 stays there after New Year. Type three numbers from your EA form to see whether LHDN owes you, with the date to file
+- Tax has the same bar as Your service, so 2026 stays there after New Year. Type three numbers from your EC form to see whether LHDN owes you, with the date to file
 - Each year keeps its own reliefs. 2027 starts empty, with one button to use the 2026 amounts again. Children, spouse and disability carry over
 - PCB and voluntary KWSP "so far this year" no longer carry into the next year
 - Tap the month on the Home calendar to jump to any month, with its calls and leave

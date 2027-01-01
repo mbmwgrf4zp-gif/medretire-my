@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.101.0: Shorter Compare pages
+
+- Specialise, Stay or leave, Go GP and Go Private open with the answer and one picture. Everything else is still there, one tap away
+- Go GP shows the pay a GP job would need without scrolling through the workings
+- Leave at age sits right under the answer on Stay or leave. Go Private opens the boxes for you when you use your own numbers
+- No figure changed
+
 ## 2.100.0: Your 2026 tax, and a clear-out
 
 - Tax has the same bar as Your service, so 2026 stays there after New Year. Type three numbers from your EC form to see whether LHDN owes you, with the date to file

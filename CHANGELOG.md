@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.102.0: Pick the hospital for locum and FPP
+
+- Locum and FPP claims, and locum days on the calendar, suggest places as you type: ones you used before first, then KKM's own list
+- It is the same list Postings uses, so nothing extra to download and it works offline
+- Private clinics and hospitals aren't on KKM's list, so anything you type is still kept
+
 ## 2.101.1: Edit a locum or FPP claim
 
 - Every locum and FPP claim has its own Edit button for the amount, month or place. It no longer fills in a payment for you, so changing an amount can't mark it as paid

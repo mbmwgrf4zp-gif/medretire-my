@@ -1,0 +1,9 @@
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), MR = require('../engine.js');
+const R = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8'), I = R('index.html'), self = {}; new Function('self', R('facilities.js'))(self);
+const s = I.indexOf('const facN='), e = I.indexOf('\n{const shut='), { placeSug, placesUsed } = new Function('self', 'MR', I.slice(s, e) + ';return{placeSug,placesUsed}')(self, MR);
+const L = { xcl: [{ note: 'Klinik ABC' }, { note: 'klinik abc' }, { note: 'Hospital Selayang' }], xt: [{ k: 'loc', place: 'Klinik Dr X' }, { k: 'fpp', place: 'ignored' }] };
+test('places: an empty box offers only places used before, once each', () => { assert.deepEqual(placeSug('', L).map(x => x[0]), ['Hospital Selayang', 'klinik abc', 'Klinik Dr X']); assert.deepEqual(placeSug('', { xcl: [], xt: [] }), []); });
+test('places: used before comes first and is not repeated from the KKM list', () => { const a = placeSug('selay', L).map(x => x[0]); assert.equal(a[0], 'Hospital Selayang'); assert.equal(a.filter(x => x === 'Hospital Selayang').length, 1); });
+test('places: KKM list is searched, health offices are left out', () => { assert.ok(placeSug('hosp ampang', { xcl: [], xt: [] }).some(x => x[0] === 'Hospital Ampang' && /Selangor/.test(x[1]))); assert.ok(!placeSug('pejabat kesihatan', { xcl: [], xt: [] }).length); });
+test('places: a used place matches from the start of a word', () => { assert.deepEqual(placeSug('klinik a', L).map(x => x[0]).filter(x => /abc|Dr X/.test(x)), ['klinik abc']); });
+test('places: both forms use it and no second copy of the list is loaded', () => { for (const id of ['xNs', 'adPs']) assert.ok(I.includes(`aria-controls="${id}"`) && I.includes(`id="${id}"`)); assert.equal((I.match(/facilities\.js/g) || []).length, 1); assert.ok(!I.includes('adPl')); });
